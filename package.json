@@ -1,0 +1,13 @@
+{
+  "name": "middle-sea",
+  "private": true,
+  "type": "module",
+  "description": "A dynasty rules a state on a real map of Europe and the Middle East, era by era between 1000 BCE and 1600 CE.",
+  "scripts": {
+    "gate": "node prototypes/killgate/gate.js 200",
+    "gate:check": "node prototypes/killgate/check.js",
+    "trace": "node prototypes/killgate/trace.js",
+    "check": "npm run gate:check"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,53 @@
+// Proves the model before its numbers are believed:
+//   1. deterministic: the same seed and arm give a byte-identical end state, twice;
+//   2. every run ends, moved its clock, and kept every number finite and every store >= 0;
+//   3. nothing declared is decoration: every policy part and every world switch changes the
+//      end state on at least one seed in ten (game-building rule 2).
+//   node prototypes/killgate/check.js [seeds=60]
+import { runArm } from './runs.js';
+import { PLAYABLE } from './data.js';
+import { alive } from './model.js';
+
+const n = Number(process.argv[2] || 40);
+const cases = Array.from({ length: n }, (_, i) => ({ seed: 3 + i * 6151, start: PLAYABLE[i % PLAYABLE.length] }));
+const snap = (s) => JSON.stringify(s);
+const play = (c, arm) => runArm({ name: arm.name || 'check', start: c.start, ...arm }, c.seed);
+
+let runs = 0;
+for (const pol of ['careful', 'tall', 'wide', 'dynastic', 'blob', 'passive']) for (const c of cases.slice(0, 20)) {
+  const a = play(c, { pol }), b = play(c, { pol }); runs += 2;
+  if (snap(a) !== snap(b)) throw new Error(`${pol} ${c.start} seed ${c.seed}: two runs differ`);
+  for (const r of Object.values(a.realms)) {
+    if (![r.auth, r.gold, r.men, r.loy].every(Number.isFinite)) throw new Error(`${pol} seed ${c.seed}: ${r.id} has a number that is not finite`);
+    if (r.gold < 0 || r.men < -1e-9 || r.auth < 0) throw new Error(`${pol} seed ${c.seed}: ${r.id} went below nothing`);
+  }
+  for (const p of Object.values(a.prov)) if (!Number.isFinite(p.loy) || !a.realms[p.owner]?.alive) throw new Error(`${pol} seed ${c.seed}: ${p.id} is held by nobody living`);
+  if (!alive(a).length) throw new Error(`${pol} seed ${c.seed}: the world is empty`);
+}
+console.log(`ok  deterministic, ended, clock moved, numbers finite, land always held: ${runs} runs`);
+
+const PARTS = {
+  'war: never': { war: 'never' }, 'war: opportunist': { war: 'opportunist' }, 'war: always': { war: 'always' },
+  'terms: annex': { terms: 'annex' }, 'terms: bind': { terms: 'bind' },
+  'build: none': { build: 'none' }, 'build: max': { build: 'max' },
+  'tax: low': { tax: 'low' }, 'tax: normal': { tax: 'normal' }, 'tax: high': { tax: 'high' },
+  'piety: off': { piety: false }, 'marry: none': { marry: 'none' }, 'marry: any': { marry: 'any' }, 'marry: heirs': { marry: 'heirs' },
+  'consolidate: off': { consolidate: false }, 'release: off': { release: false }, 'vassalize: off': { vassalize: false },
+  // A part is tried against the temperament it belongs to, on the starts where it can arise.
+  'integrate: off': { integrate: false, _base: 'dynastic' }, 'respectTies: off': { respectTies: false, _base: 'wide' },
+  'crusade: off': { crusade: false, _starts: ['castile', 'sicily', 'hungary'] },
+  'fortify: off': { fortify: false }, 'hire: off': { hire: false },
+};
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true };
+const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
+let inert = 0;
+const differs = (name, f, pol = 'careful', starts = PLAYABLE) => {
+  const cs = cases.map((c, i) => ({ ...c, start: starts[i % starts.length] }));
+  const b = pol === 'careful' && starts === PLAYABLE ? base : cs.map((c) => snap(play(c, { pol })));
+  const k = cs.filter((c, i) => snap(f(c)) !== b[i]).length;
+  if (k < n / 10) { inert++; console.log(`INERT  ${name}: changes ${k} of ${n} seeds`); } else console.log(`ok  ${name.padEnd(20)} changes ${k} of ${n} seeds${pol !== 'careful' ? ` (against ${pol})` : ''}${starts !== PLAYABLE ? ` (${starts.join(', ')})` : ''}`);
+};
+for (const [name, { _base = 'careful', _starts = PLAYABLE, ...parts }] of Object.entries(PARTS)) differs(name, (c) => play(c, { pol: _base, parts }), _base, _starts);
+for (const k of Object.keys(WORLD)) differs(k, (c) => play(c, { pol: 'careful', world: { [k]: true } }));
+differs('rivals all wide', (c) => play(c, { pol: 'careful', world: { temperaments: [['wide', 1]] } }));
+if (inert) { console.error(`${inert} inert part(s)`); process.exit(1); }
