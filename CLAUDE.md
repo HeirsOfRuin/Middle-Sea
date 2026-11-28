@@ -21,18 +21,26 @@
   When a number surprises, read a trace before changing a rule: the first
   tables blamed the design for what was a bot defending with nothing to spend.
 - Authority is the core. If a change makes authority do nothing that a large
-  army does not, the gate's "THE CORE" table shows it (careful minus blob, with
-  and without authority). Do not tune that gap away without the author's word.
+  army does not, the gate's "THE CORE" table shows it (strategic minus blob,
+  with and without authority; careful minus blob is kept, but since round 3 it
+  mostly measures the careful bot's habit of buying authority). Do not tune
+  that gap away without the author's word.
 - The author's rule (round 2): strategic play beats both timid (careful) and
   aggressive (wide, blob) play on most houses, and sitting still loses unless
   the realm goes heavily into trade and diplomacy. The gate's "THE AUTHOR'S
   RULE" table shows it; a change that breaks it needs the author's word.
-- The careful bot is the reference for the win targets until the author
-  decides KILLGATE R2-1 (the recommendation moves them to strategic play). A
-  single style that is best on most seeds of a house is a fault; strategic
-  play, which is every style chosen well, being best is not.
-- Legacy counts land at its 1100 wealth: building at home does not raise it.
-  A win needs Legacy of 1.1 or more as well as the top half of the ladder.
+- The win targets (about 30% win, 10% top three) describe strategic play
+  (the author, round 2). A single style that is best on most seeds of a house
+  is a fault; strategic play, which is every style chosen well, being best is
+  not. Building pays inside good play but never wins alone; wide expansion with
+  no building is not viable. The gate's "THE PARTS OF GOOD PLAY" table shows
+  both. Jerusalem is the hardest house; Rum is hard.
+- Legacy counts land at its 1100 wealth (building at home does not raise it),
+  against the house's 1100 holdings or 6, whichever is larger. Contested
+  influence: the strongest in a province takes 60%. A win needs Legacy of 1.1
+  or more and the top third of the ladder.
+- Crusade and jihad are the era's major mechanic (the author). Their design is
+  `docs/FRAME-holywar.md`; nothing of it is built until the author approves.
 - History is from memory until checked. `docs/HISTORY.md` holds every checked
   claim, its source and how far it goes (tertiary so far). A claim not in it
   is unchecked. Rulers' abilities and every province's wealth and walls are

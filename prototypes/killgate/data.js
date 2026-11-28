@@ -63,6 +63,8 @@ export const PROVINCES = [
   // Anatolia
   ['konya', 37.9, 32.5, 'rum', 'sunni', 'turkic', 2, 2],
   ['ancyra', 39.9, 32.9, 'rum', 'orthodox', 'greek', 2, 1],
+  ['aksaray', 38.4, 34.0, 'rum', 'sunni', 'turkic', 2, 1],
+  ['amorium', 39.0, 31.3, 'rum', 'orthodox', 'greek', 1, 1],
   ['caesarea', 38.7, 35.5, 'danishmend', 'sunni', 'turkic', 2, 1],
   ['sivas', 39.7, 37.0, 'danishmend', 'sunni', 'turkic', 2, 2],
   ['malatya', 38.4, 38.3, 'melitene', 'orthodox', 'armenian', 2, 2],
@@ -180,8 +182,8 @@ export const REALMS = {
     ruler: [60, 7, 5, 6], spouse: 30, kids: [[20, 'f'], [7, 'm']], kin: 1 },
   sicily: { faith: 'latin', culture: 'frankish', capital: 'palermo', auth: 66,
     ruler: [69, 8, 7, 6], spouse: 25, kids: [[7, 'm'], [4, 'm']], kin: 2 },
-  rum: { faith: 'sunni', culture: 'turkic', capital: 'konya', auth: 42,
-    ruler: [21, 7, 4, 4], spouse: 18, kids: [[2, 'm']], kin: 1 },
+  rum: { faith: 'sunni', culture: 'turkic', capital: 'konya', auth: 50,
+    ruler: [21, 8, 5, 4], spouse: 18, kids: [[2, 'm']], kin: 1 },
   jerusalem: { faith: 'latin', culture: 'frankish', capital: 'jerusalem', auth: 45,
     ruler: [42, 8, 5, 5], spouse: 30, kids: [], kin: 1 },
   hungary: { faith: 'latin', culture: 'magyar', capital: 'esztergom', auth: 55,
@@ -253,7 +255,7 @@ export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'musli
 export const D = {
   turns: 200,
   // How rivals are drawn: [temperament, weight]. Every one runs the player's policy builder.
-  tempers: [['wide', 25], ['tall', 15], ['dynastic', 20], ['careful', 15], ['merchant', 10], ['strategic', 15]],
+  tempers: [['wide', 15], ['tall', 5], ['dynastic', 10], ['careful', 5], ['merchant', 15], ['strategic', 50]],
   linkKm: 400,
 
   // Authority (0-100): the ruler's standing.
@@ -287,7 +289,10 @@ export const D = {
 
   // Legacy: each province-half-year counts its wealth times this weight.
   boundWeight: 1 / 3, swayWeight: 0.25,
+  swayTop: 0.6,                     // contested influence: the strongest takes this share, the rest share the remainder
   winFloor: 1.1,                    // a win needs the house to have grown by a tenth
+  ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
+  legacyBase: 6,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,
@@ -309,18 +314,18 @@ export const D = {
 
   // Money and men.
   tax: { low: 0.75, normal: 1, high: 1.35 },
-  hubGold: 3, buildCost: 15, devMax: 6, wallCost: 20, wallMax: 4,
+  hubGold: 3, buildCost: 6, devMax: 6, wallCost: 20, wallMax: 4,
   postCost: 60, postGold: 2, postReach: 4,   // a trading post abroad: price, income a turn, hops from your land
   postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
   menPerDev: 0.8, refill: 0.12, upkeep: 0.4,
-  horse: { turkic: 1.5, cuman: 1.5 },   // steppe peoples raise more riders from the same land
+  horse: { turkic: 2, cuman: 1.5 },   // steppe peoples raise more riders from the same land
 
   // War.
   commit: 0.8, defCommit: 1, allyCommit: 0.5, reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
-  pilgrims: 2.5, pilgrimCap: 12,     // thousands a summer, and the most they add above the levy
+  pilgrims: 1, pilgrimCap: 5,     // thousands a summer, and the most they add above the levy
   crusadeChance: 0.1, crusadeDefend: 0.3, crusadeFrom: 20, crusadeMax: 4, crusadeReach: 0.6,
 };

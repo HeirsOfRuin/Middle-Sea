@@ -15,7 +15,11 @@ const seeds = Array.from({ length: runs }, (_, i) => 1 + i * 7919);
 const POLS = ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic', 'blob', 'passive'];
 const arms = [];
 for (const start of PLAYABLE) for (const pol of POLS) arms.push({ name: `${start}/${pol}`, start, pol });
-for (const start of PLAYABLE) for (const pol of ['careful', 'wide', 'blob']) arms.push({ name: `${start}/${pol}/no-authority`, start, pol, world: { noAuthority: true } });
+for (const start of PLAYABLE) for (const pol of ['careful', 'strategic', 'wide', 'blob']) arms.push({ name: `${start}/${pol}/no-authority`, start, pol, world: { noAuthority: true } });
+// The parts of good play: strategic play with one part taken away, and wide play with no depth.
+const WITHOUT = { 'no building': { build: 'none', fortify: false }, 'no trade': { trade: 'none' }, 'no war': { war: 'never' }, 'no marriage': { marry: 'none' } };
+for (const start of PLAYABLE) for (const [k, parts] of Object.entries(WITHOUT)) arms.push({ name: `${start}/strategic/${k}`, start, pol: 'strategic', parts });
+for (const start of PLAYABLE) arms.push({ name: `${start}/wide/no building`, start, pol: 'wide', parts: { build: 'none', fortify: false } });
 
 // ---------------------------------------------------------------------------------------
 const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
@@ -45,9 +49,9 @@ const pad = (x, k) => String(x).padEnd(k);
 const line = (label, rs) => console.log(`${pad(label, 22)} | survive ${pad(rate(rs, surv), 9)} | win ${pad(rate(rs, (r) => r.won), 9)} | top 3 ${pad(rate(rs, (r) => r.great), 9)} | Legacy ${pad(med(rs, (r) => r.legacy), 18)} | held/bound/sway ${rs.length ? [0, 1, 2].map((i) => mean(rs.map((r) => r.parts[i])).toFixed(2)).join('/') : ''} | ${ends(rs)}`);
 
 console.log(`\n${runs} seeds per arm, the same seeds in every arm; ${arms.length} arms, ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)} s on ${n} cores.`);
-console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200, has grown (Legacy ${D.winFloor} or more), and stands in the top half of the ladder`);
+console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200, has grown (Legacy ${D.winFloor} or more), and stands in the top ${D.ladderTop < 0.4 ? 'third' : 'half'} of the ladder`);
 console.log('(every house that started with 4 or more of value, scored by the same function); "top 3" = on the top three rungs.');
-console.log('Legacy = median (quartiles) of the century\'s holdings (held 1, bound 1/3, swayed 1/4, each at its 1100 wealth) over the house\'s holdings in 1100.\n');
+console.log(`Legacy = median (quartiles) of the century's holdings (held 1, bound 1/3, swayed 1/4 shared by contest, each at its 1100 wealth) over the house's holdings in 1100 or ${D.legacyBase}, whichever is larger.\n`);
 
 // ---------------------------------------------------------------------------------------
 console.log('CLAIM 1  Tall, wide and dynastic play each win on some seeds, and none dominates');
@@ -94,6 +98,16 @@ for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${['passive', 'tall',
 console.log(`    ${pad('pooled', 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(pool(pol), (r) => r.won)}`).join(' | ')}`);
 
 // ---------------------------------------------------------------------------------------
+console.log('\nTHE PARTS OF GOOD PLAY  Building tall pays inside good play but does not win alone; wide with no depth is not viable');
+console.log('  strategic play with one part taken away, pooled, and the paired win gap it costs:');
+line('    strategic', pool('strategic'));
+for (const k of Object.keys(WITHOUT)) { line(`    without ${k}`, pool('strategic', '/' + k)); console.log(`      taking it away moves wins by ${gap(pool('strategic'), pool('strategic', '/' + k), (r) => r.won)} points (negative: the part pays); by house ${PLAYABLE.map((st) => { const p = paired(A(`${st}/strategic`).map((r) => +r.won), A(`${st}/strategic/${k}`).map((r) => +r.won)); return `${st} ${(100 * p.diff).toFixed(0)}${p.real ? '' : '~'}`; }).join(', ')}`); }
+console.log('  building alone (tall) and expansion with no depth (wide with no building):');
+line('    tall', pool('tall'));
+line('    wide', pool('wide'));
+line('    wide, no building', pool('wide', '/no building'));
+
+// ---------------------------------------------------------------------------------------
 console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play is not starved');
 {
   const bins = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
@@ -113,7 +127,8 @@ console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play i
 // ---------------------------------------------------------------------------------------
 console.log('\nTHE CORE  Does authority do work that a big army does not? The same arms with authority switched off');
 console.log('  (no-authority: authority fixed at the top, nothing carried, successions shake every realm alike)');
-for (const pol of ['careful', 'wide', 'blob']) { line(`    ${pol}`, pool(pol)); line(`    ${pol}, no authority`, pool(pol, '/no-authority')); }
+for (const pol of ['strategic', 'careful', 'wide', 'blob']) { line(`    ${pol}`, pool(pol)); line(`    ${pol}, no authority`, pool(pol, '/no-authority')); }
+console.log(`  strategic - blob: with authority ${gap(pool('blob'), pool('strategic'), (r) => r.won)}; without ${gap(pool('blob', '/no-authority'), pool('strategic', '/no-authority'), (r) => r.won)}`);
 console.log(`  careful - blob: with authority ${gap(pool('blob'), pool('careful'), (r) => r.won)}; without ${gap(pool('blob', '/no-authority'), pool('careful', '/no-authority'), (r) => r.won)}`);
 console.log(`  wide - careful: with authority ${gap(pool('careful'), pool('wide'), (r) => r.won)}; without ${gap(pool('careful', '/no-authority'), pool('wide', '/no-authority'), (r) => r.won)}`);
 console.log(`  provinces held at most, blob: with ${mean(pool('blob').map((r) => r.maxHeld)).toFixed(1)}, without ${mean(pool('blob', '/no-authority').map((r) => r.maxHeld)).toFixed(1)}; careful: with ${mean(pool('careful').map((r) => r.maxHeld)).toFixed(1)}, without ${mean(pool('careful', '/no-authority').map((r) => r.maxHeld)).toFixed(1)}`);

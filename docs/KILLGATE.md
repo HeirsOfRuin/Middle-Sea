@@ -1,16 +1,119 @@
 # Kill gate: results
 
 **Where the build is (2026-11-28):** Stage 2 of the game-building workflow,
-round 2. The author read round 1 and decided its faults (SPEC decisions table).
-The 1100 map was fact-checked (`docs/HISTORY.md`). No screen is drawn and no
-engine is scaffolded. Next: the author reads round 2 and decides section R2.4;
-then the Stage 3 design proposal, `docs/DESIGN.md`.
+round 3. The author read round 2 and decided it (SPEC decisions table). No
+screen is drawn and no engine is scaffolded. The crusade and jihad mechanic,
+the era's major mechanic in the author's words, is framed in
+`docs/FRAME-holywar.md` and waits for approval. Next: the author reads round 3
+and the frame; then round 4 builds the holy war into the model; then the
+Stage 3 design proposal.
 
-Round 2 is the current model and the current verdict. `npm run gate`
-reproduces it. Round 1 is kept below as the record, and its tables come from the
-model as it was then.
+Round 3 is the current model and the current verdict; `npm run gate`
+reproduces it. Rounds 2 and 1 are kept below as the record.
 
-## R2.1 What changed since round 1
+## R3.1 What changed since round 2
+
+The author on round 2: (1) the targets move to strategic play, and "building
+tall is still useful, just not winning on its own. Wide and short is not viable
+either"; (2) contested influence, "the highest gets 60%, the others share
+what's left"; (3) Rum hard, "Jerusalem is very hard"; (4) go ahead; (5) crusade
+and jihad get their own mechanic; (6) a careful player shrinking is accepted.
+
+| Change | Why | Measured |
+|---|---|---|
+| **Contested influence**: the strongest swayer of a province takes 60% of its weight, the rest share 40% | The author (2) | With the raised bar, the merchant's Byzantium fell from 99.5% wins to 34.5% |
+| **The bar**: a win needs Legacy 1.1 and the **top third** of the ladder (was the top half), with Legacy measured against 1100 holdings **or 6**, whichever is larger | Targets moved to strategic play; a two-province Jerusalem doubled its Legacy by taking one town | Strategic 36.4%; Jerusalem the hardest house |
+| **Stronger rivals**: half play strategically (was 15%) | At every bar tried, strategic play reached the top three in about 20% of runs, because most rivals played badly. Raising the bar cannot fix a ladder of weak rivals | Top three 17.7% (was 35%) |
+| **Building at 6 gold a level** (was 15) | With strategic play, removing building *raised* wins by 2.4 ±1.1: a level paid back in 20 to 40 years. At 8 it made no difference, and at 5 it paid 13 points | Taking building away now costs strategic play 7.2 ±1.4 points |
+| **Rum holds the central plateau** (Aksaray and Amorium added) and **the Turks raise twice the riders** | A chronicle showed Rum on two provinces: one lost battle and a child heir left it one province for ninety years | Strategic Rum 19.5% (was 3% at the new bar) |
+| **Fewer pilgrims** to a latin Jerusalem (1,000 a summer, 5,000 at most) | The author (3); the military orders of the holy-war frame replace them | Strategic Jerusalem 10.5%, survives 34% |
+| **The core test adds strategic play** without authority | With cheap building, the careful bot's habit of buying authority turned careful-minus-blob upside down: careful gained more from authority being switched off than blob did. The test measured the bot, not authority | See R3.2 |
+
+## R3.2 Verdict
+
+200 seeds per arm, every arm on the same seeds: 102 arms, **20,400 runs** (978 s
+on four cores). Rates are % ±1 SE; `~` marks a gap inside twice its error.
+
+| # | Claim | Holds? | The number |
+|---|---|---|---|
+| Author | Strategic play beats both timid and aggressive play on most houses | **Yes, on all six** | Ahead of careful, wide and blob on 6 of 6 houses, every gap past the noise. Pooled: strategic 36.4 ±1.4, careful 7.6 ±0.8, wide 14.3 ±1.0, blob 0.1 ±0.1 |
+| Author | Sitting still loses unless the realm goes heavily into trade and diplomacy | **Yes** | Passive 0.3 ±0.2, tall 3.8 ±0.5. Merchant 20.8 ±1.2 |
+| Author | Building pays inside good play, but does not win alone | **Yes** | Taking building away from strategic play costs 7.2 ±1.4 points (Castile 19, Hungary 19). Tall alone wins 3.8% |
+| Author | Wide with no depth is not viable | **Yes** | Wide with no building: 1.8 ±0.4%. Wide with building: 14.3 ±1.0% |
+| Author | Jerusalem the hardest house; Rum hard | **Yes** | Strategic wins: Jerusalem 10.5, Rum 19.5, Hungary 24.0, Castile 36.0, Byzantium 60.0, Sicily 68.5 |
+| Targets | Strategic play wins about 30% and reaches the top three about 10% | **Close, a little easy** | 36.4 ±1.4% and 17.7 ±1.1% (fault R3-1) |
+| 1 | No single style dominates a house | **Pooled, yes; one house, no** | Single styles pooled: merchant 33%, dynastic 28%, wide 26%, careful 7%, tall 7%. Merchant is best on 86% of Byzantium's seeds (fault R3-2) |
+| 2 | Over-reaching realms crack at succession | **Yes** | Load over 1.25 times the heir's authority: land or a vassal lost 72.4 ±0.4% (11,419 successions). Under half: 0.1% (171,053) |
+| Core | Authority does work a big army does not | **Yes, more weakly** | Strategic over blob: +36.3 ±1.4 with authority, +28.8 ±1.4 without. Blob wins 0.1% with it, 5.7% without; 26% of blob runs end deposed. Strategic play survives 67.6% with authority, 50.3% without: the brake on rivals is half of what it does |
+| 3 | Most runs face a crisis in their last third | **Yes** | Strategic 96.7 ±0.6%, careful 92.7 ±0.9%, merchant 68.3 ±1.5%, tall 65.5 ±1.6% |
+| 4 | The map changes when the player sits still | **Yes** | 42% of the other provinces change hands; 39% of the realms of 1100 are gone; in a run, 19 realms are conquered and 4 folded into overlords; 8 new realms stand at the end |
+
+**The parts of good play.** Strategic play with one part taken away, pooled:
+building costs 7.2 ±1.4 points, trade 10.4 ±0.9, war 4.2 ±1.4 and marriage
+4.3 ±1.1. Every part pays somewhere. Trade pays most on the trading houses
+(Byzantium 33, Sicily 19); building and war on the land-bound ones (Castile,
+Hungary).
+
+`npm run gate:check`: deterministic (320 runs, twice each, byte-identical);
+every run ends and moves its clock; every province held by a living realm. All
+29 policy parts and 11 world switches change the end state on at least one
+seed in ten.
+
+## R3.3 By house
+
+Win % and top-three %, 200 runs each:
+
+| House | careful | strategic | tall | merchant | wide | dynastic | blob | passive |
+|---|---|---|---|---|---|---|---|---|
+| Byzantium | 13.0 | 60.0 / 14.0 | 0.5 | 34.5 | 0.0 | 20.0 | 0.0 | 0.0 |
+| Castile | 3.0 | 36.0 / 22.5 | 0.0 | 6.0 | 25.0 | 19.0 | 0.5 | 0.0 |
+| Sicily | 19.5 | 68.5 / 40.5 | 10.5 | 65.5 | 31.5 | 56.0 | 0.0 | 0.0 |
+| Rum | 6.5 | 19.5 / 10.5 | 6.5 | 7.0 | 10.5 | 13.0 | 0.0 | 2.0 |
+| Jerusalem | 2.5 | 10.5 / 6.0 | 4.0 | 9.5 | 2.0 | 4.0 | 0.0 | 0.0 |
+| Hungary | 1.0 | 24.0 / 12.5 | 1.0 | 2.0 | 17.0 | 6.5 | 0.0 | 0.0 |
+| Pooled | 7.6 | 36.4 / 17.7 | 3.8 | 20.8 | 14.3 | 19.8 | 0.1 | 0.3 |
+
+Best Legacy on the same seed, single styles only: Byzantium merchant 86%;
+Castile wide 56%, dynastic 32%; Sicily merchant 40%, dynastic 31%; Rum dynastic
+35%, merchant 24%; Jerusalem merchant 28%, dynastic 27%; Hungary wide 43%,
+dynastic 31%.
+
+## R3.4 Faults open, for the author
+
+**R3-1. A little easy for strategic play** (36% and 18% against 30% and 10%).
+With 60% of rivals strategic, it measured 33% and 14% on 60 seeds a house, but
+strategic was then clearly ahead of wide on only two houses at that sample.
+*Recommendation:* leave it until the holy war is built. Crusade and jihad will
+move every number, and the bar is best set once, after them.
+
+**R3-2. Merchant is the only good single style for Byzantium** (best on 86% of
+its seeds). It wins 34.5%, against strategic's 60%, so it is not a solved
+start. But the other single styles fail there: wide 0%, careful 13%, dynastic
+20%. *Recommendation:* let the holy war decide it. Byzantium in this century
+lived by calling in and steering the crusades, which the frame gives it a way
+to do.
+
+**R3-3. Sicily is easy** (strategic 68.5%, merchant 65.5%). It is the easy start;
+whether it is too easy is the author's call.
+
+**Carried:** the careful bot buys authority whenever it is under 70, so the
+careful-minus-blob line in the core table now measures that habit more than
+authority. The strategic line is the one to read.
+
+## R3.5 What the author is asked
+
+1. Approve, change or reject `docs/FRAME-holywar.md` (crusade and jihad).
+2. R3-1 and R3-2: leave them to the holy-war round (recommended)?
+3. R3-3: is Sicily too easy?
+
+---
+
+# Round 2 (2026-11-28): the record
+
+The tables below are from the model as it was in round 2. They are kept as the
+record of what was found, not as the current numbers.
+
+### R2.1 What changed since round 1
 
 **The map**, from the fact check (`docs/HISTORY.md`): Valencia is the Christian
 lordship of El Cid's widow (not Almoravid), Homs is its own emirate, Slavonia is
@@ -57,7 +160,7 @@ you are going heavy into trade and diplomacy"):
 | Sicily won 77% of runs doing nothing: its home trade hub swayed its neighbours for free | A home hub sways only while the realm trades abroad |
 | The check found the rule against attacking a married house changed nothing for the wide bot (2 of 40 seeds) or the dynastic bot (1 of 40): both marry houses too strong to attack | It is tried against the blob bot, which marries its nearest neighbours: switching the rule on changes 21 of 40 seeds. It matters to a ruler who marries next door |
 
-## R2.2 Verdict
+### R2.2 Verdict
 
 200 seeds per arm, every arm on the same seeds: 66 arms, **13,200 runs** (566 s
 on four cores). Rates are % ±1 SE; `~` marks a gap inside twice its error.
@@ -79,7 +182,7 @@ every run ends and moves its clock; every number finite; every province held by
 a living realm. All 29 policy parts and 10 world switches change the end state
 on at least one seed in ten.
 
-## R2.3 By house
+### R2.3 By house
 
 Win %, 200 runs each (±0.5 to 3.5):
 
@@ -102,7 +205,7 @@ A strategic run, pooled: 8.7 wars declared, 6.8 won, 3.0 lost; 2.4 provinces
 annexed; 3.2 realms bound; 2.9 posts; 1.7 coalitions faced; 4.8 revolts; 17.0%
 of its successions crack. It lives near its limit, and it pays for it.
 
-## R2.4 Faults open, for the author
+### R2.4 Faults open, for the author
 
 **R2-1. The targets need a new anchor.** The targets (30% win, 10% top three)
 were set for careful play. Under the author's rule, careful play is now meant to
@@ -130,7 +233,7 @@ strategic play), is the author's call.
 run, strategic 0.40), and need their own frame. A careful player still shrinks
 (4.67 provinces to 3.15 on average).
 
-## R2.5 What the author is asked
+### R2.5 What the author is asked
 
 1. R2-1: which play the targets describe (recommendation: strategic, with the
    bar raised).

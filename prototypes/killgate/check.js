@@ -39,7 +39,7 @@ const PARTS = {
   'fortify: off': { fortify: false }, 'hire: off': { hire: false }, 'hireKeep: 40': { hireKeep: 40 },
   'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true, noTrade: true, noCoalition: true, noPlots: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE) => {

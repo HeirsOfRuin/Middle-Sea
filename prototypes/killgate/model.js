@@ -172,19 +172,40 @@ export function neighbours(s, r) {
   for (const pid of provsOf(s, r.id)) for (const n of ADJ[pid]) { const o = s.prov[n].owner; if (o !== r.id) out.add(o); }
   return (ix.nb[r.id] = [...out].sort().map((id) => s.realms[id]).filter((x) => x && x.alive));
 }
-/** Provinces swayed by a realm (not its own or its bound realms'): trade from its hubs and marriage ties. */
+/** How strongly a realm sways each province not its own or its bound realms': a home hub's
+ *  neighbours (only while it trades abroad) 2, a post's hub 2 and its neighbours 1, a married
+ *  house's land on its border 1. Sources add up. */
 export function swayed(s, r) {
-  if (s.opts.noSway) return new Set();
+  const out = new Map();
+  if (s.opts.noSway) return out;
   const mine = new Set([r.id, ...boundTo(s, r.id).map((b) => b.id)]);
-  const out = new Set();
+  const add = (pid, k) => { if (!mine.has(s.prov[pid].owner)) out.set(pid, (out.get(pid) || 0) + k); };
   // A home hub sways its neighbours only while the realm keeps a trading network abroad:
   // owning a port is not trading (the author: sitting idle is not a winning strategy).
-  if ((r.posts || []).length) for (const pid of provsOf(s, r.id)) if (s.prov[pid].hub && !s.opts.noHubs) for (const n of ADJ[pid]) if (!mine.has(s.prov[n].owner)) out.add(n);
+  if ((r.posts || []).length) for (const pid of provsOf(s, r.id)) if (s.prov[pid].hub && !s.opts.noHubs) for (const n of ADJ[pid]) add(n, 2);
   // A trading post abroad sways its hub and the land around it.
-  for (const pid of r.posts || []) for (const n of [pid, ...ADJ[pid]]) if (!mine.has(s.prov[n].owner)) out.add(n);
+  for (const pid of r.posts || []) { add(pid, 2); for (const n of ADJ[pid]) add(n, 1); }
   // A marriage sways the tied house's land along your border, not its whole realm.
-  for (const [id, until] of Object.entries(r.ties)) if (until > 0 && s.realms[id]?.alive && !mine.has(id)) for (const pid of provsOf(s, id)) if (ADJ[pid].some((n) => s.prov[n].owner === r.id)) out.add(pid);
+  for (const [id, until] of Object.entries(r.ties)) if (until > 0 && s.realms[id]?.alive && !mine.has(id)) for (const pid of provsOf(s, id)) if (ADJ[pid].some((n) => s.prov[n].owner === r.id)) add(pid, 1);
   return out;
+}
+/** Contested influence (the author: "The highest gets 60%, the others share what's left").
+ *  For each province, each realm's share of its sway: alone, all of it; otherwise the
+ *  strongest gets D.swayTop (split if tied) and the rest share the remainder equally. */
+export function influence(s) {
+  const by = new Map();
+  for (const r of alive(s)) for (const [pid, k] of swayed(s, r)) { if (!by.has(pid)) by.set(pid, []); by.get(pid).push([r.id, k]); }
+  const share = new Map();   // realm id -> [[pid, share], ...]
+  for (const [pid, list] of by) {
+    const top = Math.max(...list.map((x) => x[1]));
+    const tops = list.filter((x) => x[1] === top), rest = list.filter((x) => x[1] < top);
+    const give = (id, f) => { if (!share.has(id)) share.set(id, []); share.get(id).push([pid, f]); };
+    if (s.opts.noContest || list.length === 1) { for (const [id] of list) give(id, 1); continue; }
+    const topShare = rest.length ? D.swayTop : 1;
+    for (const [id] of tops) give(id, topShare / tops.length);
+    for (const [id] of rest) give(id, (1 - D.swayTop) / rest.length);
+  }
+  return share;
 }
 /** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
  *  province's wealth in 1100. Legacy paints the map: wealth built at home raises income and
@@ -194,18 +215,20 @@ export function value(s, house, withSway = true) {
   const v = parts(s, r, withSway); return v[0] + v[1] + v[2];
 }
 /** [held, bound, swayed], weighted, for a living realm. */
-export function parts(s, r, withSway = true) {
+export function parts(s, r, withSway = true, inf = null) {
   if (!r) return [0, 0, 0];
   const v = [0, 0, 0];
   for (const pid of provsOf(s, r.id)) v[0] += s.prov[pid].dev0;
   for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * s.prov[pid].dev0;
-  if (withSway) for (const pid of swayed(s, r)) v[2] += D.swayWeight * s.prov[pid].dev0;
+  if (withSway) for (const [pid, f] of (inf || influence(s)).get(r.id) || []) v[2] += D.swayWeight * f * s.prov[pid].dev0;
   return v;
 }
 /** Legacy: the century's weighted holdings over the house's holdings in 1100. 1.0 = held still. */
 export function legacy(s, house) {
   const h = s.houses[house];
-  return h && h.start > 0 ? h.sum / (h.start * D.turns) : 0;
+  // Measured against the house's 1100 holdings or legacyBase, whichever is larger: a house of
+  // one town does not double its Legacy by taking a second.
+  return h && h.start > 0 ? h.sum / (Math.max(h.start, D.legacyBase) * D.turns) : 0;
 }
 /** The ladder: every house that started with at least 4 of value, the player's excepted. */
 export function ladder(s) {
@@ -215,11 +238,12 @@ export function ladder(s) {
   return { mine, rank, of: others.length + 1 };
 }
 /** A win: the house comes through to the era's end, has grown (Legacy at least winFloor: the
- *  author, "sitting idle the whole game is not a winning strategy"), and stands in the top half. */
+ *  author, "sitting idle the whole game is not a winning strategy"), and stands in the top
+ *  ladderTop of the ladder. */
 export function won(s) {
   if (!s.ended || s.ended.why !== 'era') return false;
   const l = ladder(s);
-  return l.mine >= D.winFloor && l.rank <= Math.ceil(l.of / 2);
+  return l.mine >= D.winFloor && l.rank <= Math.ceil(l.of * D.ladderTop);
 }
 export function great(s) { return won(s) && ladder(s).rank <= 3; }
 
@@ -720,8 +744,9 @@ function tidy(s) {
   s.wars = s.wars.filter((w) => w.a.length && w.d.length);
 }
 function score(s) {
+  const inf = influence(s);
   for (const r of alive(s)) {
-    const h = s.houses[r.house], v = parts(s, r);
+    const h = s.houses[r.house], v = parts(s, r, true, inf);
     h.sum += v[0] + v[1] + v[2];
     h.parts = (h.parts || [0, 0, 0]).map((x, i) => x + v[i]);
   }

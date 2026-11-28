@@ -30,7 +30,7 @@ export function row(arm, seed, s) {
     arm: arm.name, start: arm.start, seed,
     why: s.ended.why, t: s.ended.t, won: won(s), great: great(s),
     legacy: l.mine, rank: l.rank, of: l.of,
-    parts: (h.parts || [0, 0, 0]).map((x) => x / (h.start * D.turns)),
+    parts: (h.parts || [0, 0, 0]).map((x) => x / (Math.max(h.start, D.legacyBase) * D.turns)),
     startHeld: mine.size, endHeld: me.alive ? provsOf(s, me.id).length : 0, maxHeld: s.stats.maxHeld,
     succ: s.stats.successions.map((x) => [Math.round(x.ratio * 100) / 100, x.lostP, x.lostB]),
     succBins,

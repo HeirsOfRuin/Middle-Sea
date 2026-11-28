@@ -1,0 +1,120 @@
+# Frame: crusade and jihad
+
+For the author's approval before anything is built. Nothing here is in the model
+yet. History below is from memory and unchecked: it gets checked into
+`docs/HISTORY.md` before it shapes a number.
+
+The author, 2026-11-28: "crusades and jihadis need their own mechanic, because
+they are the major mechanic for this eras campaign."
+
+## The problem with what exists
+
+The model has a placeholder: when Jerusalem is not latin, the Papacy calls a
+crusade with a 10% chance each winter, and the four largest latin armies go. A
+latin Jerusalem under attack may be helped by two latin realms. Measured in
+round 2: a careful player joins 0.16 crusades a century, and a strategic one
+0.40. The player never calls a holy war, never weighs answering one, and Islam
+has no holy war at all. The century of the Crusades plays as if they were
+weather.
+
+## The design rule
+
+**A holy war is a call that a whole faith hears. Answering it is a ruler's
+choice that costs at home what it earns abroad.** Zeal builds when a faith loses
+what it holds sacred. It is spent when a call goes out, and it sours when a
+call fails.
+
+## The proposal
+
+1. **Zeal: one pool for each faith** (latin, Sunni; later Orthodox and Shia),
+   from 0 to 100, and every realm sees it.
+   - *It rises* when a holy place of the faith falls to another faith (Jerusalem
+     +30, others +15), when a realm of the faith loses a province to another
+     faith (+3), and when a holy war of the other faith succeeds (+10).
+   - *It falls* in long peace on the frontier (-1 a winter), when a call is made
+     (-25), and when a holy war fails (-15).
+2. **The call.**
+   - *Latin:* a latin ruler with authority 60 or more petitions Rome when latin
+     zeal is 50 or more. Rome's holder (a realm, played by the same rules)
+     grants or refuses, more readily to a house tied to it or that holds no
+     land against it.
+   - *Sunni:* a Sunni ruler with authority 60 or more, who borders land of
+     another faith, proclaims jihad himself when Sunni zeal is 50 or more. No
+     Rome is needed: the call rests on the man.
+   - Either way, the caller names the target (a province of the other faith)
+     and leads.
+3. **The answer**, for every realm of the faith within reach, player and
+   rivals alike:
+   - *Send a contingent*: a tenth of the army or half of it. Authority +3 or
+     +7. Men thinned by distance as now. Gold spent on the road.
+   - *Refuse*: authority minus a tenth of the zeal when the call went out.
+     Shame scales with how hot the call was.
+   - *Fight at home under the cross* (latin realms with their own frontier
+     against Islam: Iberia, the Baltic): your own war counts as answering, as
+     the Pope granted Spain in the 1140s. Half the authority, none of the
+     absence.
+4. **The asymmetry that history had.**
+   - *Crusade is the far expedition.* Armies come from across the sea for a few
+     years, then go home. What they take becomes a new latin realm bound to the
+     leader's house (Outremer), or the leader's own land if it borders his
+     realm.
+   - *Jihad is the near unification.* A jihad leader who wins may bind the
+     neighbouring Sunni realms that answered least, as Zengi, Nur ad-Din and
+     Saladin gathered Aleppo, Damascus and then Egypt. Holy war in Islam paints
+     the map at home; holy war in Christendom paints it abroad.
+5. **The military orders.** While latin zeal is above 40, a latin Jerusalem
+   keeps a garrison of knights paid from Europe. This replaces the flat armed
+   pilgrims. It grows with zeal and shrinks when zeal cools, so Outremer's
+   strength rises and falls with Europe's mood, not with a fixed number.
+6. **Legacy.** Holding your faith's holy places counts as an era goal. An
+   Outremer founded by your crusade counts as bound to your house.
+
+## Options
+
+| Option | What it does | Cost | Recommendation |
+|---|---|---|---|
+| A. Keep the placeholder | A crusade as a random event when Jerusalem is not latin | None. It is weather, not a decision; 0.16 a century | No |
+| B. Zeal, calls, answers, the asymmetry, the orders (above) | Holy war becomes the era's spine: a recurring choice for every house, with its own map-painting road on each side | About a round of model work; four decisions a century to write events for | **Yes** |
+| C. B plus a full crusade army system (contingent commanders, warscore by contribution, titles shared out) | Closer to Crusader Kings | Heavy for a phone; the contingent choice in B carries the decision already | Later, if the playtest wants it |
+
+## Worked example (illustrative numbers, B)
+
+**1144.** Aleppo's emir has authority 66 and borders latin Edessa. Sunni zeal
+stands at 58 after two lost border towns. He proclaims jihad on Edessa (zeal
+-25). Mosul answers with half its army (+7 authority). Damascus refuses and
+loses 6 authority. Edessa's 6,000 men face 14,000. Edessa falls in the second
+summer. The emir binds Damascus, which answered least. Latin zeal rises 15 for
+a crusader state lost, plus 3 for each province.
+
+**1146.** Latin zeal stands at 61. France petitions Rome, and Rome grants the
+call. The player, Castile, is called. Its choices:
+- send half the army east (+7 authority), and leave Toledo to the Almoravids
+  with half its defenders;
+- send a tenth (+3);
+- refuse (-6);
+- fight Zaragoza under the cross at home (+3, no absence).
+
+Each is best on some seed, depending on how strong the Almoravids are that
+winter. That is the decision the placeholder never offered.
+
+## What will be measured
+
+| Claim | Instrument | Pass |
+|---|---|---|
+| Holy wars recur | gate: calls each century, by faith | 2 to 5 crusades and 2 to 5 jihads on most seeds |
+| The player is asked | gate: calls reaching the player's house | At least two in most latin and Sunni runs |
+| Answering is a real choice | gate: the player's answer as an arm (half, tenth, refuse, at home) on the same seeds | Each best on some seeds; none best on more than half of any house |
+| Jerusalem is fought over | gate: changes of hand | At least once in 50-80% of runs |
+| Jihad unifies | gate: Sunni Syria and Egypt under fewer houses by 1200 than in 1100 | On most seeds |
+| Nothing breaks the core | THE CORE, THE AUTHOR'S RULE | Both still hold |
+| No decoration | gate:check | Every new part changes the end state |
+
+## A note on tone
+
+These are real faiths and real wars. The game shows each side's holy war as its
+own people saw it, gives both the same weight in the rules, and makes neither
+the villain. The notes say plainly that the mechanics simplify.
+
+## Status
+
+Waiting for the author's approval. Not built.

@@ -150,8 +150,29 @@ now. A bound realm counts a third, not a half. **A win needs growth:** Legacy of
 across the century), as well as a place in the top half of the ladder. Without
 both, a large house that sat still won by outliving rivals that shrank.
 
-Targets, confirmed by the author "for now": about 30% of careful play wins and
-about 10% reaches the top three rungs. **Strategic play wins more than both
+*(kill gate, round 3)* **The bar is raised for strategic play.** A win needs
+Legacy of 1.1 or more and a place in the **top third** of the ladder. Legacy is
+measured against the house's 1100 holdings **or 6, whichever is larger**: a
+house of one town does not double its Legacy by taking a second. **Influence
+is contested:** in a province swayed by several realms, the strongest takes
+60% of its weight and the others share the other 40%.
+
+*(kill gate, round 3)* **Building is cheap enough to pay** (6 gold a level of
+wealth; at 15, a level took twenty to forty years to pay back, and good play
+did better without building at all). **Rivals are stronger:** half of them play
+strategically, by the same rules as the player; with weaker rivals, strategic
+play reached the top three in a fifth of runs whatever the bar. **Rum holds the
+central plateau** (Aksaray and Amorium added: with two provinces, one lost
+battle left it one), and **the Turks raise twice the riders** from the same
+land. **Fewer armed pilgrims** reach a latin Jerusalem (1,000 a summer, up to
+5,000 above its levy), until the military orders of the holy-war frame replace
+them.
+
+Targets (the author, round 2): about 30% of **strategic** play wins and about
+10% reaches the top three rungs (they described careful play until then).
+Building tall pays inside good play but never wins alone; wide expansion with
+no depth behind it is not viable either. Jerusalem is the hardest house; Rum
+is hard. **Strategic play wins more than both
 careful and aggressive play on most houses. Sitting still loses unless the
 realm goes heavily into trade and diplomacy.**
 
@@ -266,6 +287,7 @@ across generations; and painting the map as a record, not just a means.
 
 | Date | Decision |
 |---|---|
+| 2026-11-28 | **Kill gate round 2 read.** The author: "1. I agree, but maybe she building tall is still useful, just not winning on its own. Wide and short is not viable either. 2. Yes, but not only the most. The highest gets 60%, the others share what's left 3. It should be hard, but Jerusalem is very hard. 4. Go ahead 5. I agree, crusades and jihadis need their own mechanic, because they are the major mechanic for this eras campaign. 6. If by careful you mean never aggressive, then yes it would shrink". Taken: (1) the win targets (about 30% win, 10% top three) now describe strategic play, and the bar is raised until it meets them. Building tall must still pay inside good play, though it never wins alone; wide expansion with no depth behind it must not be viable either. (2) Contested influence: in a province swayed by several realms, the one with the most influence there gets 60% of its weight and the others share the other 40%. (3) Rum stays hard; Jerusalem is the hardest house. (4) Round 3 runs on these before the design proposal. (5) Crusade and jihad are the era's major mechanic and get their own frame (`docs/FRAME-holywar.md`), approved before it is built. (6) A careful player shrinking is accepted. Note: the careful bot does go to war, but only at 1.6 times the enemy's strength with room to spare; it is timid rather than peaceful. |
 | 2026-11-28 | **Kill gate round 1 read; the faults decided.** The author: "1. Go with your recommendations 2. Good for now, but careful and aggressive both should lose more than strategic play in most playstyles. Sitting deduce the whole game is not a winning strategy unless you are going heavy into trade and diplomacy or something. 3. Fact check before". Taken: (A) rivals league against a realm that grows fast, and vassals can plot together; aim for no strategy best on more than half the seeds of any house. (B) A bound realm counts 1/3 in Legacy, not 1/2, and an unhappy vassal can refuse a call to war. (C) Each house's difficulty is shown at the start; Byzantium comes under about 70% for careful play. (D) Left as it is for now. (E) Crusades get their own frame later; no tuning pass. Targets: 30% / 10% stand for now. New rule: strategic play (expanding and consolidating as the realm allows) beats both timid play and aggressive play on most houses; sitting still loses unless the realm goes heavily into trade and diplomacy ("sitting deduce" read as "sitting idle"). The 1100 map is fact-checked before the design proposal (`docs/HISTORY.md`). |
 | 2026-11-28 | **The spec approved; the kill gate started.** The author: "Repo is made as middle Sea. Let's get going!" Taken as approval of the Stage 1 spec as written and the go-ahead for Stage 2. The model is `prototypes/killgate/`; what it found is `docs/KILLGATE.md`. |
 | 2026-11-28 | **The recommendations taken.** The author: "Go with your recommendations." Taken on that word, and his to change: (1) the player is a dynasty ruling a state; (2) the first era starts c. 1100; (3) a battle is three or four orders on one resolver, with no tactical grid; (4) phone first, like the rest of the stable; (5) the scarce resource is the ruler's authority, tested at succession; (6) eras are separate campaigns on one map and engine; (7) a turn is half a year, winter for the court and summer for the campaign. The win targets (30% / 10%) are the recommender's proposal and have not been confirmed. |
