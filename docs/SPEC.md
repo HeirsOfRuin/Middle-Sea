@@ -143,9 +143,17 @@ The win generalises across starts and eras because every house and every era
 is scored by the same function. A small house that survives and grows can
 outrank a great empire that broke apart.
 
-Proposed targets, for the author to change: about 30% of careful play survives
-the era with a Legacy above the historical median, and about 10% reaches the
-top three rungs.
+*(kill gate, round 2)* **Legacy paints the map; it does not count what you
+build at home.** Each province weighs its wealth in 1100, whatever it is worth
+now. A bound realm counts a third, not a half. **A win needs growth:** Legacy of
+1.1 or more (the house held, bound or swayed a tenth more than it began with,
+across the century), as well as a place in the top half of the ladder. Without
+both, a large house that sat still won by outliving rivals that shrank.
+
+Targets, confirmed by the author "for now": about 30% of careful play wins and
+about 10% reaches the top three rungs. **Strategic play wins more than both
+careful and aggressive play on most houses. Sitting still loses unless the
+realm goes heavily into trade and diplomacy.**
 
 ## Systems, in one line each
 
@@ -182,6 +190,22 @@ top three rungs.
   start another for four years, and a peace gives the winner one province (two
   after a crushing war). A capital has stronger walls and its defenders fight
   harder. Without these, more than half the realms of 1100 were gone by 1200.
+- *(kill gate, round 2)* **Trading posts abroad.** A realm at peace with a hub's
+  holder, within four provinces of its own land, may buy a post there (60
+  gold). A post pays income and sways the hub and the land around it. It is
+  lost in a war with the hub's holder. A realm keeps one post, plus one for
+  every three points of the ruler's diplomacy and every 40 of authority. A
+  home hub sways its neighbours only while the realm keeps a post abroad:
+  owning a port is not trading.
+- *(kill gate, round 2)* **Fear of the fast-growing.** Each province annexed
+  adds one to a realm's infamy (a realm bound adds a half), and infamy fades by
+  4% a turn. When it attacks, each neighbour may stand with its victim, with
+  a chance of 8% per point of infamy, up to half.
+- *(kill gate, round 2)* **Vassals plot together.** When one vassal breaks free,
+  each other vassal under loyalty 45 may go with it (an even chance). A vassal
+  answers a call to war with a chance equal to its loyalty.
+- *(kill gate, round 2)* **Gold into authority** is 30 gold for 5 authority. At
+  20 gold for 2 it was a trap that no strategy should take.
 - *(kill gate)* **Steppe peoples raise more riders** from the same land (Turks
   and Cumans, 1.5 times). **A latin Jerusalem is sent armed pilgrims** every
   summer, and a call for help can bring two latin realms to its defence.
@@ -242,6 +266,7 @@ across generations; and painting the map as a record, not just a means.
 
 | Date | Decision |
 |---|---|
+| 2026-11-28 | **Kill gate round 1 read; the faults decided.** The author: "1. Go with your recommendations 2. Good for now, but careful and aggressive both should lose more than strategic play in most playstyles. Sitting deduce the whole game is not a winning strategy unless you are going heavy into trade and diplomacy or something. 3. Fact check before". Taken: (A) rivals league against a realm that grows fast, and vassals can plot together; aim for no strategy best on more than half the seeds of any house. (B) A bound realm counts 1/3 in Legacy, not 1/2, and an unhappy vassal can refuse a call to war. (C) Each house's difficulty is shown at the start; Byzantium comes under about 70% for careful play. (D) Left as it is for now. (E) Crusades get their own frame later; no tuning pass. Targets: 30% / 10% stand for now. New rule: strategic play (expanding and consolidating as the realm allows) beats both timid play and aggressive play on most houses; sitting still loses unless the realm goes heavily into trade and diplomacy ("sitting deduce" read as "sitting idle"). The 1100 map is fact-checked before the design proposal (`docs/HISTORY.md`). |
 | 2026-11-28 | **The spec approved; the kill gate started.** The author: "Repo is made as middle Sea. Let's get going!" Taken as approval of the Stage 1 spec as written and the go-ahead for Stage 2. The model is `prototypes/killgate/`; what it found is `docs/KILLGATE.md`. |
 | 2026-11-28 | **The recommendations taken.** The author: "Go with your recommendations." Taken on that word, and his to change: (1) the player is a dynasty ruling a state; (2) the first era starts c. 1100; (3) a battle is three or four orders on one resolver, with no tactical grid; (4) phone first, like the rest of the stable; (5) the scarce resource is the ruler's authority, tested at succession; (6) eras are separate campaigns on one map and engine; (7) a turn is half a year, winter for the court and summer for the campaign. The win targets (30% / 10%) are the recommender's proposal and have not been confirmed. |
 | 2026-11-28 | **The pitch.** The author: "A 4x like game. A mix between crusader Kings, civilization, total war... heavily strategic, dramatic, management-based, and focusing on several periods that can range anywhere from 1000 BCE to 1600 CE. It would have military, tech, trade, diplomacy, city and nation development, and the lovely pass time of map painting... The map I am thinking is between Europe and the middle East." |

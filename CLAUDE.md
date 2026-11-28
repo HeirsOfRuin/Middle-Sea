@@ -13,7 +13,7 @@
   the rules (`model.js`), the bots (`policies.js`). Every realm on the map runs
   the same policy builder as the player (game-building rule 7); a rival never
   gets a rule the player does not have. `npm run gate` prints the KILLGATE
-  tables (about five minutes on four cores); `npm run gate:check` proves the
+  tables (about ten minutes on four cores); `npm run gate:check` proves the
   model is deterministic and that every policy part and world switch changes
   the end state. Re-run both after any change to those three files and put the
   numbers, with their run counts and ± error, in the commit message.
@@ -23,11 +23,20 @@
 - Authority is the core. If a change makes authority do nothing that a large
   army does not, the gate's "THE CORE" table shows it (careful minus blob, with
   and without authority). Do not tune that gap away without the author's word.
-- The careful bot is the reference for the win targets, not the best player.
-  A strategy that beats it is not a fault; one that is best on most seeds is.
-- History is from memory until checked. Who held what in 1100, rulers' ages and
-  abilities, and every province's wealth and walls in `data.js` are marked
-  unchecked. A checked claim goes in `docs/HISTORY.md` with its source.
+- The author's rule (round 2): strategic play beats both timid (careful) and
+  aggressive (wide, blob) play on most houses, and sitting still loses unless
+  the realm goes heavily into trade and diplomacy. The gate's "THE AUTHOR'S
+  RULE" table shows it; a change that breaks it needs the author's word.
+- The careful bot is the reference for the win targets until the author
+  decides KILLGATE R2-1 (the recommendation moves them to strategic play). A
+  single style that is best on most seeds of a house is a fault; strategic
+  play, which is every style chosen well, being best is not.
+- Legacy counts land at its 1100 wealth: building at home does not raise it.
+  A win needs Legacy of 1.1 or more as well as the top half of the ladder.
+- History is from memory until checked. `docs/HISTORY.md` holds every checked
+  claim, its source and how far it goes (tertiary so far). A claim not in it
+  is unchecked. Rulers' abilities and every province's wealth and walls are
+  judgement, not sourced.
 - Real rulers start the era as they were. Heirs born in play are generated.
 - The kit files `prototypes/killgate/rng.js` and `stats.js` are copies from
   Game-Workshop and are not edited here.

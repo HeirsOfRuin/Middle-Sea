@@ -3,15 +3,15 @@
 //
 // A part that changes nothing is decoration; check.js fails it.
 
-import { margin, load, authOf, power, provsOf, neighbours, canAttack, canBind, tied, cost, boundTo, alive, hops, ADJ } from './model.js';
+import { margin, load, authOf, power, provsOf, neighbours, canAttack, canBind, tied, cost, boundTo, alive, hops, ADJ, canPost, maxPosts } from './model.js';
 import { HOLY, FAMILY, D } from './data.js';
 
 export const DEFAULT = {
-  war: 'careful',        // never | careful | opportunist | always
-  terms: 'mixed',        // annex | bind | mixed: what is asked at a won peace
+  war: 'careful',        // never | careful | strategic | opportunist | always
+  terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
   build: 'some',         // none | some | max
   tax: 'adaptive',       // low | normal | high | adaptive
-  piety: true,           // gold into authority when it runs low
+  piety: true,           // gold into authority: true = whenever under 70; 'need' = only when load presses on it; false = never
   marry: 'strong',       // none | any | strong | heirs
   consolidate: true,     // stop wars and ease taxes when over-reaching
   release: false,        // let go of the worst-held provinces as bound realms
@@ -21,31 +21,38 @@ export const DEFAULT = {
   respectTies: true,     // never attack a house you are married into
   fortify: true,         // raise walls on a border with a stronger realm
   hire: true,            // gold into mercenaries while at war
+  hireKeep: 10,          // gold held back from mercenaries
+  trade: 'none',         // none | some | heavy: trading posts abroad
+  marryEvery: 8,         // turns between matches sought: 4 is a house busy with diplomacy
 };
 
 export const TEMPERS = {
   wide: { war: 'opportunist', terms: 'annex', build: 'some', tax: 'adaptive', piety: false, marry: 'strong', consolidate: false },
   tall: { war: 'never', build: 'max', tax: 'normal', piety: true, marry: 'strong', crusade: false },
+  // Peace through trade and diplomacy: the only peaceful road the author allows to win.
+  merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', crusade: false },
+  // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
+  strategic: { war: 'strategic', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need' },
   dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
   blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false },
   passive: { war: 'never', build: 'none', tax: 'normal', piety: false, marry: 'none', integrate: false, crusade: false, fortify: false, hire: false },
 };
 
-const RATIO = { careful: 1.6, opportunist: 1.5, always: 1.1 };
+const RATIO = { careful: 1.6, strategic: 1.3, opportunist: 1.5, always: 1.1 };
 
 export function policy(parts = {}) {
   const o = { ...DEFAULT, ...parts };
   const decide = (s, r) => {
     const m = margin(s, r), A = authOf(s, r);
-    const over = o.consolidate && m < (o.war === 'careful' ? D.carefulFloor : 0);
+    const over = o.consolidate && m < (o.war === 'careful' || o.war === 'strategic' ? D.carefulFloor : 0);
     const d = {};
 
     // Taxes.
     if (o.tax === 'adaptive') d.tax = over ? 'low' : r.gold < 20 && m > 10 ? 'high' : 'normal';
     else d.tax = over && o.tax === 'high' ? 'normal' : o.tax;
 
-    d.piety = o.piety && (A < 70 || m < 10);
+    d.piety = o.piety === 'need' ? m < D.strategicRoom : o.piety && (A < 70 || m < 10);
 
     // Building: the cheapest province to raise.
     if (o.build !== 'none') {
@@ -65,7 +72,7 @@ export function policy(parts = {}) {
     }
 
     // Marriage, once in four years at most.
-    if (o.marry !== 'none' && s.t - (r.wed ?? -99) >= 8) {
+    if (o.marry !== 'none' && s.t - (r.wed ?? -99) >= o.marryEvery) {
       const cands = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && FAMILY[r.faith] !== 'pagan' && hops(r.capital, x.capital) <= 6);
       let pick = null;
       if (o.marry === 'any') pick = cands.sort((a, b) => hops(r.capital, a.capital) - hops(r.capital, b.capital) || (a.id < b.id ? -1 : 1))[0];
@@ -76,6 +83,16 @@ export function policy(parts = {}) {
         pick = cands.sort((a, b) => prospect(b) - prospect(a) || (a.id < b.id ? -1 : 1))[0];
       }
       if (pick) { d.marry = pick.id; r.wed = s.t; }
+    }
+
+    // Trading posts abroad: the hub that sways the most wealth not already ours.
+    if (o.trade !== 'none' && (r.posts || []).length < maxPosts(s, r) && r.gold >= D.postCost + (o.trade === 'heavy' ? 10 : 60)) {
+      const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+      if (o.trade === 'heavy' || !atWar) {
+        const worth = (pid) => [pid, ...ADJ[pid]].filter((n) => s.prov[n].owner !== r.id).reduce((a, n) => a + s.prov[n].dev0, 0);
+        const hub = s.order.filter((pid) => s.prov[pid].hub && canPost(s, r, pid)).sort((a, b) => worth(b) - worth(a) || (a < b ? -1 : 1))[0];
+        if (hub) { d.post = hub; if (o.trade === 'heavy') d.build = undefined; }
+      }
     }
 
     // Letting go of what cannot be held.
@@ -100,6 +117,7 @@ export function policy(parts = {}) {
     if (o.war !== 'never' && !atWar && !over && r.men >= 3) {
       const ok = o.war === 'always' ? true
         : o.war === 'opportunist' ? A >= 25
+        : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))
         : A >= 35 && m >= D.carefulRoom && r.ruler.age < 58 && (r.ruler.age < 45 || r.ruler.kids.some((k) => k.age >= D.adult));
       if (ok) {
         let best = null, bestV = 0;
@@ -120,6 +138,8 @@ export function policy(parts = {}) {
   decide.terms = (s, W, L, taken) => {
     if (o.terms === 'annex') return 'annex';
     if (o.terms === 'bind') return 'bind';
+    // carry: annex whatever authority can carry with room to spare, of any faith; bind the rest.
+    if (o.terms === 'carry') return margin(s, W) - taken.reduce((a, p) => a + cost(s, W, p), 0) >= D.strategicRoom ? 'annex' : 'bind';
     // mixed: take land of your own faith the crown can carry; bind a beaten realm of another faith.
     const foreign = taken.some((p) => s.prov[p].faith !== W.faith);
     const extra = taken.reduce((a, p) => a + cost(s, W, p), 0);
@@ -127,6 +147,7 @@ export function policy(parts = {}) {
   };
   decide.crusade = o.crusade;
   decide.hire = o.hire;
+  decide.hireKeep = o.hireKeep;
   decide.parts = o;
   return decide;
 }

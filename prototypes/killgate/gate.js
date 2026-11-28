@@ -12,7 +12,7 @@ import { seRate, paired, summarize, quantile } from './stats.js';
 
 const runs = Number(process.argv[2] || 200);
 const seeds = Array.from({ length: runs }, (_, i) => 1 + i * 7919);
-const POLS = ['careful', 'tall', 'wide', 'dynastic', 'blob', 'passive'];
+const POLS = ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic', 'blob', 'passive'];
 const arms = [];
 for (const start of PLAYABLE) for (const pol of POLS) arms.push({ name: `${start}/${pol}`, start, pol });
 for (const start of PLAYABLE) for (const pol of ['careful', 'wide', 'blob']) arms.push({ name: `${start}/${pol}/no-authority`, start, pol, world: { noAuthority: true } });
@@ -45,9 +45,9 @@ const pad = (x, k) => String(x).padEnd(k);
 const line = (label, rs) => console.log(`${pad(label, 22)} | survive ${pad(rate(rs, surv), 9)} | win ${pad(rate(rs, (r) => r.won), 9)} | top 3 ${pad(rate(rs, (r) => r.great), 9)} | Legacy ${pad(med(rs, (r) => r.legacy), 18)} | held/bound/sway ${rs.length ? [0, 1, 2].map((i) => mean(rs.map((r) => r.parts[i])).toFixed(2)).join('/') : ''} | ${ends(rs)}`);
 
 console.log(`\n${runs} seeds per arm, the same seeds in every arm; ${arms.length} arms, ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)} s on ${n} cores.`);
-console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200 with a Legacy in the top half of the ladder`);
+console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200, has grown (Legacy ${D.winFloor} or more), and stands in the top half of the ladder`);
 console.log('(every house that started with 4 or more of value, scored by the same function); "top 3" = on the top three rungs.');
-console.log('Legacy = median (quartiles) of the century\'s weighted holdings over the house\'s holdings in 1100.\n');
+console.log('Legacy = median (quartiles) of the century\'s holdings (held 1, bound 1/3, swayed 1/4, each at its 1100 wealth) over the house\'s holdings in 1100.\n');
 
 // ---------------------------------------------------------------------------------------
 console.log('CLAIM 1  Tall, wide and dynastic play each win on some seeds, and none dominates');
@@ -57,22 +57,41 @@ for (const st of PLAYABLE) {
 }
 console.log('  pooled over the six houses');
 for (const pol of POLS) line(`    ${pol}`, pool(pol));
-const FOUR = ['careful', 'tall', 'wide', 'dynastic'];
-function bestOn(rowsFor, value) {
-  const wins = Object.fromEntries(FOUR.map((k) => [k, 0]));
-  const m = rowsFor(FOUR[0]).length;
+const FOUR = ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic'];
+function bestOn(rowsFor, value, set = FOUR) {
+  const wins = Object.fromEntries(set.map((k) => [k, 0]));
+  const m = rowsFor(set[0]).length;
   for (let i = 0; i < m; i++) {
-    const v = FOUR.map((k) => [k, value(rowsFor(k)[i])]);
+    const v = set.map((k) => [k, value(rowsFor(k)[i])]);
     const top = Math.max(...v.map((x) => x[1])); const tied = v.filter((x) => x[1] === top);
     for (const [k] of tied) wins[k] += 1 / tied.length;
   }
-  return FOUR.map((k) => `${k} ${(100 * wins[k] / m).toFixed(0)}%`).join(' | ');
+  return set.map((k) => `${k} ${(100 * wins[k] / m).toFixed(0)}%`).join(' | ');
 }
 console.log('  best Legacy on the same seed (a loss scores what it held until it fell):');
 for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${bestOn((pol) => A(`${st}/${pol}`), (r) => r.legacy)}`);
 console.log(`    ${pad('pooled', 10)} ${bestOn((pol) => pool(pol), (r) => r.legacy)}`);
+const STYLES = ['careful', 'tall', 'merchant', 'wide', 'dynastic'];
+console.log('  the same, among the single styles only (strategic is every style chosen well, and is left out):');
+for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${bestOn((pol) => A(`${st}/${pol}`), (r) => r.legacy, STYLES)}`);
+console.log(`    ${pad('pooled', 10)} ${bestOn((pol) => pool(pol), (r) => r.legacy, STYLES)}`);
 console.log('  paired win gaps, pooled (points, the second minus the first):');
-for (const pol of ['tall', 'wide', 'dynastic']) console.log(`    ${pad(pol + ' - careful', 22)} win ${gap(pool('careful'), pool(pol), (r) => r.won)}   survive ${gap(pool('careful'), pool(pol), surv)}`);
+for (const pol of ['strategic', 'tall', 'merchant', 'wide', 'dynastic']) console.log(`    ${pad(pol + ' - careful', 22)} win ${gap(pool('careful'), pool(pol), (r) => r.won)}   survive ${gap(pool('careful'), pool(pol), surv)}`);
+
+// ---------------------------------------------------------------------------------------
+console.log('\nTHE AUTHOR\'S RULE  Strategic play beats both timid and aggressive play on most houses;');
+console.log('sitting still loses unless the realm goes heavily into trade and diplomacy');
+console.log('  paired win gaps, strategic minus each (points; ~ = inside the noise):');
+let beats = { careful: 0, wide: 0, blob: 0 };
+for (const st of PLAYABLE) {
+  const S = A(`${st}/strategic`);
+  const g = ['careful', 'wide', 'blob'].map((pol) => { const p = paired(A(`${st}/${pol}`).map((r) => +r.won), S.map((r) => +r.won)); if (p.diff > 0 && p.real) beats[pol]++; return `${pol} ${(100 * p.diff).toFixed(1)}±${(100 * p.se).toFixed(1)}${p.real ? '' : ' ~'}`; });
+  console.log(`    ${pad(st, 10)} ${g.join(' | ')}`);
+}
+console.log(`    houses where strategic is ahead past the noise: over careful ${beats.careful} of 6, over wide ${beats.wide} of 6, over blob ${beats.blob} of 6`);
+console.log('  win %, the peaceful roads, by house:');
+for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(A(`${st}/${pol}`), (r) => r.won)}`).join(' | ')}`);
+console.log(`    ${pad('pooled', 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(pool(pol), (r) => r.won)}`).join(' | ')}`);
 
 // ---------------------------------------------------------------------------------------
 console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play is not starved');
@@ -83,7 +102,7 @@ console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play i
   console.log('  every rival succession in the careful arms, by load over the heir\'s authority:');
   bins.forEach((b, i) => console.log(`    load/authority ${pad(labels[i], 10)} | ${pad(b[0], 6)} successions | lost land or a vassal ${pad(pct(b[1], b[0] || 1), 9)} | provinces and vassals lost each ${(b[2] / (b[0] || 1)).toFixed(2)}`));
   console.log('  the player\'s successions:');
-  for (const pol of ['careful', 'tall', 'wide', 'dynastic', 'blob']) {
+  for (const pol of ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic', 'blob']) {
     const rs = pool(pol), ss = rs.flatMap((r) => r.succ);
     const cracked = ss.filter(([, p, b]) => p + b > 0);
     console.log(`    ${pad(pol, 9)} | ${pad((ss.length / rs.length).toFixed(2), 4)} a run | cracked ${pad(pct(cracked.length, ss.length || 1), 9)} | lost each ${(ss.reduce((a, [, p, b]) => a + p + b, 0) / (ss.length || 1)).toFixed(2)} | load/authority median ${quantile(ss.map((x) => x[0]).sort((a, b) => a - b), 0.5).toFixed(2)} | lost to revolt a run ${mean(rs.map((r) => r.lostToRevolt)).toFixed(2)}`);
@@ -102,7 +121,7 @@ console.log(`  provinces held at most, blob: with ${mean(pool('blob').map((r) =>
 // ---------------------------------------------------------------------------------------
 console.log('\nCLAIM 3  Most runs still face a crisis in their last third (from 1166)');
 console.log('  a crisis: attacked by a stronger realm, a war lost, a revolt, a vassal broken away, a succession that lost land, authority under 15, the capital taken');
-for (const pol of ['careful', 'tall', 'wide', 'dynastic']) {
+for (const pol of ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic']) {
   const rs = pool(pol).filter((r) => r.aliveAtThird);
   const kinds = {}; for (const r of rs) for (const [k, v] of Object.entries(r.crisisKinds)) kinds[k] = (kinds[k] || 0) + (v > 0 ? 1 : 0);
   console.log(`    ${pad(pol, 9)} | alive in 1166: ${pad(rs.length, 5)} | a crisis after: ${pad(rate(rs, (r) => r.crisisLast), 9)} | ${Object.entries(kinds).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(100 * v / rs.length).toFixed(0)}%`).join(', ')}`);
@@ -120,10 +139,10 @@ for (const pol of ['passive', 'careful']) {
 }
 
 // ---------------------------------------------------------------------------------------
-console.log('\nWHERE THE TIME GOES  (careful, pooled; a run)');
-{
-  const rs = pool('careful');
+for (const who of ['careful', 'strategic', 'merchant']) {
+  console.log(`\nWHERE THE TIME GOES  (${who}, pooled; a run)`);
+  const rs = pool(who);
   const k = (f) => mean(rs.map(f)).toFixed(2);
-  console.log(`    wars declared ${k((r) => r.wars)}, won ${k((r) => r.warsWon)}, lost ${k((r) => r.warsLost)}; provinces annexed ${k((r) => r.annexed)}; realms bound ${k((r) => r.bound)}; unions ${k((r) => r.unions)}; revolts ${k((r) => r.revolts)}; built ${k((r) => r.built)}; walls ${k((r) => r.walls)}; crusades joined ${k((r) => r.crusades)}`);
+  console.log(`    wars declared ${k((r) => r.wars)}, won ${k((r) => r.warsWon)}, lost ${k((r) => r.warsLost)}; provinces annexed ${k((r) => r.annexed)}; realms bound ${k((r) => r.bound)}; unions ${k((r) => r.unions)}; revolts ${k((r) => r.revolts)}; built ${k((r) => r.built)}; walls ${k((r) => r.walls)}; posts ${k((r) => r.posts)}; coalitions faced ${k((r) => r.coalitions)}; vassal plots ${k((r) => r.plots)}; crusades joined ${k((r) => r.crusades)}`);
   console.log(`    provinces held: in 1100 ${k((r) => r.startHeld)}, at most ${k((r) => r.maxHeld)}, at the end ${k((r) => r.endHeld)}`);
 }

@@ -84,7 +84,7 @@ export function newGame(seed, opts = {}) {
     stats: { live: [], crises: [], successions: [], revolts: 0, lostToRevolt: 0, wars: 0, warsWon: 0, warsLost: 0,
       annexed: 0, bound: 0, unions: 0, crusades: 0, maxHeld: 0, built: 0, startOwner: {}, ends: {} } };
   for (const [id, lat, lon, owner, faith, culture, dev, walls, ...flags] of PROVINCES) {
-    s.prov[id] = { id, owner, faith, culture, dev, walls, hub: flags.includes('hub'), held: -D.freshTurns * 2, loy: 70, occ: null, siege: 0 };
+    s.prov[id] = { id, owner, faith, culture, dev, dev0: dev, walls, hub: flags.includes('hub'), held: -D.freshTurns * 2, loy: 70, occ: null, siege: 0 };
     s.stats.startOwner[id] = owner;
   }
   for (const [id, d] of Object.entries(REALMS)) {
@@ -105,7 +105,7 @@ export function newGame(seed, opts = {}) {
   for (const h of Object.values(s.houses)) h.start = value(s, h.id, false);
   // Temperaments: every rival draws one; the draw does not depend on the player's arm.
   const temp = streamFor(seed, 0, 'temper');
-  const temps = opts.temperaments || [['wide', 30], ['tall', 25], ['dynastic', 20], ['careful', 25]];
+  const temps = opts.temperaments || D.tempers;
   for (const r of Object.values(s.realms)) r.temper = temp.weighted(temps.map(([k, w]) => ({ k, weight: w }))).k;
   s.realms[s.player].temper = 'player';
   return s;
@@ -144,7 +144,17 @@ export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.p
 export function income(s, r) {
   let g = 0;
   for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] + (p.hub && !s.opts.noHubs ? D.hubGold : 0); }
+  if (!s.opts.noTrade) g += D.postGold * (r.posts?.length || 0);
   return g;
+}
+/** How many trading posts abroad a realm can keep: its envoys and its standing. */
+export const maxPosts = (s, r) => (s.opts.noTrade ? 0 : 1 + Math.floor(r.ruler.dip / D.postDip) + Math.floor(authOf(s, r) / D.postAuth));
+/** Can r open a post at hub pid: someone else's hub, at peace with r, within reach of r's land. */
+export function canPost(s, r, pid) {
+  const p = s.prov[pid], o = s.realms[p.owner];
+  if (s.opts.noTrade || !p.hub || !o || o.id === r.id || (r.posts || []).includes(pid)) return false;
+  if (s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o.id)) || (w.d.includes(r.id) && w.a.includes(o.id)))) return false;
+  return provsOf(s, r.id).some((q) => hops(q, pid) <= D.postReach);
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {
@@ -167,12 +177,18 @@ export function swayed(s, r) {
   if (s.opts.noSway) return new Set();
   const mine = new Set([r.id, ...boundTo(s, r.id).map((b) => b.id)]);
   const out = new Set();
-  for (const pid of provsOf(s, r.id)) if (s.prov[pid].hub && !s.opts.noHubs) for (const n of ADJ[pid]) if (!mine.has(s.prov[n].owner)) out.add(n);
+  // A home hub sways its neighbours only while the realm keeps a trading network abroad:
+  // owning a port is not trading (the author: sitting idle is not a winning strategy).
+  if ((r.posts || []).length) for (const pid of provsOf(s, r.id)) if (s.prov[pid].hub && !s.opts.noHubs) for (const n of ADJ[pid]) if (!mine.has(s.prov[n].owner)) out.add(n);
+  // A trading post abroad sways its hub and the land around it.
+  for (const pid of r.posts || []) for (const n of [pid, ...ADJ[pid]]) if (!mine.has(s.prov[n].owner)) out.add(n);
   // A marriage sways the tied house's land along your border, not its whole realm.
   for (const [id, until] of Object.entries(r.ties)) if (until > 0 && s.realms[id]?.alive && !mine.has(id)) for (const pid of provsOf(s, id)) if (ADJ[pid].some((n) => s.prov[n].owner === r.id)) out.add(pid);
   return out;
 }
-/** The weighted value of what a house holds now: held 1, bound 1/2, swayed 1/4, each times wealth. */
+/** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
+ *  province's wealth in 1100. Legacy paints the map: wealth built at home raises income and
+ *  levies, not Legacy (the author: sitting idle is not a winning strategy). */
 export function value(s, house, withSway = true) {
   const r = alive(s).find((x) => x.house === house);
   const v = parts(s, r, withSway); return v[0] + v[1] + v[2];
@@ -181,9 +197,9 @@ export function value(s, house, withSway = true) {
 export function parts(s, r, withSway = true) {
   if (!r) return [0, 0, 0];
   const v = [0, 0, 0];
-  for (const pid of provsOf(s, r.id)) v[0] += s.prov[pid].dev;
-  for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * s.prov[pid].dev;
-  if (withSway) for (const pid of swayed(s, r)) v[2] += D.swayWeight * s.prov[pid].dev;
+  for (const pid of provsOf(s, r.id)) v[0] += s.prov[pid].dev0;
+  for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * s.prov[pid].dev0;
+  if (withSway) for (const pid of swayed(s, r)) v[2] += D.swayWeight * s.prov[pid].dev0;
   return v;
 }
 /** Legacy: the century's weighted holdings over the house's holdings in 1100. 1.0 = held still. */
@@ -198,10 +214,12 @@ export function ladder(s) {
   const rank = 1 + others.filter((x) => x > mine).length;
   return { mine, rank, of: others.length + 1 };
 }
+/** A win: the house comes through to the era's end, has grown (Legacy at least winFloor: the
+ *  author, "sitting idle the whole game is not a winning strategy"), and stands in the top half. */
 export function won(s) {
   if (!s.ended || s.ended.why !== 'era') return false;
   const l = ladder(s);
-  return l.rank <= Math.ceil(l.of / 2);
+  return l.mine >= D.winFloor && l.rank <= Math.ceil(l.of / 2);
 }
 export function great(s) { return won(s) && ladder(s).rank <= 3; }
 
@@ -246,7 +264,7 @@ function newRealm(s, pids, rng, why) {
   ruler.mar = Math.min(10, ruler.mar + 1); ruler.dip = Math.min(10, ruler.dip + 1);   // founders are able men
   const r = { id, alive: true, faith: p0.faith, culture: p0.culture, capital: pids[0], house: id, auth: 50, ruler,
     kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why };
-  r.temper = rng.weighted((s.opts.temperaments || [['wide', 30], ['tall', 25], ['dynastic', 20], ['careful', 25]]).map(([k, w]) => ({ k, weight: w }))).k;
+  r.temper = rng.weighted((s.opts.temperaments || D.tempers).map(([k, w]) => ({ k, weight: w }))).k;
   s.realms[id] = r; bump(s);
   s.houses[id] = { id, start: 0, sum: 0, end: null };
   for (const pid of pids) transfer(s, pid, id);
@@ -296,6 +314,11 @@ function winter(s, policies) {
     if (d.vassalize) offerBond(s, r, s.realms[d.vassalize], rng);
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
+    // A trading post abroad.
+    if (d.post && canPost(s, r, d.post) && (r.posts || []).length < maxPosts(s, r) && r.gold >= D.postCost) {
+      r.gold -= D.postCost; (r.posts ||= []).push(d.post); if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1;
+      note(s, r, 'post', { at: d.post });
+    }
     // War.
     if (d.war) declare(s, r, s.realms[d.war]);
   }
@@ -355,14 +378,19 @@ function declare(s, r, x, crusade = false) {
   const rng = streamFor(s.seed, s.t, 'allies:' + x.id);
   const friends = [];
   if (x.over && s.realms[x.over]?.alive && x.over !== r.id) friends.push(s.realms[x.over]);
-  for (const b of boundTo(s, x.id)) if (b.id !== r.id && b.loy >= D.boundDefend) friends.push(b);
+  for (const b of boundTo(s, x.id)) if (b.id !== r.id && b.loy >= D.boundDefend && rng.chance(b.loy / 100)) friends.push(b);
   for (const [id, u] of Object.entries(x.ties)) {
     const f = s.realms[id];
     if (u > 0 && f?.alive && f.id !== r.id && !tied(f, r) && hops(f.capital, x.capital) <= 4 && rng.chance(0.5)) friends.push(f);
   }
+  // A realm that has grown fast frightens its neighbours: they may stand with its victim.
+  if (!s.opts.noCoalition) for (const n of neighbours(s, r)) {
+    if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
+    if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
+  }
   for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r)) w.d.push(f.id);
   // The attacker's bound realms follow it.
-  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack) w.a.push(b.id);
+  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) w.a.push(b.id);
   s.wars.push(w);
   if (!crusade) addAuth(r, D.warDeclare);
   if (r.id === s.player) s.stats.wars++;
@@ -402,7 +430,7 @@ function summer(s, policies) {
   for (const r of alive(s)) {
     if (!s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) || policies(r).hire === false) continue;
     const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
-    const k = Math.min(room, (r.gold - D.mercKeep) / D.mercCost);
+    const k = Math.min(room, (r.gold - (policies(r).hireKeep ?? D.mercKeep)) / D.mercCost);
     if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
   }
   // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
@@ -506,6 +534,7 @@ function peaceCheck(s, w) {
     for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }
     bindTo(s, L, W.id, 40);
     for (const b of [...boundTo(s, L.id)]) bindTo(s, b, W.id);
+    W.infamy = (W.infamy || 0) + D.infamyBind;
     if (W.id === s.player) s.stats.bound++;
     note(s, W, 'bound', { who: L.id });
     return;
@@ -519,6 +548,7 @@ function peaceCheck(s, w) {
   }
   for (const pid of taken) {
     transfer(s, pid, W.id);
+    W.infamy = (W.infamy || 0) + D.infamyAnnex;
     addAuth(W, D.annexAuth);
     if (W.id === s.player) s.stats.annexed++;
   }
@@ -533,6 +563,7 @@ function economy(s) {
     // Tribute: a bound realm pays a fifth of its income.
     if (r.over && s.realms[r.over]?.alive) { const tr = 0.2 * Math.max(0, income(s, r)); g -= tr; s.realms[r.over].gold += tr; }
     r.gold += g;
+    r.infamy = (r.infamy || 0) * D.infamyDecay;
     if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
     const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
     const cap = manpower(s, r.id);
@@ -581,6 +612,12 @@ function revolts(s, rng, cause = 'unrest') {
       const o = s.realms[r.over]; r.over = null; bump(s); r.loy = 50; if (o) addAuth(o, -4);
       if (o && o.id === s.player) crisis(s, o, 'vassal broke');
       note(s, o || r, 'broke free', { who: r.id, cause });
+      // Vassals plot together: the discontented go with it.
+      if (o && !s.opts.noPlots) for (const b of [...boundTo(s, o.id)]) if (b.loy < D.plotLoy && rng.chance(D.plot)) {
+        b.over = null; bump(s); b.loy = 50; addAuth(o, -4);
+        if (o.id === s.player) { crisis(s, o, 'vassal broke'); s.stats.plots = (s.stats.plots || 0) + 1; }
+        note(s, o, 'broke free', { who: b.id, cause: 'plot' });
+      }
     }
   }
   // Breakaways: a neighbour of the same faith and tongue takes them in, or they stand alone,
@@ -673,6 +710,10 @@ function succeed(s, r, rng, policies) {
 
 function tidy(s) {
   for (const r of alive(s)) {
+    if (r.posts?.length) r.posts = r.posts.filter((pid) => {
+      const o = s.prov[pid].owner;
+      return o !== r.id && !s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o)) || (w.d.includes(r.id) && w.a.includes(o)));
+    });
     for (const [id, u] of Object.entries(r.ties)) if (u <= s.t || !s.realms[id]?.alive) delete r.ties[id];
     if (r.over && !s.realms[r.over]?.alive) { r.over = null; bump(s); }
   }

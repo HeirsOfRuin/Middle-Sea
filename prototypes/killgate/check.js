@@ -14,7 +14,7 @@ const snap = (s) => JSON.stringify(s);
 const play = (c, arm) => runArm({ name: arm.name || 'check', start: c.start, ...arm }, c.seed);
 
 let runs = 0;
-for (const pol of ['careful', 'tall', 'wide', 'dynastic', 'blob', 'passive']) for (const c of cases.slice(0, 20)) {
+for (const pol of ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic', 'blob', 'passive']) for (const c of cases.slice(0, 20)) {
   const a = play(c, { pol }), b = play(c, { pol }); runs += 2;
   if (snap(a) !== snap(b)) throw new Error(`${pol} ${c.start} seed ${c.seed}: two runs differ`);
   for (const r of Object.values(a.realms)) {
@@ -27,18 +27,19 @@ for (const pol of ['careful', 'tall', 'wide', 'dynastic', 'blob', 'passive']) fo
 console.log(`ok  deterministic, ended, clock moved, numbers finite, land always held: ${runs} runs`);
 
 const PARTS = {
-  'war: never': { war: 'never' }, 'war: opportunist': { war: 'opportunist' }, 'war: always': { war: 'always' },
-  'terms: annex': { terms: 'annex' }, 'terms: bind': { terms: 'bind' },
+  'war: never': { war: 'never' }, 'war: strategic': { war: 'strategic' }, 'war: opportunist': { war: 'opportunist' }, 'war: always': { war: 'always' },
+  'terms: annex': { terms: 'annex' }, 'terms: bind': { terms: 'bind' }, 'terms: carry': { terms: 'carry' },
   'build: none': { build: 'none' }, 'build: max': { build: 'max' },
   'tax: low': { tax: 'low' }, 'tax: normal': { tax: 'normal' }, 'tax: high': { tax: 'high' },
   'piety: off': { piety: false }, 'marry: none': { marry: 'none' }, 'marry: any': { marry: 'any' }, 'marry: heirs': { marry: 'heirs' },
   'consolidate: off': { consolidate: false }, 'release: off': { release: false }, 'vassalize: off': { vassalize: false },
   // A part is tried against the temperament it belongs to, on the starts where it can arise.
-  'integrate: off': { integrate: false, _base: 'dynastic' }, 'respectTies: off': { respectTies: false, _base: 'wide' },
+  'integrate: off': { integrate: false, _base: 'dynastic' }, 'respectTies: on': { respectTies: true, _base: 'blob' },
   'crusade: off': { crusade: false, _starts: ['castile', 'sicily', 'hungary'] },
-  'fortify: off': { fortify: false }, 'hire: off': { hire: false },
+  'fortify: off': { fortify: false }, 'hire: off': { hire: false }, 'hireKeep: 40': { hireKeep: 40 },
+  'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true, noTrade: true, noCoalition: true, noPlots: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE) => {

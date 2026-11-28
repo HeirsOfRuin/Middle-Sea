@@ -43,6 +43,7 @@ export function row(arm, seed, s) {
     wars: s.stats.wars, warsWon: s.stats.warsWon, warsLost: s.stats.warsLost, annexed: s.stats.annexed,
     bound: s.stats.bound, unions: s.stats.unions, revolts: s.stats.revolts, lostToRevolt: s.stats.lostToRevolt,
     ends: s.stats.ends,
+    posts: s.stats.posts || 0, coalitions: s.stats.coalitions || 0, plots: s.stats.plots || 0,
     built: s.stats.built, walls: s.stats.walls || 0, crusades: s.stats.crusades,
   };
 }

@@ -1,9 +1,10 @@
 // The kill gate's world: the map of 1100 and every tuned number.
 //
-// HISTORY IS FROM MEMORY AND UNCHECKED. Who held what in 1100, rulers' ages and
-// abilities, and every province's faith, culture and wealth are placeholders a
-// person wrote down without a source. Nothing here is checked until docs/HISTORY.md
-// exists and says so. Every number in D is TUNED, NOT SOURCED.
+// HISTORY: who held what in 1100 and the six playable rulers' ages and families were
+// checked on 2026-11-28 against tertiary sources; docs/HISTORY.md lists each claim, its
+// source and how far it is checked. Rulers' abilities, every province's wealth and walls,
+// and the faith and tongue of each province's people are still judgement, not sourced.
+// Every number in D is TUNED, NOT SOURCED.
 //
 // Provinces carry the location of their main town (lat, lon). Land links are worked
 // out from distance (D.linkKm), and the sea lanes that distance misses are listed in
@@ -20,7 +21,7 @@ export const PROVINCES = [
   ['huesca', 42.1, -0.4, 'aragon', 'latin', 'iberian', 1, 1],
   ['zaragoza', 41.6, -0.9, 'hud', 'sunni', 'andalusi', 3, 2],
   ['barcelona', 41.4, 2.2, 'barcelona', 'latin', 'occitan', 2, 2],
-  ['valencia', 39.5, -0.4, 'almoravid', 'sunni', 'andalusi', 2, 2],
+  ['valencia', 39.5, -0.4, 'valencia', 'sunni', 'andalusi', 2, 2],
   ['cordoba', 37.9, -4.8, 'almoravid', 'sunni', 'andalusi', 3, 2],
   ['seville', 37.4, -6.0, 'almoravid', 'sunni', 'andalusi', 3, 2],
   ['granada', 37.2, -3.6, 'almoravid', 'sunni', 'andalusi', 2, 2],
@@ -28,7 +29,7 @@ export const PROVINCES = [
   ['marrakesh', 31.6, -8.0, 'almoravid', 'sunni', 'berber', 2, 2],
   ['tlemcen', 34.9, -1.3, 'almoravid', 'sunni', 'berber', 1, 1],
   ['algiers', 36.7, 3.1, 'hammadid', 'sunni', 'berber', 1, 1],
-  ['qalaa', 35.8, 4.8, 'hammadid', 'sunni', 'berber', 2, 2],
+  ['bejaia', 36.75, 5.1, 'hammadid', 'sunni', 'berber', 2, 2],
   ['constantine', 36.4, 6.6, 'hammadid', 'sunni', 'berber', 1, 1],
   ['mahdia', 35.5, 11.0, 'zirid', 'sunni', 'arab', 2, 2],
   ['tripolitania', 32.9, 13.2, 'zirid', 'sunni', 'berber', 1, 1],
@@ -44,7 +45,7 @@ export const PROVINCES = [
   ['tyre', 33.3, 35.2, 'fatimid', 'sunni', 'arab', 2, 3],
   ['tripoli', 34.4, 35.8, 'ammar', 'sunni', 'arab', 2, 3],
   ['damascus', 33.5, 36.3, 'damascus', 'sunni', 'arab', 3, 2],
-  ['homs', 34.7, 36.7, 'damascus', 'sunni', 'arab', 2, 1],
+  ['homs', 34.7, 36.7, 'homs', 'sunni', 'arab', 2, 1],
   ['aleppo', 36.2, 37.2, 'aleppo', 'sunni', 'arab', 3, 2, 'hub'],
   ['antioch', 36.2, 36.2, 'antioch', 'orthodox', 'greek', 3, 3],
   ['edessa', 37.2, 38.8, 'edessa', 'orthodox', 'armenian', 2, 2],
@@ -85,17 +86,17 @@ export const PROVINCES = [
   ['esztergom', 47.8, 18.7, 'hungary', 'latin', 'magyar', 3, 2],
   ['alfold', 47.0, 20.5, 'hungary', 'latin', 'magyar', 3, 1],
   ['transylvania', 46.8, 23.6, 'hungary', 'latin', 'magyar', 2, 1],
-  ['croatia', 45.8, 16.0, 'croatia', 'latin', 'south_slav', 1, 1],
+  ['slavonia', 45.8, 16.0, 'hungary', 'latin', 'south_slav', 1, 1],
   ['dalmatia', 43.5, 16.4, 'croatia', 'latin', 'south_slav', 2, 2],
   // Italy
   ['venice', 45.4, 12.3, 'venice', 'latin', 'italian', 4, 3, 'hub'],
   ['genoa', 44.4, 8.9, 'genoa', 'latin', 'italian', 3, 2, 'hub'],
   ['pisa', 43.7, 10.4, 'pisa', 'latin', 'italian', 3, 2],
-  ['sardinia', 40.0, 9.0, 'pisa', 'latin', 'italian', 1, 1],
+  ['sardinia', 40.0, 9.0, 'sardinia', 'latin', 'italian', 1, 1],
   ['lombardy', 45.5, 9.2, 'hre', 'latin', 'italian', 3, 2],
   ['tuscany', 43.8, 11.3, 'tuscany', 'latin', 'italian', 3, 2],
   ['rome', 41.9, 12.5, 'papacy', 'latin', 'italian', 3, 2, 'holy'],
-  ['naples', 40.9, 14.3, 'apulia', 'latin', 'italian', 2, 2],
+  ['naples', 40.9, 14.3, 'capua', 'latin', 'italian', 2, 2],
   ['apulia', 41.1, 16.9, 'apulia', 'latin', 'italian', 3, 2],
   ['calabria', 38.9, 16.6, 'sicily', 'orthodox', 'greek', 2, 1],
   ['palermo', 38.1, 13.4, 'sicily', 'sunni', 'arab', 4, 2, 'hub'],
@@ -110,7 +111,7 @@ export const PROVINCES = [
   ['burgundy', 47.3, 5.0, 'burgundy', 'latin', 'frankish', 2, 1],
   ['aquitaine', 45.5, 0.0, 'aquitaine', 'latin', 'occitan', 3, 2],
   ['toulouse', 43.6, 1.4, 'toulouse', 'latin', 'occitan', 3, 2],
-  ['provence', 43.5, 5.4, 'toulouse', 'latin', 'occitan', 2, 1],
+  ['provence', 43.5, 5.4, 'provence', 'latin', 'occitan', 2, 1],
   // Britain
   ['london', 51.5, -0.1, 'england', 'latin', 'english', 3, 2],
   ['wessex', 51.1, -1.3, 'england', 'latin', 'english', 2, 2],
@@ -174,23 +175,28 @@ export const HOLY = {
 // kids as [age, 'm'|'f'], kin = collateral heirs, auth = authority in 1100.
 export const REALMS = {
   byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 60,
-    ruler: [44, 7, 7, 8], spouse: 38, kids: [[17, 'f'], [13, 'm'], [10, 'm']], kin: 2 },
+    ruler: [43, 7, 7, 8], spouse: 34, kids: [[17, 'f'], [15, 'f'], [13, 'm'], [9, 'm'], [7, 'm'], [4, 'f']], kin: 2 },
   castile: { faith: 'latin', culture: 'iberian', capital: 'toledo', auth: 62,
     ruler: [60, 7, 5, 6], spouse: 30, kids: [[20, 'f'], [7, 'm']], kin: 1 },
   sicily: { faith: 'latin', culture: 'frankish', capital: 'palermo', auth: 66,
-    ruler: [69, 8, 7, 6], spouse: 25, kids: [[7, 'm'], [5, 'm']], kin: 2 },
+    ruler: [69, 8, 7, 6], spouse: 25, kids: [[7, 'm'], [4, 'm']], kin: 2 },
   rum: { faith: 'sunni', culture: 'turkic', capital: 'konya', auth: 42,
     ruler: [21, 7, 4, 4], spouse: 18, kids: [[2, 'm']], kin: 1 },
   jerusalem: { faith: 'latin', culture: 'frankish', capital: 'jerusalem', auth: 45,
-    ruler: [40, 8, 5, 5], spouse: 30, kids: [], kin: 1 },
+    ruler: [42, 8, 5, 5], spouse: 30, kids: [], kin: 1 },
   hungary: { faith: 'latin', culture: 'magyar', capital: 'esztergom', auth: 55,
-    ruler: [30, 5, 7, 6], spouse: 20, kids: [], kin: 1 },
+    ruler: [30, 5, 7, 6], spouse: 22, kids: [], kin: 1 },
 
   aragon: { faith: 'latin', culture: 'iberian', capital: 'huesca' },
   hud: { faith: 'sunni', culture: 'andalusi', capital: 'zaragoza' },
   barcelona: { faith: 'latin', culture: 'occitan', capital: 'barcelona' },
   almoravid: { faith: 'sunni', culture: 'berber', capital: 'marrakesh', auth: 65 },
-  hammadid: { faith: 'sunni', culture: 'berber', capital: 'qalaa' },
+  hammadid: { faith: 'sunni', culture: 'berber', capital: 'bejaia' },
+  valencia: { faith: 'latin', culture: 'iberian', capital: 'valencia' },
+  homs: { faith: 'sunni', culture: 'turkic', capital: 'homs' },
+  sardinia: { faith: 'latin', culture: 'italian', capital: 'sardinia' },
+  capua: { faith: 'latin', culture: 'frankish', capital: 'naples' },
+  provence: { faith: 'latin', culture: 'occitan', capital: 'provence' },
   zirid: { faith: 'sunni', culture: 'arab', capital: 'mahdia' },
   fatimid: { faith: 'shia', culture: 'arab', capital: 'cairo', auth: 40 },
   ammar: { faith: 'shia', culture: 'arab', capital: 'tripoli' },
@@ -204,7 +210,7 @@ export const REALMS = {
   melitene: { faith: 'orthodox', culture: 'armenian', capital: 'malatya' },
   cilicia: { faith: 'orthodox', culture: 'armenian', capital: 'cilicia' },
   serbia: { faith: 'orthodox', culture: 'south_slav', capital: 'raska', over: 'byz' },
-  croatia: { faith: 'latin', culture: 'south_slav', capital: 'croatia' },
+  croatia: { faith: 'latin', culture: 'south_slav', capital: 'dalmatia' },
   venice: { faith: 'latin', culture: 'italian', capital: 'venice' },
   genoa: { faith: 'latin', culture: 'italian', capital: 'genoa' },
   pisa: { faith: 'latin', culture: 'italian', capital: 'pisa' },
@@ -246,6 +252,8 @@ export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'musli
 // winters (the court), odd turns summers (the campaign). 200 turns = 1100 to 1200.
 export const D = {
   turns: 200,
+  // How rivals are drawn: [temperament, weight]. Every one runs the player's policy builder.
+  tempers: [['wide', 25], ['tall', 15], ['dynastic', 20], ['careful', 15], ['merchant', 10], ['strategic', 15]],
   linkKm: 400,
 
   // Authority (0-100): the ruler's standing.
@@ -260,9 +268,13 @@ export const D = {
   battleWon: 2, battleLost: -3,
   warWon: 4, warLost: -8, warNothing: -4,
   annexAuth: -3,          // each province taken at the peace
-  pietyGold: 20, pietyAuth: 2,
-  carefulRoom: 12, carefulFloor: 5,   // the careful bot's margins: room before a war, the line it will not cross
+  pietyGold: 30, pietyAuth: 5,
+  carefulRoom: 12, carefulFloor: 5, infamyCap: 3.5, strategicRoom: 8,   // the careful bot's margins: room before a war, the line it will not cross
   marryUp: 3,             // marrying into a stronger house
+  // Fear of a realm that grows fast: each province annexed (or realm bound) adds to its infamy,
+  // which fades by infamyDecay a turn; a neighbour joins its victim with chance fear x infamy.
+  infamyAnnex: 1, infamyBind: 0.5, infamyDecay: 0.96, fear: 0.08, fearMax: 0.5,
+  plotLoy: 45, plot: 0.5,                // a vassal under this loyalty may go when another breaks free
   bindMaxProvs: 4, bindRatio: 0.5, integrateAfter: 60, integrateLoy: 80, boundPride: 10,
   boundDefend: 40, boundAttack: 50,     // a bound realm's loyalty before it marches with its overlord
   crusadeJoin: 4,
@@ -274,7 +286,8 @@ export const D = {
   sizeScale: 20,                    // load is multiplied by 1 + (provinces held) / sizeScale
 
   // Legacy: each province-half-year counts its wealth times this weight.
-  boundWeight: 0.5, swayWeight: 0.25,
+  boundWeight: 1 / 3, swayWeight: 0.25,
+  winFloor: 1.1,                    // a win needs the house to have grown by a tenth
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,
@@ -297,6 +310,8 @@ export const D = {
   // Money and men.
   tax: { low: 0.75, normal: 1, high: 1.35 },
   hubGold: 3, buildCost: 15, devMax: 6, wallCost: 20, wallMax: 4,
+  postCost: 60, postGold: 2, postReach: 4,   // a trading post abroad: price, income a turn, hops from your land
+  postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
   menPerDev: 0.8, refill: 0.12, upkeep: 0.4,
   horse: { turkic: 1.5, cuman: 1.5 },   // steppe peoples raise more riders from the same land
@@ -304,7 +319,7 @@ export const D = {
   // War.
   commit: 0.8, defCommit: 1, allyCommit: 0.5, reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
-  siegeWalls: 4, siegeRate: 0.3, capitalWalls: 2, lastStand: 1.5,
+  siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
   pilgrims: 2.5, pilgrimCap: 12,     // thousands a summer, and the most they add above the levy
   crusadeChance: 0.1, crusadeDefend: 0.3, crusadeFrom: 20, crusadeMax: 4, crusadeReach: 0.6,
