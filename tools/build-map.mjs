@@ -4,7 +4,7 @@
 //
 // Output: a tile grid. Each tile is '.' (sea or lake), '#' (land no province claims), or one
 // character for a province (char code 0x100 + its index in MAP_IDS). A land tile belongs to the
-// nearest province capital ON THE SAME LANDMASS, within that province's reach: without the
+// nearest province seat ON THE SAME LANDMASS, within that seat's reach (SEATS below): without the
 // landmass rule Ireland was Welsh and Corsica Sardinian. The grid is committed; the cache is not.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
@@ -22,9 +22,65 @@ function load(name) {
 // The frame: Iberia to Persia, Scandinavia to Upper Egypt.
 export const FRAME = { lon0: -11, lon1: 56, lat0: 24, lat1: 66, dLon: 0.3, dLat: 0.22 };
 const W = Math.round((FRAME.lon1 - FRAME.lon0) / FRAME.dLon), H = Math.round((FRAME.lat1 - FRAME.lat0) / FRAME.dLat);
-// How far a province reaches (km); the default suits a populated province, wide ones are listed.
+// How far a province reaches (km) from its point in era1100.js. The default suits the settled
+// heart of Europe, where every tile is near some province and the nearest one wins.
 const REACH = 420;
-const REACH_OF = { cumania: 700, marrakesh: 520, qus: 360, rayy: 520, isfahan: 520, hamadan: 460, basra: 460, sweden: 600, norway: 600, suzdal: 560, novgorod: 560, polotsk: 480, scotland: 380, barqa: 520, tripolitania: 520, mosul: 460 };
+const REACH_OF = { cumania: 650, transylvania: 220, hamadan: 260, tbilisi: 260, kutaisi: 260 };
+// Where a realm's hold was thin, a province is drawn as the places it held, not as a circle:
+// each seat is [lat, lon, reach km], and land no seat reaches stays unclaimed. The author, on
+// the first map (2026-11-29): "The Norwegian and Swedish provinces are ridiculous, huge states.
+// It should be more realistic to the areas of control everywhere." A circle of 600 km drew
+// Norway over the whole mountain spine and Lapland, Sweden over Norrland and Finland, Egypt
+// over the Sahara, Basra over Arabia. JUDGEMENT: the seats are drawn from memory of where
+// people lived and lords ruled c. 1100 (docs/HISTORY.md §3); they shape the drawing only. The
+// rules link provinces by the distance between their points (geo.js), not by these tiles.
+const SEATS = {
+  // Scandinavia: the coasts and lowlands the kings held; the fells, Norrland and Finland unclaimed.
+  norway: [[63.4, 10.4, 150], [60.4, 5.6, 140], [59.6, 10.4, 150], [61.5, 6.0, 90], [65.0, 12.2, 90]],
+  sweden: [[59.8, 17.4, 150], [58.4, 13.4, 130], [58.4, 15.6, 110], [57.6, 18.4, 55], [56.9, 14.8, 90], [61.2, 16.8, 70]],
+  denmark: [[55.6, 12.1, 110], [56.2, 9.3, 160], [55.7, 13.4, 110], [55.1, 14.9, 35]],
+  // The Rus: the towns and their rivers; the northern forests paid tribute but were not held.
+  novgorod: [[58.5, 31.3, 170], [57.8, 28.3, 110], [60.0, 32.3, 110], [60.0, 37.8, 100]],
+  suzdal: [[57.2, 39.4, 150], [56.4, 40.4, 130], [57.6, 39.9, 90]],
+  chernigov: [[51.5, 31.3, 300], [54.6, 39.7, 130], [55.6, 42.0, 100]],
+  smolensk: [[54.8, 32.0, 230]],
+  polotsk: [[55.5, 28.8, 190], [53.9, 27.6, 140]],
+  // North Africa: the coasts, the Nile and the oases; the Sahara unclaimed.
+  marrakesh: [[31.6, -8.0, 200], [30.5, -8.9, 120], [31.3, -4.3, 120]],
+  fez: [[34.0, -5.0, 230]],
+  tlemcen: [[34.9, -1.3, 220]],
+  algiers: [[36.7, 3.1, 170]],
+  bejaia: [[36.75, 5.1, 130]],
+  constantine: [[36.4, 6.6, 170], [35.6, 5.4, 90]],
+  mahdia: [[35.5, 11.0, 170], [36.8, 10.2, 120], [33.9, 10.1, 110]],
+  tripolitania: [[32.9, 13.2, 170], [31.2, 16.6, 90], [30.1, 9.5, 60]],
+  barqa: [[32.1, 20.1, 130], [32.8, 22.6, 110], [30.75, 20.2, 60]],
+  alexandria: [[31.2, 29.9, 110], [31.4, 31.8, 70]],
+  cairo: [[30.0, 31.2, 110], [29.3, 30.8, 60], [29.1, 31.1, 50]],
+  qus: [[28.1, 30.75, 55], [27.2, 31.2, 55], [26.0, 32.7, 60], [24.1, 32.9, 45]],
+  // Syria and the Jazira: the sown land; the desert unclaimed.
+  jerusalem: [[31.8, 35.2, 80], [31.5, 35.1, 55]],
+  ascalon: [[31.7, 34.6, 55], [31.5, 34.45, 40]],
+  jaffa: [[32.1, 34.8, 50]],
+  acre: [[32.9, 35.1, 50]],
+  tyre: [[33.3, 35.2, 50]],
+  tripoli: [[34.4, 35.8, 70]],
+  antioch: [[36.2, 36.2, 110]],
+  damascus: [[33.5, 36.3, 130], [32.5, 36.5, 70]],
+  homs: [[34.7, 36.7, 110]],
+  aleppo: [[36.2, 37.2, 150]],
+  edessa: [[37.2, 38.8, 170]],
+  mosul: [[36.3, 43.1, 190], [37.9, 40.2, 110]],
+  // Iraq along its rivers; Persia in its plains and oases, the great deserts unclaimed.
+  baghdad: [[33.3, 44.4, 160], [32.0, 44.4, 100], [32.2, 46.3, 100]],
+  basra: [[30.5, 47.8, 120], [31.3, 48.7, 150]],
+  isfahan: [[32.7, 51.7, 190], [34.0, 51.4, 100], [31.9, 54.4, 90], [29.6, 52.5, 180]],
+  rayy: [[35.6, 51.4, 190], [36.3, 50.0, 120], [36.8, 54.4, 130]],
+  // The lower Danube: Byzantium held the south bank; the plain north of it was the steppe peoples'.
+  paristrion: [[44.1, 27.3, 140], [43.3, 25.6, 120]],
+  // Scotland: the Lowlands and the east coast; the Highlands and the Isles were not the king's.
+  scotland: [[56.0, -3.5, 170], [57.2, -2.3, 110]],
+};
 
 function rings(geo) {
   const out = [];
@@ -94,7 +150,9 @@ function massAt(lat, lon) {
   return -1;
 }
 const ids = PROVINCES.map((p) => p[0]);
-const caps = PROVINCES.map(([id, lat, lon]) => ({ id, lat, lon, mass: massAt(lat, lon), reach: REACH_OF[id] || REACH }));
+for (const id of Object.keys(SEATS)) if (!PROVINCES.some((p) => p[0] === id)) throw new Error(`seats for no province: ${id}`);
+const caps = PROVINCES.flatMap(([id, lat, lon], i) => (SEATS[id] || [[lat, lon, REACH_OF[id] || REACH]])
+  .map(([la, lo, reach]) => ({ id, i, lat: la, lon: lo, mass: massAt(la, lo), reach })));
 const lost = caps.filter((c) => c.mass < 0).map((c) => c.id);
 if (lost.length) throw new Error(`capitals off the land: ${lost}`);
 
@@ -106,11 +164,12 @@ for (let r = 0; r < H; r++) {
     if (!land[r][c]) { line += '.'; continue; }
     const lon = FRAME.lon0 + (c + 0.5) * FRAME.dLon;
     let best = -1, bd = Infinity;
-    caps.forEach((p, i) => {
-      if (p.mass !== mass[r][c]) return;
+    for (const p of caps) {
+      if (p.mass !== mass[r][c]) continue;
       const d = km(lon, lat, p.lon, p.lat);
-      if (d <= p.reach && d / p.reach < bd) { bd = d / p.reach; best = i; }
-    });
+      // The nearest seat that reaches the tile: reach bounds a seat, it does not outweigh a neighbour.
+      if (d <= p.reach && d < bd) { bd = d; best = p.i; }
+    }
     if (best < 0) { line += '#'; continue; }
     line += String.fromCharCode(0x100 + best);
     counts[ids[best]] = (counts[ids[best]] || 0) + 1;

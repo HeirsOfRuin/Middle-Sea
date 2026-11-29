@@ -381,6 +381,12 @@ in answer; where it differs from §4 and §5, this section wins.
   in `HISTORY.md` §1, children born in play by culture. Only the player's
   house is named, from its own random stream.
 
+- **House colours and the map's reach** (the author, the same day): every
+  realm in its ruling house's colour, bound realms in a pale shade of their
+  liege's, your realm by its heavier border; unclaimed land hatched. Thinly
+  held provinces are drawn from seats (`tools/build-map.mjs`); see
+  `HISTORY.md` §3. The map is only drawn: the rules never read its tiles.
+
 **Proved neutral for the rules:** with the new log entries, names and the
 dynasty record stripped, all 12 golden centuries end byte-identical to the
 commit before the playtest, so the gate's tables stand as measured in §13.

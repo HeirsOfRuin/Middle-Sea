@@ -79,3 +79,20 @@ either.
   Tuscany to the Empire, Serbia to Byzantium).
 - Steppe peoples raising half again as many riders from the same land.
 - Armed pilgrims reaching a latin Jerusalem every summer.
+- **How far each province reaches on the map** (`tools/build-map.mjs`, SEATS).
+  Where a realm's hold was thin, a province is drawn as the places it held:
+  the Norwegian coasts (Trøndelag, the west coast, Viken, a thin Hålogaland);
+  Svealand, the Götalands, Gotland and a little of Hälsingland for Sweden;
+  Scania with Denmark; the Rus towns and their rivers; the Nile valley and the
+  Delta; the coasts and oases of Libya and the Maghreb; the sown land of Syria;
+  Iraq along its rivers; the plains and oases of Persia; Lowland Scotland.
+  Land no seat reaches is drawn unclaimed: the fells and Norrland, Finland and
+  the far northern forests, the Sahara, the Syrian, Arabian and Iranian
+  deserts, the Highlands, and the plain north of the lower Danube. Ireland and
+  the Baltic peoples are unclaimed because no realm of theirs is modelled, not
+  because no one ruled there. Seats are placed from memory (town positions to
+  about a tenth of a degree) and shape the drawing only: the rules link
+  provinces by the distance between their points.
+- **Each house's colour** (`src/data/colours.js`): the convention a modern
+  reader knows it by, its later arms, or a shade of its kin's. Heraldry is
+  younger than 1100 for nearly every house here.

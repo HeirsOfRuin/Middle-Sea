@@ -104,6 +104,8 @@ export class MapView {
       if (ch === '.') continue;
       g.fillStyle = ch === '#' ? wild : layer.fills[MAP_IDS[ch.charCodeAt(0) - 0x100]] || wild;
       g.fillRect(c * B, r * B, B, B);
+      // Land no one holds is hatched, so it never reads as a realm.
+      if (ch === '#' && (c + r) % 3 === 0) { g.fillStyle = 'rgba(42,36,32,.16)'; for (let k = 0; k < B; k++) g.fillRect(c * B + k, r * B + B - 1 - k, 1, 1); }
     }
     // Borders: faint between provinces, firm between realms.
     for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
@@ -111,8 +113,10 @@ export class MapView {
       for (const [dc, dr] of [[1, 0], [0, 1]]) {
         const b = provinceAt(c + dc, r + dr); if (!b || b === a) continue;
         const realm = layer.owner[a] !== layer.owner[b];
+        // Your realm's edge is drawn heavier, so your land reads whatever its colour.
+        const yours = realm && (layer.owner[a] === layer.mine || layer.owner[b] === layer.mine);
         g.fillStyle = realm ? ink : 'rgba(42,36,32,.22)';
-        const t = realm ? 1 : 0.6;
+        const t = yours ? 2 : realm ? 1 : 0.6;
         if (dc) g.fillRect((c + 1) * B - t / 2, r * B, t, B); else g.fillRect(c * B, (r + 1) * B - t / 2, B, t);
       }
     }
@@ -159,11 +163,16 @@ export class MapView {
     // Labels: realms when the whole sea is in view, provinces when close.
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const near = px >= 9;
-    for (const l of this.layer.labels) {
+    const taken = [];   // labels already drawn: a label that would overlap one is left out
+    for (const l of [...this.layer.labels].sort((a, b) => (b.weight || 0) - (a.weight || 0))) {
       if (l.big === near) continue;
       const [x, y] = at(l.at);
       if (x < -60 || y < -20 || x > this.w + 60 || y > this.h + 20) continue;
       g.font = `${l.big ? 'small-caps 600 ' : ''}${l.big ? Math.max(10, Math.min(15, px * 2.4)) : 11}px Georgia, serif`;
+      const w = g.measureText(l.text).width + 6, h = l.big ? 16 : 14, ly = y + (l.big ? 0 : sz + 7);
+      const box = [x - w / 2, ly - h / 2, x + w / 2, ly + h / 2];
+      if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
+      taken.push(box);
       g.lineWidth = 3; g.strokeStyle = 'rgba(246,240,226,.85)'; g.strokeText(l.text, x, y + (l.big ? 0 : sz + 7));
       g.fillStyle = css('--ink'); g.fillText(l.text, x, y + (l.big ? 0 : sz + 7));
     }

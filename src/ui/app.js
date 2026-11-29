@@ -13,6 +13,7 @@ import { newGame, advance, view, starts, plan as planOf, provinceView, placeName
 import { MapView, middleOf } from './map.js';
 import { MAP } from '../data/map.js';
 import { say } from './text.js';
+import { HOUSE_COLOURS } from '../data/colours.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { registerSW, installPrompt } from './sw-register.js';
 
@@ -111,17 +112,27 @@ function mapTab(v, n) {
 }
 function legend(v) {
   const L = {
-    held: [['var(--vermilion)', 'yours'], ['#d9917f', 'bound to you']],
-    war: [['var(--vermilion)', 'yours'], ['#7e9cc9', 'your side'], ['#5a3a3a', 'the enemy']],
-    trade: [['var(--vermilion)', 'yours'], ['#c9a13a', 'your influence'], ['#b9c7b0', 'a rival\'s']],
+    held: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.4), 'bound to you'], ['repeating-linear-gradient(135deg,#ece6d8 0 3px,#cfc6b2 3px 4px)', 'unclaimed']],
+    war: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'your side'], ['#4a3434', 'the enemy']],
+    trade: [[colourOf(state.player), 'yours'], ['#c9a13a', 'your influence']],
     faith: Object.entries(FAITH_TINT).map(([f, c]) => [c, FAITHS[f]]),
   }[mode];
   return `<div class="legend">${L.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
 }
 const TINTS = ['#c9b48f', '#b9a37c', '#a9b08a', '#c4a48a', '#b4a99a', '#9fae9c', '#c8b79b', '#aaa088', '#bfae8e', '#a7a38f', '#c2aa95', '#b0b495'];
+/** A realm's house colour (src/data/colours.js). A realm born in play (a revolt, a release, a
+ *  new lordship) is drawn in a shade of the house whose land it began in. */
+function colourOf(id) {
+  if (HOUSE_COLOURS[id]) return HOUSE_COLOURS[id];
+  const r = state.realms[id];
+  const from = r && state.stats.startOwner[r.capital];
+  const base = HOUSE_COLOURS[from] || TINTS[hash(String(id)) % TINTS.length];
+  return mix(base, hash(String(id)) % 2 ? '#f6f0e2' : '#2a2420', 0.3);
+}
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return `rgb(${x.map((u, i) => Math.round(u + (y[i] - u) * t)).join(',')})`; };
+const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2, '0')).join('');
+const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return hex(x.map((u, i) => u + (y[i] - u) * t)); };
 
 function paintMap(v) {
   const c = document.getElementById('map');
@@ -132,6 +143,7 @@ function paintMap(v) {
     if (old) { mapView.k = old.k; mapView.x = old.x; mapView.y = old.y; } else mapView.centre(middleOf(state.realms[state.player]?.capital) || [MAP.W / 2, MAP.H / 2], 40);
   }
   const me = state.player, fills = {}, owner = {}, marks = [], labels = [];
+  const mineColour = colourOf(me);
   const ours = new Set(), foes = new Set();
   for (const w of state.wars) {
     if (w.a.includes(me)) { w.a.forEach((x) => ours.add(x)); w.d.forEach((x) => foes.add(x)); }
@@ -141,11 +153,12 @@ function paintMap(v) {
   for (const p of Object.values(state.prov)) {
     owner[p.id] = p.owner;
     const r = state.realms[p.owner];
-    const base = TINTS[hash(p.owner) % TINTS.length];
+    const base = colourOf(p.owner);
     if (mode === 'faith') fills[p.id] = FAITH_TINT[p.faith] || base;
-    else if (p.owner === me) fills[p.id] = '#b8432f';
-    else if (mode === 'held') fills[p.id] = r?.over === me ? '#d9917f' : base;
-    else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#5a3a3a' : ours.has(p.owner) ? '#7e9cc9' : '#ddd3bd';
+    else if (p.owner === me) fills[p.id] = mineColour;
+    // A bound realm is drawn in a pale shade of its liege's house: the realm map shows blocs.
+    else if (mode === 'held') fills[p.id] = r?.over && state.realms[r.over]?.alive ? mix(colourOf(r.over), '#f6f0e2', 0.4) : base;
+    else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#4a3434' : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
     else if (mode === 'trade') fills[p.id] = sway.has(p.id) ? mix('#e6dcc4', '#c9a13a', Math.max(0.25, sway.get(p.id) / 100)) : '#e3dac5';
     if (p.occ) marks.push({ pid: p.id, kind: 'occupied' });
     if (p.siege > 0) marks.push({ pid: p.id, kind: 'siege', p: p.siege });
@@ -157,16 +170,16 @@ function paintMap(v) {
     if (ps.length >= 2 || r.id === me) {
       const cx = ps.reduce((a, t) => a + t[0], 0) / ps.length, cy = ps.reduce((a, t) => a + t[1], 0) / ps.length;
       const at = ps.reduce((b, t) => ((t[0] - cx) ** 2 + (t[1] - cy) ** 2 < (b[0] - cx) ** 2 + (b[1] - cy) ** 2 ? t : b), ps[0]);
-      labels.push({ at, text: name(r.id), big: true });
+      labels.push({ at, text: name(r.id), big: true, weight: ps.length + (r.id === me ? 100 : 0) });
     }
   }
-  for (const p of Object.values(state.prov)) if (middleOf(p.id)) labels.push({ at: middleOf(p.id), text: placeName(p.id), big: false });
+  for (const p of Object.values(state.prov)) if (middleOf(p.id)) labels.push({ at: middleOf(p.id), text: placeName(p.id), big: false, weight: p.id === sel ? 100 : p.dev });
   if (mode === 'war') for (const w of v.wars || []) for (const t of w.targets) if (t.id === (w.orders.target || w.targets.find((x) => x.general)?.id)) marks.push({ pid: t.id, kind: 'target' });
   const d = decisions();
   for (const k of ['build', 'walls', 'post']) if (d[k]) marks.push({ pid: d[k], kind: 'planned' });
   for (const pid of d.release || []) marks.push({ pid, kind: 'planned' });
   for (const k of ['war', 'marry', 'vassalize', 'integrate']) if (d[k] && state.realms[d[k]]) marks.push({ pid: state.realms[d[k]].capital, kind: 'planned' });
-  mapView.paint({ fills, owner, marks, labels, selected: sel });
+  mapView.paint({ fills, owner, marks, labels, selected: sel, mine: me });
 }
 
 const ACTION_FIELD = { build: 'build', walls: 'walls', post: 'post', war: 'war', marry: 'marry', vassalize: 'vassalize', integrate: 'integrate' };
@@ -300,7 +313,7 @@ function familyTab(v) {
   if (!d) return '<h2>Your house is gone.</h2>';
   const ru = d.ruler;
   const kid = (k) => `<li class="${k.heir ? 'heir' : ''}">${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}, ${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ' (a child)'}${k.heir ? ' <b>heir</b>' : ''}</li>`;
-  return `<h2>The house of ${esc(d.house)}</h2>
+  return `<h2><i class="swatch" style="background:${colourOf(state.player)}"></i>The house of ${esc(d.house)}</h2>
     <section class="box"><h3>${esc(ru.name)}${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}</h3>
       <p>${ru.sex === 'f' ? 'Queen' : 'Ruler'} of ${esc(v.realm.name)} since ${ru.since}, aged ${ru.age}. Martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}.</p>
       <p class="hint">Martial leads armies (each point adds to the strength they fight with). Stewardship brings authority every winter and trade influence. Diplomacy brings trading posts, is heard when offering vassalage, and steadies an heir's start.</p>

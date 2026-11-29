@@ -5,7 +5,7 @@
   --vellum: #EFE6D2;
   --card: #F6F0E2;
   --sea: #C9D3CF;
-  --wild: #E2D9C3;
+  --wild: #ECE6D8;
   --ink: #2A2420;
   --ink-2: #6B5F55;
   --vermilion: #B8432F;
@@ -110,3 +110,5 @@ li.heir { font-weight: bold; }
 .hud .chip { background: #e9e0c9; }
 .grip.warn { background: #f0dcab; }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
+
+.swatch { display: inline-block; width: .8em; height: .8em; border: 1px solid var(--ink); border-radius: 2px; margin-right: .35em; vertical-align: -.05em; }
