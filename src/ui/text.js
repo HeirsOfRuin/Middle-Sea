@@ -2,8 +2,47 @@
 // are the engine's; this file only says them.
 
 import { placeName } from '../engine/game.js';
+import { LINES } from '../data/matters.text.js';
 
-const WHAT = { build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+/** Each matter's title and the words for its answers. {name} is the province, realm or order. */
+export const MATTER = {
+  debt: { title: 'The treasury is empty', answers: { borrow: 'Borrow from the merchants', plate: 'Melt down the plate', disband: 'Send men home' } },
+  unrest: { title: 'Unrest in {name}', answers: { garrison: 'Send a garrison', grant: 'Grant them privileges', ignore: 'Let it be' } },
+  threat: { title: '{name} masses on the border', answers: { levy: 'Raise the levy', bribe: 'Send gifts for peace', ignore: 'Watch and wait' } },
+  vassal: { title: '{name} wavers', answers: { gift: 'Send a gift', demand: 'Demand obedience', ignore: 'Ignore it' } },
+  offer: { title: 'A match from {name}', answers: { accept: 'Accept', dowry: 'Accept, with a dowry', decline: 'Decline' } },
+  merchants: { title: 'Merchants of {name}', answers: { charter: 'Grant a charter', tax: 'Tax them', refuse: 'Send them away' } },
+  order: { title: '{name} seeks a patron', answers: { patron: 'Become its patron', decline: 'Decline' } },
+  raid: { title: 'A raid into {name}', answers: { allow: 'Give leave', forbid: 'Forbid it' } },
+  call: { title: 'A holy war is being preached', answers: { preach: 'Preach it at court', quiet: 'Keep the court quiet' } },
+  clergy: { title: 'The men of religion', answers: { endow: 'Endow them', tithe: 'Tax their estates', ignore: 'Keep out of it' } },
+};
+const LINE = Object.fromEntries(Object.values(LINES).flat());
+/** A matter's authored line, with its names filled in; empty when the deck ran dry. */
+export const lineOf = (m) => (m.line && LINE[m.line] ? LINE[m.line].replace(/\{place\}|\{realm\}|\{order\}/g, m.name || '') : '');
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const ORDER = { temple: 'the Temple', hospital: 'the Hospital' };
+export const titleOf = (m) => cap(MATTER[m.kind].title.replace('{name}', m.name || ''));
+/** What an answer costs and does, from the engine's numbers. */
+export function effects(a) {
+  const out = [];
+  const sign = (x) => (x > 0 ? `+${x}` : `−${-x}`);
+  if (a.gold && !a.every) out.push(`${sign(a.gold)} gold`);
+  if (a.every) out.push(`+${a.gold} gold a half-year for ${a.turns / 2} years`);
+  if (a.pay) out.push(`then −${a.pay} a half-year for ${a.turns / 2} years`);
+  if (a.auth) out.push(`${sign(a.auth)} authority`);
+  if (a.loy) out.push(`${sign(a.loy)} loyalty`);
+  if (a.men && a.men > 0) out.push(`+${a.men} thousand men`);
+  if (a.men && a.men < 0) out.push(`−${-a.men}% of the army`);
+  if (a.truce) out.push(`no war between you for ${a.truce / 2} years`);
+  if (a.zeal) out.push(`${sign(a.zeal)} zeal`);
+  if (a.infamy) out.push('your neighbours grow warier');
+  if (a.upkeep) out.push(`then −${a.upkeep} gold a half-year; ${a.chapter} thousand knights at home`);
+  if (a.note) out.push(a.note);
+  return out.length ? out.join('; ') : 'nothing now';
+}
+
+const WHAT = { answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -39,6 +78,7 @@ export function say(e, name) {
     case 'bound': return [`${name(e.who)} is bound to you.`, 'good'];
     case 'annex': return [`You took ${e.n} ${e.n === 1 ? 'province' : 'provinces'} from ${name(e.from)}.`, 'good'];
     case 'integrate': return [`${name(e.who)} is folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
+    case 'matter': { const m = MATTER[e.matter]; return m ? [`${cap(m.title.replace('{name}', e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : ''))}: ${m.answers[e.answer] || e.answer}.`, ''] : [e.matter, '']; }
     case 'built': return [`${at(e.at)} is built up to wealth ${e.dev} (${e.gold} gold).`, 'good'];
     case 'walled': return [`${at(e.at)}'s walls are raised to ${e.walls} (${e.gold} gold).`, 'good'];
     case 'gave': return [`Gifts and piety: ${e.gold} gold, and authority rises by ${e.auth}.`, 'good'];

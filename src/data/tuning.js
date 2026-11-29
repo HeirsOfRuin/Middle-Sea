@@ -106,4 +106,20 @@ export const D = {
   orderBase: 1, orderZeal: 0.02, orderPatron: 1.3, orderDrift: 0.25,
   pilgrims: 1, pilgrimCap: 5,                          // armed pilgrims to a latin Jerusalem: thousands a summer, the most above its levy
   chapterMen: 1, patronCost: 40, patronUpkeep: 1,      // a patron's chapter at home (each patron funds more than its chapter: the rest goes East); its gift; gold a turn
+
+  // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's
+  // and every rival's; the last answer of each is what ignoring it costs.
+  matters: {
+    max: 3,                                                  // matters a winter, at most
+    unrestLoy: 45, garrisonGold: 15, garrisonLoy: 12, grantAuth: 3, grantLoy: 20, unheardLoy: 3,
+    vassalLoy: 60, giftGold: 20, giftLoy: 15, demandLoy: 5, demandAuth: 1, demandFail: 10, slightLoy: 5,
+    offerChance: 0.5, offerReach: 8, offerEvery: 4, dowryGold: 20,
+    merchantChance: 0.5, charterTurns: 20, charterGold: 1.5, charterAuth: 1, taxGold: 15, refuseAuth: 1,
+    orderChance: 0.25, orderEvery: 10, orderPrice: 0.75,
+    raidChance: 0.45, raidGold: 4, raidInfamy: 0.5, forbidAuth: 1,
+    threatRatio: 1.3, threatChance: 0.6, levyGold: 20, levyMen: 0.15, bribeGold: 15, bribeTruce: 6,
+    callBand: 20, callChance: 0.4, preachZeal: 8, preachAuth: 1, quietZeal: 4, quietAuth: 1,
+    clergyChance: 0.4, endowGold: 20, endowAuth: 3, titheGold: 20, titheAuth: 3, snubAuth: 1,
+    debtGold: 25, borrowGold: 40, borrowPay: 5, borrowTurns: 10, plateGold: 25, plateAuth: 4, disband: 0.25,
+  },
 };

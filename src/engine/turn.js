@@ -9,6 +9,7 @@ import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
 import { holyWinter } from './holywar.js';
+import { answerMatters, drawMatters } from './matters.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
@@ -54,6 +55,7 @@ export function newGame(seed, opts = {}) {
   for (const r of Object.values(s.realms)) r.temper = temp.weighted(temps.map(([k, w]) => ({ k, weight: w }))).k;
   s.realms[s.player].temper = 'player';
   nameFamily(s);
+  drawMatters(s);
   return s;
 }
 /** The player's family of 1100 by name (src/data/names.js); a name not remembered is drawn. */
@@ -70,8 +72,8 @@ function nameFamily(s) {
 /** What a winter's purchases cost and which can be paid, in the order the engine pays them,
  *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
  *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
-export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron']) {
-  let gold = r.gold;
+export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron'], gold0 = r.gold) {
+  let gold = gold0;
   const items = [];
   const take = (kind, id, cost, why) => {
     if (why) return items.push({ kind, id, cost, ok: false, why });
@@ -135,6 +137,8 @@ export function winter(s, policies) {
     // Authority's winter: the throne, stewardship, holy places, taxes, and the pull back.
     const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
     addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth);
+    // The matters at court, answered before anything is bought.
+    answerMatters(s, r, d.answers);
     // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
     for (const it of budget(s, r, d, ['piety', 'build', 'walls']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
@@ -214,6 +218,8 @@ export function step(s, policies) {
   // The campaign season ends: peace is made before the winter, so every realm (the player
   // too) decides with the year's wars settled.
   if (!s.ended && isWinter(s)) for (const w of [...s.wars]) peaceCheck(s, w);
+  // The new winter's matters, drawn from the realm as the year left it.
+  if (!s.ended && isWinter(s)) drawMatters(s);
 }
 
 /** A whole run. opts.policy is the player's; opts.policyFor(temper) gives the rivals'. */

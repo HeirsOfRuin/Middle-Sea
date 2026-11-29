@@ -10,6 +10,7 @@ import { hops } from './geo.js';
 import { income, power } from './realm.js';
 import { canPost, influence, maxPosts, swayed } from './trade.js';
 import { budget, warBar } from './turn.js';
+import { answersGold } from './matters.js';
 import { canAttack, commitOf, occupiedValue, targets, warKey } from './war.js';
 import { adult, boundTo, provsOf, tied } from './world.js';
 import { orderMen } from './holywar.js';
@@ -25,8 +26,10 @@ export const realmName = (s, id) => REALM_NAMES[id] || (s.realms[id] ? placeName
  *  The engine pays in this order and refuses the rest with the same reasons. */
 export function plan(s, decisions = {}) {
   const me = s.realms[s.player];
-  const b = budget(s, me, decisions);
-  const out = { gold: Math.floor(me.gold), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
+  // The matters are answered first; what they bring in or cost is in the gold the plan spends.
+  const fromMatters = answersGold(s, me, decisions.answers);
+  const b = budget(s, me, decisions, undefined, me.gold + fromMatters);
+  const out = { gold: Math.floor(me.gold), fromMatters: Math.round(fromMatters), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
   if (decisions.war) {
     const x = s.realms[decisions.war];
     const ok = x && canAttack(s, me, x) && !s.wars.some((w) => w.a[0] === me.id) && !((me.rest ?? -1) > s.t);
@@ -187,4 +190,14 @@ export function grip(s) {
     provinces: rows,
     bound: boundTo(s, me.id).map((b) => ({ id: b.id, name: realmName(s, b.id), loyalty: Math.round(b.loy), provinces: provsOf(s, b.id).length })),
   };
+}
+
+/** The player's matters this winter, with the names the screen needs. */
+export function matters(s) {
+  const ORDER = { temple: 'the Temple', hospital: 'the Hospital' };
+  return (s.matters?.[s.player] || []).map((m) => ({
+    ...m,
+    name: !m.at ? null : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
+    last: m.answers[m.answers.length - 1].id,
+  }));
 }

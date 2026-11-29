@@ -112,3 +112,9 @@ li.heir { font-weight: bold; }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
 
 .swatch { display: inline-block; width: .8em; height: .8em; border: 1px solid var(--ink); border-radius: 2px; margin-right: .35em; vertical-align: -.05em; }
+
+.matter { padding: 6px 0 4px; border-bottom: 1px dotted var(--line); }
+.matter:last-child { border-bottom: 0; }
+.matter .line { font-style: italic; }
+.matters-call { width: 100%; margin-bottom: 6px; border-color: var(--gold); background: #f3e7c4; }
+.end small { display: block; color: #fde9e2; font-size: .78rem; }

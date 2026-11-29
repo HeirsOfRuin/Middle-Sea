@@ -12,7 +12,7 @@
 import { newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { MAP } from '../data/map.js';
-import { say } from './text.js';
+import { say, titleOf, lineOf, effects, MATTER } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { registerSW, installPrompt } from './sw-register.js';
@@ -70,7 +70,8 @@ function picker() {
 // ---------------------------------------------------------------------------------------
 // The frame: the bar along the top, the panel, the tabs along the bottom.
 function decisions() {
-  const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => x && !(Array.isArray(x) && !x.length) && !(k === 'campaign' && !Object.keys(x).length)));
+  const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => x && !(Array.isArray(x) && !x.length) && !((k === 'campaign' || k === 'answers') && !Object.values(x).some(Boolean))));
+  if (d.answers) d.answers = Object.fromEntries(Object.entries(d.answers).filter(([, x]) => x));
   return d;
 }
 function render() {
@@ -97,7 +98,27 @@ function plannedCount() {
   const d = decisions();
   return ['build', 'walls', 'marry', 'post', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety'].filter((k) => d[k]).length + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
 }
-const endButton = (v, extra = '') => `<button class="primary end" data-action="advance">${v.season === 'winter' ? 'End the winter' : 'End the summer'}${extra}</button>`;
+const unanswered = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key]).length;
+const endButton = (v, extra = '') => {
+  const n = v.season === 'winter' ? unanswered(v) : 0;
+  return `<button class="primary end" data-action="advance">${v.season === 'winter' ? 'End the winter' : 'End the summer'}${extra}${n ? `<small>${n} ${n === 1 ? 'matter' : 'matters'} unanswered: ignoring is the answer taken</small>` : ''}</button>`;
+};
+/** The matters at court: each with its line, its facts and its answers, priced. */
+function mattersBox(v) {
+  if (!v.matters?.length) return '<section class="box"><h3>Matters at court</h3><p class="empty">No one waits on you this winter.</p></section>';
+  return `<section class="box matters"><h3>Matters at court</h3>${v.matters.map((m) => {
+    const chosen = plan.answers?.[m.key];
+    const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${m.facts.theirs} thousand; yours ${m.facts.ours}.`
+      : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}.`
+      : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
+    return `<div class="matter"><h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}
+      <div class="acts">${m.answers.map((a) => {
+        const on = chosen === a.id, dflt = !chosen && a.id === m.last;
+        return a.ok ? `<button data-act="answer" data-key="${esc(m.key)}" data-id="${a.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${esc(MATTER[m.kind].answers[a.id])}<small>${esc(effects(a))}${dflt ? ' (taken if you give no answer)' : ''}</small></button>`
+          : `<button disabled>${esc(MATTER[m.kind].answers[a.id])}<small>${esc(a.why)}</small></button>`;
+      }).join('')}</div></div>`;
+  }).join('')}</section>`;
+}
 
 // ---------------------------------------------------------------------------------------
 // The map, and the card a tap opens.
@@ -108,7 +129,7 @@ function mapTab(v, n) {
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
       ${legend(v)}
     </div>
-    ${sel ? provinceCard(v, sel) : `<div class="dock"><p class="hint">${v.season === 'winter' ? `Tap a province to act there.${n ? ` ${n} planned this winter.` : ''}` : 'Summer: armies march. Tap a province to see it, or open War to give orders.'}</p>${endButton(v)}</div>`}`;
+    ${sel ? provinceCard(v, sel) : `<div class="dock">${v.season === 'winter' && unanswered(v) ? `<button class="matters-call" data-tab="court">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">${v.season === 'winter' ? `Tap a province to act there.${n ? ` ${n} planned this winter.` : ''}` : 'Summer: armies march. Tap a province to see it, or open War to give orders.'}</p>${endButton(v)}</div>`}`;
 }
 function legend(v) {
   const L = {
@@ -248,9 +269,10 @@ function courtTab(v, p) {
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
   const st = { ...v.standing, ...standing };
   return `<h2>The court, winter ${v.year}</h2>
+    ${mattersBox(v)}
     <section class="box"><h3>This winter's plan</h3>
       ${lines.length ? `<ul class="plan">${lines.join('')}</ul>` : '<p class="empty">Nothing planned yet. Tap a province on the map to build, raise walls, open a trading post, marry, or make war.</p>'}
-      <p>Gold ${p.gold} now; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
+      <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
       <p class="hint">Gold is paid in this order: piety, building, walls, then the trading post and patronage. What cannot be paid is not done, and the report says so.</p>
     </section>
     <section class="box"><h3>Taxes</h3>
@@ -449,6 +471,7 @@ app.addEventListener('click', (e) => {
       }
       else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
       else if (act === 'aim') { const c = campaignOf(ds.war); c.target = c.target === ds.pid ? null : ds.pid; }
+      else if (act === 'answer') { plan.answers ||= {}; plan.answers[ds.key] = plan.answers[ds.key] === ds.id ? undefined : ds.id; }
       else if (act === 'peace') { plan.peace = plan.peace === ds.war ? undefined : ds.war; }
       else if (act === 'quit') { state = null; modal = null; mapView = null; }
       else if (act === 'install') { install?.(); }

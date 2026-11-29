@@ -32,6 +32,7 @@ export const DEFAULT = {
   hireKeep: 10,          // gold held back from mercenaries
   trade: 'none',         // none | some | heavy: trading posts abroad
   marryEvery: 8,         // turns between matches sought: 4 is a house busy with diplomacy
+  matters: 'judge',      // judge | ignore | spend: how the winter's matters are answered (matters.js)
 };
 
 export const TEMPERS = {
@@ -147,6 +148,9 @@ export function policy(parts = {}) {
         if (best) d.war = best.id;
       }
     }
+    // The winter's matters.
+    const ms = s.matters?.[r.id];
+    if (ms?.length) d.answers = Object.fromEntries(ms.map((mt) => [mt.key, matterAnswer(o, s, r, mt)]));
     return d;
   };
   decide.terms = (s, W, L, taken) => {
@@ -176,5 +180,30 @@ export function policy(parts = {}) {
   return decide;
 }
 
+/** A policy's answer to one matter. judge: what its temperament would do; ignore: the last
+ *  answer always; spend: the first answer that can be given (usually the one that costs). */
+export function matterAnswer(o, s, r, mt) {
+  const ok = (id) => mt.answers.some((a) => a.id === id && a.ok);
+  const first = mt.answers.find((a) => a.ok)?.id, last = mt.answers[mt.answers.length - 1].id;
+  // A forced answer for one kind (sim/matters.js measures each answer against the others).
+  const forced = o.force?.[mt.kind];
+  if (forced) return ok(forced) ? forced : last;
+  if (o.matters === 'ignore') return last;
+  if (o.matters === 'spend') return first;
+  const m = margin(s, r), M = D.matters;
+  switch (mt.kind) {
+    case 'debt': return m > 10 && ok('plate') ? 'plate' : ok('borrow') ? 'borrow' : 'disband';
+    case 'unrest': return mt.facts.loy < 35 ? (ok('garrison') && r.gold >= M.garrisonGold + 15 ? 'garrison' : m > 8 ? 'grant' : 'ignore') : 'ignore';
+    case 'threat': return ok('levy') && r.gold >= 40 ? 'levy' : ok('bribe') ? 'bribe' : 'ignore';
+    case 'vassal': return m >= 0 ? 'demand' : ok('gift') && r.gold >= 40 ? 'gift' : 'ignore';
+    case 'offer': return o.marry === 'none' ? 'decline' : ok('dowry') ? 'dowry' : 'accept';
+    case 'merchants': return r.gold < 30 ? 'tax' : o.trade !== 'none' || m > 5 ? 'charter' : 'refuse';
+    case 'order': return o.patron !== 'never' && ok('patron') && r.gold >= 50 ? 'patron' : 'decline';
+    case 'raid': return o.war === 'always' || o.war === 'opportunist' || (o.war === 'strategic' && (r.infamy || 0) < D.infamyCap - 1) ? 'allow' : 'forbid';
+    case 'call': return o.holyCall ? 'preach' : 'quiet';
+    case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
+    default: return last;
+  }
+}
 export const named = (k) => policy(TEMPERS[k]);
 export const policyFor = (temper) => named(temper);

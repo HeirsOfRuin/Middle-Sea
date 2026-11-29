@@ -13,10 +13,13 @@ export function marry(s, r, x, rng) {
   if (!x || !x.alive || x.id === r.id) return no('there is no such house');
   if (tied(r, x)) return no('your houses are already tied by marriage');
   if (FAMILY[r.faith] !== FAMILY[x.faith] || FAMILY[r.faith] === 'pagan') return no('they will not marry outside their faith');
-  const nTies = (z) => Object.values(z.ties).filter((u) => u > 0).length;
   if (nTies(r) >= D.maxTies) return no(`your house is tied to ${D.maxTies} houses already`);
   if (nTies(x) >= D.maxTies) return no(`their house is tied to ${D.maxTies} houses already`);
   if (!rng.chance(D.marryAccept)) return no('they declined the match this winter');
+  wed(s, r, x, rng);
+}
+/** Two houses tied by a marriage: the ruler wed if unwed, standing if the match is above you. */
+export function wed(s, r, x, rng) {
   const until = s.t + D.tieTurns;
   r.ties[x.id] = until; x.ties[r.id] = until;
   if (!r.ruler.spouse && adult(r.ruler.age)) {
@@ -26,6 +29,8 @@ export function marry(s, r, x, rng) {
   if (power(s, x) > power(s, r)) addAuth(r, D.marryUp);
   note(s, r, 'marriage', { with: x.id });
 }
+/** How many houses a realm is tied to by marriage now. */
+export const nTies = (z) => Object.values(z.ties).filter((u) => u > 0).length;
 export function offerBond(s, r, x, rng) {
   const no = (why) => note(s, r, 'refused', { what: 'vassalize', at: x?.id, why });
   if (!x || !x.alive || x.over || boundTo(s, x.id).length || x.id === s.player) return no('they are bound to another, or hold vassals of their own');

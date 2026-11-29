@@ -72,6 +72,9 @@ export function economy(s) {
     // Tribute: a bound realm pays a fifth of its income.
     if (r.over && s.realms[r.over]?.alive) { const tr = 0.2 * Math.max(0, income(s, r)); g -= tr; s.realms[r.over].gold += tr; }
     if (r.patronOf) g -= D.patronUpkeep;
+    // A merchants' charter pays while it runs; a loan is repaid while it runs (matters.js).
+    if (r.charter > s.t) g += D.matters.charterGold;
+    if (r.loan && r.loan.until > s.t) g -= r.loan.pay;
     r.gold += g;
     r.infamy = (r.infamy || 0) * D.infamyDecay;
     if (r.gold < 0 && r.patronOf) { const o = s.orders.find((x) => x.id === r.patronOf); if (o) o.patrons = o.patrons.filter((id) => id !== r.id); r.patronOf = null; }
