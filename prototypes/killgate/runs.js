@@ -1,7 +1,10 @@
 // Shared by gate.js, check.js and the workers: how an arm is built and what a run reports.
 import { play, ladder, great, won, provsOf, alive } from './model.js';
 import { policy, TEMPERS, policyFor } from './policies.js';
-import { D } from './data.js';
+import { D, FAMILY, REALMS } from './data.js';
+
+// Syria and Egypt: where the jihad unified the Muslim houses (Zengi, Nur ad-Din, Saladin).
+const LEVANT = ['aleppo', 'damascus', 'homs', 'mosul', 'edessa', 'antioch', 'tripoli', 'tyre', 'acre', 'jaffa', 'jerusalem', 'ascalon', 'cairo', 'alexandria', 'qus'];
 
 /** An arm: { pol: temperament name, parts: overrides, world: model switches, start }. */
 export function runArm(arm, seed) {
@@ -43,6 +46,11 @@ export function row(arm, seed, s) {
     wars: s.stats.wars, warsWon: s.stats.warsWon, warsLost: s.stats.warsLost, annexed: s.stats.annexed,
     bound: s.stats.bound, unions: s.stats.unions, revolts: s.stats.revolts, lostToRevolt: s.stats.lostToRevolt,
     ends: s.stats.ends,
+    holy: ['latin', 'sunni'].map((f) => { const h = s.stats.holy.filter((x) => x.faith === f); return [h.length, h.filter((x) => x.ok).length]; }),
+    byzCalls: s.stats.holy.filter((x) => x.by === 'orthodox').length,
+    called: s.stats.called, answers: s.stats.answers, jerChanges: s.stats.jerChanges,
+    muslimHouses: [LEVANT.filter((p) => FAMILY[REALMS[s.stats.startOwner[p]]?.faith] === 'muslim').map((p) => s.stats.startOwner[p]), LEVANT.filter((p) => FAMILY[s.realms[s.prov[p].owner].faith] === 'muslim').map((p) => s.prov[p].owner)].map((a) => new Set(a).size),
+    orderMenMax: s.stats.orderMenMax, patronOf: s.stats.patronOf,
     posts: s.stats.posts || 0, coalitions: s.stats.coalitions || 0, plots: s.stats.plots || 0,
     built: s.stats.built, walls: s.stats.walls || 0, crusades: s.stats.crusades,
   };

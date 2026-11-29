@@ -35,11 +35,13 @@ const PARTS = {
   'consolidate: off': { consolidate: false }, 'release: off': { release: false }, 'vassalize: off': { vassalize: false },
   // A part is tried against the temperament it belongs to, on the starts where it can arise.
   'integrate: off': { integrate: false, _base: 'dynastic' }, 'respectTies: on': { respectTies: true, _base: 'blob' },
-  'crusade: off': { crusade: false, _starts: ['castile', 'sicily', 'hungary'] },
+  'holyCall: on': { holyCall: true }, 'holyAnswer: half': { holyAnswer: 'half' }, 'holyAnswer: refuse': { holyAnswer: 'refuse' },
+  'holyAnswer: home': { holyAnswer: 'home', _starts: ['castile', 'hungary', 'rum'] }, 'holyAnswer: auto': { holyAnswer: 'auto' },
+  'patron: never': { patron: 'never', _starts: ['castile', 'sicily', 'jerusalem', 'hungary'] },
   'fortify: off': { fortify: false }, 'hire: off': { hire: false }, 'hireKeep: 40': { hireKeep: 40 },
   'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noCrusade: true, noPilgrims: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE) => {

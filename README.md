@@ -32,7 +32,7 @@ what was checked about 1100, and against what, is `docs/HISTORY.md`.
 Node 20 or later; no dependencies.
 
 ```
-npm run gate                         # the KILLGATE tables, 200 seeds an arm (about 10 minutes on 4 cores)
+npm run gate                         # the KILLGATE tables, 200 seeds an arm (about 33 minutes on 4 cores)
 npm run gate:check                   # deterministic, every run moves its clock, nothing declared is decoration
 npm run trace -- byz careful 7919    # one run, read as a chronicle
 ```

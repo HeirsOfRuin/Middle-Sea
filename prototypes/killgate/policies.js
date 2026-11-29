@@ -17,7 +17,9 @@ export const DEFAULT = {
   release: false,        // let go of the worst-held provinces as bound realms
   vassalize: false,      // ask small tied houses to bend the knee
   integrate: true,       // fold a loyal bound realm into the crown
-  crusade: true,         // answer a call to Jerusalem (latin realms)
+  holyCall: false,       // call a holy war when zeal and authority allow (docs/FRAME-holywar.md)
+  holyAnswer: 'tenth',   // half | tenth | refuse | home | auto: the answer to a call
+  patron: 'frontier',    // never | frontier: be a patron of a military order (latin) when the realm borders another faith
   respectTies: true,     // never attack a house you are married into
   fortify: true,         // raise walls on a border with a stronger realm
   hire: true,            // gold into mercenaries while at war
@@ -27,16 +29,16 @@ export const DEFAULT = {
 };
 
 export const TEMPERS = {
-  wide: { war: 'opportunist', terms: 'annex', build: 'some', tax: 'adaptive', piety: false, marry: 'strong', consolidate: false },
-  tall: { war: 'never', build: 'max', tax: 'normal', piety: true, marry: 'strong', crusade: false },
+  wide: { war: 'opportunist', terms: 'annex', build: 'some', tax: 'adaptive', piety: false, marry: 'strong', consolidate: false, holyCall: true, holyAnswer: 'half' },
+  tall: { war: 'never', build: 'max', tax: 'normal', piety: true, marry: 'strong', holyAnswer: 'refuse', patron: 'never' },
   // Peace through trade and diplomacy: the only peaceful road the author allows to win.
-  merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', crusade: false },
+  merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', holyAnswer: 'tenth', patron: 'never' },
   // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
-  strategic: { war: 'strategic', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need' },
-  dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true },
+  strategic: { war: 'strategic', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
+  dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true, holyCall: true, holyAnswer: 'auto' },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
-  blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false },
-  passive: { war: 'never', build: 'none', tax: 'normal', piety: false, marry: 'none', integrate: false, crusade: false, fortify: false, hire: false },
+  blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false, holyCall: true, holyAnswer: 'half', patron: 'never' },
+  passive: { war: 'never', build: 'none', tax: 'normal', piety: false, marry: 'none', integrate: false, fortify: false, hire: false, holyAnswer: 'refuse', patron: 'never' },
 };
 
 const RATIO = { careful: 1.6, strategic: 1.3, opportunist: 1.5, always: 1.1 };
@@ -95,6 +97,12 @@ export function policy(parts = {}) {
       }
     }
 
+    // Patronage of a military order: the one with the fewest patrons.
+    if (o.patron !== 'never' && r.faith === 'latin' && !r.patronOf && s.t >= D.orderFrom && r.gold >= D.patronCost + 20
+      && neighbours(s, r).some((x) => FAMILY[x.faith] !== FAMILY[r.faith])) {
+      d.patron = [...s.orders].sort((a, b) => a.patrons.length - b.patrons.length || (a.id < b.id ? -1 : 1))[0]?.id;
+    }
+
     // Letting go of what cannot be held.
     if (o.release && m < -5) {
       d.release = provsOf(s, r.id).filter((p) => p !== r.capital && s.prov[p].loy < 30 && !s.prov[p].occ)
@@ -145,7 +153,17 @@ export function policy(parts = {}) {
     const extra = taken.reduce((a, p) => a + cost(s, W, p), 0);
     return foreign || margin(s, W) - extra < 0 ? 'bind' : 'annex';
   };
-  decide.crusade = o.crusade;
+  decide.holyCall = o.holyCall;
+  // The answer to a holy war. auto: under threat at home, send a tenth (or fight the frontier at
+  // home if it has one); far from the target with a frontier of its own, fight at home; else half.
+  decide.answer = (s, r, w) => {
+    if (o.holyAnswer !== 'auto') return o.holyAnswer;
+    const threat = Math.max(0, ...neighbours(s, r).map((x) => power(s, x))) / Math.max(1, power(s, r));
+    const frontier = neighbours(s, r).some((x) => FAMILY[x.faith] !== FAMILY[r.faith]);
+    if (threat > 1.2) return frontier ? 'home' : 'tenth';
+    if (frontier && hops(r.capital, w.target) > 6) return 'home';
+    return 'half';
+  };
   decide.hire = o.hire;
   decide.hireKeep = o.hireKeep;
   decide.parts = o;

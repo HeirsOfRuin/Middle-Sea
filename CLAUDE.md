@@ -13,7 +13,8 @@
   the rules (`model.js`), the bots (`policies.js`). Every realm on the map runs
   the same policy builder as the player (game-building rule 7); a rival never
   gets a rule the player does not have. `npm run gate` prints the KILLGATE
-  tables (about ten minutes on four cores); `npm run gate:check` proves the
+  tables (about 33 minutes on four cores: run it in the background with a
+  long time limit); `npm run gate:check` proves the
   model is deterministic and that every policy part and world switch changes
   the end state. Re-run both after any change to those three files and put the
   numbers, with their run counts and ± error, in the commit message.

@@ -20,6 +20,10 @@ for (const start of PLAYABLE) for (const pol of ['careful', 'strategic', 'wide',
 const WITHOUT = { 'no building': { build: 'none', fortify: false }, 'no trade': { trade: 'none' }, 'no war': { war: 'never' }, 'no marriage': { marry: 'none' } };
 for (const start of PLAYABLE) for (const [k, parts] of Object.entries(WITHOUT)) arms.push({ name: `${start}/strategic/${k}`, start, pol: 'strategic', parts });
 for (const start of PLAYABLE) arms.push({ name: `${start}/wide/no building`, start, pol: 'wide', parts: { build: 'none', fortify: false } });
+// The answer to a holy war as the player's choice, and patronage of an order.
+const ANSWERS = ['half', 'tenth', 'refuse', 'home'];
+for (const start of PLAYABLE) for (const a of ANSWERS) arms.push({ name: `${start}/strategic/answer ${a}`, start, pol: 'strategic', parts: { holyAnswer: a } });
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no patron`, start, pol: 'strategic', parts: { patron: 'never' } });
 
 // ---------------------------------------------------------------------------------------
 const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
@@ -106,6 +110,28 @@ console.log('  building alone (tall) and expansion with no depth (wide with no b
 line('    tall', pool('tall'));
 line('    wide', pool('wide'));
 line('    wide, no building', pool('wide', '/no building'));
+
+// ---------------------------------------------------------------------------------------
+console.log('\nTHE HOLY WAR  docs/FRAME-holywar.md, "What will be measured"');
+{
+  const rs = pool('strategic');
+  const per = (f, k) => summarize(rs.map(f)).mean.toFixed(2);
+  const inRange = (f) => rs.filter((r) => f(r) >= 2 && f(r) <= 5).length;
+  console.log(`  holy wars a century (the world, strategic arms): crusades ${per((r) => r.holy[0][0])} (won ${per((r) => r.holy[0][1])}; ${per((r) => r.byzCalls)} of them called by Byzantium), jihads ${per((r) => r.holy[1][0])} (won ${per((r) => r.holy[1][1])})`);
+  console.log(`  runs with 2 to 5 crusades ${pct(inRange((r) => r.holy[0][0]), rs.length)}, with 2 to 5 jihads ${pct(inRange((r) => r.holy[1][0]), rs.length)}`);
+  const asked = (st) => A(`${st}/strategic`);
+  console.log(`  calls reaching the player, a run: ${PLAYABLE.map((st) => `${st} ${summarize(asked(st).map((r) => r.called)).mean.toFixed(1)} (2+ in ${pct(asked(st).filter((r) => r.called >= 2).length, asked(st).length)})`).join(', ')}`);
+  console.log(`  Jerusalem changes hands at least once: ${pct(rs.filter((r) => r.jerChanges >= 1).length, rs.length)}; on average ${per((r) => r.jerChanges)} times`);
+  console.log(`  Muslim houses holding Syria and Egypt: ${per((r) => r.muslimHouses[0])} in 1100, ${per((r) => r.muslimHouses[1])} in 1200; fewer by 1200 in ${pct(rs.filter((r) => r.muslimHouses[1] < r.muslimHouses[0]).length, rs.length)}`);
+  console.log(`  the orders at their strongest (one order, thousands): ${per((r) => r.orderMenMax)}`);
+  console.log('  the answer as the player\'s choice (strategic play, each answer forced), win %:');
+  for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} auto ${rate(A(`${st}/strategic`), (r) => r.won)} | ${ANSWERS.map((a) => `${a} ${rate(A(`${st}/strategic/answer ${a}`), (r) => r.won)}`).join(' | ')}`);
+  console.log('  best Legacy on the same seed among the four answers:');
+  for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${bestOn((a) => A(`${st}/strategic/answer ${a}`), (r) => r.legacy, ANSWERS)}`);
+  console.log(`    ${pad('pooled', 10)} ${bestOn((a) => PLAYABLE.flatMap((st) => A(`${st}/strategic/answer ${a}`)), (r) => r.legacy, ANSWERS)}`);
+  console.log('  patronage of a military order (strategic play with and without; latin houses):');
+  for (const st of ['castile', 'sicily', 'jerusalem', 'hungary']) console.log(`    ${pad(st, 10)} patron ${rate(A(`${st}/strategic`), (r) => r.won)} (survive ${rate(A(`${st}/strategic`), surv)}) | none ${rate(A(`${st}/strategic/no patron`), (r) => r.won)} (survive ${rate(A(`${st}/strategic/no patron`), surv)}) | gap ${gap(A(`${st}/strategic/no patron`), A(`${st}/strategic`), (r) => r.won)}`);
+}
 
 // ---------------------------------------------------------------------------------------
 console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play is not starved');

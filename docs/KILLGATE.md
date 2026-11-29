@@ -1,17 +1,92 @@
 # Kill gate: results
 
-**Where the build is (2026-11-28):** Stage 2 of the game-building workflow,
-round 3. The author read round 2 and decided it (SPEC decisions table). No
-screen is drawn and no engine is scaffolded. The crusade and jihad mechanic,
-the era's major mechanic in the author's words, is framed in
-`docs/FRAME-holywar.md` and waits for approval. Next: the author reads round 3
-and the frame; then round 4 builds the holy war into the model; then the
-Stage 3 design proposal.
+**Where the build is (2026-11-29):** Stage 2 of the game-building workflow,
+round 4, and the last round of the numbers model. The holy war
+(`docs/FRAME-holywar.md`, approved) and proportional influence are built in.
+What is still wrong is tuning, not structure, and is carried into the engine
+(R4.3). Next: the Stage 3 design proposal, `docs/DESIGN.md`. No screen is drawn
+and no engine is scaffolded until the author approves it.
 
-Round 3 is the current model and the current verdict; `npm run gate`
-reproduces it. Rounds 2 and 1 are kept below as the record.
+Round 4 is the current model and verdict; `npm run gate` reproduces it (about
+33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
 
-## R3.1 What changed since round 2
+## R4.1 What changed since round 3
+
+- **Influence in proportion** (the author: second place should not get "a cheap
+  40%"). A realm's influence is its sources in a province × its trade network ×
+  its ruler's trade skill × its relations with the province's ruler. Its share
+  is its influence squared over the sum of the squares, and under a tenth of
+  the leader's it gets nothing.
+- **The holy war**, as the frame: zeal for latins and Sunnis, calls through
+  Rome or by a frontier Sunni ruler, Byzantium's petition, four answers,
+  Outremer, jihad binding the reluctant, and two military orders with patrons.
+  Its "Status" section lists what changed from the frame and the run behind
+  each change.
+
+## R4.2 Verdict
+
+200 seeds per arm: 132 arms, **26,400 runs** (1,949 s on four cores). ±1 SE;
+`~` is inside the noise.
+
+| Claim | Holds? | The number |
+|---|---|---|
+| Targets: strategic play wins about 30%, top three about 10% | **Yes** | 27.8 ±1.3% and 11.8 ±0.9% |
+| The author's rule: strategic beats timid and aggressive play on most houses | **Yes** | Ahead of careful on 5 of 6 houses, wide 5 of 6, blob 6 of 6 |
+| Sitting still loses unless the realm trades and treats heavily | **Yes** | Passive 0.4 ±0.2%, tall 2.8 ±0.5%; merchant 28.3 ±1.3% |
+| Jerusalem hardest, Rum hard | **Yes** | Strategic wins Jerusalem 2.5% (survives 33.5%), Rum 13.0%, Hungary 15.0%, Castile 18.0%, Sicily 43.5%, Byzantium 75.0% |
+| Over-reach cracks at succession | **Yes** | Over 1.25: 74.0 ±0.4% (10,847 successions); under 0.5: 0.1% (192,223) |
+| Core: authority does work an army does not | **Yes** | Strategic over blob +27.7 ±1.3 with authority, +20.4 ±1.2 without |
+| Most runs meet a crisis in their last third | **Yes** | Strategic 94.9 ±0.7%, careful 87.8 ±1.1% |
+| The map moves while the player sits still | **Yes** | 37% of other provinces change hands; 29% of the realms of 1100 are gone |
+| Holy wars recur, 2-5 of each a century | **No** | Crusades 0.86 a century (0.36 of them Byzantium's), jihads 1.69. Runs with 2-5 crusades: 20.5%; jihads 58.6% |
+| The player is asked at least twice | **No** | About once a run for latin and Sunni houses; 2+ in 18-28% of runs |
+| The answer is a real choice | **No** | The four answers forced on strategic play give the same win rates within a point or two on every house |
+| Jerusalem is fought over (50-80% of runs) | **Yes, just** | Changes hands at least once in 48.2 ±1.4% |
+| Jihad unifies Syria and Egypt | **No** | Fewer Muslim houses there by 1200 in 17.3 ±1.1% of runs |
+| Patronage of an order is "really handy" (the author) | **No** | It costs strategic play 5.5 ±2.5 points in Castile and 10.0 ±3.1 in Sicily |
+| Building pays inside good play | **No longer** | Taking it away: +0.2 ±1.2 `~` (it paid 7.2 in round 3) |
+| No single style dominates a house | **No, one house** | Merchant is best on 94% of Byzantium's seeds |
+
+`npm run gate:check`: deterministic (320 runs, twice each, byte-identical);
+every run ends and moves its clock; every province held by a living realm. All
+34 policy parts and 11 world switches change the end state on at least one
+seed in ten. The four answers do change what happens (13 to 24 seeds in 40);
+what they do not change is who wins. An option for always being a patron was
+deleted: every playable latin house borders another faith, so it did nothing
+the frontier rule did not.
+
+## R4.3 What is carried into the engine, and why stop here
+
+Every fault left is a tuning fault. The rules exist, the bots use them, and
+the instruments measure them; the numbers are wrong.
+- Holy wars too rare: latin zeal only climbs while Muslims hold Jerusalem.
+- Answers inert: a contingent's absence and reward are too small to move a
+  century.
+- Patronage a cost: the gift and upkeep outweigh a 1,000-man chapter.
+- Jihad unification rare.
+- Building and war no longer paying inside good play.
+- Byzantium and merchant play.
+
+Two of these, the value of an answer and of patronage, depend on what the
+player sees and feels when the call comes. A numbers model cannot settle that;
+a playtest can. The engine will carry the same instruments (game-measure's
+adapter, the same claims), so each fault is re-measured there with the real
+rules.
+
+**Recommendation:** stop the kill gate at round 4 and write `docs/DESIGN.md`.
+Its first build phase ends with these claims passing in the engine:
+- 2 to 5 crusades and 2 to 5 jihads a century on most seeds;
+- each answer best on some seeds;
+- patronage paying on the latin frontier;
+- building paying inside good play.
+
+---
+
+# Round 3 (2026-11-28): the record
+
+The tables below are from the model as it was in round 3, kept as the record.
+
+### R3.1 What changed since round 2
 
 The author on round 2: (1) the targets move to strategic play, and "building
 tall is still useful, just not winning on its own. Wide and short is not viable
@@ -29,7 +104,7 @@ and jihad get their own mechanic; (6) a careful player shrinking is accepted.
 | **Fewer pilgrims** to a latin Jerusalem (1,000 a summer, 5,000 at most) | The author (3); the military orders of the holy-war frame replace them | Strategic Jerusalem 10.5%, survives 34% |
 | **The core test adds strategic play** without authority | With cheap building, the careful bot's habit of buying authority turned careful-minus-blob upside down: careful gained more from authority being switched off than blob did. The test measured the bot, not authority | See R3.2 |
 
-## R3.2 Verdict
+### R3.2 Verdict
 
 200 seeds per arm, every arm on the same seeds: 102 arms, **20,400 runs** (978 s
 on four cores). Rates are % ±1 SE; `~` marks a gap inside twice its error.
@@ -59,7 +134,7 @@ every run ends and moves its clock; every province held by a living realm. All
 29 policy parts and 11 world switches change the end state on at least one
 seed in ten.
 
-## R3.3 By house
+### R3.3 By house
 
 Win % and top-three %, 200 runs each:
 
@@ -78,7 +153,7 @@ Castile wide 56%, dynastic 32%; Sicily merchant 40%, dynastic 31%; Rum dynastic
 35%, merchant 24%; Jerusalem merchant 28%, dynastic 27%; Hungary wide 43%,
 dynastic 31%.
 
-## R3.4 Faults open, for the author
+### R3.4 Faults open, for the author
 
 **R3-1. A little easy for strategic play** (36% and 18% against 30% and 10%).
 With 60% of rivals strategic, it measured 33% and 14% on 60 seeds a house, but
@@ -100,7 +175,7 @@ whether it is too easy is the author's call.
 careful-minus-blob line in the core table now measures that habit more than
 authority. The strategic line is the one to read.
 
-## R3.5 What the author is asked
+### R3.5 What the author is asked
 
 1. Approve, change or reject `docs/FRAME-holywar.md` (crusade and jihad).
 2. R3-1 and R3-2: leave them to the holy-war round (recommended)?

@@ -279,7 +279,6 @@ export const D = {
   plotLoy: 45, plot: 0.5,                // a vassal under this loyalty may go when another breaks free
   bindMaxProvs: 4, bindRatio: 0.5, integrateAfter: 60, integrateLoy: 80, boundPride: 10,
   boundDefend: 40, boundAttack: 50,     // a bound realm's loyalty before it marches with its overlord
-  crusadeJoin: 4,
 
   // The holding cost of a province (its load on the ruler's authority).
   costBase: 1, costHop: 0.5, costHopCap: 6, costFaith: 3, costCulture: 1.5,
@@ -289,7 +288,11 @@ export const D = {
 
   // Legacy: each province-half-year counts its wealth times this weight.
   boundWeight: 1 / 3, swayWeight: 0.25,
-  swayTop: 0.6,                     // contested influence: the strongest takes this share, the rest share the remainder
+  // Contested influence (round 4): share = influence^swayPow / sum of all; under swayFloor of
+  // the leader's influence, nothing. Influence is multiplied by 1 + tradeNet per hub held or post
+  // kept, by 1 + tradeSkill per point of the ruler's stewardship and diplomacy above 5, and by
+  // tradeTie in a married house's land.
+  swayPow: 2, swayFloor: 0.1, tradeNet: 0.15, tradeSkill: 0.06, tradeTie: 1.5,
   winFloor: 1.1,                    // a win needs the house to have grown by a tenth
   ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
   legacyBase: 6,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
@@ -326,6 +329,26 @@ export const D = {
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
-  pilgrims: 1, pilgrimCap: 5,     // thousands a summer, and the most they add above the levy
-  crusadeChance: 0.1, crusadeDefend: 0.3, crusadeFrom: 20, crusadeMax: 4, crusadeReach: 0.6,
+  // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
+  // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.
+  zeal0: { latin: 50, sunni: 20 },
+  zealCall: 50, zealSpend: 25, zealCool: 1,           // a call needs 50; it spends 25; zeal cools 1 a winter
+  zealGrievance: { latin: 1.5, sunni: 0.7 },          // ...and grows each winter while another faith holds Jerusalem
+  holyLandFirst: 4,                                    // a latin call's preference for targets near Jerusalem
+  zealProv: 3, zealHoly: 15, zealJerusalem: 30,        // land lost to another faith; a holy place; Jerusalem
+  zealWin: 10, zealFail: 15,                           // the other faith's zeal after a win; the caller's after a failure
+  callAuth: 60, romeGrant: 0.7, romeTie: 0.2,          // authority to call; Rome grants, more readily to a tied house
+  jihadReach: 4,                                       // hops from the target within which Sunni realms are called
+  answerHalf: 10, answerTenth: 3, answerHome: 5,       // authority for sending half the army, a tenth, fighting at home
+  refuseShame: 0.2,                                    // authority lost refusing: this share of the zeal at the call
+  answerWon: 4, lootPerDev: 10,                        // for a half contingent when the holy war wins: authority, and gold per wealth taken
+  roadGold: 10,                                        // gold spent on the road by a half contingent
+  crusaderKeep: 0.5,                                   // a crusade called for Byzantium: chance the crusaders keep a conquest
+  jihadBind: 0.8, jihadBindRatio: 0.8,                 // a won jihad binds a reluctant neighbour this weak, with this chance
+  // The military orders (with the armed pilgrims before them): from 1100; each grows toward orderBase + orderZeal x latin zeal +
+  // orderPatron a patron (thousands of men), by orderDrift a winter.
+  orders: ['temple', 'hospital'], orderFrom: 0,
+  orderBase: 1, orderZeal: 0.02, orderPatron: 1.3, orderDrift: 0.25,
+  pilgrims: 1, pilgrimCap: 5,                          // armed pilgrims to a latin Jerusalem: thousands a summer, the most above its levy
+  chapterMen: 1, patronCost: 40, patronUpkeep: 1,      // a patron's chapter at home (each patron funds more than its chapter: the rest goes East); its gift; gold a turn
 };

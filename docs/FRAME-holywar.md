@@ -117,4 +117,31 @@ the villain. The notes say plainly that the mechanics simplify.
 
 ## Status
 
-Waiting for the author's approval. Not built.
+**Approved** by the author, 2026-11-29: "I like it! Make sure military orders
+are involved as well. Being a patron of one would be really handy to have a
+small force of them stationed in your realm."
+
+**Built in the kill-gate model, round 4** (`prototypes/killgate/model.js`,
+"Holy war"). What differs from the frame above, each found by a run:
+- *Zeal grows each winter while another faith holds Jerusalem* (latin 1.5,
+  Sunni 0.7) and cools 1 otherwise. Without it, zeal rose only on fresh
+  losses. After the first call it never climbed back, and Sunni zeal never
+  reached a call at all, since Jerusalem fell in 1099.
+- *A jihad strikes the nearest Christian land; Jerusalem only from next door.*
+  With Jerusalem as every jihad's target, the kingdom fell between 1120 and
+  1140 in most runs, two generations early.
+- *Patrons fund the East as well as their chapters.* Each patron adds 1,300
+  men to its order and keeps a chapter of up to 1,000 at home. When chapters
+  were paid out of the order's strength, a dozen European patrons left the Holy
+  Land almost empty.
+- *Armed pilgrims stay* (1,000 a summer to a latin Jerusalem, up to 5,000 above
+  its levy), beside the orders, from 1100. Without them the kingdom fell before
+  the orders were strong.
+- *The orders count in a realm's strength as rivals weigh it,* so they deter
+  attacks as well as fight them.
+- *An army sent away is away.* While a realm has a contingent in a holy war, it
+  fights its other wars with what is left.
+- *A won crusade shares its spoils* with those who marched, by the share they
+  sent.
+
+Measured: `docs/KILLGATE.md`, round 4.
