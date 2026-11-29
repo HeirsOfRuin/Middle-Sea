@@ -83,6 +83,14 @@ export const D = {
   reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
+  // Battle plans (FRAME-battle; war.js BEATS): in a battle, the plan that beats the other's
+  // fights at planEdge. A siege digs in (siegeDig x
+  // the progress, and no battle unless the defender comes out); a raid plunders raidLoot gold a
+  // point of the province's wealth (x raidHold if the defender sits behind its walls) and takes
+  // raidLoy of its loyalty, and takes no ground. A captain leads at captainMar, and only a
+  // ruler leading in person risks death. planSwerve: how often a rival does not pick the plan
+  // its temperament would, so its plan cannot be read.
+  planEdge: 1.3, siegeDig: 1.4, raidLoot: 4, raidHold: 1.5, raidLoy: 4, raidScore: 0.05, captainMar: 4, planSwerve: 0.25,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.

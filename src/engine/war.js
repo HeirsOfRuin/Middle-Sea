@@ -90,16 +90,23 @@ export function summer(s, policies) {
     const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
     const tell = (extra) => { if (mineIn) note(s, s.realms[s.player], 'battle', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], ...extra }); };
     if (!target) { w.quiet++; tell({ quiet: true }); continue; }
+    // Each side's battle plan (FRAME-battle), chosen at once and neither seeing the other's.
+    const planA = planOf(s, w, lead[adv], 'adv', policies), planD = planOf(s, w, lead[def], 'def', policies);
     // A side whose leader holds does not march: the summer passes unless the other side comes on.
-    if (w.orders?.[lead[adv].id]?.stance === 'hold') { w.quiet++; if (mineIn) tell({ held: lead[adv].id, mine: Math.round(committed(mineIn) * 10) / 10, theirs: Math.round(committed(mineIn === 'a' ? 'd' : 'a') * 10) / 10 }); continue; }
+    if (planA === 'hold') { w.quiet++; if (mineIn) tell({ held: lead[adv].id, plans: plansFor(mineIn === adv, planA, planD), mine: Math.round(committed(mineIn) * 10) / 10, theirs: Math.round(committed(mineIn === 'a' ? 'd' : 'a') * 10) / 10 }); continue; }
     if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
     const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
     const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
-    const pa = (adv === 'a' ? ca : cd) * (1 + D.generalBonus * lead[adv].ruler.mar) * (1 - D.luck / 2 + D.luck * rng.next());
+    const edgeA = BEATS[planA].includes(planD) ? D.planEdge : 1, edgeD = BEATS[planD].includes(planA) ? D.planEdge : 1;
+    const pa = (adv === 'a' ? ca : cd) * (1 + D.generalBonus * generalOf(w, lead[adv])) * edgeA * (1 - D.luck / 2 + D.luck * rng.next());
     const cdef = adv === 'a' ? cd : ca;
-    const pd = cdef * (1 + D.generalBonus * lead[def].ruler.mar) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * (1 - D.luck / 2 + D.luck * rng.next());
+    const pd = cdef * (1 + D.generalBonus * generalOf(w, lead[def])) * edgeD * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * (1 - D.luck / 2 + D.luck * rng.next());
+    // A battle is fought when either side seeks one: a pitched battle, or a defender coming out
+    // against a siege or a raid. A siege dug in against a defender behind its walls, or a raid
+    // against a defender who holds or raids back, takes the summer without one.
+    const battle = cdef > 0.5 && (planA === 'pitched' || planD === 'pitched');
     let advWon = true;
-    if (cdef > 0.5) {
+    if (battle) {
       advWon = pa > pd;
       const [W, L] = advWon ? [adv, def] : [def, adv];
       for (const id of w[W]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossWinner * commitOf(w, id, w.shares?.[id] ?? (id === w[W][0] ? D.commit : D.allyCommit));
@@ -113,18 +120,35 @@ export function summer(s, policies) {
       w.score[W] += 0.1;
       for (const [side, won] of [[W, true], [L, false]]) {
         const ru = lead[side].ruler;
-        if (adult(ru.age) && ru.age <= 60 && rng.chance(won ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+        // Only a ruler leading in person risks his life; the draw is made either way.
+        if (rng.chance(won ? D.battleDeathWon : D.battleDeathLost) && adult(ru.age) && ru.age <= 60 && leadsInPerson(w, lead[side])) ru.dying = true;
       }
     }
+    // The defender raids back: it plunders the attacker's land nearest the fighting.
+    let lost = 0;
+    if (planD === 'raid') {
+      const q = provsOf(s, lead[adv].id).filter((x) => !s.prov[x].occ).sort((x, y) => hops(x, target) - hops(y, target) || (x < y ? -1 : 1))[0];
+      if (q) { lost = Math.min(lead[adv].gold, D.raidLoot * s.prov[q].dev * (planA === 'siege' ? 0.5 : 1)); lead[adv].gold -= lost; lead[def].gold += lost; s.prov[q].loy = Math.max(0, s.prov[q].loy - D.raidLoy); w.score[def] += D.raidScore; }
+    }
     const myAdv = mineIn && lead[adv].id === lead[mineIn].id;
-    const fought = { at: target, by: lead[adv].id, mine: Math.round((mineIn === 'a' ? ca : cd) * 10) / 10, theirs: Math.round((mineIn === 'a' ? cd : ca) * 10) / 10, battle: cdef > 0.5,
+    const fought = { at: target, by: lead[adv].id, mine: Math.round((mineIn === 'a' ? ca : cd) * 10) / 10, theirs: Math.round((mineIn === 'a' ? cd : ca) * 10) / 10, battle,
+      plans: plansFor(myAdv, planA, planD), raided: lost ? Math.round(lost) : 0,
       // The strengths as they met: generals, home ground, a capital's last stand, and luck.
       felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 }, home: home && !myAdv ? 'ours' : home ? 'theirs' : null, last };
     if (!advWon) { s.prov[target].siege = 0; tell({ ...fought, won: lead[adv].id !== lead[mineIn]?.id, siege: 0 }); continue; }
     const p = s.prov[target];
     if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, freed: true }); continue; }   // liberated
+    // A raid takes gold and loyalty, not ground.
+    if (planA === 'raid') {
+      const o = s.realms[p.owner];
+      const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (planD === 'hold' ? D.raidHold : 1)) : 0;
+      if (o) { o.gold -= g; lead[adv].gold += g; }
+      p.loy = Math.max(0, p.loy - D.raidLoy); w.score[adv] += D.raidScore;
+      tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, plunder: Math.round(g) });
+      continue;
+    }
     const capital = s.realms[p.owner]?.capital === p.id;
-    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
     const siege = p.siege;
     if (p.siege >= 1) {
       p.occ = lead[adv].id; p.siege = 0;
@@ -133,6 +157,26 @@ export function summer(s, policies) {
     tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, siege: Math.min(1, Math.round(siege * 100) / 100), fell: siege >= 1 });
   }
 }
+/** The battle plans (FRAME-battle, approved): in a battle, a pitched battle catches a siege
+ *  in its lines and a raid strung out, and breaks on a side holding strong ground. Without a
+ *  battle, a siege digs in against a side that holds, a raid plunders one that holds, and a
+ *  siege's town falls while the raiders ride (a raid against a siege takes half). */
+export const BEATS = { pitched: ['siege', 'raid'], hold: ['pitched'], raid: [], siege: [] };
+export const PLANS = Object.keys(BEATS);
+/** A side's plan this summer: its leader's order, else its policy's choice. A defender's
+ *  "siege" is to sit behind its walls: it is read as holding. */
+export function planOf(s, w, r, role, policies) {
+  const o = w.orders?.[r.id];
+  // With no order (a war begun this winter, or a player who gave none) the general fights a
+  // pitched battle; a rival's policy chooses for it.
+  let p = o?.plan || (o?.stance === 'hold' ? 'hold' : null) || (r.id !== s.player && policies(r).plan ? policies(r).plan(s, r, w, role) : 'pitched');
+  if (!BEATS[p]) p = 'pitched';
+  return role === 'def' && p === 'siege' ? 'hold' : p;
+}
+/** Who leads: the ruler in person (his martial, and his life at risk) or a captain. */
+export const leadsInPerson = (w, r) => (w.orders?.[r.id]?.lead || 'ruler') === 'ruler';
+export const generalOf = (w, r) => (leadsInPerson(w, r) ? r.ruler.mar : D.captainMar);
+const plansFor = (myAdv, planA, planD) => (myAdv ? { mine: planA, theirs: planD } : { mine: planD, theirs: planA });
 /** Where a side can strike this summer, in the order its general would choose by himself:
  *  its own land the foe holds, a holy war's goal, then the foe's land along its border,
  *  softest first. */

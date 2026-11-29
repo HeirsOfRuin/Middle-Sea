@@ -55,6 +55,7 @@ npm run gate:check                   # deterministic, and nothing declared is de
 npm run trace -- sicily strategic 7919   # one century, read as a chronicle
 node sim/matters.js [40]              # each winter matter's answers against each other, paired by seed
 node sim/difficulty.js [40]           # every throne of 1100 for a founded house; writes src/data/difficulty.js
+node sim/plans.js [40]                # each battle plan forced, against the judged plans, paired by seed
 npm run sim -- --runs=50 --by=policy,start   # the measurement kit, through the player's verbs
 npm run map                          # rebuild the map from Natural Earth
 ```

@@ -14,7 +14,7 @@ import { resolveCards } from './cards.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { declare, peaceCheck, summer, warKey } from './war.js';
+import { BEATS, declare, peaceCheck, summer, warKey } from './war.js';
 import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
 
 
@@ -130,7 +130,8 @@ export function warBar(s, r, x) {
 export function giveOrders(s, r, campaign) {
   for (const [key, o] of Object.entries(campaign || {})) {
     const w = s.wars.find((v) => warKey(v) === key && (v.a.includes(r.id) || v.d.includes(r.id)));
-    if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press' };
+    if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press',
+      plan: BEATS[o.plan] ? o.plan : null, lead: o.lead === 'captain' ? 'captain' : 'ruler' };
   }
 }
 

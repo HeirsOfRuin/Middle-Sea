@@ -11,7 +11,7 @@ import { income, power } from './realm.js';
 import { canPost, influence, maxPosts, swayed } from './trade.js';
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
-import { canAttack, commitOf, occupiedValue, targets, warKey } from './war.js';
+import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
 import { adult, boundTo, provsOf, tied } from './world.js';
 import { orderMen } from './holywar.js';
 
@@ -54,7 +54,7 @@ export function wars(s) {
       sends: r1((s.realms[id]?.men || 0) * commitOf(w, id, w.shares?.[id] ?? (i > 0 ? D.allyCommit : k === 'a' ? D.commit : D.defCommit))),
       knights: r1(FAMILY[s.realms[w[k === 'a' ? 'd' : 'a'][0]]?.faith] !== 'christian' ? orderMen(s, s.realms[id]) : 0) }));
     const tgt = lead ? targets(s, w, side) : [];
-    const myOrders = w.orders?.[me.id] || { target: null, commit: 'normal', stance: 'press' };
+    const myOrders = { target: null, commit: 'normal', stance: 'press', plan: null, lead: 'ruler', ...(w.orders?.[me.id] || {}) };
     const general = tgt[0] || null;
     const threatened = provsOf(s, me.id).filter((pid) => s.prov[pid].siege > 0 || s.prov[pid].occ).map((pid) => ({ id: pid, name: placeName(pid), siege: r1(s.prov[pid].siege), held: s.prov[pid].occ ? realmName(s, s.prov[pid].occ) : null }));
     return {
@@ -71,6 +71,10 @@ export function wars(s) {
       orders: myOrders,
       battles: s.log.filter((e) => e.kind === 'battle' && e.foe === w[foe][0] && e.t >= w.t0).slice(-4).reverse().map((e) => ({ ...e, year: year(e.t), place: e.at ? placeName(e.at) : null, byName: e.by ? realmName(s, e.by) : null })),
       commits: Object.keys(D.commitBy),
+      // The battle plans (FRAME-battle), with what each beats and what beats it, and who leads.
+      plans: PLANS.map((id) => ({ id, beats: BEATS[id], beatenBy: PLANS.filter((x) => BEATS[x].includes(id)) })),
+      plan: myOrders.plan || 'pitched', lead: myOrders.lead || 'ruler',
+      ruler: { name: me.ruler.name || null, martial: me.ruler.mar, age: Math.floor(me.ruler.age) }, captain: D.captainMar, edge: Math.round((D.planEdge - 1) * 100),
       peace: lead ? 'Make peace as the war stands: who holds the most land takes it.' : 'Leave the war: your army comes home, and authority falls a little.',
     };
   });

@@ -7,7 +7,14 @@ The author, after the second playtest (2026-11-29): "Battles could include more 
 The approved design already settled the shape (SPEC, 2026-11-28): "a battle is three or
 four orders on one resolver, with no tactical grid."
 
-Nothing here is built yet. Each order is measured as it is built.
+**Built (2026-11-29).** `war.js` (`BEATS`, `planOf`, `generalOf`) and the War tab. As built:
+in a battle, a pitched battle beats a siege and a raid and loses to holding ground; a battle is
+fought only when either side plans a pitched one. Without a battle a siege digs in (×1.4), a
+raid plunders gold and loyalty and takes no ground (half again from a side that holds), a
+defender's counter-raid plunders the attacker's nearest land (half against a siege). Every realm
+gives its plans as war orders with its winter decisions; a war with no order fights a pitched
+battle. A captain leads at martial 4 and only a ruler in person risks death. Measured:
+`sim/plans.js` and KILLGATE round 6.
 
 ## 1. What exists
 

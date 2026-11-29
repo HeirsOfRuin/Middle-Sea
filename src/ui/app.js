@@ -142,6 +142,14 @@ const endButton = (v, extra = '') => {
   const n = v.season === 'winter' ? unanswered(v) : 0;
   return `<button class="primary end" data-action="advance">${v.season === 'winter' ? 'End the winter' : 'End the summer'}${extra}${n ? `<small>${n} ${n === 1 ? 'matter' : 'matters'} unanswered: ignoring is the answer taken</small>` : ''}</button>`;
 };
+const PLAN = {
+  pitched: { name: 'Pitched battle', short: 'a siege or a raid', what: 'meet them in the field' },
+  hold: { name: 'Hold strong ground', short: 'holding ground', what: 'wait on hills or walls for them to come; a siege still closes in, and raiders plunder more' },
+  raid: { name: 'Raid and harry', short: 'raiding', what: 'burn and plunder: gold, not ground; half again from a side that holds' },
+  siege: { name: 'Siege', short: 'a pitched battle', what: 'dig in before a town: faster if they will not come out, and their raiders take half' },
+};
+PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid.short = 'a raid'; PLAN.hold.short = 'holding ground';
+
 // ---------------------------------------------------------------------------------------
 // Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
 // until each is answered (the author: "Make sure no decisions are made without the player").
@@ -400,7 +408,10 @@ function warCard(v, w) {
       : `<p class="hint">${esc(w.ours[0].name)} leads your side and chooses where to strike.</p>`}
     <h4>How much of your army to send</h4>
     ${seg(w.key, w.commits, ord.commit || 'normal', (x) => ({ light: 'Light<small>half the usual; fewer losses</small>', normal: 'Usual', full: 'Everything<small>all of it; heavier losses</small>' })[x], 'data-commit')}
-    ${w.lead ? `<h4>Press or hold</h4>${seg(w.key, ['press', 'hold'], ord.stance || 'press', (x) => (x === 'press' ? 'Press on<small>march if stronger</small>' : 'Hold<small>no march; fight only if attacked</small>'), 'data-stance')}` : ''}
+    ${w.lead ? `<h4>Battle plan</h4>
+      <div class="acts plans">${w.plans.map((p) => `<button data-act="plan-war" data-war="${esc(w.key)}" data-id="${p.id}" class="${(ord.plan || 'pitched') === p.id ? 'on' : ''}">${(ord.plan || 'pitched') === p.id ? '✓ ' : ''}${PLAN[p.id].name}<small>${PLAN[p.id].what}${p.beats.length ? ` · ${icon('flag')}beats ${p.beats.map((x) => PLAN[x].short).join(' and ')}` : ''}${p.beatenBy.length ? ` · loses to ${p.beatenBy.map((x) => PLAN[x].short).join(' and ')}` : ''}</small></button>`).join('')}</div>
+      <p class="hint">They choose their plan at the same moment; neither side sees the other's. The plan that beats the other's fights a third harder.</p>
+      <h4>Who leads</h4>${seg(w.key, ['ruler', 'captain'], ord.lead || 'ruler', (x) => (x === 'ruler' ? `${esc(w.ruler.name || 'The ruler')} in person<small>martial ${w.ruler.martial}; may fall in battle</small>` : `A captain<small>martial ${w.captain}; the ruler stays safe</small>`), 'data-lead')}` : ''}
     ${w.battles.length ? `<h4>The last battles</h4><ul class="report">${w.battles.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone}">${e.year}: ${esc(t)}</li>`; }).join('')}</ul>` : ''}
     ${winter ? `<button data-act="peace" data-war="${esc(w.key)}" class="${plan.peace === w.key ? 'on' : ''}">${plan.peace === w.key ? '✓ ' : ''}${esc(w.peace)}</button>` : ''}
   </section>`;
@@ -506,7 +517,7 @@ function campaignOf(key) { plan.campaign ||= {}; return (plan.campaign[key] ||= 
 app.addEventListener('input', (e) => { const f = e.target.dataset?.cfield; if (f && f !== 'start' && creator) creator[f] = e.target.value; });
 app.addEventListener('change', (e) => { const f = e.target.dataset?.cfield; if (f === 'start' && creator) { creator.start = e.target.value; modal = creatorSheet(); title(); } });
 app.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-mode],[data-zoom],[data-cset],[data-cstep]');
+  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-mode],[data-zoom],[data-cset],[data-cstep]');
   if (!t || busy) return;
   if (t.dataset.act === 'scrim' && (e.target !== t || openCards(V || {}).length && modal && modal.includes('data-act="card"'))) return;   // a tap inside the sheet, or past a card that must be answered
   busy = true;
@@ -524,6 +535,7 @@ app.addEventListener('click', (e) => {
     else if (ds.stand) { standing[ds.stand] = ds.stand === 'hire' ? ds.val === 'true' : ds.val; }
     else if (ds.commit) { campaignOf(ds.commit).commit = ds.val; }
     else if (ds.stance) { campaignOf(ds.stance).stance = ds.val; }
+    else if (ds.lead) { campaignOf(ds.lead).lead = ds.val; }
     else if (ds.action && openCards(V).length) { modal = cardSheet(V); }
     else if (ds.action) {
       const winter = state.t % 2 === 0;
@@ -570,6 +582,7 @@ app.addEventListener('click', (e) => {
         else plan[k] = plan[k] === id ? undefined : id;
       }
       else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
+      else if (act === 'plan-war') { campaignOf(ds.war).plan = ds.id; }
       else if (act === 'aim') { const c = campaignOf(ds.war); c.target = c.target === ds.pid ? null : ds.pid; }
       else if (act === 'answer') { plan.answers ||= {}; plan.answers[ds.key] = plan.answers[ds.key] === ds.id ? undefined : ds.id; }
       else if (act === 'peace') { plan.peace = plan.peace === ds.war ? undefined : ds.war; }

@@ -54,16 +54,20 @@ export function say(e, name) {
     case 'attacked': return [`${name(e.by)} declared war on you.`, 'bad'];
     case 'battle': {
       if (e.quiet) return [`No fighting with ${name(e.foe)} this summer: neither side could reach the other's land.`, ''];
-      if (e.held) return [`${name(e.held)} held back by order. No battle with ${name(e.foe)} this summer.`, ''];
+      if (e.held) return [`${name(e.held)} held strong ground and would not march. No battle with ${name(e.foe)} this summer.`, ''];
+      const P = { pitched: 'a pitched battle', hold: 'strong ground', raid: 'a raid', siege: 'a siege' };
+      const plans = e.plans ? ` You chose ${P[e.plans.mine]}; they chose ${P[e.plans.theirs]}.` : '';
+      const raided = e.raided ? ` ${e.by === e.foe ? 'Your' : 'Their'} raiders took ${e.raided} gold from ${e.by === e.foe ? 'their' : 'your'} land.` : '';
+      if (e.plunder !== undefined) return [`${at(e.at)}: ${e.by === e.foe ? 'they raided it' : 'your raid'}${e.battle ? (e.won ? ' and won the fight' : ', but was caught and beaten') : ''}; ${e.plunder} gold taken.${plans}${raided}`, e.won ? 'good' : 'bad'];
       const ours = e.by !== e.foe;
       const k = (x) => `${Math.round(x * 1000).toLocaleString('en')}`;
-      const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'no army stood in your way' : 'they marched unopposed'}`;
+      const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'no battle; your army went to work unopposed' : 'no battle; theirs went to work unopposed'}`;
       const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)})` : '';
       const why = [];
       if (e.battle && !e.won && e.mine > e.theirs) why.push(e.home === 'theirs' ? (e.last ? 'they held their capital' : 'they fought at home') : 'luck was against you');
       if (e.battle && e.won && e.mine < e.theirs) why.push(e.home === 'ours' ? 'you fought at home' : 'your general carried it');
       const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
-      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${siege}`, e.won ? 'good' : 'bad'];
+      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];

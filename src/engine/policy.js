@@ -9,7 +9,8 @@ import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { power } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { canAttack, warKey } from './war.js';
+import { canAttack, PLANS, warKey } from './war.js';
+import { streamFor } from './rng.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
 export const DEFAULT = {
@@ -148,6 +149,12 @@ export function policy(parts = {}) {
         if (best) d.war = best.id;
       }
     }
+    // Battle plans for the wars this realm leads a side of, given as war orders with the winter.
+    const leads = s.wars.filter((w) => (w.a[0] === r.id || w.d[0] === r.id) && s.realms[w[w.a[0] === r.id ? 'd' : 'a'][0]]?.alive);
+    if (leads.length) d.campaign = Object.fromEntries(leads.map((w) => {
+      const foe = s.realms[w[w.a[0] === r.id ? 'd' : 'a'][0]];
+      return [warKey(w), { plan: decide.plan(s, r, w, power(s, r) >= power(s, foe) ? 'adv' : 'def') }];
+    }));
     // The winter's matters.
     const ms = s.matters?.[r.id];
     if (ms?.length) d.answers = Object.fromEntries(ms.map((mt) => [mt.key, matterAnswer(o, s, r, mt)]));
@@ -164,6 +171,20 @@ export function policy(parts = {}) {
     return foreign || margin(s, W) - extra < 0 ? 'bind' : 'annex';
   };
   decide.holyCall = o.holyCall;
+  // The battle plan (FRAME-battle), by temperament, with a seeded swerve so it cannot be read.
+  decide.plan = (s, r, w, role) => {
+    if (o.forcePlan) return o.forcePlan;   // sim/plans.js: one plan always, measured against the others
+    const rng = streamFor(s.seed, s.t, 'plan:' + r.id + ':' + w.t0);
+    const mine = w.a.includes(r.id) ? 'a' : 'd', foe = s.realms[w[mine === 'a' ? 'd' : 'a'][0]];
+    const ratio = power(s, r) / Math.max(1, power(s, foe));
+    const steppe = ['turkic', 'cuman', 'magyar', 'berber'].includes(r.culture);
+    let p;
+    if (role === 'def') p = ratio < 0.8 ? (steppe ? 'raid' : 'hold') : 'pitched';
+    else if (o.war === 'always' || o.war === 'opportunist') p = 'pitched';
+    else p = ratio < 1.2 && steppe ? 'raid' : ratio > 1.6 ? 'pitched' : 'siege';
+    if (rng.chance(D.planSwerve)) p = rng.pick(PLANS.filter((x) => x !== p));
+    return p;
+  };
   // A card (cards.js): the decision the year stops for, answered as this policy would.
   decide.card = (s, r, c) => {
     if (c.kind === 'terms') { const L = s.realms[c.foe]; return L?.alive ? decide.terms(s, r, L, c.taken) : 'annex'; }
