@@ -135,9 +135,11 @@ export function mattersOf(s, r) {
     ]);
   }
 
-  // A holy war's call building in your faith.
+  // A holy war's call building in your faith. Only a prince great enough to lead one is asked
+  // (authority to call, D.callAuth): with every realm of the faith preaching, zeal ran away and
+  // crusades came 14 a century (gate round 5, 26,400 runs) against a target of 2 to 5.
   const faith = r.faith === 'latin' || r.faith === 'sunni' ? r.faith : null;
-  if (faith && roll.call < m.callChance && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
+  if (faith && roll.call < m.callChance && r.auth >= D.callAuth && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
     add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall }, [
       { id: 'preach', zeal: m.preachZeal, auth: -m.preachAuth },
       { id: 'quiet', zeal: -m.quietZeal, auth: m.quietAuth },
