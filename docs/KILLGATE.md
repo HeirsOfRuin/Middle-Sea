@@ -69,6 +69,23 @@ play; patronage no longer costs good play.
 4. **The answer to a call barely matters** now that calls are rare: every
    answer within noise on four houses; half pays on Sicily (51.0 against 40.5).
 5. **Top three at 16.2%** against a target of about 10%.
+6. **Half the thrones cannot be won by a founded house.** `sim/difficulty.js`
+   (50 realms × 40 seeds, 2,000 runs, a founder of 5/5/5): 25 realms never won.
+   The Empire 83%, the Almoravids 78%, Pereyaslavl 78%, France 75%, Byzantium
+   70% lead; Aragon, Barcelona, Genoa, Pisa, Poland, Norway and Sweden are among
+   the zeros. A small realm is measured against Legacy's floor of 6 and the top
+   third of the ladder. The picker says so ("near hopeless"); the remedy belongs
+   with objectives (`FRAME-objectives.md`), which reward a small house for its
+   own aims.
+
+**The matters, measured** (`sim/matters.js`, strategic play with each answer
+forced, 40 seeds × 6 houses, 6,720 runs, paired by seed): every answer of every
+kind is best on 20% to 54% of seeds; none is best on most. Nearly inert for the
+player: debt (every answer within 0.003 Legacy: good play rarely runs short),
+preaching a call (one realm moves zeal little), an order's patronage. Taxing the
+religious estates wins 47.9% against 34.6% for the bot's judged answers: a choice
+the bot undervalues, not a fault of the design. `gate:check`: deterministic over
+320 runs; "matters: ignore" and "matters: spend" each change 40 of 40 seeds.
 
 ## R4.1 What changed since round 3
 
