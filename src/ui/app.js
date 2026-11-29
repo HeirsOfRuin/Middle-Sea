@@ -132,6 +132,8 @@ function colourOf(id) {
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2, '0')).join('');
+/** A soft, faded shade: part of the way to the parchment, and a little greyed. */
+const fade = (c, t) => mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t);
 const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return hex(x.map((u, i) => u + (y[i] - u) * t)); };
 
 function paintMap(v) {
@@ -157,7 +159,11 @@ function paintMap(v) {
     if (mode === 'faith') fills[p.id] = FAITH_TINT[p.faith] || base;
     else if (p.owner === me) fills[p.id] = mineColour;
     // A bound realm is drawn in a pale shade of its liege's house: the realm map shows blocs.
-    else if (mode === 'held') fills[p.id] = r?.over && state.realms[r.over]?.alive ? mix(colourOf(r.over), '#f6f0e2', 0.4) : base;
+    // Other realms are soft, faded shades of their house colour, so your own realm stands out
+    // (the author: "Any other realm that isn't your own should be coloured more subtly"). A
+    // bound realm takes its liege's hue, paler still; one bound to you takes yours, less faded.
+    else if (mode === 'held') fills[p.id] = r?.over === me ? mix(mineColour, '#f6f0e2', 0.45)
+      : r?.over && state.realms[r.over]?.alive ? fade(colourOf(r.over), 0.72) : fade(base, 0.58);
     else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#4a3434' : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
     else if (mode === 'trade') fills[p.id] = sway.has(p.id) ? mix('#e6dcc4', '#c9a13a', Math.max(0.25, sway.get(p.id) / 100)) : '#e3dac5';
     if (p.occ) marks.push({ pid: p.id, kind: 'occupied' });
