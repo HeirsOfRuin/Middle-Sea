@@ -10,6 +10,7 @@ import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
 import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
+import { resolveCards } from './cards.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
@@ -54,15 +55,29 @@ export function newGame(seed, opts = {}) {
   const temps = opts.temperaments || D.tempers;
   for (const r of Object.values(s.realms)) r.temper = temp.weighted(temps.map(([k, w]) => ({ k, weight: w }))).k;
   s.realms[s.player].temper = 'player';
+  if (opts.founder) found(s, opts.founder);
   nameFamily(s);
   drawMatters(s);
   return s;
 }
+/** A founder of the player's own making replaces the realm's ruler of 1100 (FRAME-newhouse B).
+ *  Drawn from its own stream, so the world is the one a plain start of the realm would get. */
+function found(s, f) {
+  const F = D.founder, r = s.realms[s.player];
+  const pts = [f.mar, f.stw, f.dip];
+  if (r.over) throw new Error('a house of your own needs a realm bound to no one');
+  if (pts.some((x) => !Number.isInteger(x) || x < F.min || x > F.max) || pts.reduce((a, x) => a + x, 0) !== F.points) throw new Error(`a founder has ${F.points} points, each from ${F.min} to ${F.max}`);
+  const A = F.ages[f.age] || F.ages.settled;
+  const rng = streamFor(s.seed, 0, 'founder');
+  r.ruler = { age: A.age, mar: f.mar, stw: f.stw, dip: f.dip, spouse: A.spouse, kids: A.kids.map((age) => ({ age, sex: rng.chance(0.5) ? 'm' : 'f' })), name: String(f.name || '').trim().slice(0, 30) || null, sex: f.sex === 'f' ? 'f' : 'm', from: 0 };
+  s.founder = { house: String(f.house || '').trim().slice(0, 30) || null, portrait: f.portrait ?? null };
+}
 /** The player's family of 1100 by name (src/data/names.js); a name not remembered is drawn. */
 function nameFamily(s) {
-  const r = s.realms[s.player], f = FAMILIES[r.id] || {}, ru = r.ruler;
-  ru.name = f.ruler || christen(s, r, 'm', r.culture, r.faith, 'ruler'); ru.sex = 'm'; ru.from = 0;
-  if (ru.spouse) ru.spouseName = f.spouse || christen(s, r, 'f', r.culture, r.faith, 'wed');
+  const r = s.realms[s.player], f = s.founder ? { ruler: r.ruler.name } : FAMILIES[r.id] || {}, ru = r.ruler;
+  ru.sex ||= 'm';
+  ru.name = f.ruler || christen(s, r, ru.sex, r.culture, r.faith, 'ruler'); ru.from = 0;
+  if (ru.spouse) ru.spouseName = f.spouse || christen(s, r, ru.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed');
   ru.kids.forEach((k, i) => { k.name = f.kids?.[i] || christen(s, r, k.sex, r.culture, r.faith, 'kid' + i); });
   s.dynasty = [];
 }
@@ -125,6 +140,7 @@ export function winter(s, policies) {
   // person deciding from the screen plays by exactly the rules a policy does.
   const plans = {};
   for (const r of alive(s)) plans[r.id] = policies(r)(s, r);
+  resolveCards(s, policies);
   const order = alive(s).map((r) => r.id);
   const rng = streamFor(s.seed, s.t, 'court');
   rng.shuffle(order);
@@ -204,7 +220,9 @@ export function judge(s) {
 
 /** One half-year. */
 export function step(s, policies) {
-  if (isWinter(s)) winter(s, policies); else summer(s, policies);
+  // The player's cards from the half-year before are answered before anything else happens; in
+  // winter, after every realm has made its plan (the player plans with the card still open).
+  if (isWinter(s)) winter(s, policies); else { resolveCards(s, policies); summer(s, policies); }
   economy(s);
   if (isWinter(s)) loyalty(s);
   lives(s, policies);

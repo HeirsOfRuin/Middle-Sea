@@ -84,9 +84,12 @@ export function dynasty(s) {
   const shock = D.shockBase + D.shockOver * Math.max(0, ratio - D.shockFrom);
   const heirAuth = heir ? D.heirBase + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0) : me.kin > 0 ? D.heirBase + D.heirKin : null;
   return {
-    house: HOUSES[me.id] || realmName(s, me.id),
+    house: s.founder?.house || HOUSES[me.id] || realmName(s, me.id),
+    portrait: s.founder?.portrait ?? null,
+    culture: me.culture, faith: me.faith,
     ruler: { name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
-    spouse: ru.spouse ? { name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null } : null,
+    spouse: ru.spouse ? { name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null,
+      culture: s.realms[ru.spouseFrom]?.culture || me.culture, faith: s.realms[ru.spouseFrom]?.faith || me.faith } : null,
     children: ru.kids.map((k) => ({ name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir }))
       .sort((a, b) => b.age - a.age),
     kin: me.kin,
@@ -200,4 +203,40 @@ export function matters(s) {
     name: !m.at ? null : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
   }));
+}
+
+/** The cards waiting on the player (cards.js), with what each answer costs and gives. */
+export function cards(s) {
+  const me = s.realms[s.player];
+  const atWarNow = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
+  return (s.cards || []).map((c) => {
+    if (c.kind === 'terms') {
+      const L = s.realms[c.foe];
+      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max,
+        land: c.occ.map((p) => ({ id: p, name: placeName(p), wealth: s.prov[p].dev, chosen: c.taken.includes(p), cost: r1(cost(s, me, p)) })),
+        answers: [
+          { id: 'annex', ok: c.occ.length > 0, why: c.occ.length ? '' : 'you hold none of their land', auth: D.annexAuth * c.taken.length, warier: true },
+          { id: 'bind', ok: c.bind && !!L?.alive, why: c.bind ? '' : 'only a small, much weaker realm can be bound', warier: true },
+          { id: 'tribute', ok: c.tribute > 0, why: c.tribute > 0 ? '' : 'their treasury is empty', gold: c.tribute },
+        ] };
+    }
+    if (c.kind === 'call') {
+      const shame = Math.round(c.zeal * D.refuseShame);
+      return { key: c.key, kind: 'call', faith: c.faith, on: placeName(c.on), caller: realmName(s, c.caller), foe: realmName(s, c.foe),
+        answers: [
+          { id: 'half', ok: !atWarNow, why: atWarNow ? 'at war already: you can send a tenth at most' : '', auth: D.answerHalf, gold: -D.roadGold, share: 50 },
+          { id: 'tenth', ok: true, auth: D.answerTenth, gold: -Math.round(D.roadGold / 3), share: 10 },
+          { id: 'home', ok: true, auth: D.answerHome, note: 'you declare war on your weakest neighbour of another faith; with none, it counts as refusing' },
+          { id: 'refuse', ok: true, auth: -shame },
+        ] };
+    }
+    if (c.kind === 'ally') {
+      return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
+        answers: [
+          { id: 'join', ok: true, note: 'you join the war on their side' },
+          { id: 'refuse', ok: true, auth: -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.liege ? '' : 'the marriage tie between your houses ends' },
+        ] };
+    }
+    return { key: c.key, kind: c.kind, answers: [] };
+  });
 }

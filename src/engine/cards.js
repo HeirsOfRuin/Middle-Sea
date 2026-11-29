@@ -1,0 +1,31 @@
+// Cards: the decisions the year stops for (DESIGN §4, "cards that stop the year"). The author,
+// after the second playtest: "Make sure no decisions are made without the player choosing it."
+//
+// Only the player's realm gets cards; a rival decides the same thing on the spot by its policy.
+// A card raised in one half-year is answered at the start of the next, before anything else
+// happens, by policies(player).card(s, r, card): on the screen that is the player's choice, and
+// for a bot it is the same policy that answers every rival (test/verbs.test.js holds the two
+// paths equal).
+//   terms  a won peace: take land (and which), bind the loser, or take tribute
+//   call   a holy war's call: send half, a tenth, fight your own frontier, or refuse
+//   ally   a friend or vassal attacked asks for help: join, or stand aside at a cost
+
+import { answerCall } from './holywar.js';
+import { resolveAlly, resolveTerms, warKey } from './war.js';
+
+export function resolveCards(s, policies) {
+  const list = s.cards || [];
+  if (!list.length) return;
+  s.cards = [];
+  const r = s.realms[s.player];
+  if (!r?.alive) return;
+  for (const c of list) {
+    const ans = policies(r).card ? policies(r).card(s, r, c) : null;
+    if (c.kind === 'terms') resolveTerms(s, r, c, ans);
+    else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
+    else if (c.kind === 'call') {
+      const w = s.wars.find((v) => warKey(v) === c.war), foe = s.realms[c.foe];
+      if (w && foe?.alive && !w.a.includes(r.id) && !w.d.includes(r.id)) answerCall(s, r, w, foe, ans || 'refuse', c.zeal);
+    }
+  }
+}

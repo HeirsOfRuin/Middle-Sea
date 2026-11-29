@@ -118,3 +118,21 @@ li.heir { font-weight: bold; }
 .matter .line { font-style: italic; }
 .matters-call { width: 100%; margin-bottom: 6px; border-color: var(--gold); background: #f3e7c4; }
 .end small { display: block; color: #fde9e2; font-size: .78rem; }
+
+.ic { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .15em; display: inline-block; }
+
+.person { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.person small { display: block; color: var(--ink-2); }
+.person.big h3 { margin: 0; }
+.people { list-style: none; padding: 0; margin: 0; }
+.tag { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #f3e7c4; font-size: .78rem; }
+.portrait { flex: none; }
+.founder { display: flex; gap: 12px; align-items: flex-start; }
+.founder > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.founder .form { flex: 1; margin: 0; }
+.founder input, .pick select { min-height: var(--tap); width: 100%; font: inherit; font-variant: normal; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.pick { display: flex; flex-direction: column; gap: 4px; font-variant: small-caps; margin: 8px 0; }
+.stat { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; border-bottom: 1px dotted var(--line); }
+.stat small { display: block; color: var(--ink-2); }
+.stepper { display: flex; align-items: center; gap: 10px; }
+.stepper .chip { width: 40px; font-size: 1.1rem; }

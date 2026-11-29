@@ -9,7 +9,7 @@ import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { power } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { canAttack } from './war.js';
+import { canAttack, warKey } from './war.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
 export const DEFAULT = {
@@ -164,6 +164,13 @@ export function policy(parts = {}) {
     return foreign || margin(s, W) - extra < 0 ? 'bind' : 'annex';
   };
   decide.holyCall = o.holyCall;
+  // A card (cards.js): the decision the year stops for, answered as this policy would.
+  decide.card = (s, r, c) => {
+    if (c.kind === 'terms') { const L = s.realms[c.foe]; return L?.alive ? decide.terms(s, r, L, c.taken) : 'annex'; }
+    if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
+    if (c.kind === 'ally') return 'join';
+    return null;
+  };
   // The answer to a holy war. auto: under threat at home, send a tenth (or fight the frontier at
   // home if it has one); far from the target with a frontier of its own, fight at home; else half.
   decide.answer = (s, r, w) => {

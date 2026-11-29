@@ -7,7 +7,9 @@
 // carries `v`; MIGRATIONS[v] upgrades version v to v + 1; every version that ships gets a
 // fixture in test/fixtures/ that must load and play on.
 
-import { PLAYABLE, REALMS } from '../data/era1100.js';
+import { PLAYABLE, PROVINCES, REALMS } from '../data/era1100.js';
+import { REALM_NAMES } from '../data/names.js';
+import { DIFFICULTY } from '../data/difficulty.js';
 import { D } from '../data/tuning.js';
 import { giveOrders, newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
@@ -20,7 +22,7 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { dynasty, grip, matters, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { cards, dynasty, grip, matters, plan, placeName, province, realmName, trade, wars } from './views.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 1;
@@ -30,9 +32,9 @@ export const CODE_PREFIX = 'MSEA1.';
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {} } = {}) {
-  if (!PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
-  const s = newWorld(seed >>> 0, { start });
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null } = {}) {
+  if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
+  const s = newWorld(seed >>> 0, founder ? { start, founder } : { start });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   return s;
@@ -40,10 +42,13 @@ export function newGame({ seed = 1, start = 'sicily', standing = {} } = {}) {
 
 /** The player's policy for one turn: their winter decisions, and their standing orders for
  *  everything the engine asks between decisions (a peace's terms, a call, mercenaries). */
-function playerPolicy(s, decisions) {
+function playerPolicy(s, decisions, cards = {}) {
   const base = policy({ ...s.standing });
   const decide = () => ({ ...(decisions || {}) });
   for (const k of ['terms', 'answer', 'hire', 'hireKeep', 'holyCall', 'parts']) decide[k] = base[k];
+  // A card the player answered is theirs; the screen asks for every one before the turn ends,
+  // so the standing order answers only for a caller that gave none (a test, a bot).
+  decide.card = (st, r, c) => cards[c.key] ?? base.card(st, r, c);
   return decide;
 }
 
@@ -53,7 +58,7 @@ export function advance(prev, input = {}) {
   if (prev.ended) throw new Error('the era is over');
   const s = structuredClone(prev);
   if (input.standing) s.standing = standingOf({ ...s.standing, ...input.standing });
-  const mine = playerPolicy(s, s.t % 2 === 0 ? input.decisions : null);
+  const mine = playerPolicy(s, s.t % 2 === 0 ? input.decisions : null, input.decisions?.cards || {});
   const cache = new Map();
   const policies = (r) => {
     if (r.id === s.player) return mine;
@@ -103,6 +108,7 @@ export function view(s) {
   out.dynasty = dynasty(s);
   out.trade = trade(s);
   out.matters = s.t % 2 === 0 ? matters(s) : [];
+  out.cards = cards(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   if (s.t % 2 === 0) out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
@@ -134,6 +140,16 @@ function options(s, me) {
     atWar,
   };
 }
+
+/** The realms a house of your own can be founded in: every realm of 1100 bound to no one, with
+ *  how it fared when measured (src/data/difficulty.js), for the creation screen. */
+export function foundable() {
+  return Object.entries(REALMS).filter(([, d]) => !d.over).map(([id, d]) => ({
+    id, name: REALM_NAMES[id] || id, faith: d.faith, culture: d.culture, capital: d.capital,
+    provinces: PROVINCES.filter((p) => p[3] === id).length, measured: DIFFICULTY[id] || null,
+  })).sort((a, b) => b.provinces - a.provinces || (a.name < b.name ? -1 : 1));
+}
+export const FOUNDER = D.founder;
 
 /** The houses a new game can start as, with what the new-game screen shows. */
 export function starts() {

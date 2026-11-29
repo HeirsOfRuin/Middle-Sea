@@ -9,7 +9,7 @@ import { ADJ, hops } from './geo.js';
 import { holySpoils, orderMen, orderMenOf } from './holywar.js';
 import { manpower, power, transfer } from './realm.js';
 import { streamFor } from './rng.js';
-import { addAuth, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
+import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
 
 /** May r go to war with x? */
@@ -40,7 +40,11 @@ export function declare(s, r, x, holy = false) {
     if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
     if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
   }
-  for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r)) w.d.push(f.id);
+  for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r)) {
+    // A call to the player is a card: the player chooses, as the summer begins (cards.js).
+    if (f.id === s.player) { if (!(s.cards || []).some((c) => c.kind === 'ally' && c.war === warKey(w))) addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: x.over === f.id }); continue; }
+    w.d.push(f.id);
+  }
   // The attacker's bound realms follow it.
   for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) w.a.push(b.id);
   s.wars.push(w);
@@ -210,8 +214,27 @@ export function peaceCheck(s, w, sue = false) {
     if (ok) s.zeal[other] = Math.min(100, s.zeal[other] + D.zealWin); else s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail);
     if (ok) return holySpoils(s, w, A, Dd, taken);
   }
-  const terms = s.termsOf(W, L, taken);
+  // The player's own terms are a card: the year stops for them (cards.js). The land the player
+  // holds stays held until the terms are given, at the start of the next half-year.
+  if (W.id === s.player) {
+    for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
+    for (const p of occ) if (!taken.includes(p)) { s.prov[p].occ = W.id; }
+    addCard(s, { kind: 'terms', foe: L.id, taken, occ: [...occ], max: crushing ? D.takeMax : 1,
+      bind: !L.over && canBind(s, W, L), tribute: Math.round(Math.min(L.gold, D.tributePer * Math.max(1, taken.length))) });
+    return;
+  }
+  settle(s, W, L, taken, s.termsOf(W, L, taken));
+}
+/** A won peace's terms carried out: bind the loser, take the land, or take tribute. */
+export function settle(s, W, L, taken, terms) {
   for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
+  if (terms === 'tribute') {
+    for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }
+    const g = Math.min(L.gold, D.tributePer * Math.max(1, taken.length));
+    L.gold -= g; W.gold += g;
+    note(s, W, 'tribute', { who: L.id, gold: Math.round(g) });
+    return;
+  }
   if (terms === 'bind' && L.id !== s.player && !L.over && canBind(s, W, L)) {
     for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }
     bindTo(s, L, W.id, 40);
@@ -228,4 +251,33 @@ export function peaceCheck(s, w, sue = false) {
     if (W.id === s.player) s.stats.annexed++;
   }
   if (taken.length) note(s, W, 'annex', { n: taken.length, from: L.id });
+}
+
+/** The player's answer to the terms card. `annex` takes the provinces the engine chose (the
+ *  richest), `annex:a,b` the ones named (from those held, up to the most allowed), `bind` binds
+ *  the loser if it can be bound, `tribute` takes gold and gives the land back. */
+export function resolveTerms(s, W, c, ans) {
+  const L = s.realms[c.foe];
+  const free = (pids) => { for (const p of pids) if (s.prov[p].occ === W.id && s.prov[p].owner === c.foe) { s.prov[p].occ = null; s.prov[p].siege = 0; } };
+  if (!L?.alive) return free(c.occ);
+  let terms = String(ans || 'annex'), taken = c.taken;
+  if (terms.startsWith('annex:')) {
+    const pick = terms.slice(6).split(',').filter((p) => c.occ.includes(p)).slice(0, c.max);
+    if (pick.length) taken = pick;
+    terms = 'annex';
+  }
+  taken = taken.filter((p) => s.prov[p].owner === L.id && s.prov[p].occ === W.id);
+  free(c.occ.filter((p) => !taken.includes(p)));
+  settle(s, W, L, taken, terms);
+}
+/** The player's answer to a friend's call to arms: join the war, or refuse at a cost. */
+export function resolveAlly(s, r, c, ans) {
+  const w = s.wars.find((v) => warKey(v) === c.war);
+  const foe = s.realms[c.foe], asks = s.realms[c.asks];
+  if (ans === 'join' && w && foe?.alive && !w.d.includes(r.id) && !w.a.includes(r.id) && canAttack(s, r, foe)) { w.d.push(r.id); note(s, r, 'joined', { asks: c.asks, foe: c.foe }); return; }
+  if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
+  addAuth(r, -D.refuseAlly);
+  if (asks?.alive && asks.over === r.id) asks.loy = Math.max(0, asks.loy - D.refuseLiegeLoy);
+  else if (asks?.alive && tied(r, asks)) { delete r.ties[asks.id]; delete asks.ties[r.id]; }
+  note(s, r, 'stood aside', { asks: c.asks, foe: c.foe });
 }

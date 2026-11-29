@@ -53,17 +53,17 @@ export function say(e, name) {
     case 'war': return [`You declared war on ${name(e.on)}.`, 'war'];
     case 'attacked': return [`${name(e.by)} declared war on you.`, 'bad'];
     case 'battle': {
-      if (e.quiet) return [`No fighting with ${name(e.foe)} this summer: neither side could reach land to strike.`, ''];
-      if (e.held) return [`${name(e.held)} held back by order: no battle in the war with ${name(e.foe)} this summer (your side ${e.mine} thousand, theirs ${e.theirs}).`, ''];
+      if (e.quiet) return [`No fighting with ${name(e.foe)} this summer: neither side could reach the other's land.`, ''];
+      if (e.held) return [`${name(e.held)} held back by order. No battle with ${name(e.foe)} this summer.`, ''];
       const ours = e.by !== e.foe;
-      const where = `${ours ? 'You marched on' : `${name(e.by)} marched on`} ${at(e.at)}`;
+      const k = (x) => `${Math.round(x * 1000).toLocaleString('en')}`;
+      const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'no army stood in your way' : 'they marched unopposed'}`;
+      const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)})` : '';
       const why = [];
-      if (e.home === 'ours') why.push('you fought on your own ground'); if (e.home === 'theirs') why.push('they fought on their own ground');
-      if (e.last) why.push('at a capital, where the defenders make a last stand');
-      const felt = e.felt ? ` As the armies met (generals, ground and luck): ${e.felt.mine} against ${e.felt.theirs}${why.length ? `; ${why.join(', ')}` : ''}.` : '';
-      const battle = e.battle ? ` with ${e.mine} thousand against ${e.theirs}: ${e.won ? 'won' : 'lost'}.` : `: no army stood in the way.`;
-      const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} has fallen and is held.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% of the way.` : !e.won ? ' The siege, if any, is broken.' : '';
-      return [`${where}${battle}${felt}${siege}`, e.won ? 'good' : 'bad'];
+      if (e.battle && !e.won && e.mine > e.theirs) why.push(e.home === 'theirs' ? (e.last ? 'they held their capital' : 'they fought at home') : 'luck was against you');
+      if (e.battle && e.won && e.mine < e.theirs) why.push(e.home === 'ours' ? 'you fought at home' : 'your general carried it');
+      const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
+      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${siege}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];
@@ -79,6 +79,9 @@ export function say(e, name) {
     case 'annex': return [`You took ${e.n} ${e.n === 1 ? 'province' : 'provinces'} from ${name(e.from)}.`, 'good'];
     case 'integrate': return [`${name(e.who)} is folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
     case 'matter': { const m = MATTER[e.matter]; return m ? [`${cap(m.title.replace('{name}', e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : ''))}: ${m.answers[e.answer] || e.answer}.`, ''] : [e.matter, '']; }
+    case 'tribute': return [`${name(e.who)} pays you ${e.gold} gold in tribute.`, 'good'];
+    case 'joined': return [`You join ${name(e.asks)}'s war against ${name(e.foe)}.`, 'war'];
+    case 'stood aside': return [`You stood aside when ${name(e.asks)} asked for help against ${name(e.foe)}.`, ''];
     case 'built': return [`${at(e.at)} is built up to wealth ${e.dev} (${e.gold} gold).`, 'good'];
     case 'walled': return [`${at(e.at)}'s walls are raised to ${e.walls} (${e.gold} gold).`, 'good'];
     case 'gave': return [`Gifts and piety: ${e.gold} gold, and authority rises by ${e.auth}.`, 'good'];

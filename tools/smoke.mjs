@@ -19,8 +19,13 @@ export async function advanceOnce(page) {
   const btn = page.locator('[data-action]:not([disabled])').first();
   if (!(await btn.count())) return false;
   await btn.click();
-  for (let g = 0; g < 4 && (await page.locator('.scrim [data-act="close"]').count()); g++) {
-    await page.locator('.scrim [data-act="close"]').first().click();
+  // A card the year stops for must be answered (the first answer that can be given), then the
+  // report closed; a turn that opened a card instead of ending is ended again.
+  for (let g = 0; g < 8; g++) {
+    if (await page.locator('.scrim [data-act="card"]').count()) { await page.locator('.scrim [data-act="card"]').first().click(); continue; }
+    if (await page.locator('.scrim [data-act="close"]').count()) { await page.locator('.scrim [data-act="close"]').first().click(); continue; }
+    if ((await page.locator(CLOCK).textContent())?.trim() === before && (await page.locator('[data-action]:not([disabled])').count())) { await page.locator('[data-action]:not([disabled])').first().click(); continue; }
+    break;
   }
   if (await page.locator('[data-act="new"]').count()) return true; // the game ended: also progress
   return (await page.locator(CLOCK).textContent())?.trim() !== before;

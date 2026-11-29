@@ -8,8 +8,8 @@ import { authOf } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
 import { streamFor } from './rng.js';
-import { canAttack, declare } from './war.js';
-import { addAuth, alive, bindTo, boundTo, neighbours, news, note, provsOf, tied } from './world.js';
+import { canAttack, declare, warKey } from './war.js';
+import { addAuth, addCard, alive, bindTo, boundTo, neighbours, news, note, provsOf, tied } from './world.js';
 
 /** A faith that loses land, or sees a holy place pass to another faith, burns hotter. */
 export function zealOnLoss(s, pid, from, to) {
@@ -98,17 +98,26 @@ export function holyCall(s, policies, faith) {
     && (faith === 'sunni' ? f.faith === 'sunni' && hops(f.capital, target) <= D.jihadReach : f.faith === 'latin')
     && canAttack(s, f, foe));
   for (const f of pool) {
-    let ans = policies(f).answer ? policies(f).answer(s, f, w) : 'tenth';
+    // The player's answer is a card: the year stops for it (cards.js), and it is carried out
+    // as the summer begins, before any army marches.
+    if (f.id === s.player) { addCard(s, { kind: 'call', war: warKey(w), faith, on: target, caller: caller.id, foe: foe.id, zeal: z }); continue; }
+    answerCall(s, f, w, foe, policies(f).answer ? policies(f).answer(s, f, w) : 'tenth', z);
+  }
+}
+/** One realm's answer to a holy war's call: half, a tenth, its own frontier, or refusal. */
+export function answerCall(s, f, w, foe, ans, z) {
+  const faith = w.holy, target = w.target;
+  {
     // A realm already at war can send no more than a tenth.
     if (ans === 'half' && s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id))) ans = 'tenth';
     if (f.id === s.player) { s.stats.called++; s.stats.answers[ans] = (s.stats.answers[ans] || 0) + 1; note(s, f, 'answered', { answer: ans, faith, on: target }); }
     if (ans === 'home') {
       // Fight your own frontier under the cross (or for the faith): it counts as answering.
       const n = neighbours(s, f).filter((x) => FAMILY[x.faith] !== FAMILY[f.faith] && x.id !== foe.id && canAttack(s, f, x)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
-      if (n && declare(s, f, n, true)) { addAuth(f, D.answerHome); w.reluctant.push(f.id); continue; }
+      if (n && declare(s, f, n, true)) { addAuth(f, D.answerHome); w.reluctant.push(f.id); return; }
       ans = 'refuse';
     }
-    if (ans === 'refuse') { addAuth(f, -z * D.refuseShame); w.reluctant.push(f.id); continue; }
+    if (ans === 'refuse') { addAuth(f, -z * D.refuseShame); w.reluctant.push(f.id); return; }
     const share = ans === 'half' ? 0.5 : 0.1;
     w.a.push(f.id); w.shares[f.id] = share;
     addAuth(f, ans === 'half' ? D.answerHalf : D.answerTenth);

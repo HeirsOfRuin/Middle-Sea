@@ -31,7 +31,9 @@ npm run serve                        # or open http://localhost:8000 for the ins
 | `docs/DESIGN.md` | The approved design: stack, architecture, screens, look, build plan, and what each phase built |
 | `docs/KILLGATE.md` | What the numbers model showed in four rounds |
 | `docs/FRAME-holywar.md` | Crusade and jihad: the approved design, and what changed when it was built |
-| `docs/FRAME-trade.md`, `docs/FRAME-newhouse.md` | Proposals after playtest 1, waiting on the author |
+| `docs/FRAME-trade.md` | Trade with things to do: a proposal waiting on the author |
+| `docs/FRAME-newhouse.md` | A house of your own: B (any throne of 1100) built; A (a lord inside a kingdom) waiting |
+| `docs/FRAME-council.md`, `docs/FRAME-objectives.md`, `docs/FRAME-battle.md` | Proposals after playtest 2, waiting on the author |
 | `docs/HISTORY.md` | Every historical claim in the game, its source and how far it is checked |
 | `src/data/era1100.js` | The map of 1100: 122 provinces, 63 realms, rulers, holy places |
 | `src/data/tuning.js` | Every tuned number |
@@ -51,6 +53,8 @@ npm run check                        # every commit: tests, a bot batch, the bun
 npm run gate                         # the kill-gate tables from the engine, 200 seeds an arm (about 33 minutes on 4 cores)
 npm run gate:check                   # deterministic, and nothing declared is decoration
 npm run trace -- sicily strategic 7919   # one century, read as a chronicle
+node sim/matters.js [40]              # each winter matter's answers against each other, paired by seed
+node sim/difficulty.js [40]           # every throne of 1100 for a founded house; writes src/data/difficulty.js
 npm run sim -- --runs=50 --by=policy,start   # the measurement kit, through the player's verbs
 npm run map                          # rebuild the map from Natural Earth
 ```

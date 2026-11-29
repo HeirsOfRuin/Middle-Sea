@@ -9,8 +9,9 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { foundable, FOUNDER, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
+import { portrait } from './portrait.js';
 import { MAP } from '../data/map.js';
 import { say, titleOf, lineOf, effects, MATTER } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
@@ -19,7 +20,7 @@ import { registerSW, installPrompt } from './sw-register.js';
 
 const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
-let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null;
+let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 let V = null;   // the view of the current state, rebuilt on every render
@@ -27,6 +28,16 @@ const name = (id) => V?.names?.[id] || (id ? placeName(String(id)) : '');
 const ORDERS = { temple: 'the Temple', hospital: 'the Hospital' };
 const FAITHS = { latin: 'Latin', orthodox: 'Orthodox', sunni: 'Sunni', shia: 'Shia', pagan: 'Pagan' };
 const r0 = (x) => Math.round(x);
+// Icons: one shape each, always the same meaning, always beside a number or a word.
+const ICONS = {
+  gold: '<svg viewBox="0 0 16 16" class="ic"><circle cx="8" cy="8" r="6" fill="#c9a227" stroke="#6b5a1f"/><circle cx="8" cy="8" r="3.2" fill="none" stroke="#6b5a1f"/></svg>',
+  crown: '<svg viewBox="0 0 16 16" class="ic"><path d="M2 12 L2 5 L5 8 L8 3 L11 8 L14 5 L14 12 Z" fill="#b8902f" stroke="#5a4512"/></svg>',
+  men: '<svg viewBox="0 0 16 16" class="ic"><path d="M3 13 L13 3 M5 3 L13 11 M3 11 L5 13 M11 13 L13 11" stroke="#2a2420" stroke-width="1.6" fill="none"/></svg>',
+  shield: '<svg viewBox="0 0 16 16" class="ic"><path d="M8 2 L13 4 L13 8 C13 11 10.5 13 8 14 C5.5 13 3 11 3 8 L3 4 Z" fill="#2e4a7d" stroke="#1a2a48"/></svg>',
+  heart: '<svg viewBox="0 0 16 16" class="ic"><path d="M8 13 C3 9.5 2 7.5 2 5.8 C2 4 3.4 3 4.8 3 C6.2 3 7.3 4 8 5 C8.7 4 9.8 3 11.2 3 C12.6 3 14 4 14 5.8 C14 7.5 13 9.5 8 13 Z" fill="#a8322e"/></svg>',
+  flag: '<svg viewBox="0 0 16 16" class="ic"><path d="M4 14 L4 2 M4 2 L12 4 L4 7" stroke="#2a2420" stroke-width="1.4" fill="#b8432f"/></svg>',
+};
+const icon = (k) => ICONS[k] || '';
 
 function save() { if (state) lsSet(SAVE_KEY, serialize(state)); }
 function load() {
@@ -48,8 +59,8 @@ function title() {
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}
       <div class="stack">
         ${saved ? '<button class="primary" data-act="continue">Continue</button>' : ''}
-        <button ${saved ? '' : 'class="primary"'} data-act="new">New game <small>as Sicily, the tutorial house</small></button>
-        <button data-act="choose">Choose a house</button>
+        <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
+        <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>
         <button data-act="load-code">Load a save code</button>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
       </div>
@@ -63,8 +74,34 @@ function picker() {
   const all = starts();
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}"><strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
-    <p class="hint">Founding a house of your own inside a kingdom is proposed, not built (docs/FRAME-newhouse.md).</p>
     <button data-act="close">Back</button>`;
+}
+function newGameSheet() {
+  return `<h2>A new game</h2><div class="stack">
+    <button data-act="choose"><strong>A house of 1100</strong> <small>Rule a real family of the age: Byzantium, Castile, Sicily, Hungary, Rum or Jerusalem.</small></button>
+    <button data-act="create"><strong>Found your own house</strong> <small>Name it, shape its founder, and take any throne of 1100 bound to no one.</small></button>
+  </div><button data-act="close">Back</button>`;
+}
+const DIFF = (m) => (!m ? '' : m.win >= 30 ? 'easier' : m.win >= 15 ? 'hard' : m.win >= 5 ? 'very hard' : 'near hopeless');
+function creatorSheet() {
+  const c = creator, F = FOUNDER, all = foundable();
+  const left = F.points - c.mar - c.stw - c.dip;
+  const realm = all.find((x) => x.id === c.start) || all[0];
+  const groups = {};
+  for (const x of all) (groups[x.faith] ||= []).push(x);
+  const face = portrait({ name: c.name || 'founder', sex: c.sex, age: F.ages[c.age].age, culture: realm.culture, faith: realm.faith, ruler: true, colour: colourOfId(realm.id), seed: `founder|${c.portrait}|${c.sex}` }, 96);
+  const stat = (k, label, what) => `<div class="stat"><span><b>${label}</b> <small>${what}</small></span><span class="stepper"><button class="chip" data-cstep="${k}" data-d="-1" ${c[k] <= F.min ? 'disabled' : ''} aria-label="less">−</button><b>${c[k]}</b><button class="chip" data-cstep="${k}" data-d="1" ${c[k] >= F.max || left <= 0 ? 'disabled' : ''} aria-label="more">+</button></span></div>`;
+  return `<h2>Found your house</h2>
+    <div class="founder"><div>${face}<button class="chip" data-act="reface">Another face</button></div>
+      <div class="form"><label>House<input data-cfield="house" value="${esc(c.house)}" placeholder="the house's name" maxlength="30"></label>
+      <label>Founder<input data-cfield="name" value="${esc(c.name)}" placeholder="a name, or leave it to the court" maxlength="30"></label></div></div>
+    ${seg('sex', ['m', 'f'], c.sex, (x) => (x === 'm' ? 'A lord' : 'A lady'), 'data-cset')}
+    <label class="pick">Throne<select data-cfield="start">${Object.entries(groups).map(([f, xs]) => `<optgroup label="${FAITHS[f]}">${xs.map((x) => `<option value="${x.id}" ${x.id === realm.id ? 'selected' : ''}>${esc(x.name)}, ${x.provinces} ${x.provinces === 1 ? 'province' : 'provinces'}${x.measured ? `, ${DIFF(x.measured)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
+    <p class="hint">${esc(realm.name)}: ${FAITHS[realm.faith]}, ${esc(realm.culture.replace(/_/g, ' '))}; capital ${esc(placeName(realm.capital))}.${realm.measured ? ` Measured: strategic play won ${realm.measured.win}% of ${realm.measured.n} centuries.` : ''}</p>
+    <h4>The founder's gifts (${left} to place)</h4>
+    ${stat('mar', 'Martial', 'leads armies')}${stat('stw', 'Stewardship', 'authority and trade')}${stat('dip', 'Diplomacy', 'posts, vassals, heirs')}
+    <h4>Age</h4>${seg('age', ['young', 'settled', 'old'], c.age, (x) => ({ young: `Young <small>${F.ages.young.age}, unwed</small>`, settled: `Settled <small>${F.ages.settled.age}, two children</small>`, old: `Old <small>${F.ages.old.age}, grown heirs</small>` })[x], 'data-cset')}
+    <div class="stack"><button class="primary" data-act="found" ${left === 0 ? '' : 'disabled'}>${left === 0 ? 'Found the house' : `Place ${left} more ${left === 1 ? 'point' : 'points'}`}</button><button data-act="newgame">Back</button></div>`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -72,6 +109,7 @@ function picker() {
 function decisions() {
   const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => x && !(Array.isArray(x) && !x.length) && !((k === 'campaign' || k === 'answers') && !Object.values(x).some(Boolean))));
   if (d.answers) d.answers = Object.fromEntries(Object.entries(d.answers).filter(([, x]) => x));
+  delete d.land;
   return d;
 }
 function render() {
@@ -85,8 +123,9 @@ function render() {
   app.innerHTML = `
     <header class="hud">
       <span class="turn">${v.year} ${v.season}</span>
-      ${r ? `<button class="chip" data-act="gold">Gold ${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
-      <button class="chip grip ${r.margin < 0 ? 'bad' : r.margin < 10 ? 'warn' : ''}" data-act="grip">Grip ${r0(r.authority)}/${r0(r.load)}</button>` : ''}
+      ${r ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
+      <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
+      <button class="chip grip ${r.margin < 0 ? 'bad' : r.margin < 10 ? 'warn' : ''}" data-act="grip" aria-label="authority against load">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
     <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : menuTab()}</main>
@@ -103,6 +142,42 @@ const endButton = (v, extra = '') => {
   const n = v.season === 'winter' ? unanswered(v) : 0;
   return `<button class="primary end" data-action="advance">${v.season === 'winter' ? 'End the winter' : 'End the summer'}${extra}${n ? `<small>${n} ${n === 1 ? 'matter' : 'matters'} unanswered: ignoring is the answer taken</small>` : ''}</button>`;
 };
+// ---------------------------------------------------------------------------------------
+// Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
+// until each is answered (the author: "Make sure no decisions are made without the player").
+const CARD = {
+  terms: { title: (c) => `Victory over ${c.foe}`, lede: () => 'They sue for peace. Name your terms.',
+    answers: { annex: 'Take land', bind: 'Make them your vassal', tribute: 'Take tribute' } },
+  call: { title: (c) => `A holy war on ${c.on}`, lede: (c) => `${c.caller} has called the faithful against ${c.foe}. Your court waits for your answer.`,
+    answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
+  ally: { title: (c) => `${c.asks} asks for help`, lede: (c) => `${c.foe} has attacked them.${c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
+    answers: { join: 'Join the war', refuse: 'Stand aside' } },
+};
+const openCards = (v) => (v.cards || []).filter((c) => !plan.cards?.[c.key]);
+function cardSheet(v) {
+  const c = openCards(v)[0];
+  if (!c) return null;
+  const K = CARD[c.kind];
+  const pick = plan.land?.[c.key] || c.land?.filter((l) => l.chosen).map((l) => l.id) || [];
+  const land = c.kind === 'terms' && c.land.length ? `<h4>Which land (up to ${c.max})</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.max}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>${icon('gold')} wealth ${l.wealth} · ${icon('crown')} weighs ${l.cost} on your grip</small></button>`).join('')}</div>` : '';
+  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}
+    <div class="acts">${c.answers.map((a) => a.ok
+      ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
+      : `<button disabled>${esc(K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
+    ${openCards(v).length > 1 ? `<p class="hint">${openCards(v).length - 1} more after this.</p>` : ''}`;
+}
+function cardEffects(a, c) {
+  const out = [];
+  if (a.auth) out.push(`${icon('crown')} ${a.auth > 0 ? '+' : '−'}${Math.abs(a.auth)}`);
+  if (a.gold) out.push(`${icon('gold')} ${a.gold > 0 ? '+' : '−'}${Math.abs(a.gold)}`);
+  if (a.loy) out.push(`their loyalty −${-a.loy}`);
+  if (a.share) out.push(`${icon('men')} ${a.share}% of your army goes`);
+  if (a.warier) out.push('your neighbours grow warier');
+  if (a.note) out.push(esc(a.note));
+  if (c.kind === 'terms' && a.id === 'annex') out.push('per province');
+  return out.join(' · ');
+}
+
 /** The matters at court: each with its line, its facts and its answers, priced. */
 function mattersBox(v) {
   if (!v.matters?.length) return '<section class="box"><h3>Matters at court</h3><p class="empty">No one waits on you this winter.</p></section>';
@@ -141,6 +216,7 @@ function legend(v) {
   return `<div class="legend">${L.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
 }
 const TINTS = ['#c9b48f', '#b9a37c', '#a9b08a', '#c4a48a', '#b4a99a', '#9fae9c', '#c8b79b', '#aaa088', '#bfae8e', '#a7a38f', '#c2aa95', '#b0b495'];
+const colourOfId = (id) => HOUSE_COLOURS[id] || '#8a7f70';
 /** A realm's house colour (src/data/colours.js). A realm born in play (a revolt, a release, a
  *  new lordship) is drawn in a shade of the house whose land it began in. */
 function colourOf(id) {
@@ -281,12 +357,6 @@ function courtTab(v, p) {
       ${seg('piety', [{ id: '' }, { id: 'yes' }], plan.piety ? 'yes' : '', (x) => (x.id ? `Give <small>${o.piety.cost} gold for +${o.piety.auth} authority</small>` : 'Not this winter'))}
     </section>
     <section class="box"><h3>The military orders</h3>${patronCard(v, o)}</section>
-    <section class="box"><h3>Standing orders</h3>
-      <p class="hint">How your house answers when the engine asks between your decisions.</p>
-      <h4>If a holy war is called</h4>${seg('holyAnswer', ['auto', 'half', 'tenth', 'home', 'refuse'], st.holyAnswer, (x) => ({ auto: 'Judge it', half: 'Send half', tenth: 'Send a tenth', home: 'Fight our frontier', refuse: 'Refuse' })[x], 'data-stand')}
-      <h4>Terms at a won peace</h4>${seg('terms', ['carry', 'annex', 'bind', 'mixed'], st.terms, (x) => ({ carry: 'What we can hold', annex: 'Take land', bind: 'Bind them', mixed: 'Either' })[x], 'data-stand')}
-      <h4>Mercenaries in war</h4>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire <small>keep ${st.hireKeep} gold back</small>` : 'Never'), 'data-stand')}
-    </section>
     ${endButton(v)}`;
 }
 function patronCard(v, o) {
@@ -306,23 +376,25 @@ function warTab(v) {
   const declare = winter && Array.isArray(o?.war) && o.war.length ? `<section class="box"><h3>Declare war</h3><p class="hint">Authority falls by ${o.war[0].cost} on declaring. Or tap the realm on the map.</p>
     <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.tied ? '; married into your house' : ''}</small></button>`).join('')}</div></section>`
     : winter && o?.war?.why ? `<p class="hint">No new war this winter: ${esc(o.war.why)}.</p>` : '';
+  const st = { ...v.standing, ...standing };
+  const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each summer.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep ${st.hireKeep} back</small>` : 'Hire none'), 'data-stand')}</section>`;
   if (!v.wars?.length) return `<h2>War</h2><p class="empty">You are at peace. Your strength: ${v.realm?.power ?? 0} thousand, with a levy of ${v.realm?.levy ?? 0}.</p>${declare}${endButton(v)}`;
-  return `<h2>War</h2>${v.wars.map((w) => warCard(v, w)).join('')}${declare}${endButton(v)}`;
+  return `<h2>War</h2>${v.wars.map((w) => warCard(v, w)).join('')}${mercs}${declare}${endButton(v)}`;
 }
 function warCard(v, w) {
   const winter = v.season === 'winter';
   const ord = { ...w.orders, ...(plan.campaign?.[w.key] || {}) };
+  const sent = (list) => r0(list.reduce((a, x) => a + x.sends + x.knights, 0) * 10) / 10;
+  const toward = (f) => (f >= 0.75 ? 'nearly all the way' : f >= 0.5 ? 'more than halfway' : f >= 0.25 ? 'a quarter of the way or more' : 'a little way');
   const side = (list) => list.map((x) => `${esc(x.name)} ${x.sends}${x.sends !== x.men ? ` <small>of ${x.men}</small>` : ''}${x.knights ? ` <small>+${x.knights} knights</small>` : ''}`).join(', ');
   const lead = w.score.ours - w.score.theirs, need = w.score.decisive;
   const bar = Math.max(-1, Math.min(1, lead / need));
   const aim = ord.target || w.targets.find((t) => t.general)?.id;
   return `<section class="box war"><h3>${w.holy ? `Holy war on ${esc(w.goal)}: ` : ''}${w.attacker ? 'Your war on' : 'Defending against'} ${esc(w.foe.name)}</h3>
-    <p class="hint">Since ${w.since}; ${w.length / 2} of at most ${w.max / 2} years.</p>
-    <p>Sent to this war (thousands): your side ${side(w.ours)}.<br>Their side: ${side(w.theirs)}.</p>
-    <p class="hint">Each army thins with its distance from home to the province fought over; a defender fights with everything on its own ground.</p>
+    <p class="hint">Since ${w.since}. It ends by ${w.since + w.max / 2} at the latest.</p>
+    <p>${icon('men')} You send ${sent(w.ours)} thousand; they send ${sent(w.theirs)}.</p>
     <div class="score"><span style="--l:${50 + Math.min(0, bar) * 50}%;--r:${50 - Math.max(0, bar) * 50}%"></span></div>
-    <p>Score: you ${w.score.ours}, they ${w.score.theirs} (land held: ${w.score.held.ours} against ${w.score.held.theirs}). ${lead >= 0 ? `You lead by ${r0(lead * 100) / 100}; ${need} wins it.` : `They lead by ${r0(-lead * 100) / 100}; ${need} wins it.`}</p>
-    <p class="hint">${esc(w.ends)}</p>
+    <p><b>${bar >= 1 ? 'You have won it' : bar <= -1 ? 'They have won it' : Math.abs(bar) < 0.1 ? 'Neither side is ahead' : bar > 0 ? `You are ${toward(bar)} to victory` : `They are ${toward(-bar)} to victory`}.</b> <small>Holding their land and winning battles moves it.</small></p>
     ${w.threatened.length ? `<p class="bad">Your land under attack: ${w.threatened.map((t) => `${esc(t.name)}${t.held ? ` (held by ${esc(t.held)})` : ` (siege ${r0(t.siege * 100)}%)`}`).join(', ')}.</p>` : ''}
     ${w.lead ? `<h4>Where to strike</h4>${w.targets.length ? `<div class="acts">${w.targets.map((t) => `<button data-act="aim" data-war="${esc(w.key)}" data-pid="${t.id}" class="${aim === t.id ? 'on' : ''}">${aim === t.id ? '✓ ' : ''}${esc(t.name)}${t.ours ? ' (yours, to retake)' : ''} <small>${t.ours ? '' : `${esc(t.owner)}${t.capital ? "'s capital" : ''}; `}walls ${t.walls}, wealth ${t.dev}${t.siege > 0 ? `; siege ${r0(t.siege * 100)}%` : ''}${t.general ? "; your general's choice" : ''}</small></button>`).join('')}</div>` : '<p class="empty">Nothing within reach to strike.</p>'}`
       : `<p class="hint">${esc(w.ours[0].name)} leads your side and chooses where to strike.</p>`}
@@ -340,14 +412,16 @@ function familyTab(v) {
   const d = v.dynasty;
   if (!d) return '<h2>Your house is gone.</h2>';
   const ru = d.ruler;
-  const kid = (k) => `<li class="${k.heir ? 'heir' : ''}">${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}, ${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ' (a child)'}${k.heir ? ' <b>heir</b>' : ''}</li>`;
+  const col = colourOf(state.player);
+  const face = (x, extra = {}) => portrait({ name: x.name, sex: x.sex, age: x.age, culture: x.culture || d.culture, faith: x.faith || d.faith, colour: col, seed: `${d.house}|${x.name}|${x.sex}`, ...extra }, extra.size || 56);
+  const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>${k.heir ? '<b class="tag">heir</b>' : ''}</span></li>`;
   return `<h2><i class="swatch" style="background:${colourOf(state.player)}"></i>The house of ${esc(d.house)}</h2>
-    <section class="box"><h3>${esc(ru.name)}${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}</h3>
+    <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<h3>${esc(ru.name)}${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}</h3></div>
       <p>${ru.sex === 'f' ? 'Queen' : 'Ruler'} of ${esc(v.realm.name)} since ${ru.since}, aged ${ru.age}. Martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}.</p>
       <p class="hint">Martial leads armies (each point adds to the strength they fight with). Stewardship brings authority every winter and trade influence. Diplomacy brings trading posts, is heard when offering vassalage, and steadies an heir's start.</p>
-      <p>${d.spouse ? `Married to ${esc(d.spouse.name || 'a spouse')}${d.spouse.from ? ` of ${esc(d.spouse.from)}` : ''}, aged ${d.spouse.age}.` : 'Unmarried. A match at home, or one sought abroad at court, brings children.'}</p>
+      ${d.spouse ? `<div class="person">${face({ ...d.spouse, sex: ru.sex === 'f' ? 'm' : 'f' })}<span>${esc(d.spouse.name || 'a spouse')}<small>${ru.sex === 'f' ? 'husband' : 'wife'}${d.spouse.from ? `, of ${esc(d.spouse.from)}` : ''}, ${d.spouse.age}</small></span></div>` : '<p>Unmarried. A match at home, or one sought abroad at court, brings children.</p>'}
     </section>
-    <section class="box"><h3>Children</h3>${d.children.length ? `<ul>${d.children.map(kid).join('')}</ul>` : '<p class="empty">No children yet.</p>'}
+    <section class="box"><h3>Children</h3>${d.children.length ? `<ul class="people">${d.children.map(kid).join('')}</ul>` : '<p class="empty">No children yet.</p>'}
       <p>Kin who could inherit if the line fails: ${d.kin}.</p></section>
     <section class="box"><h3>The succession</h3>
       <p>The heir: ${d.heir ? `${esc(d.heir.name || 'the eldest')}, ${d.heir.age}${d.heir.adult ? '' : ', a child'}` : esc(d.succession.line)}.</p>
@@ -429,14 +503,18 @@ function fail(err) {
 // ---------------------------------------------------------------------------------------
 // Input.
 function campaignOf(key) { plan.campaign ||= {}; return (plan.campaign[key] ||= { ...(V.wars.find((w) => w.key === key)?.orders || {}) }); }
+app.addEventListener('input', (e) => { const f = e.target.dataset?.cfield; if (f && f !== 'start' && creator) creator[f] = e.target.value; });
+app.addEventListener('change', (e) => { const f = e.target.dataset?.cfield; if (f === 'start' && creator) { creator.start = e.target.value; modal = creatorSheet(); title(); } });
 app.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-mode],[data-zoom]');
+  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-mode],[data-zoom],[data-cset],[data-cstep]');
   if (!t || busy) return;
-  if (t.dataset.act === 'scrim' && e.target !== t) return;   // a tap inside the sheet
+  if (t.dataset.act === 'scrim' && (e.target !== t || openCards(V || {}).length && modal && modal.includes('data-act="card"'))) return;   // a tap inside the sheet, or past a card that must be answered
   busy = true;
   try {
     const ds = t.dataset;
-    if (ds.tab) { tab = ds.tab; sel = null; }
+    if (ds.cset) { creator[ds.cset] = ds.val; modal = creatorSheet(); }
+    else if (ds.cstep) { creator[ds.cstep] += Number(ds.d); modal = creatorSheet(); }
+    else if (ds.tab) { tab = ds.tab; sel = null; }
     else if (ds.mode) { mode = ds.mode; }
     else if (ds.zoom) {
       if (ds.zoom === 'home') mapView.centre(middleOf(state.realms[state.player].capital), 40);
@@ -446,10 +524,11 @@ app.addEventListener('click', (e) => {
     else if (ds.stand) { standing[ds.stand] = ds.stand === 'hire' ? ds.val === 'true' : ds.val; }
     else if (ds.commit) { campaignOf(ds.commit).commit = ds.val; }
     else if (ds.stance) { campaignOf(ds.stance).stance = ds.val; }
+    else if (ds.action && openCards(V).length) { modal = cardSheet(V); }
     else if (ds.action) {
       const winter = state.t % 2 === 0;
       const d = decisions();
-      const input = winter ? { decisions: d } : { decisions: d.campaign ? { campaign: d.campaign } : null };
+      const input = winter ? { decisions: d } : { decisions: { ...(d.campaign ? { campaign: d.campaign } : {}), ...(d.cards ? { cards: d.cards } : {}) } };
       if (Object.keys(standing).length) input.standing = standing;
       const { state: next, record } = advance(state, input);
       state = next; plan = winter ? { tax: d.tax } : {}; standing = {}; save();
@@ -457,9 +536,30 @@ app.addEventListener('click', (e) => {
     } else {
       const act = ds.act;
       if (act === 'choose') { modal = picker(); }
+      else if (act === 'newgame') { modal = newGameSheet(); }
+      else if (act === 'create') { creator ||= { start: 'aragon', house: '', name: '', sex: 'm', mar: 5, stw: 5, dip: 5, age: 'settled', portrait: 1 }; modal = creatorSheet(); }
+      else if (act === 'reface') { creator.portrait++; modal = creatorSheet(); }
+      else if (act === 'found') {
+        const c = creator;
+        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: c.start, founder: { house: c.house, name: c.name, sex: c.sex, mar: c.mar, stw: c.stw, dip: c.dip, age: c.age, portrait: c.portrait } });
+        tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
+      }
       else if (act === 'new' || act === 'pick') { state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: ds.house || 'sicily' }); tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save(); }
       else if (act === 'continue') { state = load(); tab = 'map'; mapView = null; }
-      else if (act === 'close' || act === 'scrim') { modal = null; }
+      else if (act === 'close' || act === 'scrim') { modal = null; if (state && openCards(view(state)).length) modal = cardSheet(view(state)); }
+      else if (act === 'card') {
+        plan.cards ||= {};
+        const land = plan.land?.[ds.key];
+        plan.cards[ds.key] = ds.id === 'annex' && land?.length ? `annex:${land.join(',')}` : ds.id;
+        modal = cardSheet(view(state));
+      }
+      else if (act === 'cardland') {
+        plan.land ||= {};
+        const c = view(state).cards.find((x) => x.key === ds.key);
+        let l = plan.land[ds.key] || c.land.filter((x) => x.chosen).map((x) => x.id);
+        l = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id].slice(-Number(ds.max));
+        plan.land[ds.key] = l; modal = cardSheet(view(state));
+      }
       else if (act === 'dismiss') { banner = null; }
       else if (act === 'unsel') { sel = null; }
       else if (act === 'grip') { modal = gripSheet(); }

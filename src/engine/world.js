@@ -70,6 +70,9 @@ export function neighbours(s, r) {
 export function note(s, r, kind, extra = {}) {
   if (r.id === s.player || r.house === s.realms[s.player]?.house) s.log.push({ t: s.t, kind, ...extra });
 }
+/** A decision the year stops for, the player's to make (src/engine/cards.js resolves it at
+ *  the start of the next half-year). Rivals decide the same matters on the spot, by policy. */
+export function addCard(s, c) { s.cards ||= []; s.cards.push({ key: `${s.t}:${c.kind}:${s.cards.length}`, ...c }); }
 /** News of the world, told to the player whoever it concerns: holy wars, realms falling. */
 export function news(s, kind, extra = {}) { s.log.push({ t: s.t, kind, news: true, ...extra }); }
 export function crisis(s, r, kind) { if (r.id === s.player) s.stats.crises.push({ t: s.t, kind }); }

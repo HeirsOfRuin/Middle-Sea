@@ -84,6 +84,9 @@ export const D = {
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
+  // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
+  // for each province it would have lost, and the authority lost by refusing a friend's call.
+  tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
   // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
   // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.
   zeal0: { latin: 50, sunni: 20 },
@@ -106,6 +109,12 @@ export const D = {
   orderBase: 1, orderZeal: 0.02, orderPatron: 1.3, orderDrift: 0.25,
   pilgrims: 1, pilgrimCap: 5,                          // armed pilgrims to a latin Jerusalem: thousands a summer, the most above its levy
   chapterMen: 1, patronCost: 40, patronUpkeep: 1,      // a patron's chapter at home (each patron funds more than its chapter: the rest goes East); its gift; gold a turn
+
+  // A house of your own (docs/FRAME-newhouse.md B): points over martial, stewardship and diplomacy
+  // (the six historical rulers sum 16 to 21), each within min and max; and the three ages a
+  // founder can start at, with the family each brings.
+  founder: { points: 15, min: 2, max: 8,
+    ages: { young: { age: 24, spouse: null, kids: [] }, settled: { age: 34, spouse: 29, kids: [6, 3] }, old: { age: 52, spouse: 46, kids: [25, 20, 13] } } },
 
   // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's
   // and every rival's; the last answer of each is what ignoring it costs.
