@@ -6,7 +6,7 @@ import { D } from '../data/tuning.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
-import { addAuth, adult, alive, annual, bindTo, boundTo, bump, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
+import { addAuth, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -110,8 +110,15 @@ export function lives(s, policies) {
     for (const k of ru.kids) { k.age += 0.5; if (!k.dead && rng.chance(annual(k.age) / 2)) k.dead = true; }
     ru.kids = ru.kids.filter((k) => !k.dead);
     if (ru.spouse) { ru.spouse += 0.5; if (rng.chance(annual(ru.spouse) / 2)) ru.spouse = null; }
-    if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && rng.chance(D.birth)) ru.kids.push({ age: 0, sex: rng.chance(0.5) ? 'm' : 'f' });
-    if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && rng.chance(0.5)) ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);   // a match at home
+    if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && rng.chance(D.birth)) {
+      const k = { age: 0, sex: rng.chance(0.5) ? 'm' : 'f' };
+      if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
+      ru.kids.push(k);
+    }
+    if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && rng.chance(0.5)) {   // a match at home
+      ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);
+      if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; }
+    }
     ru.age += 0.5;
     if (isWinter(s) && r.kin < 2 && rng.chance(D.kinGrow)) r.kin++;
     if (ru.dying || rng.chance(annual(ru.age) / 2)) succeed(s, r, rng, policies);
@@ -123,16 +130,19 @@ export function heirOf(ru) {
 }
 export function succeed(s, r, rng, policies) {
   const old = r.ruler, heir = heirOf(old);
+  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying });
   const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
   let base;
   if (heir) {
     r.kin += old.kids.filter((k) => k !== heir && adult(k.age)).length;
     const ru = newRuler(rng); ru.age = heir.age; ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
+    if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; if (ru.spouse) ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); }
     base = D.heirBase + D.heirDip * ru.dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);
   } else if (r.kin > 0) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
+    if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; }
     base = D.heirBase + D.heirDip * r.ruler.dip + D.heirKin;
   } else {
     // The line is ended.

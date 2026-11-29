@@ -72,7 +72,7 @@ export function summer(s, policies) {
     const lead = { a: s.realms[w.a[0]], d: s.realms[w.d[0]] };
     // The attacker leaves garrisons and marches; the defender fights at home with everything.
     // Every army thins with the distance from its own capital to the province fought over.
-    const share = (side, i) => w.shares?.[w[side][i]] ?? (i > 0 ? D.allyCommit : side === 'a' ? D.commit : D.defCommit);
+    const share = (side, i) => commitOf(w, w[side][i], w.shares?.[w[side][i]] ?? (i > 0 ? D.allyCommit : side === 'a' ? D.commit : D.defCommit));
     const reach = (id, pid) => Math.max(D.reachFloor, 1 - D.reach * hops(s.realms[id].capital, pid));
     // The military orders fight only against another faith.
     const foeOf = (side) => s.realms[w[side === 'a' ? 'd' : 'a'][0]];
@@ -83,7 +83,11 @@ export function summer(s, policies) {
     const adv = committed('a') >= committed('d') ? 'a' : 'd', def = adv === 'a' ? 'd' : 'a';
     const target = pickTarget(s, w, adv);
     const ca = target ? committed('a', target) : 0, cd = target ? committed('d', target) : 0;
-    if (!target) { w.quiet++; continue; }
+    const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
+    const tell = (extra) => { if (mineIn) note(s, s.realms[s.player], 'battle', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], ...extra }); };
+    if (!target) { w.quiet++; tell({ quiet: true }); continue; }
+    // A side whose leader holds does not march: the summer passes unless the other side comes on.
+    if (w.orders?.[lead[adv].id]?.stance === 'hold') { w.quiet++; if (mineIn) tell({ held: lead[adv].id, mine: Math.round(committed(mineIn) * 10) / 10, theirs: Math.round(committed(mineIn === 'a' ? 'd' : 'a') * 10) / 10 }); continue; }
     if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
     const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
     const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
@@ -94,8 +98,8 @@ export function summer(s, policies) {
     if (cdef > 0.5) {
       advWon = pa > pd;
       const [W, L] = advWon ? [adv, def] : [def, adv];
-      for (const id of w[W]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossWinner * (w.shares?.[id] ?? (id === w[W][0] ? D.commit : D.allyCommit));
-      for (const id of w[L]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossLoser * (w.shares?.[id] ?? (id === w[L][0] ? D.commit : D.allyCommit));
+      for (const id of w[W]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossWinner * commitOf(w, id, w.shares?.[id] ?? (id === w[W][0] ? D.commit : D.allyCommit));
+      for (const id of w[L]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossLoser * commitOf(w, id, w.shares?.[id] ?? (id === w[L][0] ? D.commit : D.allyCommit));
       // The orders bleed with the side they fought for: the men they sent, not the whole order.
       for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) if (knights(side) > 0) for (const o of s.orders) {
         const sent = w[side].reduce((m, id) => m + orderMenOf(s, o, s.realms[id]), 0);
@@ -108,28 +112,49 @@ export function summer(s, policies) {
         if (adult(ru.age) && ru.age <= 60 && rng.chance(won ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
       }
     }
-    if (!advWon) { s.prov[target].siege = 0; continue; }
+    const myAdv = mineIn && lead[adv].id === lead[mineIn].id;
+    const fought = { at: target, by: lead[adv].id, mine: Math.round((mineIn === 'a' ? ca : cd) * 10) / 10, theirs: Math.round((mineIn === 'a' ? cd : ca) * 10) / 10, battle: cdef > 0.5,
+      // The strengths as they met: generals, home ground, a capital's last stand, and luck.
+      felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 }, home: home && !myAdv ? 'ours' : home ? 'theirs' : null, last };
+    if (!advWon) { s.prov[target].siege = 0; tell({ ...fought, won: lead[adv].id !== lead[mineIn]?.id, siege: 0 }); continue; }
     const p = s.prov[target];
-    if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; continue; }   // liberated
+    if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, freed: true }); continue; }   // liberated
     const capital = s.realms[p.owner]?.capital === p.id;
     p.siege += D.siegeRate * (adv === 'a' ? ca : cd) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+    const siege = p.siege;
     if (p.siege >= 1) {
       p.occ = lead[adv].id; p.siege = 0;
       if (p.owner === s.player && p.id === s.realms[s.player].capital) crisis(s, s.realms[s.player], 'capital taken');
     }
+    tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, siege: Math.min(1, Math.round(siege * 100) / 100), fell: siege >= 1 });
   }
 }
-export function pickTarget(s, w, side) {
+/** Where a side can strike this summer, in the order its general would choose by himself:
+ *  its own land the foe holds, a holy war's goal, then the foe's land along its border,
+ *  softest first. */
+export function targets(s, w, side) {
   const me = s.realms[w[side][0]], foe = s.realms[w[side === 'a' ? 'd' : 'a'][0]];
+  if (!me || !foe) return [];
   const mine = (pid) => s.prov[pid].owner === me.id || s.prov[pid].occ === me.id;
-  // Take back your own first.
   const back = provsOf(s, me.id).filter((pid) => s.prov[pid].occ === foe.id);
-  if (back.length) return back[0];
-  if (w.holy && side === 'a' && s.prov[w.target]?.owner === foe.id && s.prov[w.target].occ !== me.id) return w.target;
+  const goal = w.holy && side === 'a' && s.prov[w.target]?.owner === foe.id && s.prov[w.target].occ !== me.id ? [w.target] : [];
   const cands = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id && (ADJ[pid].some(mine) || (w.holy && side === 'a' && (pid === w.target || ADJ[pid].includes(w.target)))));
-  if (!cands.length) return null;
-  return cands.sort((x, y) => (s.prov[x].walls * D.siegeWalls + s.prov[x].dev) - (s.prov[y].walls * D.siegeWalls + s.prov[y].dev) || (x < y ? -1 : 1))[0];
+  cands.sort((x, y) => (s.prov[x].walls * D.siegeWalls + s.prov[x].dev) - (s.prov[y].walls * D.siegeWalls + s.prov[y].dev) || (x < y ? -1 : 1));
+  return [...new Set([...back, ...goal, ...cands])];
 }
+/** The side's target: its leader's order if it can still be struck, else the general's choice. */
+export function pickTarget(s, w, side) {
+  const list = targets(s, w, side);
+  const aim = w.orders?.[w[side][0]]?.target;
+  return aim && list.includes(aim) ? aim : list[0] ?? null;
+}
+/** How much of its army a realm sends to a war: the rule's share, scaled by its order. */
+export function commitOf(w, id, base) {
+  const k = w.orders?.[id]?.commit;
+  return k ? Math.min(Math.max(base, D.commitMax), base * D.commitBy[k]) : base;
+}
+/** The key a war is known by in the player's orders: when it began and who leads each side. */
+export const warKey = (w) => w.t0 + ':' + w.a[0] + ':' + w.d[0];
 export function occupiedValue(s, w, side) {
   const me = s.realms[w[side][0]], foe = s.realms[w[side === 'a' ? 'd' : 'a'][0]];
   if (!me || !foe) return 0;
@@ -137,30 +162,34 @@ export function occupiedValue(s, w, side) {
   const tot = theirs.reduce((a, p) => a + s.prov[p].dev, 0) || 1;
   return theirs.filter((p) => s.prov[p].occ === me.id).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
 }
-export function peaceCheck(s, w) {
+export function peaceCheck(s, w, sue = false) {
   const len = s.t - w.t0;
   const live = w.a.length && w.d.length && s.realms[w.a[0]]?.alive && s.realms[w.d[0]]?.alive;
   const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
   const sa = oa + w.score.a, sd = od + w.score.d;
   const capFell = live && (s.prov[s.realms[w.d[0]].capital].occ === w.a[0] || s.prov[s.realms[w.a[0]].capital].occ === w.d[0]);
-  const done = !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || (len >= D.whitePeace && oa === 0 && od === 0);
+  const done = sue || !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || (len >= D.whitePeace && oa === 0 && od === 0);
   if (!done) return;
   s.wars.splice(s.wars.indexOf(w), 1);
+  const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
+  const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], outcome, ...extra }); };
   // A holy war that ends without taking its target has failed, and its faith's zeal sours.
   const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
-  if (!live) return holyFailed();
+  if (!live) { told('ended'); return holyFailed(); }
   const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
   for (const pid of [...provsOf(s, A.id), ...provsOf(s, Dd.id)]) if (!s.prov[pid].occ) s.prov[pid].siege = 0;   // a peace ends every siege
   s.truce[[A.id, Dd.id].sort().join('|')] = s.t + D.truce;
   A.rest = s.t + D.rest; Dd.rest = s.t + D.rest;
   const winnerSide = oa > od ? 'a' : od > oa ? 'd' : (sa > sd + 0.15 ? 'a' : sd > sa + 0.15 ? 'd' : null);
   if (!winnerSide) {
+    told('white');
     holyFailed();
     addAuth(A, D.warNothing);
     for (const p of Object.values(s.prov)) if (p.occ === A.id && p.owner === Dd.id || p.occ === Dd.id && p.owner === A.id) { p.occ = null; p.siege = 0; }
     return;
   }
   const W = winnerSide === 'a' ? A : Dd, L = winnerSide === 'a' ? Dd : A;
+  told(w[winnerSide].includes(s.player) ? 'won' : 'lost', { winner: W.id });
   addAuth(W, D.warWon); addAuth(L, D.warLost);
   for (const id of w[winnerSide].slice(1)) if (s.realms[id]?.alive) addAuth(s.realms[id], 2);
   if (W.id === s.player) s.stats.warsWon++;

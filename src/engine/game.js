@@ -20,6 +20,7 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
+import { dynasty, plan, placeName, province, realmName, trade, wars } from './views.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 1;
@@ -95,8 +96,14 @@ export function view(s) {
     posts: [...(me.posts || [])], maxPosts: maxPosts(s, me), patronOf: me.patronOf || null,
     neighbours: neighbours(s, me).map((x) => ({ id: x.id, faith: x.faith, power: Math.round(power(s, x) * 10) / 10 })),
   };
-  out.wars = s.wars.filter((w) => w.a.includes(me.id) || w.d.includes(me.id)).map((w) => ({ a: [...w.a], d: [...w.d], holy: w.holy || null, target: w.target || null, since: year(w.t0) }));
+  out.realm.name = realmName(s, me.id);
+  out.wars = wars(s);
+  out.dynasty = dynasty(s);
+  out.trade = trade(s);
+  out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   if (s.t % 2 === 0) out.options = options(s, me);
+  // The orders of Christendom, for the court's patronage card.
+  out.orders = s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.map((id) => realmName(s, id)), mine: me.patronOf === o.id }));
   return out;
 }
 
@@ -158,4 +165,6 @@ export function fromCode(code) {
   return deserialize(decodeURIComponent(escape(atob(body))));
 }
 
-export { legacy, alive };
+export { legacy, alive, plan, province, placeName, realmName };
+/** One province for the map's popup, with the actions this winter offers there. */
+export const provinceView = (s, pid) => province(s, pid, s.t % 2 === 0 && s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

@@ -1,0 +1,162 @@
+// What the screens show beyond the summary in game.js view(): the plan's running budget, each
+// war's front, the family, the trade network, and one province for the map's tap. The screens
+// compute nothing (CLAUDE.md); every number here comes from the rules that use it.
+
+import { FAMILY, HOLY } from '../data/era1100.js';
+import { HOUSES, REALM_NAMES } from '../data/names.js';
+import { D } from '../data/tuning.js';
+import { authOf, cost, heirOf, load } from './authority.js';
+import { hops } from './geo.js';
+import { income, power } from './realm.js';
+import { canPost, influence, maxPosts, swayed } from './trade.js';
+import { budget, warBar } from './turn.js';
+import { canAttack, occupiedValue, targets, warKey } from './war.js';
+import { adult, provsOf, tied } from './world.js';
+import { orderMen } from './holywar.js';
+
+const r1 = (x) => Math.round(x * 10) / 10;
+const year = (t) => 1100 + Math.floor(t / 2);
+/** A province's name on the screen, from its id. */
+export const placeName = (pid) => pid.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+/** A realm's name on the screen: its 1100 name, or the province it began in. */
+export const realmName = (s, id) => REALM_NAMES[id] || (s.realms[id] ? placeName(s.realms[id].capital) : id);
+
+/** The plan as chosen so far: what each purchase costs, which can be paid, and the gold left.
+ *  The engine pays in this order and refuses the rest with the same reasons. */
+export function plan(s, decisions = {}) {
+  const me = s.realms[s.player];
+  const b = budget(s, me, decisions);
+  const out = { gold: Math.round(me.gold), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
+  if (decisions.war) {
+    const x = s.realms[decisions.war];
+    const ok = x && canAttack(s, me, x) && !s.wars.some((w) => w.a[0] === me.id) && !((me.rest ?? -1) > s.t);
+    out.war = { id: decisions.war, ok: !!ok, why: ok ? '' : warBar(s, me, x) };
+  }
+  return out;
+}
+
+/** Each war the player is in: the sides, their strength, the score, what ends it, where the
+ *  player's side can strike and its orders. */
+export function wars(s) {
+  const me = s.realms[s.player];
+  return s.wars.filter((w) => w.a.includes(me.id) || w.d.includes(me.id)).map((w) => {
+    const side = w.a.includes(me.id) ? 'a' : 'd', foe = side === 'a' ? 'd' : 'a';
+    const lead = w[side][0] === me.id;
+    const len = s.t - w.t0;
+    const oMine = occupiedValue(s, w, side), oFoe = occupiedValue(s, w, foe);
+    const sMine = oMine + w.score[side], sFoe = oFoe + w.score[foe];
+    const strength = (k) => w[k].map((id) => ({ id, name: realmName(s, id), men: r1(s.realms[id]?.men || 0), knights: r1(orderMen(s, s.realms[id])) }));
+    const tgt = lead ? targets(s, w, side) : [];
+    const myOrders = w.orders?.[me.id] || { target: null, commit: 'normal', stance: 'press' };
+    const general = tgt[0] || null;
+    const threatened = provsOf(s, me.id).filter((pid) => s.prov[pid].siege > 0 || s.prov[pid].occ).map((pid) => ({ id: pid, name: placeName(pid), siege: r1(s.prov[pid].siege), held: s.prov[pid].occ ? realmName(s, s.prov[pid].occ) : null }));
+    return {
+      key: warKey(w), side, lead, attacker: side === 'a',
+      foe: { id: w[foe][0], name: realmName(s, w[foe][0]) },
+      holy: w.holy || null, goal: w.target ? placeName(w.target) : null,
+      since: year(w.t0), length: len, max: D.warMax,
+      ours: strength(side), theirs: strength(foe),
+      score: { ours: r1(sMine), theirs: r1(sFoe), held: { ours: r1(oMine), theirs: r1(oFoe) }, decisive: D.warScore },
+      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won 0.1), a capital falls, ${D.warMax / 2} years pass, or ${D.whitePeace / 2} years pass with no land taken.`,
+      targets: tgt.map((pid) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), walls: s.prov[pid].walls, dev: s.prov[pid].dev,
+        siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general })),
+      threatened,
+      orders: myOrders,
+      commits: Object.keys(D.commitBy),
+      peace: lead ? 'Make peace as the war stands: who holds the most land takes it.' : 'Leave the war: your army comes home, and authority falls a little.',
+    };
+  });
+}
+
+/** The family: the ruler, the spouse, the children and who inherits, the kin, the rulers before,
+ *  and what a succession now would cost. */
+export function dynasty(s) {
+  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
+  const ratio = load(s, me) / Math.max(5, authOf(s, me));
+  const shock = D.shockBase + D.shockOver * Math.max(0, ratio - D.shockFrom);
+  const heirAuth = heir ? D.heirBase + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0) : me.kin > 0 ? D.heirBase + D.heirKin : null;
+  return {
+    house: HOUSES[me.id] || realmName(s, me.id),
+    ruler: { name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
+    spouse: ru.spouse ? { name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null } : null,
+    children: ru.kids.map((k) => ({ name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir }))
+      .sort((a, b) => b.age - a.age),
+    kin: me.kin,
+    heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex } : null,
+    ties: Object.entries(me.ties).filter(([id, u]) => u > s.t && s.realms[id]?.alive).map(([id, u]) => ({ id, name: realmName(s, id), until: year(u) })),
+    before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell })),
+    succession: {
+      ratio: Math.round(ratio * 100) / 100, shock: Math.round(shock),
+      heirAuthority: heirAuth === null ? null : Math.round(D.inherit * me.auth + heirAuth + (heir || me.kin > 0 ? 0 : 0)),
+      line: heir ? 'a child of the ruler' : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+      words: `If the ruler died now, loyalty in every province but the capital would fall by ${Math.round(shock)}: ${D.shockBase} for any succession, and more because the realm's load is ${Math.round(ratio * 100)}% of the ruler's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).`,
+    },
+  };
+}
+
+/** The trade network: hubs held, posts kept and what each brings, the influence the realm
+ *  holds over others' land, and where a new post could go. */
+export function trade(s) {
+  const me = s.realms[s.player];
+  const inf = influence(s);
+  const mine = new Map(inf.get(me.id) || []);
+  const sw = swayed(s, me);
+  const hubs = provsOf(s, me.id).filter((pid) => s.prov[pid].hub);
+  const rivalsAt = (pid) => {
+    const out = [];
+    for (const [id, list] of inf) if (id !== me.id) for (const [p, f] of list) if (p === pid) out.push({ id, name: realmName(s, id), share: Math.round(f * 100) });
+    return out.sort((a, b) => b.share - a.share).slice(0, 3);
+  };
+  const swayList = [...mine].map(([pid, f]) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), share: Math.round(f * 100), weight: r1(sw.get(pid) || 0), legacy: r1(D.swayWeight * f * s.prov[pid].dev0), rivals: rivalsAt(pid) }))
+    .sort((a, b) => b.legacy - a.legacy);
+  return {
+    income: { hubs: hubs.length * D.hubGold, posts: (me.posts || []).length * D.postGold, total: r1(income(s, me)) },
+    hubs: hubs.map((pid) => ({ id: pid, name: placeName(pid), sways: (me.posts || []).length > 0 })),
+    posts: (me.posts || []).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), gold: D.postGold, share: Math.round((mine.get(pid) || 0) * 100), rivals: rivalsAt(pid) })),
+    maxPosts: maxPosts(s, me), postCost: D.postCost,
+    open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid) })),
+    sway: swayList,
+    legacy: r1(swayList.reduce((a, x) => a + x.legacy, 0)),
+    rule: `Influence over a province is shared in proportion to the square of each realm's sway there; a realm under ${Math.round(D.swayFloor * 100)}% of the leader's takes nothing. Sway grows with hubs held and posts kept, the ruler's stewardship and diplomacy, and marriage. Home hubs sway their neighbours only while you keep a post abroad.`,
+  };
+}
+
+/** One province, for the popup when the map is tapped: what it is, who holds it, what it
+ *  costs to hold, and what the player can do there this winter. */
+export function province(s, pid, options = null) {
+  const p = s.prov[pid];
+  if (!p) return null;
+  const me = s.realms[s.player], owner = s.realms[p.owner];
+  const mine = p.owner === me.id;
+  const inf = influence(s);
+  const shares = [];
+  for (const [id, list] of inf) for (const [q, f] of list) if (q === pid) shares.push({ id, name: realmName(s, id), share: Math.round(f * 100), mine: id === me.id });
+  shares.sort((a, b) => b.share - a.share);
+  const out = {
+    id: pid, name: placeName(pid), owner: owner ? { id: owner.id, name: realmName(s, owner.id), faith: owner.faith, power: r1(power(s, owner)), mine, boundTo: owner.over ? realmName(s, owner.over) : null, tied: !mine && tied(me, owner), capital: owner.capital === pid } : null,
+    faith: p.faith, culture: p.culture, wealth: p.dev, walls: p.walls, hub: p.hub, holy: HOLY[pid] || null,
+    occupied: p.occ ? realmName(s, p.occ) : null, siege: r1(p.siege), loyalty: mine ? Math.round(p.loy) : null,
+    cost: mine ? r1(cost(s, me, pid)) : null, distance: hops(me.capital, pid),
+    sway: shares.slice(0, 4),
+    atWar: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(p.owner)) || (w.d.includes(me.id) && w.a.includes(p.owner))),
+    actions: [],
+  };
+  if (!options || !owner) return out;
+  // What the winter's choices offer here, read from the same options the court shows.
+  const find = (list, id) => (Array.isArray(list) ? list.find((x) => x.id === id) : null);
+  const blocked = (o) => (o && !Array.isArray(o) && o.why ? o.why : null);
+  if (mine) {
+    const b = find(options.build, pid); out.actions.push(b ? { kind: 'build', id: pid, cost: b.cost, ok: b.ok, why: b.why, label: `Build: wealth ${p.dev} to ${p.dev + 1}` } : { kind: 'build', ok: false, why: p.occ ? 'it is occupied' : 'its wealth is at the most' });
+    const wl = find(options.walls, pid); out.actions.push(wl ? { kind: 'walls', id: pid, cost: wl.cost, ok: wl.ok, why: wl.why, label: `Walls: ${p.walls} to ${p.walls + 1}` } : { kind: 'walls', ok: false, why: p.occ ? 'it is occupied' : 'its walls are at the most' });
+    if (pid !== me.capital && !p.occ) out.actions.push({ kind: 'release', id: pid, ok: true, label: 'Release as a bound realm', why: '' });
+  } else {
+    const o = owner.id;
+    const war = find(options.war, o); out.actions.push(war ? { kind: 'war', id: o, ok: true, label: `Declare war on ${realmName(s, o)}`, why: '', note: war.tied ? 'your houses are tied by marriage' : '' } : { kind: 'war', id: o, ok: false, why: blocked(options.war) || warBar(s, me, owner) || 'not a neighbour' });
+    const m = find(options.marry, o); out.actions.push(m ? { kind: 'marry', id: o, ok: true, label: `Seek a marriage with ${realmName(s, o)}`, why: '' } : { kind: 'marry', id: o, ok: false, why: blocked(options.marry) || (tied(me, owner) ? 'already tied by marriage' : FAMILY[me.faith] !== FAMILY[owner.faith] ? 'another faith' : 'too far away') });
+    if (owner.over === me.id) out.actions.push({ kind: 'integrate', id: o, ok: true, label: `Fold ${realmName(s, o)} into the crown`, why: '' });
+    else if (!owner.over && tied(me, owner)) out.actions.push({ kind: 'vassalize', id: o, ok: true, label: `Ask ${realmName(s, o)} to bend the knee`, why: '' });
+    if (p.hub) { const ps = find(options.post, pid); out.actions.push(ps ? { kind: 'post', id: pid, cost: ps.cost, ok: ps.ok, why: ps.why, label: 'Open a trading post' } : { kind: 'post', ok: false, why: blocked(options.post) || ((me.posts || []).includes(pid) ? 'you keep a post here' : 'beyond reach, or at war with its holder') }); }
+  }
+  return out;
+}
+

@@ -4,6 +4,8 @@
 
 import { D } from '../data/tuning.js';
 import { ADJ } from './geo.js';
+import { streamFor } from './rng.js';
+import { namesFor } from '../data/names.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -36,6 +38,15 @@ export function bindTo(s, x, o, loy) {
 }
 export const adult = (age) => age >= D.adult;
 
+/** A name for someone born into (or married into) the player's family. Only the player's
+ *  house is named; drawn from its own stream so naming moves no other draw. */
+export function christen(s, r, sex, culture = r.culture, faith = r.faith, salt = '') {
+  if (r.id !== s.player) return undefined;
+  const list = namesFor(culture, faith)[sex === 'f' ? 'f' : 'm'];
+  const taken = new Set(r.ruler.kids.map((k) => k.name));
+  const free = list.filter((n) => !taken.has(n));
+  return streamFor(s.seed, s.t, 'name:' + r.id + ':' + salt + ':' + r.ruler.kids.length).pick(free.length ? free : list);
+}
 export function newRuler(rng, base) {
   const [age, mar, stw, dip] = base || [rng.range(20, 50), rng.range(2, 8), rng.range(2, 8), rng.range(2, 8)];
   return { age, mar, stw, dip, spouse: null, kids: [] };

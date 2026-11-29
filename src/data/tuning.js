@@ -76,7 +76,11 @@ export const D = {
   horse: { turkic: 2, cuman: 1.5 },   // steppe peoples raise more riders from the same land
 
   // War.
-  commit: 0.8, defCommit: 1, allyCommit: 0.5, reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
+  commit: 0.8, defCommit: 1, allyCommit: 0.5,
+  // The player's war orders (no bot gives them): how much of the army a realm sends, against
+  // the rule's share, and the most any share can be raised to.
+  commitBy: { light: 0.5, normal: 1, full: 1.25 }, commitMax: 1,
+  reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
   warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,

@@ -4,6 +4,7 @@
 
 import { PROVINCES, REALMS, HOLY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
+import { FAMILIES } from '../data/names.js';
 import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
@@ -11,8 +12,8 @@ import { holyWinter } from './holywar.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { declare, peaceCheck, summer } from './war.js';
-import { addAuth, alive, bindTo, bump, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
+import { declare, peaceCheck, summer, warKey } from './war.js';
+import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -52,11 +53,61 @@ export function newGame(seed, opts = {}) {
   const temps = opts.temperaments || D.tempers;
   for (const r of Object.values(s.realms)) r.temper = temp.weighted(temps.map(([k, w]) => ({ k, weight: w }))).k;
   s.realms[s.player].temper = 'player';
+  nameFamily(s);
   return s;
+}
+/** The player's family of 1100 by name (src/data/names.js); a name not remembered is drawn. */
+function nameFamily(s) {
+  const r = s.realms[s.player], f = FAMILIES[r.id] || {}, ru = r.ruler;
+  ru.name = f.ruler || christen(s, r, 'm', r.culture, r.faith, 'ruler'); ru.sex = 'm'; ru.from = 0;
+  if (ru.spouse) ru.spouseName = f.spouse || christen(s, r, 'f', r.culture, r.faith, 'wed');
+  ru.kids.forEach((k, i) => { k.name = f.kids?.[i] || christen(s, r, k.sex, r.culture, r.faith, 'kid' + i); });
+  s.dynasty = [];
 }
 
 // ---------------------------------------------------------------------------------------
 // Winter: the court. The realm's policy decides; the rules carry it out.
+/** What a winter's purchases cost and which can be paid, in the order the engine pays them,
+ *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
+ *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
+export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron']) {
+  let gold = r.gold;
+  const items = [];
+  const take = (kind, id, cost, why) => {
+    if (why) return items.push({ kind, id, cost, ok: false, why });
+    if (gold < cost) return items.push({ kind, id, cost, ok: false, why: `it costs ${cost} gold and ${Math.floor(gold)} is left after the choices before it` });
+    gold -= cost; items.push({ kind, id, cost, ok: true });
+  };
+  for (const kind of kinds) {
+    if (kind === 'piety' && d.piety) take('piety', null, D.pietyGold, null);
+    if (kind === 'build' && d.build) {
+      const p = s.prov[d.build];
+      take('build', d.build, D.buildCost * (p.dev + 1), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
+    }
+    if (kind === 'walls' && d.walls) {
+      const p = s.prov[d.walls];
+      take('walls', d.walls, D.wallCost * (p.walls + 1), p.owner !== r.id ? 'it is not your province' : p.walls >= D.wallMax ? 'its walls are already at the most' : null);
+    }
+    if (kind === 'post' && d.post) {
+      take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
+    }
+    if (kind === 'patron' && d.patron) {
+      const o = s.orders.find((x) => x.id === d.patron);
+      take('patron', d.patron, D.patronCost, !o ? 'no such order' : r.faith !== 'latin' ? 'the orders are latin' : r.patronOf ? `you are already a patron of the ${r.patronOf}` : s.t < D.orderFrom ? 'the orders are not yet founded' : null);
+    }
+  }
+  return { items, left: gold };
+}
+/** Why r cannot go to war with x now, in words. */
+export function warBar(s, r, x) {
+  if (!x || !x.alive) return 'that house is gone';
+  if (s.wars.some((w) => w.a[0] === r.id)) return 'you are already waging a war';
+  if ((r.rest ?? -1) > s.t) return 'your realm is worn from its last war';
+  if (r.over === x.id || x.over === r.id) return 'you are bound to each other';
+  if ((s.truce[[r.id, x.id].sort().join('|')] ?? -1) > s.t) return 'a truce holds';
+  return 'it cannot be declared';
+}
+
 export function winter(s, policies) {
   // Every realm, the player's too, decides on the winter as it stands; then the decisions are
   // carried out in a drawn order. No realm reacts to a move made earlier the same winter, so a
@@ -75,18 +126,13 @@ export function winter(s, policies) {
     // Authority's winter: the throne, stewardship, holy places, taxes, and the pull back.
     const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
     addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth);
-    // Piety and gifts: gold into authority.
-    if (d.piety && r.gold >= D.pietyGold) { r.gold -= D.pietyGold; addAuth(r, D.pietyAuth); }
-    // Building.
-    if (d.build) {
-      const p = s.prov[d.build];
-      const c = D.buildCost * (p.dev + 1);
-      if (p.owner === r.id && p.dev < D.devMax && r.gold >= c) { r.gold -= c; p.dev++; if (r.id === s.player) s.stats.built++; }
-    }
-    if (d.walls) {
-      const p = s.prov[d.walls];
-      const c = D.wallCost * (p.walls + 1);
-      if (p.owner === r.id && p.walls < D.wallMax && r.gold >= c) { r.gold -= c; p.walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; }
+    // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
+    for (const it of budget(s, r, d, ['piety', 'build', 'walls']).items) {
+      if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
+      r.gold -= it.cost;
+      if (it.kind === 'piety') addAuth(r, D.pietyAuth);
+      if (it.kind === 'build') { s.prov[it.id].dev++; if (r.id === s.player) s.stats.built++; }
+      if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; }
     }
     // Marriage: the ruler's, then the heir's.
     if (d.marry) { r.wed = s.t; marry(s, r, s.realms[d.marry], rng); }
@@ -98,18 +144,27 @@ export function winter(s, policies) {
     if (d.vassalize) offerBond(s, r, s.realms[d.vassalize], rng);
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
-    // A trading post abroad.
-    if (d.post && canPost(s, r, d.post) && (r.posts || []).length < maxPosts(s, r) && r.gold >= D.postCost) {
-      r.gold -= D.postCost; (r.posts ||= []).push(d.post); if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1;
-      note(s, r, 'post', { at: d.post });
+    // A trading post abroad, and patronage of a military order: paid from what is left.
+    for (const it of budget(s, r, d, ['post', 'patron']).items) {
+      if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
+      r.gold -= it.cost;
+      if (it.kind === 'post') { (r.posts ||= []).push(it.id); if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1; note(s, r, 'post', { at: it.id }); }
+      if (it.kind === 'patron') { const o = s.orders.find((x) => x.id === it.id); r.patronOf = o.id; o.patrons.push(r.id); if (r.id === s.player) s.stats.patronOf = o.id; note(s, r, 'patron', { of: o.id }); }
     }
-    // Patronage of a military order: gold now and each turn, a chapter of knights at home.
-    if (d.patron && !r.patronOf && r.faith === 'latin' && r.gold >= D.patronCost) {
-      const o = s.orders.find((x) => x.id === d.patron);
-      if (o && s.t >= D.orderFrom) { r.gold -= D.patronCost; r.patronOf = o.id; o.patrons.push(r.id); if (r.id === s.player) s.stats.patronOf = o.id; note(s, r, 'patron', { of: o.id }); }
+    // Making peace as the war stands (a side's leader), or leaving a war one joined (an ally).
+    if (d.peace) {
+      const w = s.wars.find((v) => warKey(v) === d.peace);
+      if (!w || !(w.a.includes(r.id) || w.d.includes(r.id))) note(s, r, 'refused', { what: 'peace', why: 'that war has already ended' });
+      else if (w.a[0] === r.id || w.d[0] === r.id) { note(s, r, 'sued', { foe: w.a[0] === r.id ? w.d[0] : w.a[0] }); peaceCheck(s, w, true); }
+      else { for (const k of ['a', 'd']) w[k] = w[k].filter((id) => id !== r.id); addAuth(r, D.warNothing); note(s, r, 'withdrew', { foe: w.a.includes(r.id) ? w.d[0] : w.a[0] }); }
     }
     // War.
-    if (d.war) declare(s, r, s.realms[d.war]);
+    if (d.war && !declare(s, r, s.realms[d.war])) note(s, r, 'refused', { what: 'war', at: d.war, why: warBar(s, r, s.realms[d.war]) });
+    // Orders for each war the realm is in: where to strike, how much to send, press or hold.
+    for (const [key, o] of Object.entries(d.campaign || {})) {
+      const w = s.wars.find((v) => warKey(v) === key && (v.a.includes(r.id) || v.d.includes(r.id)));
+      if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press' };
+    }
   }
   holyWinter(s, policies);
 }
