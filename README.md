@@ -19,6 +19,8 @@ what was checked about 1100, and against what, is `docs/HISTORY.md`.
 |---|---|
 | `docs/SPEC.md` | The design and every decision, in the author's words |
 | `docs/KILLGATE.md` | What the numbers model showed, and the faults still open |
+| `docs/DESIGN.md` | The Phase 0 design proposal: stack, architecture, screens, look, build plan (waiting for approval) |
+| `docs/FRAME-holywar.md` | Crusade and jihad: the approved design, and what changed when it was built |
 | `docs/HISTORY.md` | Every historical claim in the model, its source and how far it is checked |
 | `prototypes/killgate/data.js` | The map of 1100 (120 provinces, 63 realms) and every tuned number |
 | `prototypes/killgate/model.js` | The rules: authority, load, loyalty, succession, war, marriage, vassals, trade, fear |

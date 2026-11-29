@@ -1,11 +1,12 @@
 # Kill gate: results
 
-**Where the build is (2026-11-29):** Stage 2 of the game-building workflow,
-round 4, and the last round of the numbers model. The holy war
+**Where the build is (2026-11-29):** Stage 3. The kill gate stopped at round 4
+(the author: "Go ahead"), and `docs/DESIGN.md`, the Phase 0 proposal, waits for
+the author's approval. Round 4 below was the last round of the numbers model. The holy war
 (`docs/FRAME-holywar.md`, approved) and proportional influence are built in.
 What is still wrong is tuning, not structure, and is carried into the engine
-(R4.3). Next: the Stage 3 design proposal, `docs/DESIGN.md`. No screen is drawn
-and no engine is scaffolded until the author approves it.
+(R4.3). No screen is drawn and no engine is scaffolded until the author approves
+`docs/DESIGN.md`.
 
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.

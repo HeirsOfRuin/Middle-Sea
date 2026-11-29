@@ -1,0 +1,224 @@
+# Middle Sea: Phase 0 design proposal
+
+Stage 3 of the workflow. It covers the stack, the architecture, the screens,
+the look and the build plan, for the author's approval before any game code is
+written.
+
+Inputs:
+- `SPEC.md`: the game and every decision.
+- `KILLGATE.md`: what four rounds of the numbers model showed.
+- `FRAME-holywar.md`: crusade and jihad, approved and built in the model.
+- `HISTORY.md`: what is checked about 1100.
+
+The first playable prototype is Phase 2 (section 10). Phases 1 and 2 are about
+three working sessions.
+
+---
+
+## 1. Decisions already made
+
+| Decision | Source |
+|---|---|
+| A dynasty ruling a state; the ruler's authority is the scarce resource, tested at every succession | SPEC; author, round 0 |
+| Eras as separate campaigns on one map and one engine; the first is 1100-1200 | SPEC; author, round 0 |
+| Half-year turns: winter for the court, summer for the campaign; 200 turns an era | SPEC |
+| Battles of three or four orders on one resolver; no tactical grid | SPEC; author, round 0 |
+| Phone first, installable, offline, no accounts | SPEC; every earlier build |
+| Win: Legacy of 1.1 or more and the top third of the ladder; Legacy paints the map at 1100 wealth | Author, rounds 2-3 |
+| Strategic play beats timid and aggressive play; sitting still loses unless heavy in trade and diplomacy | Author, round 2 |
+| Building pays inside good play but never wins alone; wide with no depth is not viable | Author, round 3 |
+| Influence in proportion: influence squared over the sum; under a tenth of the leader, nothing | Author, round 3 |
+| Crusade and jihad as the era's major mechanic, with military orders and patrons | Author, round 3; FRAME-holywar |
+| Jerusalem the hardest house, Rum hard; Sicily easy but not this easy | Author, rounds 2-3 |
+| Six playable houses: Byzantium, Castile, Sicily, Rum, Jerusalem, Hungary | SPEC |
+| Real rulers start the era as they were; heirs born in play are generated | CLAUDE.md |
+
+## 2. Stack
+
+| Choice | Decision | Why |
+|---|---|---|
+| Shape | **B: vanilla ES modules, no build step, bundled to one file for release** (`game-scaffold init.mjs --shape=B`) | A simulation game. The kill-gate model is already this shape and runs headless in Node, so the bots and the gate move across unchanged |
+| Rendering | DOM for every screen; **one canvas for the map** | 122 provinces with pan, zoom and map modes; everything else is cards and lists |
+| Map | Built once from Natural Earth coastlines by a committed tool, Imperator's `build-map.js` adapted. Provinces are assigned to land tiles by nearest capital, with a short table of hand corrections | Real coastlines with no hand-drawn map to maintain. Proven on Imperator and Vikingr |
+| Heraldry | Generated in code from each house's seed: The Lists' `heraldry.js` | 63 houses in 1100, and new ones born in play, each need arms no one draws |
+| Saves | Guarded `localStorage`; key `middlesea.save`; `{ v, state }` with a migration chain; text export `MSEA1.`; autosave every winter | The contract every earlier build kept |
+| Tests | Node's test runner: invariants, the save contract, bots, the gate's claims; phone smoke at 390×844 with the preinstalled Playwright | As Touchline, The Lists, Imperator |
+| Deploy | GitHub Pages from the default branch; itch.io zip later | As before |
+| Dependencies | None at runtime | — |
+
+## 3. Architecture
+
+```
+src/
+  data/                 logic-free tables; numbers marked tuned, not sourced
+    era1100.js            provinces, realms, rulers, holy places, hubs, orders (from prototypes/killgate/data.js)
+    map.js                GENERATED tile grid and province shapes (tools/build-map.js)
+    tuning.js             every number in D, one table
+    names.js              names for generated heirs and new houses, by culture
+  engine/               pure: (state, input) -> state. No DOM, no Date, no Math.random
+    rng.js                named streams, state in the save (kit copy)
+    turn.js               newGame, advance (winter or summer), the order of a turn
+    derive.js             every number a screen shows: load, margin, odds, costs, shares, lock reasons
+    authority.js          authority, load, loyalty, revolts, succession
+    realm.js              provinces, building, walls, taxes, men, money (one ledger)
+    war.js                declare, the summer engagement, sieges, peace: ONE resolver for hand, auto and bots
+    diplomacy.js          marriage, ties, vassals, coalitions and fear, unions
+    trade.js              posts and proportional influence
+    holywar.js            zeal, the call, the answer, Outremer, jihad's binding, the orders
+    legacy.js             Legacy, the ladder, the win
+    policy.js             the policy builder: the player's options and every rival's temperament
+    save.js               versioned saves, migrations, MSEA1 codes
+  ui/                   reads view(state); computes nothing
+    map.js  court.js  campaign.js  call.js  realm.js  dynasty.js  chronicle.js  ladder.js  newgame.js
+tools/                  build-map, bot, smoke, check-bundle, make-icons, stamp
+sim/                    game-measure kit + adapter.js; gate.js and check.js move here from prototypes/killgate
+```
+
+Import direction: `ui → engine → data`. The engine never imports the UI.
+
+**The numbers model retires in Phase 1.** Its rules move into `src/engine/`
+split by subject, as above. Its gate and check then call the engine itself,
+through the game-measure adapter. Phase 1 is done only when the engine
+reproduces round 4's tables within their noise. Two models drift (The
+Company's lesson; CLAUDE.md), so from then on the game is the only model.
+
+**One rule for the player and every rival.** A rival's winter is the policy
+builder choosing among the same verbs the player's screens offer (rule 7). A
+test drives the player's verbs with a policy and asserts the end state is
+byte-identical to the policy driving the rules directly. That is Deep Time's
+rule: what is measured is what is played.
+
+## 4. A turn, on the screen
+
+**Winter: the court.** The year's decisions, with defaults carried forward, so
+a quiet winter takes three taps:
+1. Read the chronicle: what happened, what is coming (a ruler ageing, a vassal
+   wavering, a call building).
+2. Act on the court card: taxes, building or walls, an envoy (marriage, a
+   trading post, a vassal offer), patronage, war or peace.
+3. **End the winter.**
+
+**Summer: the campaign.** Each war asks once:
+- *commit*: how much of the army to send;
+- *press or hold*: whether to push a won field to a siege.
+
+A battle is resolved and reported in a line. Quiet summers pass with one tap.
+
+**Between them, cards that stop the year:**
+- *a holy war call*: the four answers, each with what it costs and gives;
+- *a succession*: the new ruler, the authority inherited, and what is
+  wavering;
+- *a revolt*;
+- *a peace offered*.
+
+Each card shows what an option costs and what it needs, never what it will do
+(game-building: chance moves numbers, never decides what beats what).
+
+## 5. Screens
+
+| Screen | What it does |
+|---|---|
+| **New game** | Six houses, each with its difficulty shown openly (Byzantium and Sicily easier, Jerusalem the hardest), its ruler, its heir and its first trouble. A seed for replay. The tutorial start (section 12) |
+| **The map** (main) | The 1100 map with pan and zoom. Modes: Held, Bound, Influence, Faith, Zeal, Trade. Tap a province (holder, wealth, walls, loyalty, who sways it and by how much) or a realm (its ruler, its strength, its ties to you). The top bar: the year and season, gold, and **the grip** (authority against load, section 6) |
+| **The court** (winter) | The winter's decisions as one card; each line shows its cost and effect from `derive` |
+| **The campaign** (summer) | Your wars: the front, the armies committed, sieges in progress, the war score. Commit and press or hold. A one-line report per engagement |
+| **The call** | A holy war called: who calls, the target, the zeal, and the four answers with their costs and gains |
+| **The realm** | Your provinces with loyalty, wealth and cost to hold; your vassals and their loyalty; your posts and influence; your patronage |
+| **The dynasty** | The ruler, spouse, children and kin; ages; the heir; the succession law. Ties by marriage to other houses |
+| **The chronicle** | The century so far, dated, with the map snapshot at each ruler's death (the Legacy gallery, SPEC) |
+| **The ladder** | Every house's Legacy, yours marked; at the era's end, the verdict |
+
+## 6. The grip: showing authority without a spreadsheet
+
+Authority and load are the game's centre, and the player must feel them
+without doing arithmetic. One bar, **the grip**, shows authority filled
+against load. It is green with room to spare, amber near the line and red past
+it. A notch marks where the heir would stand if the ruler died today.
+
+- Every action that moves it shows how far, before it is taken: annexing
+  Zaragoza, for example, moves load by 9.5 and authority by 3.
+- The chronicle warns, in words, when the notch is past the line. Round 4
+  measured what that means: a succession past 1.25 loses land three times in
+  four.
+
+## 7. Visual identity (proposal; the author's to change)
+
+**A manuscript map**: the page of a twelfth-century world map, not a
+spreadsheet.
+
+| Token | Colour | Use |
+|---|---|---|
+| `--vellum` | `#EFE6D2` | Ground: land, cards |
+| `--sea` | `#C9D3CF` | Sea, calm and low |
+| `--ink` | `#2A2420` | Text, borders |
+| `--ink-2` | `#6B5F55` | Secondary text |
+| `--vermilion` | `#B8432F` | **You**: your land, your banner, primary buttons |
+| `--gold` | `#B8902F` | Money, honour, the grip's fill |
+| `--lapis` | `#2E4A7D` | Latin Christendom on the Faith and Zeal modes |
+| `--porphyry` | `#6B2E4F` | Orthodoxy (Byzantium's purple) |
+| `--malachite` | `#2F6B4F` | Islam |
+| `--danger` | `#8C1C1C` | Revolt, a capital besieged, the grip past the line |
+
+Other realms on the Held mode take muted earth tints from their arms, so no two
+neighbours share one. Type: a book face with small capitals for headings, and a
+plain face with tabular figures for numbers. No pixel art in the prototype: tinted
+provinces, generated arms, and the map's own coastlines carry the look.
+
+## 8. Saves
+
+- Key `middlesea.save` (a contract, never renamed). Payload `{ v, state }`,
+  a migration chain, and a fixture from every shipped version.
+- Autosave at every winter; one manual slot; text export `MSEA1.` and a file
+  download.
+- The RNG's state is in the save, so a reload cannot reroll a battle.
+
+## 9. Instruments
+
+| Tool | Question | Must assert |
+|---|---|---|
+| `check` | Is anything impossible happening? | Determinism; every run ends and moves its clock; every province held by a living realm; gold == ledger |
+| `gate` | Do the kill gate's claims still hold in the game? | Every table of KILLGATE round 4, with run counts and noise, from the engine |
+| `gate:check` | Is anything declared decoration? | Every policy part and world switch changes the end state on 10% of seeds |
+| `verbs` | Is what is measured what is played? | A policy driving the player's verbs ends byte-identical to the policy driving the rules |
+| `bot` | Can a century be played? | 50 runs a check, every house; no stalls |
+| `smoke` | Does it work on a phone? | 390×844: every screen renders with no overflow and no raw tokens; a reload keeps the save |
+
+## 10. Build plan
+
+| Phase | Builds | Exit criteria |
+|---|---|---|
+| **1. Engine and instruments** | Scaffold the repo as shape B. Move the model into `src/engine` by subject. The map from Natural Earth. `sim/` with the gate. Saves. The PWA shell. Plain placeholder screens for the map and the court | The engine reproduces round 4's tables within noise. **Then the carried claims pass** (KILLGATE R4.3): 2-5 crusades and 2-5 jihads a century on most seeds; each answer best on some seeds; patronage paying on the latin frontier; building paying inside good play. Installs on a phone |
+| **2. First playable: the prototype** | Every screen in section 5, plain: the map with its modes, the court, the campaign, the call, succession and revolt cards, the realm, the dynasty, the chronicle, the ladder. All six houses | **The author plays a century on a phone** and says what is wrong. Smoke clean at 390 px; the verbs test passes |
+| **3. Calibration** | Three pieces at full polish: the map (look, heraldry, modes), the court card, and the call. Battles gain their three or four orders (deployment, the reserve, press or withdraw) on the one resolver | The author's verdict on look, density and how many decisions a winter holds |
+| **4. Vertical slice** | One house at full depth: its events (a deck that never repeats, Divine Mismanagement's), its era goals, the tutorial as predicates | The author wants to play the next ruler |
+| **5. Breadth** | All six houses at that depth; innovations; the council; laws; sound; the release kit. Then the next era | Every claim on target; each house playable to the end |
+
+## 11. Scope pushback, recorded
+
+- **A century is 200 turns.** At two minutes a turn that is nearly seven
+  hours. Defaults that carry forward, quiet turns of one to three taps, and the
+  cards that stop the year only when something is decided keep a century to
+  three or four sessions. Phase 2's playtest measures it. If it is too long,
+  the fix is yearly turns with the summer inside them, not fewer decisions.
+- **Left out of the prototype:**
+  - battle orders (Phase 3);
+  - written events and prose (Phase 4);
+  - innovations, the council, laws, era goals (Phases 4-5);
+  - later eras, sound, pixel art.
+
+  Each comes back with a frame and a measurement.
+- **History in content.** Only what `HISTORY.md` marks checked is said as fact
+  in the game's notes. Everything else is labelled the game's invention, and
+  the notes say once, plainly, how holy war is simplified (FRAME-holywar,
+  tone).
+
+## 12. Questions for the author (the default if unanswered)
+
+1. **The tutorial start.** Sicily, the easiest house with a short coast and
+   one hub (the author: "Unless we want it as the tutorial state")? Default:
+   yes, Sicily, with the first ten winters guided.
+2. **The palette** in section 7. Default: as proposed.
+3. **Numbers or words for authority.** The grip bar plus numbers on tap
+   (default), or words only ("firm", "strained", "failing")?
+4. **Turn length.** Half-years as decided (default). Phase 2's playtest
+   decides whether to fold summer into a yearly turn.
