@@ -177,5 +177,5 @@ export function succeed(s, r, rng, policies) {
     s.stats.successions.push({ t: s.t, lostP, lostB, ratio, heirAge: heir ? heir.age : null, kin: !heir });
     if (lostP > 0 || lostB > 0) crisis(s, r, 'succession');
   } else s.stats.rivalSucc = (s.stats.rivalSucc || []).concat([{ ratio, lostP, lostB }]).slice(-1000);
-  note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth) });
+  note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age) });
 }

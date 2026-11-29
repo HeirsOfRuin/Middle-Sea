@@ -108,6 +108,15 @@ export function warBar(s, r, x) {
   return 'it cannot be declared';
 }
 
+/** Orders for each war the realm is in: where to strike, how much to send, press or hold.
+ *  Given at court in winter, or before the battle in summer; they stand until changed. */
+export function giveOrders(s, r, campaign) {
+  for (const [key, o] of Object.entries(campaign || {})) {
+    const w = s.wars.find((v) => warKey(v) === key && (v.a.includes(r.id) || v.d.includes(r.id)));
+    if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press' };
+  }
+}
+
 export function winter(s, policies) {
   // Every realm, the player's too, decides on the winter as it stands; then the decisions are
   // carried out in a drawn order. No realm reacts to a move made earlier the same winter, so a
@@ -130,9 +139,9 @@ export function winter(s, policies) {
     for (const it of budget(s, r, d, ['piety', 'build', 'walls']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
       r.gold -= it.cost;
-      if (it.kind === 'piety') addAuth(r, D.pietyAuth);
-      if (it.kind === 'build') { s.prov[it.id].dev++; if (r.id === s.player) s.stats.built++; }
-      if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; }
+      if (it.kind === 'piety') { addAuth(r, D.pietyAuth); note(s, r, 'gave', { gold: it.cost, auth: D.pietyAuth }); }
+      if (it.kind === 'build') { s.prov[it.id].dev++; if (r.id === s.player) s.stats.built++; note(s, r, 'built', { at: it.id, dev: s.prov[it.id].dev, gold: it.cost }); }
+      if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; note(s, r, 'walled', { at: it.id, walls: s.prov[it.id].walls, gold: it.cost }); }
     }
     // Marriage: the ruler's, then the heir's.
     if (d.marry) { r.wed = s.t; marry(s, r, s.realms[d.marry], rng); }
@@ -160,11 +169,7 @@ export function winter(s, policies) {
     }
     // War.
     if (d.war && !declare(s, r, s.realms[d.war])) note(s, r, 'refused', { what: 'war', at: d.war, why: warBar(s, r, s.realms[d.war]) });
-    // Orders for each war the realm is in: where to strike, how much to send, press or hold.
-    for (const [key, o] of Object.entries(d.campaign || {})) {
-      const w = s.wars.find((v) => warKey(v) === key && (v.a.includes(r.id) || v.d.includes(r.id)));
-      if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press' };
-    }
+    giveOrders(s, r, d.campaign);
   }
   holyWinter(s, policies);
 }

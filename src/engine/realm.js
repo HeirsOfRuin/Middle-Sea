@@ -4,7 +4,7 @@
 
 import { D } from '../data/tuning.js';
 import { orderMen, zealOnLoss } from './holywar.js';
-import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, provsOf, setOwner } from './world.js';
+import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev; }
 export function income(s, r) {
@@ -40,6 +40,7 @@ export function moveCapital(s, r) {
 export function die(s, r, why) {
   if (!r.alive) return;
   ended(s, 'conquered');
+  news(s, 'fallen', { who: r.id });
   r.alive = false; bump(s);
   for (const b of [...boundTo(s, r.id)]) bindTo(s, b, null);
   for (const w of s.wars) { w.a = w.a.filter((x) => x !== r.id); w.d = w.d.filter((x) => x !== r.id); }

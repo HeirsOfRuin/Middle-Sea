@@ -1,7 +1,8 @@
 // Names for the player's family. Only the player's house is named: every other house is shown by
-// its realm. HISTORY: the six playable families of 1100 are named from memory, not yet checked
-// (docs/HISTORY.md, "Families of 1100"). Names drawn for children born in play are generated
-// from the lists below, by culture; they are period names, not real people.
+// its realm. HISTORY: the six playable families of 1100 are checked in docs/HISTORY.md §1; a
+// person that section leaves unresolved (Castile's queen, Rum's child) is not named from memory
+// but drawn. Names drawn for children born in play come from the lists below, by culture; they
+// are period names, not real people. The house names (HOUSES) are from memory, unchecked.
 
 /** The ruling house's name, for the dynasty page. */
 export const HOUSES = {
@@ -11,8 +12,8 @@ export const HOUSES = {
 /** The families of 1100 as they were: ruler, spouse, children in the order of era1100.js. A null
  *  is a name not remembered with confidence: it is drawn like a child born in play. */
 export const FAMILIES = {
-  byz: { ruler: 'Alexios', spouse: 'Irene', kids: ['Anna', 'Maria', 'John', 'Andronikos', 'Isaac', 'Eudokia'] },
-  castile: { ruler: 'Alfonso', spouse: 'Isabel', kids: ['Urraca', 'Sancho'] },
+  byz: { ruler: 'Alexios', spouse: 'Irene', kids: ['Anna', 'Maria', 'John', 'Andronikos', 'Isaac', 'Theodora'] },
+  castile: { ruler: 'Alfonso', spouse: null, kids: ['Urraca', 'Sancho'] },
   sicily: { ruler: 'Roger', spouse: 'Adelaide', kids: ['Simon', 'Roger'] },
   rum: { ruler: 'Kilij Arslan', spouse: null, kids: [null] },
   jerusalem: { ruler: 'Baldwin', spouse: 'Arda', kids: [] },

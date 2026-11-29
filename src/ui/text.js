@@ -1,0 +1,62 @@
+// The season's report in words: one sentence for each thing the engine recorded. The numbers
+// are the engine's; this file only says them.
+
+import { placeName } from '../engine/game.js';
+
+const WHAT = { build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
+const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
+
+/** One sentence for one event. name(id) gives a realm's name. Returns [text, tone]. */
+export function say(e, name) {
+  const at = (pid) => (pid ? placeName(pid) : '');
+  switch (e.kind) {
+    case 'war': return [`You declared war on ${name(e.on)}.`, 'war'];
+    case 'attacked': return [`${name(e.by)} declared war on you.`, 'bad'];
+    case 'battle': {
+      if (e.quiet) return [`No fighting with ${name(e.foe)} this summer: neither side could reach land to strike.`, ''];
+      if (e.held) return [`${name(e.held)} held back by order: no battle in the war with ${name(e.foe)} this summer (your side ${e.mine} thousand, theirs ${e.theirs}).`, ''];
+      const ours = e.by !== e.foe;
+      const where = `${ours ? 'You marched on' : `${name(e.by)} marched on`} ${at(e.at)}`;
+      const why = [];
+      if (e.home === 'ours') why.push('you fought on your own ground'); if (e.home === 'theirs') why.push('they fought on their own ground');
+      if (e.last) why.push('at a capital, where the defenders make a last stand');
+      const felt = e.felt ? ` As the armies met (generals, ground and luck): ${e.felt.mine} against ${e.felt.theirs}${why.length ? `; ${why.join(', ')}` : ''}.` : '';
+      const battle = e.battle ? ` with ${e.mine} thousand against ${e.theirs}: ${e.won ? 'won' : 'lost'}.` : `: no army stood in the way.`;
+      const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} has fallen and is held.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% of the way.` : !e.won ? ' The siege, if any, is broken.' : '';
+      return [`${where}${battle}${felt}${siege}`, e.won ? 'good' : 'bad'];
+    }
+    case 'peace': {
+      if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];
+      if (e.outcome === 'won') return [`Peace with ${name(e.foe)}, and the war is won.`, 'good'];
+      if (e.outcome === 'lost') return [`Peace with ${name(e.foe)}, and the war is lost.`, 'bad'];
+      return [`The war with ${name(e.foe)} is over: a side no longer stands.`, ''];
+    }
+    case 'sued': return [`You made peace with ${name(e.foe)} as the war stood.`, ''];
+    case 'withdrew': return [`You left the war against ${name(e.foe)}.`, ''];
+    case 'refused': return [`${WHAT[e.what] || e.what}${e.at ? ` (${e.what === 'build' || e.what === 'walls' || e.what === 'post' ? at(e.at) : name(e.at)})` : ''} did not happen: ${e.why}.`, 'bad'];
+    case 'marriage': return [`A marriage ties your house to ${name(e.with)}.`, 'good'];
+    case 'bound': return [`${name(e.who)} is bound to you.`, 'good'];
+    case 'annex': return [`You took ${e.n} ${e.n === 1 ? 'province' : 'provinces'} from ${name(e.from)}.`, 'good'];
+    case 'integrate': return [`${name(e.who)} is folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
+    case 'built': return [`${at(e.at)} is built up to wealth ${e.dev} (${e.gold} gold).`, 'good'];
+    case 'walled': return [`${at(e.at)}'s walls are raised to ${e.walls} (${e.gold} gold).`, 'good'];
+    case 'gave': return [`Gifts and piety: ${e.gold} gold, and authority rises by ${e.auth}.`, 'good'];
+    case 'post': return [`Your trading post at ${at(e.at)} is open.`, 'good'];
+    case 'patron': return [`Your house is now a patron of the ${e.of === 'temple' ? 'Temple' : 'Hospital'}: a chapter of its knights is stationed in your realm.`, 'good'];
+    case 'release': return [`${at(e.pid)} is released as a realm bound to you.`, ''];
+    case 'succession': return [`The ruler is dead. ${e.name || 'The heir'}${e.age !== undefined ? `, aged ${e.age},` : ''} rules now, with authority ${e.auth}.${e.lostP || e.lostB ? ` In the shock, ${e.lostP} ${e.lostP === 1 ? 'province' : 'provinces'} and ${e.lostB} bound ${e.lostB === 1 ? 'realm' : 'realms'} broke away.` : ' The realm held together.'}`, e.lostP || e.lostB ? 'bad' : ''];
+    case 'birth': return [`A ${e.sex === 'f' ? 'daughter' : 'son'}, ${e.name}, is born to the ruler.`, 'good'];
+    case 'inherits': return [`Your house inherits ${name(e.who)} (${e.n} ${e.n === 1 ? 'province' : 'provinces'}).`, 'good'];
+    case 'broke free': return [`${name(e.who)} broke free of its bond${e.cause === 'plot' ? ' in a plot' : ''}.`, 'bad'];
+    case 'defected': return [`${at(e.pid)} went over to ${name(e.to)}.`, 'bad'];
+    case 'broke away': return [`${e.n} ${e.n === 1 ? 'province' : 'provinces'} broke away in ${e.cause === 'succession' ? 'the succession' : 'revolt'}.`, 'bad'];
+    case 'holy war': return [e.mine ? `You called a holy war on ${at(e.on)}.` : `A holy war is called by ${FAITH[e.faith] || e.faith}, through ${name(e.caller)}: on ${at(e.on)}.`, 'war'];
+    case 'answered': return [`The call came to your court, and by your standing order you ${ANSWER[e.answer] || e.answer}.`, ''];
+    case 'holy war ended': return [`The holy war of ${FAITH[e.faith] || e.faith} on ${at(e.on)} has ${e.ok ? 'taken it' : 'failed'}.`, ''];
+    case 'outremer': return [`New lordships in the East: ${e.at.split('+').map(at).join(', ')}.`, ''];
+    case 'unites': return [`${name(e.who)} is bound to you by the holy war.`, 'good'];
+    case 'fallen': return [`${name(e.who)} is no more.`, ''];
+    default: return [e.kind, ''];
+  }
+}

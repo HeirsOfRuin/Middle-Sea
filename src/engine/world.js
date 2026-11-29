@@ -70,6 +70,8 @@ export function neighbours(s, r) {
 export function note(s, r, kind, extra = {}) {
   if (r.id === s.player || r.house === s.realms[s.player]?.house) s.log.push({ t: s.t, kind, ...extra });
 }
+/** News of the world, told to the player whoever it concerns: holy wars, realms falling. */
+export function news(s, kind, extra = {}) { s.log.push({ t: s.t, kind, news: true, ...extra }); }
 export function crisis(s, r, kind) { if (r.id === s.player) s.stats.crises.push({ t: s.t, kind }); }
 export const addAuth = (r, x) => { r.auth = clamp(r.auth + x, 0, D.authMax); };
 export const ended = (s, cause) => { s.stats.ends[cause] = (s.stats.ends[cause] || 0) + 1; };

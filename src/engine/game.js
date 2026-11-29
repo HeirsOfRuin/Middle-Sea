@@ -9,7 +9,7 @@
 
 import { PLAYABLE, REALMS } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
-import { newGame as newWorld, step } from './turn.js';
+import { giveOrders, newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops } from './geo.js';
@@ -20,7 +20,7 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { dynasty, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { dynasty, grip, plan, placeName, province, realmName, trade, wars } from './views.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 1;
@@ -62,6 +62,8 @@ export function advance(prev, input = {}) {
   };
   s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
   const from = s.log.length;
+  // In summer the player can still change a war's orders before the battle.
+  if (s.t % 2 === 1 && input.decisions?.campaign) giveOrders(s, s.realms[s.player], input.decisions.campaign);
   step(s, policies);
   delete s.termsOf;
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
@@ -127,7 +129,7 @@ function options(s, me) {
     war: offensive ? { why: 'you are already waging a war' } : (me.rest ?? -1) > s.t ? { why: `your realm is worn from its last war until ${year(me.rest)}` }
       : neighbours(s, me).filter((x) => canAttack(s, me, x)).map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare })),
     patron: me.faith !== 'latin' ? { why: 'the military orders are latin' } : me.patronOf ? { why: `you are already a patron of the ${me.patronOf}` }
-      : s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.length, ...priced(D.patronCost) })),
+      : s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.length, upkeep: D.patronUpkeep, chapter: D.chapterMen, ...priced(D.patronCost) })),
     atWar,
   };
 }
@@ -165,6 +167,6 @@ export function fromCode(code) {
   return deserialize(decodeURIComponent(escape(atob(body))));
 }
 
-export { legacy, alive, plan, province, placeName, realmName };
+export { legacy, alive, plan, province, placeName, realmName, grip };
 /** One province for the map's popup, with the actions this winter offers there. */
 export const provinceView = (s, pid) => province(s, pid, s.t % 2 === 0 && s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

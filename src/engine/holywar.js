@@ -9,7 +9,7 @@ import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
 import { streamFor } from './rng.js';
 import { canAttack, declare } from './war.js';
-import { addAuth, alive, bindTo, boundTo, neighbours, note, provsOf, tied } from './world.js';
+import { addAuth, alive, bindTo, boundTo, neighbours, news, note, provsOf, tied } from './world.js';
 
 /** A faith that loses land, or sees a holy place pass to another faith, burns hotter. */
 export function zealOnLoss(s, pid, from, to) {
@@ -92,7 +92,7 @@ export function holyCall(s, policies, faith) {
   w.holyIdx = s.stats.holy.length;
   s.stats.holy.push({ t: s.t, faith, caller: caller.id, by: caller.faith, target, ok: null, answered: 0 });
   if (caller.id === s.player) s.stats.calledBy = (s.stats.calledBy || 0) + 1;
-  note(s, caller, 'holy war', { faith, on: target });
+  news(s, 'holy war', { faith, on: target, caller: caller.id, mine: caller.id === s.player });
   // The answer: every realm of the faith within reach, player and rivals alike.
   const pool = alive(s).filter((f) => f.id !== caller.id && !w.a.includes(f.id) && !w.d.includes(f.id)
     && (faith === 'sunni' ? f.faith === 'sunni' && hops(f.capital, target) <= D.jihadReach : f.faith === 'latin')
@@ -101,7 +101,7 @@ export function holyCall(s, policies, faith) {
     let ans = policies(f).answer ? policies(f).answer(s, f, w) : 'tenth';
     // A realm already at war can send no more than a tenth.
     if (ans === 'half' && s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id))) ans = 'tenth';
-    if (f.id === s.player) { s.stats.called++; s.stats.answers[ans] = (s.stats.answers[ans] || 0) + 1; }
+    if (f.id === s.player) { s.stats.called++; s.stats.answers[ans] = (s.stats.answers[ans] || 0) + 1; note(s, f, 'answered', { answer: ans, faith, on: target }); }
     if (ans === 'home') {
       // Fight your own frontier under the cross (or for the faith): it counts as answering.
       const n = neighbours(s, f).filter((x) => FAMILY[x.faith] !== FAMILY[f.faith] && x.id !== foe.id && canAttack(s, f, x)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];

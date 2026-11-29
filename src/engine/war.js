@@ -9,7 +9,7 @@ import { ADJ, hops } from './geo.js';
 import { holySpoils, orderMen, orderMenOf } from './holywar.js';
 import { manpower, power, transfer } from './realm.js';
 import { streamFor } from './rng.js';
-import { addAuth, adult, alive, bindTo, boundTo, crisis, neighbours, note, provsOf, tied } from './world.js';
+import { addAuth, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
 
 /** May r go to war with x? */
@@ -174,7 +174,7 @@ export function peaceCheck(s, w, sue = false) {
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
   const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], outcome, ...extra }); };
   // A holy war that ends without taking its target has failed, and its faith's zeal sours.
-  const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
+  const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
   if (!live) { told('ended'); return holyFailed(); }
   const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
   for (const pid of [...provsOf(s, A.id), ...provsOf(s, Dd.id)]) if (!s.prov[pid].occ) s.prov[pid].siege = 0;   // a peace ends every siege
@@ -205,6 +205,7 @@ export function peaceCheck(s, w, sue = false) {
   if (w.holy) {
     const ok = W.id === A.id && taken.includes(w.target);
     if (s.stats.holy[w.holyIdx]) s.stats.holy[w.holyIdx].ok = ok;
+    news(s, 'holy war ended', { faith: w.holy, on: w.target, ok });
     const other = w.holy === 'latin' ? 'sunni' : 'latin';
     if (ok) s.zeal[other] = Math.min(100, s.zeal[other] + D.zealWin); else s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail);
     if (ok) return holySpoils(s, w, A, Dd, taken);

@@ -12,8 +12,9 @@ the other HeirsOfRuin games.
 
 Phase 1 of the approved design (`docs/DESIGN.md`): the engine and its
 instruments. The rules of the first era (1100 to 1200) are whole and run in the
-browser; the screens are plain placeholders (the court, the map, the realm).
-Phase 2 is the first playable.
+browser. After the first playtest the map is the main screen (tap a province
+to act there), with panels for the court, war orders, the family and trade
+(`docs/DESIGN.md` §14). Phase 2 is the first playable.
 
 ## Playing it
 
@@ -30,6 +31,7 @@ npm run serve                        # or open http://localhost:8000 for the ins
 | `docs/DESIGN.md` | The approved design: stack, architecture, screens, look, build plan, and what each phase built |
 | `docs/KILLGATE.md` | What the numbers model showed in four rounds |
 | `docs/FRAME-holywar.md` | Crusade and jihad: the approved design, and what changed when it was built |
+| `docs/FRAME-trade.md`, `docs/FRAME-newhouse.md` | Proposals after playtest 1, waiting on the author |
 | `docs/HISTORY.md` | Every historical claim in the game, its source and how far it is checked |
 | `src/data/era1100.js` | The map of 1100: 122 provinces, 63 realms, rulers, holy places |
 | `src/data/tuning.js` | Every tuned number |

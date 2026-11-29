@@ -342,3 +342,50 @@ the end state on 10% or more of 40 seeds.
 | War pays inside good play | yes | strategic play without war wins 8.9 ±1.2 points *more* |
 
 Next: tune these in the engine, measured with the gate; then Phase 2.
+
+## 14. Playtest 1 (2026-11-29): what changed
+
+The author played Sicily to 1128 (SPEC, decisions, 2026-11-29). What was built
+in answer; where it differs from §4 and §5, this section wins.
+
+- **No choice fails silently.** `turn.js budget()` is the one list of a
+  winter's purchases in the order the engine pays them (piety, building, walls,
+  then trading post and patronage). The engine carries out what can be paid
+  and records the rest as refused, with the reason; `plan()` gives the court
+  the same list while the player chooses. The fault behind it: patronage
+  chosen in the same winter as building and walls (116 gold: 30 + 60 spent,
+  25 left of the 40 it costs) was dropped without a word, several times.
+  Marriage, vassalage, folding in and war report their refusals too.
+- **War orders.** Each war the player is in takes orders: where to strike
+  (any province the side can reach; the general's own choice is marked), how
+  much of the army to send (light 0.5x, usual, everything 1.25x, capped at the
+  whole army; losses scale with it), press or hold, and in winter make peace
+  as the war stands (a side's leader) or leave (an ally). Orders are given at
+  court or before the summer's battle and stand until changed. No bot gives
+  orders, so the gate is unchanged.
+- **Reports.** Every battle the player is in: the men on each side, their
+  strength as they met (generals, home ground, a capital's last stand, luck),
+  the siege, the fall. Every peace and its outcome. News of the world: holy
+  wars called and ended, realms that fall. Births, matches, successions.
+- **The map is the main screen.** Pan with a finger, zoom with two (or the
+  wheel or the buttons). Four modes: realms, war (your side, the enemy, the
+  target of each war you lead), trade (your influence by share, hubs, posts)
+  and faith. Tap a province for a card: what it is, who holds it, what it
+  weighs on your grip, who sways it, and this winter's actions there (build,
+  walls, release; war, marriage, vassalage, folding in, trading post).
+- **Panels:** Court (the plan with its running budget, taxes, piety,
+  patronage of an order, standing orders), War (each war's sides, what each
+  sends, the score against what wins it, what ends it, targets, orders, the
+  last battles), Family, Trade, Menu. The grip's working opens from the bar.
+- **The family is named** (`src/data/names.js`): the 1100 families as checked
+  in `HISTORY.md` §1, children born in play by culture. Only the player's
+  house is named, from its own random stream.
+
+**Proved neutral for the rules:** with the new log entries, names and the
+dynasty record stripped, all 12 golden centuries end byte-identical to the
+commit before the playtest, so the gate's tables stand as measured in §13.
+
+**Not built, waiting on the author:** `FRAME-trade.md` (routes, goods,
+ventures, charters) and `FRAME-newhouse.md` (your own house on a throne of
+1100 first; a lord inside a kingdom as its own frame). The winter's matters
+(§4) are still Phase 2.

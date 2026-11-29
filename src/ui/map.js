@@ -1,14 +1,12 @@
-// The map: one canvas, drawn from the generated tile grid (src/data/map.js) and the state's
-// holders. Held mode only in Phase 1; the other modes come in Phase 2 (docs/DESIGN.md §5).
-// It reads the state to colour provinces; it decides nothing.
+// The map: the main screen. One canvas, drawn from the generated tile grid (src/data/map.js)
+// and a colour for each province that the caller gives (the mode). It pans with a finger,
+// zooms with two (or the wheel, or its buttons), and reports a tap as a province id.
+// It decides nothing: what a colour or a marker means comes from view().
 
 import { MAP, MAP_IDS, MAP_ROWS } from '../data/map.js';
 
+const B = 4;   // pixels a tile in the base image
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-// Muted earth tints for other realms, from the realm's id, so no screen has to assign them.
-const TINTS = ['#c9b48f', '#b9a37c', '#a9b08a', '#c4a48a', '#b4a99a', '#9fae9c', '#c8b79b', '#aaa088', '#bfae8e', '#a7a38f', '#c2aa95', '#b0b495'];
-const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
-const tint = (id) => TINTS[hash(id) % TINTS.length];
 
 /** The province id at a tile, or null for sea and unclaimed land. */
 export function provinceAt(col, row) {
@@ -17,33 +15,157 @@ export function provinceAt(col, row) {
   return MAP_IDS[ch.charCodeAt(0) - 0x100];
 }
 
-/** Draw the whole map into a canvas `width` css pixels wide. Returns the scale (px a tile). */
-export function drawMap(canvas, state, width) {
-  const scale = width / MAP.W, dpr = globalThis.devicePixelRatio || 1;
-  canvas.width = Math.round(MAP.W * scale * dpr); canvas.height = Math.round(MAP.H * scale * dpr);
-  canvas.style.width = `${MAP.W * scale}px`; canvas.style.height = `${MAP.H * scale}px`;
-  const g = canvas.getContext('2d');
-  g.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-  const sea = css('--sea'), wild = css('--wild'), mine = css('--vermilion'), ink = css('--ink');
-  const owner = (pid) => state.prov[pid].owner;
-  for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
-    const ch = MAP_ROWS[r][c];
-    let fill = sea;
-    if (ch === '#') fill = wild;
-    else if (ch !== '.') { const o = owner(MAP_IDS[ch.charCodeAt(0) - 0x100]); fill = o === state.player ? mine : tint(o); }
-    g.fillStyle = fill; g.fillRect(c, r, 1.02, 1.02);
+// Each province's tiles and middle, worked out once.
+const TILES = {}, MID = {};
+for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
+  const id = provinceAt(c, r);
+  if (id) (TILES[id] ||= []).push([c, r]);
+}
+for (const [id, ts] of Object.entries(TILES)) {
+  const cx = ts.reduce((a, t) => a + t[0], 0) / ts.length, cy = ts.reduce((a, t) => a + t[1], 0) / ts.length;
+  // The tile of the province nearest its middle, so a label never sits in the sea.
+  let best = ts[0], d = Infinity;
+  for (const t of ts) { const e = (t[0] - cx) ** 2 + (t[1] - cy) ** 2; if (e < d) { d = e; best = t; } }
+  MID[id] = [best[0] + 0.5, best[1] + 0.5];
+}
+export const middleOf = (pid) => MID[pid];
+
+export class MapView {
+  constructor(canvas, onTap) {
+    this.canvas = canvas; this.onTap = onTap;
+    this.base = document.createElement('canvas');
+    this.base.width = MAP.W * B; this.base.height = MAP.H * B;
+    this.k = 1; this.x = 0; this.y = 0;   // screen = tile * B * k + (x, y)
+    this.pointers = new Map(); this.moved = 0;
+    this.layer = { fills: {}, owner: {}, marks: [], labels: [], selected: null };
+    const c = canvas;
+    c.addEventListener('pointerdown', (e) => { c.setPointerCapture(e.pointerId); this.pointers.set(e.pointerId, [e.clientX, e.clientY]); if (this.pointers.size === 1) this.moved = 0; });
+    c.addEventListener('pointermove', (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      const prev = this.pointers.get(e.pointerId);
+      if (this.pointers.size === 1) {
+        this.x += e.clientX - prev[0]; this.y += e.clientY - prev[1];
+        this.moved += Math.abs(e.clientX - prev[0]) + Math.abs(e.clientY - prev[1]);
+        this.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+      } else if (this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        const before = Math.hypot(a[0] - b[0], a[1] - b[1]);
+        this.pointers.set(e.pointerId, [e.clientX, e.clientY]);
+        const [a2, b2] = [...this.pointers.values()];
+        const after = Math.hypot(a2[0] - b2[0], a2[1] - b2[1]);
+        const r = c.getBoundingClientRect();
+        this.zoomAt(after / Math.max(1, before), (a2[0] + b2[0]) / 2 - r.left, (a2[1] + b2[1]) / 2 - r.top, false);
+        this.moved += 99;
+      }
+      this.draw();
+    });
+    const up = (e) => {
+      if (!this.pointers.has(e.pointerId)) return;
+      const single = this.pointers.size === 1;
+      this.pointers.delete(e.pointerId);
+      if (single && this.moved < 8 && e.type === 'pointerup') {
+        const r = c.getBoundingClientRect();
+        const col = Math.floor((e.clientX - r.left - this.x) / (B * this.k)), row = Math.floor((e.clientY - r.top - this.y) / (B * this.k));
+        this.onTap(provinceAt(col, row));
+      }
+    };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    c.addEventListener('wheel', (e) => { e.preventDefault(); const r = c.getBoundingClientRect(); this.zoomAt(e.deltaY < 0 ? 1.2 : 1 / 1.2, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   }
-  // Borders: faint between provinces, firm between realms.
-  g.lineWidth = 1 / scale;
-  for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
-    const a = provinceAt(c, r); if (!a) continue;
-    for (const [dc, dr] of [[1, 0], [0, 1]]) {
-      const b = provinceAt(c + dc, r + dr); if (!b || b === a) continue;
-      g.strokeStyle = owner(a) === owner(b) ? 'rgba(42,36,32,.18)' : ink;
-      g.beginPath();
-      if (dc) { g.moveTo(c + 1, r); g.lineTo(c + 1, r + 1); } else { g.moveTo(c, r + 1); g.lineTo(c + 1, r + 1); }
-      g.stroke();
+  size() {
+    const w = this.canvas.parentElement.clientWidth || 360, h = this.canvas.parentElement.clientHeight || 480;
+    const dpr = globalThis.devicePixelRatio || 1;
+    this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(h * dpr);
+    this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
+    this.w = w; this.h = h; this.dpr = dpr;
+  }
+  /** Fit the zoom bounds to the screen: never smaller than the whole map's width. */
+  get kMin() { return Math.min(this.w / (MAP.W * B), this.h / (MAP.H * B)); }
+  zoomAt(f, sx, sy, redraw = true) {
+    const k = Math.max(this.kMin, Math.min(6, this.k * f));
+    const f2 = k / this.k;
+    this.x = sx - (sx - this.x) * f2; this.y = sy - (sy - this.y) * f2; this.k = k;
+    if (redraw) this.draw();
+  }
+  /** Centre the view on a tile at a zoom where about `span` tiles fit across the screen. */
+  centre(tile, span = 60) {
+    this.k = Math.max(this.kMin, this.w / (span * B));
+    this.x = this.w / 2 - tile[0] * B * this.k; this.y = this.h / 2 - tile[1] * B * this.k;
+  }
+  /** layer: fills {pid: colour}, owner {pid: realm} for borders, marks [{pid, kind, ...}],
+   *  labels [{at:[col,row], text, big}], selected pid. */
+  paint(layer) {
+    this.layer = layer;
+    const g = this.base.getContext('2d');
+    const sea = css('--sea'), wild = css('--wild'), ink = css('--ink');
+    g.fillStyle = sea; g.fillRect(0, 0, this.base.width, this.base.height);
+    for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
+      const ch = MAP_ROWS[r][c];
+      if (ch === '.') continue;
+      g.fillStyle = ch === '#' ? wild : layer.fills[MAP_IDS[ch.charCodeAt(0) - 0x100]] || wild;
+      g.fillRect(c * B, r * B, B, B);
+    }
+    // Borders: faint between provinces, firm between realms.
+    for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
+      const a = provinceAt(c, r); if (!a) continue;
+      for (const [dc, dr] of [[1, 0], [0, 1]]) {
+        const b = provinceAt(c + dc, r + dr); if (!b || b === a) continue;
+        const realm = layer.owner[a] !== layer.owner[b];
+        g.fillStyle = realm ? ink : 'rgba(42,36,32,.22)';
+        const t = realm ? 1 : 0.6;
+        if (dc) g.fillRect((c + 1) * B - t / 2, r * B, t, B); else g.fillRect(c * B, (r + 1) * B - t / 2, B, t);
+      }
+    }
+    this.draw();
+  }
+  draw() {
+    const g = this.canvas.getContext('2d');
+    // Keep the map on the screen.
+    const mw = MAP.W * B * this.k, mh = MAP.H * B * this.k;
+    this.x = Math.min(this.w * 0.5, Math.max(this.w * 0.5 - mw, this.x));
+    this.y = Math.min(this.h * 0.5, Math.max(this.h * 0.5 - mh, this.y));
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    g.fillStyle = css('--sea'); g.fillRect(0, 0, this.w, this.h);
+    g.imageSmoothingEnabled = this.k < 1;
+    g.drawImage(this.base, this.x, this.y, mw, mh);
+    const px = B * this.k;   // screen pixels a tile
+    const at = (t) => [this.x + t[0] * px, this.y + t[1] * px];
+    // The selected province, outlined.
+    const sel = this.layer.selected;
+    if (sel && TILES[sel]) {
+      g.fillStyle = 'rgba(255,248,230,.35)';
+      for (const [c, r] of TILES[sel]) g.fillRect(this.x + c * px, this.y + r * px, px + 0.5, px + 0.5);
+      g.strokeStyle = css('--ink'); g.lineWidth = 2;
+      for (const [c, r] of TILES[sel]) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        if (provinceAt(c + dc, r + dr) === sel) continue;
+        const x0 = this.x + (c + (dc === 1 ? 1 : 0)) * px, y0 = this.y + (r + (dr === 1 ? 1 : 0)) * px;
+        g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (dc ? 0 : px), y0 + (dr ? 0 : px)); g.stroke();
+      }
+    }
+    // Markers: capitals, sieges, occupation, posts, war targets.
+    const sz = Math.max(4, Math.min(10, px * 1.2));
+    for (const m of this.layer.marks) {
+      if (!MID[m.pid]) continue;
+      const [x, y] = at(MID[m.pid]);
+      if (x < -20 || y < -20 || x > this.w + 20 || y > this.h + 20) continue;
+      g.lineWidth = 1.5;
+      if (m.kind === 'capital') { g.fillStyle = m.mine ? css('--vermilion') : css('--ink'); g.strokeStyle = css('--card'); g.beginPath(); g.arc(x, y, m.mine ? sz * 0.7 : sz * 0.45, 0, 7); g.fill(); g.stroke(); }
+      if (m.kind === 'siege') { g.strokeStyle = css('--danger'); g.lineWidth = 3; g.beginPath(); g.arc(x, y, sz * 1.1, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(0.08, m.p)); g.stroke(); }
+      if (m.kind === 'occupied') { g.strokeStyle = css('--danger'); g.lineWidth = 2; g.beginPath(); g.moveTo(x - sz, y - sz); g.lineTo(x + sz, y + sz); g.moveTo(x + sz, y - sz); g.lineTo(x - sz, y + sz); g.stroke(); }
+      if (m.kind === 'post' || m.kind === 'hub') { g.fillStyle = m.kind === 'post' ? css('--gold') : 'rgba(184,144,47,.35)'; g.strokeStyle = css('--ink'); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - sz * 0.8); g.lineTo(x + sz * 0.8, y); g.lineTo(x, y + sz * 0.8); g.lineTo(x - sz * 0.8, y); g.closePath(); g.fill(); g.stroke(); }
+      if (m.kind === 'target') { g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); g.arc(x, y, sz * 1.3, 0, 7); g.moveTo(x - sz * 1.8, y); g.lineTo(x + sz * 1.8, y); g.moveTo(x, y - sz * 1.8); g.lineTo(x, y + sz * 1.8); g.stroke(); }
+      if (m.kind === 'planned') { g.fillStyle = css('--lapis'); g.beginPath(); g.arc(x + sz, y - sz, sz * 0.55, 0, 7); g.fill(); }
+    }
+    // Labels: realms when the whole sea is in view, provinces when close.
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const near = px >= 9;
+    for (const l of this.layer.labels) {
+      if (l.big === near) continue;
+      const [x, y] = at(l.at);
+      if (x < -60 || y < -20 || x > this.w + 60 || y > this.h + 20) continue;
+      g.font = `${l.big ? 'small-caps 600 ' : ''}${l.big ? Math.max(10, Math.min(15, px * 2.4)) : 11}px Georgia, serif`;
+      g.lineWidth = 3; g.strokeStyle = 'rgba(246,240,226,.85)'; g.strokeText(l.text, x, y + (l.big ? 0 : sz + 7));
+      g.fillStyle = css('--ink'); g.fillText(l.text, x, y + (l.big ? 0 : sz + 7));
     }
   }
-  return scale;
 }

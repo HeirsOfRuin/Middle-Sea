@@ -5,13 +5,13 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, heirOf, load } from './authority.js';
+import { authOf, cost, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
 import { income, power } from './realm.js';
 import { canPost, influence, maxPosts, swayed } from './trade.js';
 import { budget, warBar } from './turn.js';
-import { canAttack, occupiedValue, targets, warKey } from './war.js';
-import { adult, provsOf, tied } from './world.js';
+import { canAttack, commitOf, occupiedValue, targets, warKey } from './war.js';
+import { adult, boundTo, provsOf, tied } from './world.js';
 import { orderMen } from './holywar.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -26,7 +26,7 @@ export const realmName = (s, id) => REALM_NAMES[id] || (s.realms[id] ? placeName
 export function plan(s, decisions = {}) {
   const me = s.realms[s.player];
   const b = budget(s, me, decisions);
-  const out = { gold: Math.round(me.gold), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
+  const out = { gold: Math.floor(me.gold), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
   if (decisions.war) {
     const x = s.realms[decisions.war];
     const ok = x && canAttack(s, me, x) && !s.wars.some((w) => w.a[0] === me.id) && !((me.rest ?? -1) > s.t);
@@ -45,7 +45,11 @@ export function wars(s) {
     const len = s.t - w.t0;
     const oMine = occupiedValue(s, w, side), oFoe = occupiedValue(s, w, foe);
     const sMine = oMine + w.score[side], sFoe = oFoe + w.score[foe];
-    const strength = (k) => w[k].map((id) => ({ id, name: realmName(s, id), men: r1(s.realms[id]?.men || 0), knights: r1(orderMen(s, s.realms[id])) }));
+    // What each realm sends: its army times its share (the rule in war.js summer), before the
+    // thinning with distance to the province fought over.
+    const strength = (k) => w[k].map((id, i) => ({ id, name: realmName(s, id), men: r1(s.realms[id]?.men || 0),
+      sends: r1((s.realms[id]?.men || 0) * commitOf(w, id, w.shares?.[id] ?? (i > 0 ? D.allyCommit : k === 'a' ? D.commit : D.defCommit))),
+      knights: r1(FAMILY[s.realms[w[k === 'a' ? 'd' : 'a'][0]]?.faith] !== 'christian' ? orderMen(s, s.realms[id]) : 0) }));
     const tgt = lead ? targets(s, w, side) : [];
     const myOrders = w.orders?.[me.id] || { target: null, commit: 'normal', stance: 'press' };
     const general = tgt[0] || null;
@@ -62,6 +66,7 @@ export function wars(s) {
         siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general })),
       threatened,
       orders: myOrders,
+      battles: s.log.filter((e) => e.kind === 'battle' && e.foe === w[foe][0] && e.t >= w.t0).slice(-4).reverse().map((e) => ({ ...e, year: year(e.t), place: e.at ? placeName(e.at) : null, byName: e.by ? realmName(s, e.by) : null })),
       commits: Object.keys(D.commitBy),
       peace: lead ? 'Make peace as the war stands: who holds the most land takes it.' : 'Leave the war: your army comes home, and authority falls a little.',
     };
@@ -160,3 +165,26 @@ export function province(s, pid, options = null) {
   return out;
 }
 
+
+/** The grip's working (DESIGN §6): where authority comes from each winter, what each province
+ *  weighs on it and why, and where its loyalty is heading. */
+export function grip(s) {
+  const me = s.realms[s.player];
+  const holy = provsOf(s, me.id).filter((pid) => HOLY[pid]?.includes(me.faith)).length;
+  const m = margin(s, me);
+  const own = provsOf(s, me.id);
+  const n = own.length + boundTo(s, me.id).reduce((a, b) => a + D.boundShare * provsOf(s, b.id).length, 0);
+  const rows = own.map((pid) => {
+    const p = s.prov[pid];
+    const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
+    return { id: pid, name: placeName(pid), cost: r1(cost(s, me, pid)), loyalty: Math.round(p.loy), heading: Math.round(loyTarget(s, me, p, m)),
+      parts: { base: D.costBase, distance: r1(D.costHop * Math.min(D.costHopCap, hops(me.capital, pid))), faith: p.faith !== me.faith ? D.costFaith : 0, culture: p.culture !== me.culture ? D.costCulture : 0, fresh: r1(D.costFresh * fresh) } };
+  }).sort((a, b) => b.cost - a.cost);
+  return {
+    authority: r1(authOf(s, me)), load: r1(load(s, me)), margin: r1(m),
+    winter: { base: D.authBase, stewardship: r1(D.authStw * me.ruler.stw), holy: D.holyAuth * holy, taxes: D.taxAuth[me.tax], pull: r1(-D.authPull * me.auth) },
+    brake: { held: r1(n), factor: r1(1 + n / D.sizeScale), words: `Every province makes every other dearer: the sum is multiplied by 1 + provinces held / ${D.sizeScale}.` },
+    provinces: rows,
+    bound: boundTo(s, me.id).map((b) => ({ id: b.id, name: realmName(s, b.id), loyalty: Math.round(b.loy), provinces: provsOf(s, b.id).length })),
+  };
+}
