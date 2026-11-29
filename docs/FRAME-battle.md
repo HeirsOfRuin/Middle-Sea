@@ -1,10 +1,13 @@
-# Frame: battle orders (proposal, not approved)
+# Frame: battle orders (approved 2026-11-29)
+
+Approved as recommended (the author: "Yes to your battle recommendations"): four plans
+in a circle; the ruler or the marshal leads, the ruler for a bonus and a risk of death.
 
 The author, after the second playtest (2026-11-29): "Battles could include more input."
 The approved design already settled the shape (SPEC, 2026-11-28): "a battle is three or
 four orders on one resolver, with no tactical grid."
 
-Nothing here is built. It waits for the author's word, then each order is measured.
+Nothing here is built yet. Each order is measured as it is built.
 
 ## 1. What exists
 

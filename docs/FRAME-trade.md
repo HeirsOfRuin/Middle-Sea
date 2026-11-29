@@ -1,9 +1,12 @@
-# Frame: trade with something to do (proposal, not approved)
+# Frame: trade with something to do (approved 2026-11-29)
+
+Approved with its defaults (the author: "Yes to the open items. I want this to be an
+in-depth game like crusader Kings or knights of honour").
 
 The author, after the first playtest (2026-11-29): "Trade is hollow, building
 is near the only thing you can do."
 
-Nothing here is built. It waits for the author's word; then it goes through
+Nothing here is built yet. It goes through
 the gate, because trade is the road the author's rule leaves open to a realm
 that does not fight ("sitting still loses unless the realm goes heavily into
 trade and diplomacy").

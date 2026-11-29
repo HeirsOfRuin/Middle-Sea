@@ -1,9 +1,13 @@
-# Frame: the council (proposal, not approved)
+# Frame: the council (approved 2026-11-29)
+
+Approved with: four seats as below; a disloyal councillor can work against the realm,
+(the author) "Whether for an internal or external faction": a plot at home, or a
+foreign court's agent. Section 7 holds the answers.
 
 The author, after the second playtest (2026-11-29): "Use a council of advisors to do
 actions and ad bonuses."
 
-Nothing here is built. It waits for the author's word, then every task is measured
+Nothing here is built yet. Every task is measured
 like a policy part (each best on some seeds, none best on most).
 
 ## 1. What it is
@@ -68,4 +72,6 @@ tasks by temperament. Their councils are shown when the marshal scouts them.
 
 1. Four seats as above? *(Default: yes.)*
 2. Should a councillor ever act against you (a plot, embezzlement) when disloyal?
-   *(Default: not in the first build; later, as a matter.)*
+   **Answered: yes**, "Whether for an internal or external faction". A disloyal
+   councillor may embezzle, leak plans to a rival (the enemy reads your battle plan),
+   or join a faction of vassals or a foreign court; the first sign comes as a matter.

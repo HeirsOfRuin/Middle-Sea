@@ -1,4 +1,8 @@
-# Frame: founding your own house (proposal, not approved)
+# Frame: founding your own house (B built 2026-11-29; A approved 2026-11-29)
+
+B, a house on any throne of 1100 bound to no one, was approved in the second playtest and
+built. A, a lord inside a kingdom, was approved with the open items ("Yes to the open
+items") and is built after trade.
 
 The author, after the first playtest (2026-11-29): "Yes, having historical
 family's to play as is great, but I also what to be able to make my own house

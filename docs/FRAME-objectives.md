@@ -1,9 +1,13 @@
-# Frame: victory objectives for each realm (proposal, not approved)
+# Frame: victory objectives for each realm (approved 2026-11-29)
+
+Approved with: objectives add Legacy and do not win alone; (the author) "they should be
+presented with a list of historically plausible objectives for their realm": every realm,
+the six historical houses included, chooses its three from a list for that realm.
 
 The author, after the second playtest (2026-11-29): "Victory objectives for each realm
 is useful."
 
-Nothing here is built. It waits for the author's word, the history is checked before
+Nothing here is built yet. The history is checked before
 an objective is written into the game, and the reward is measured.
 
 ## 1. What they are
