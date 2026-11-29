@@ -1,0 +1,55 @@
+// Legacy, the ladder and the win.
+// Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
+// change of behaviour: test/golden.test.js holds every later change to a known set of end states.
+
+import { D } from '../data/tuning.js';
+import { influence } from './trade.js';
+import { alive, boundTo, provsOf } from './world.js';
+
+/** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
+ *  province's wealth in 1100. Legacy paints the map: wealth built at home raises income and
+ *  levies, not Legacy (the author: sitting idle is not a winning strategy). */
+export function value(s, house, withSway = true) {
+  const r = alive(s).find((x) => x.house === house);
+  const v = parts(s, r, withSway); return v[0] + v[1] + v[2];
+}
+/** [held, bound, swayed], weighted, for a living realm. */
+export function parts(s, r, withSway = true, inf = null) {
+  if (!r) return [0, 0, 0];
+  const v = [0, 0, 0];
+  for (const pid of provsOf(s, r.id)) v[0] += s.prov[pid].dev0;
+  for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * s.prov[pid].dev0;
+  if (withSway) for (const [pid, f] of (inf || influence(s)).get(r.id) || []) v[2] += D.swayWeight * f * s.prov[pid].dev0;
+  return v;
+}
+/** Legacy: the century's weighted holdings over the house's holdings in 1100. 1.0 = held still. */
+export function legacy(s, house) {
+  const h = s.houses[house];
+  // Measured against the house's 1100 holdings or legacyBase, whichever is larger: a house of
+  // one town does not double its Legacy by taking a second.
+  return h && h.start > 0 ? h.sum / (Math.max(h.start, D.legacyBase) * D.turns) : 0;
+}
+/** The ladder: every house that started with at least 4 of value, the player's excepted. */
+export function ladder(s) {
+  const mine = legacy(s, s.realms[s.player].house);
+  const others = Object.values(s.houses).filter((h) => h.id !== s.realms[s.player].house && h.start >= 4).map((h) => legacy(s, h.id));
+  const rank = 1 + others.filter((x) => x > mine).length;
+  return { mine, rank, of: others.length + 1 };
+}
+/** A win: the house comes through to the era's end, has grown (Legacy at least winFloor: the
+ *  author, "sitting idle the whole game is not a winning strategy"), and stands in the top
+ *  ladderTop of the ladder. */
+export function won(s) {
+  if (!s.ended || s.ended.why !== 'era') return false;
+  const l = ladder(s);
+  return l.mine >= D.winFloor && l.rank <= Math.ceil(l.of * D.ladderTop);
+}
+export function great(s) { return won(s) && ladder(s).rank <= 3; }
+export function score(s) {
+  const inf = influence(s);
+  for (const r of alive(s)) {
+    const h = s.houses[r.house], v = parts(s, r, true, inf);
+    h.sum += v[0] + v[1] + v[2];
+    h.parts = (h.parts || [0, 0, 0]).map((x, i) => x + v[i]);
+  }
+}

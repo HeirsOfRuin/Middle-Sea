@@ -10,34 +10,48 @@ the other HeirsOfRuin games.
 
 ## Where it is
 
-Stage 2 of the game-building workflow, round 2: a numbers-only model of the
-first era (1100 to 1200) has been run twice, the second time on a fact-checked
-map. There is no game to play yet. What the model found is `docs/KILLGATE.md`;
-what was checked about 1100, and against what, is `docs/HISTORY.md`.
+Phase 1 of the approved design (`docs/DESIGN.md`): the engine and its
+instruments. The rules of the first era (1100 to 1200) are whole and run in the
+browser; the screens are plain placeholders (the court, the map, the realm).
+Phase 2 is the first playable.
+
+## Playing it
+
+```
+npm run build                        # dist/middle-sea.html: one file, opens from a phone's downloads
+npm run serve                        # or open http://localhost:8000 for the installable site
+```
+
+## Layout
 
 | Path | What |
 |---|---|
 | `docs/SPEC.md` | The design and every decision, in the author's words |
-| `docs/KILLGATE.md` | What the numbers model showed, and the faults still open |
-| `docs/DESIGN.md` | The Phase 0 design proposal: stack, architecture, screens, look, build plan (waiting for approval) |
+| `docs/DESIGN.md` | The approved design: stack, architecture, screens, look, build plan, and what each phase built |
+| `docs/KILLGATE.md` | What the numbers model showed in four rounds |
 | `docs/FRAME-holywar.md` | Crusade and jihad: the approved design, and what changed when it was built |
-| `docs/HISTORY.md` | Every historical claim in the model, its source and how far it is checked |
-| `prototypes/killgate/data.js` | The map of 1100 (120 provinces, 63 realms) and every tuned number |
-| `prototypes/killgate/model.js` | The rules: authority, load, loyalty, succession, war, marriage, vassals, trade, fear |
-| `prototypes/killgate/policies.js` | The bots: one builder for the player's arms and every rival's temperament |
-| `prototypes/killgate/gate.js` | The kill-gate tables |
-| `prototypes/killgate/check.js` | Determinism, progress, and the inert-part check |
-| `prototypes/killgate/trace.js` | One run as a chronicle |
+| `docs/HISTORY.md` | Every historical claim in the game, its source and how far it is checked |
+| `src/data/era1100.js` | The map of 1100: 122 provinces, 63 realms, rulers, holy places |
+| `src/data/tuning.js` | Every tuned number |
+| `src/data/map.js` | GENERATED from Natural Earth by `tools/build-map.mjs` |
+| `src/engine/` | The rules, one subject a file; `game.js` is the facade the screens use |
+| `src/engine/policy.js` | The policy builder: the bots' and every rival's choices |
+| `src/ui/` | The screens; they compute nothing |
+| `sim/` | The measurement kit, the gate (`gate.js`), the model check (`check.js`), the chronicle (`trace.js`) |
+| `test/` | Invariants, the save contract, the verbs test, the golden set |
 
 ## The instruments
 
 Node 20 or later; no dependencies.
 
 ```
-npm run gate                         # the KILLGATE tables, 200 seeds an arm (about 33 minutes on 4 cores)
-npm run gate:check                   # deterministic, every run moves its clock, nothing declared is decoration
-npm run trace -- byz careful 7919    # one run, read as a chronicle
+npm run check                        # every commit: tests, a bot batch, the bundle, the phone smoke
+npm run gate                         # the kill-gate tables from the engine, 200 seeds an arm (about 33 minutes on 4 cores)
+npm run gate:check                   # deterministic, and nothing declared is decoration
+npm run trace -- sicily strategic 7919   # one century, read as a chronicle
+npm run sim -- --runs=50 --by=policy,start   # the measurement kit, through the player's verbs
+npm run map                          # rebuild the map from Natural Earth
 ```
 
-Who held what in 1100 is checked against tertiary sources (`docs/HISTORY.md`); every number is tuned,
-not sourced.
+Who held what in 1100 is checked against tertiary sources (`docs/HISTORY.md`);
+every number is tuned, not sourced.

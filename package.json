@@ -2,12 +2,22 @@
   "name": "middle-sea",
   "private": true,
   "type": "module",
-  "description": "A dynasty rules a state on a real map of Europe and the Middle East, era by era between 1000 BCE and 1600 CE.",
+  "description": "A dynasty on the map of Europe and the Middle East, 1100 to 1200.",
   "scripts": {
-    "gate": "node prototypes/killgate/gate.js 200",
-    "gate:check": "node prototypes/killgate/check.js",
-    "trace": "node prototypes/killgate/trace.js",
-    "check": "npm run gate:check"
+    "test": "node --test \"test/*.test.js\"",
+    "sim": "node sim/run.js",
+    "gate": "node sim/gate.js 200",
+    "gate:check": "node sim/check.js",
+    "trace": "node sim/trace.js",
+    "golden": "node tools/golden.mjs --write",
+    "map": "node tools/build-map.mjs",
+    "fixture": "node tools/make-fixture.mjs",
+    "build": "node tools/bundle.js",
+    "smoke": "node tools/smoke.mjs",
+    "check-bundle": "node tools/check-bundle.mjs",
+    "icons": "node tools/make-icons.mjs",
+    "check": "node --test \"test/*.test.js\" && node sim/run.js --runs=6 --by=policy && node tools/bundle.js && node tools/check-bundle.mjs && node tools/smoke.mjs",
+    "serve": "python3 -m http.server 8000"
   },
   "engines": { "node": ">=20" }
 }

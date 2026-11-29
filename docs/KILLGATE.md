@@ -1,8 +1,9 @@
 # Kill gate: results
 
-**Where the build is (2026-11-29):** Stage 3. The kill gate stopped at round 4
-(the author: "Go ahead"), and `docs/DESIGN.md`, the Phase 0 proposal, waits for
-the author's approval. Round 4 below was the last round of the numbers model. The holy war
+**Where the build is (2026-11-29):** Stage 4, Phase 1 of the approved
+`docs/DESIGN.md`. The model was moved into the engine (`src/engine/`) and this
+prototype retired; the engine reproduces round 4 (DESIGN §13). This file is now
+the record. Round 4 below was the last round of the numbers model. The holy war
 (`docs/FRAME-holywar.md`, approved) and proportional influence are built in.
 What is still wrong is tuning, not structure, and is carried into the engine
 (R4.3). No screen is drawn and no engine is scaffolded until the author approves

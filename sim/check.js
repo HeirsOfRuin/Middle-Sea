@@ -3,10 +3,10 @@
 //   2. every run ends, moved its clock, and kept every number finite and every store >= 0;
 //   3. nothing declared is decoration: every policy part and every world switch changes the
 //      end state on at least one seed in ten (game-building rule 2).
-//   node prototypes/killgate/check.js [seeds=60]
+//   node sim/check.js [seeds=60]
 import { runArm } from './runs.js';
-import { PLAYABLE } from './data.js';
-import { alive } from './model.js';
+import { PLAYABLE } from '../src/data/era1100.js';
+import { alive } from '../src/engine/world.js';
 
 const n = Number(process.argv[2] || 40);
 const cases = Array.from({ length: n }, (_, i) => ({ seed: 3 + i * 6151, start: PLAYABLE[i % PLAYABLE.length] }));

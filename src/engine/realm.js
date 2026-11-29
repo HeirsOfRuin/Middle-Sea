@@ -1,0 +1,83 @@
+// Land changing hands, money, men and strength.
+// Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
+// change of behaviour: test/golden.test.js holds every later change to a known set of end states.
+
+import { D } from '../data/tuning.js';
+import { orderMen, zealOnLoss } from './holywar.js';
+import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, provsOf, setOwner } from './world.js';
+
+export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev; }
+export function income(s, r) {
+  let g = 0;
+  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] + (p.hub && !s.opts.noHubs ? D.hubGold : 0); }
+  if (!s.opts.noTrade) g += D.postGold * (r.posts?.length || 0);
+  return g;
+}
+/** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
+export function power(s, r) {
+  let m = r.men + orderMen(s, r);   // the knights who would fight for it (against another faith) deter too
+  for (const b of boundTo(s, r.id)) m += D.allyCommit * b.men;
+  if (r.over && s.realms[r.over]?.alive) m += D.allyCommit * s.realms[r.over].men;
+  return m;
+}
+
+// ---------------------------------------------------------------------------------------
+// Land changing hands.
+export function transfer(s, pid, to) {
+  const p = s.prov[pid], from = s.realms[p.owner];
+  zealOnLoss(s, pid, from, s.realms[to]);
+  setOwner(s, pid, to); p.held = s.t; p.occ = null; p.siege = 0; p.loy = 45;
+  if (from && from.alive && from.capital === pid) moveCapital(s, from);
+}
+export function moveCapital(s, r) {
+  const left = provsOf(s, r.id);
+  if (!left.length) return die(s, r, 'land');
+  if (r.id === s.player) { r.capLost = 99; return; }
+  bump(s);
+  r.capital = [...left].sort((a, b) => s.prov[b].dev - s.prov[a].dev)[0];
+  addAuth(r, -10);
+}
+export function die(s, r, why) {
+  if (!r.alive) return;
+  ended(s, 'conquered');
+  r.alive = false; bump(s);
+  for (const b of [...boundTo(s, r.id)]) bindTo(s, b, null);
+  for (const w of s.wars) { w.a = w.a.filter((x) => x !== r.id); w.d = w.d.filter((x) => x !== r.id); }
+  for (const p of Object.values(s.prov)) if (p.occ === r.id) { p.occ = null; p.siege = 0; }
+  s.houses[r.house].end = s.houses[r.house].end ?? s.t;
+  if (r.id === s.player) s.ended = { why: why === 'land' ? 'capital' : why, t: s.t };
+}
+export function newRealm(s, pids, rng, why) {
+  const p0 = s.prov[pids[0]];
+  const id = 'r' + s.next++;
+  const ruler = newRuler(rng);
+  ruler.mar = Math.min(10, ruler.mar + 1); ruler.dip = Math.min(10, ruler.dip + 1);   // founders are able men
+  const r = { id, alive: true, faith: p0.faith, culture: p0.culture, capital: pids[0], house: id, auth: 50, ruler,
+    kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why };
+  r.temper = rng.weighted((s.opts.temperaments || D.tempers).map(([k, w]) => ({ k, weight: w }))).k;
+  s.realms[id] = r; bump(s);
+  s.houses[id] = { id, start: 0, sum: 0, end: null };
+  for (const pid of pids) transfer(s, pid, id);
+  for (const pid of pids) s.prov[pid].loy = 65;
+  r.men = 0.5 * manpower(s, id);
+  return r;
+}
+
+// ---------------------------------------------------------------------------------------
+// Every turn: money, men, loyalty, revolts, lives, successions, legacy.
+export function economy(s) {
+  for (const r of alive(s)) {
+    let g = income(s, r) - D.upkeep * r.men / 1;
+    // Tribute: a bound realm pays a fifth of its income.
+    if (r.over && s.realms[r.over]?.alive) { const tr = 0.2 * Math.max(0, income(s, r)); g -= tr; s.realms[r.over].gold += tr; }
+    if (r.patronOf) g -= D.patronUpkeep;
+    r.gold += g;
+    r.infamy = (r.infamy || 0) * D.infamyDecay;
+    if (r.gold < 0 && r.patronOf) { const o = s.orders.find((x) => x.id === r.patronOf); if (o) o.patrons = o.patrons.filter((id) => id !== r.id); r.patronOf = null; }
+    if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
+    const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+    const cap = manpower(s, r.id);
+    if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1));
+    else r.men = Math.max(cap, r.men * 0.9);
+  }
+}

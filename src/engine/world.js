@@ -1,0 +1,64 @@
+// Who holds what (an index rebuilt only when land or allegiance changes), and small shared helpers.
+// Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
+// change of behaviour: test/golden.test.js holds every later change to a known set of end states.
+
+import { D } from '../data/tuning.js';
+import { ADJ } from './geo.js';
+
+
+// ---------------------------------------------------------------------------------------
+// Small helpers.
+export const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+export const annual = (age) => D.death.find(([upTo]) => age < upTo)[1];
+export const isWinter = (s) => s.t % 2 === 0;
+export const alive = (s) => { const ix = index(s); return ix.alive || (ix.alive = Object.values(s.realms).filter((r) => r.alive)); };
+// Who holds what, rebuilt only when land or allegiance changes (s.ver).
+export const INDEX = new WeakMap();
+export function index(s) {
+  let ix = INDEX.get(s);
+  if (!ix || ix.ver !== s.ver) {
+    ix = { ver: s.ver, own: {}, load: {} };
+    for (const pid of s.order) (ix.own[s.prov[pid].owner] ||= []).push(pid);
+    INDEX.set(s, ix);
+  }
+  return ix;
+}
+export const provsOf = (s, id) => index(s).own[id] || [];
+export const bump = (s) => { s.ver++; };
+export function setOwner(s, pid, id) { s.prov[pid].owner = id; bump(s); }
+/** Bind x to overlord o (or free it with null). Never to itself, and never in a loop:
+ *  an overlord that was x's own vassal is freed first. */
+export function bindTo(s, x, o, loy) {
+  if (o === x.id) o = null;
+  if (o && s.realms[o]?.over === x.id) s.realms[o].over = null;
+  x.over = o; bump(s);
+  if (o) { x.since = s.t; if (loy !== undefined) x.loy = loy; }
+}
+export const adult = (age) => age >= D.adult;
+
+export function newRuler(rng, base) {
+  const [age, mar, stw, dip] = base || [rng.range(20, 50), rng.range(2, 8), rng.range(2, 8), rng.range(2, 8)];
+  return { age, mar, stw, dip, spouse: null, kids: [] };
+}
+export function boundTo(s, id) {
+  const ix = index(s);
+  if (!ix.bound) { ix.bound = {}; for (const x of alive(s)) if (x.over) (ix.bound[x.over] ||= []).push(x); }
+  return ix.bound[id] || [];
+}
+export const tied = (a, b) => (a.ties[b.id] ?? -1) > 0;
+/** Realms whose land touches this realm's. */
+export function neighbours(s, r) {
+  const ix = index(s); ix.nb ||= {};
+  if (ix.nb[r.id]) return ix.nb[r.id];
+  const out = new Set();
+  for (const pid of provsOf(s, r.id)) for (const n of ADJ[pid]) { const o = s.prov[n].owner; if (o !== r.id) out.add(o); }
+  return (ix.nb[r.id] = [...out].sort().map((id) => s.realms[id]).filter((x) => x && x.alive));
+}
+// ---------------------------------------------------------------------------------------
+// The log and crises (the player's).
+export function note(s, r, kind, extra = {}) {
+  if (r.id === s.player || r.house === s.realms[s.player]?.house) s.log.push({ t: s.t, kind, ...extra });
+}
+export function crisis(s, r, kind) { if (r.id === s.player) s.stats.crises.push({ t: s.t, kind }); }
+export const addAuth = (r, x) => { r.auth = clamp(r.auth + x, 0, D.authMax); };
+export const ended = (s, cause) => { s.stats.ends[cause] = (s.stats.ends[cause] || 0) + 1; };

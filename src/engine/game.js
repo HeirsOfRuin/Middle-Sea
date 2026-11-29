@@ -1,0 +1,161 @@
+// The facade the screens, the bot and the tests use: newGame, advance, view, and the save
+// contract. Everything a screen shows comes from view(); everything a player does goes in
+// through advance(). test/verbs.test.js holds that a policy driving advance() ends exactly
+// where the same policy driving the rules (turn.js play) ends: what is measured is what is played.
+//
+// The save KEY is a contract: renaming it orphans every save on every device. The payload
+// carries `v`; MIGRATIONS[v] upgrades version v to v + 1; every version that ships gets a
+// fixture in test/fixtures/ that must load and play on.
+
+import { PLAYABLE, REALMS } from '../data/era1100.js';
+import { D } from '../data/tuning.js';
+import { newGame as newWorld, step } from './turn.js';
+import { policy, policyFor, DEFAULT } from './policy.js';
+import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
+import { hops } from './geo.js';
+import { canAttack } from './war.js';
+import { canPost } from './trade.js';
+import { FAMILY } from '../data/era1100.js';
+import { load, authOf, margin } from './authority.js';
+import { manpower, income, power } from './realm.js';
+import { ladder, legacy, won, great } from './legacy.js';
+import { maxPosts } from './trade.js';
+
+export const SAVE_KEY = 'middlesea.save'; // never rename
+export const SAVE_VERSION = 1;
+export const CODE_PREFIX = 'MSEA1.';
+
+/** The player's standing orders: how the engine answers for the player between decisions. */
+export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
+const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
+
+export function newGame({ seed = 1, start = 'sicily', standing = {} } = {}) {
+  if (!PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
+  const s = newWorld(seed >>> 0, { start });
+  s.v = SAVE_VERSION;
+  s.standing = standingOf(standing);
+  return s;
+}
+
+/** The player's policy for one turn: their winter decisions, and their standing orders for
+ *  everything the engine asks between decisions (a peace's terms, a call, mercenaries). */
+function playerPolicy(s, decisions) {
+  const base = policy({ ...s.standing });
+  const decide = () => ({ ...(decisions || {}) });
+  for (const k of ['terms', 'answer', 'hire', 'hireKeep', 'holyCall', 'parts']) decide[k] = base[k];
+  return decide;
+}
+
+/** advance(state, { decisions, standing }) -> { state, record }. Winter takes the player's
+ *  decisions; summer takes none. Standing orders change only when given. */
+export function advance(prev, input = {}) {
+  if (prev.ended) throw new Error('the era is over');
+  const s = structuredClone(prev);
+  if (input.standing) s.standing = standingOf({ ...s.standing, ...input.standing });
+  const mine = playerPolicy(s, s.t % 2 === 0 ? input.decisions : null);
+  const cache = new Map();
+  const policies = (r) => {
+    if (r.id === s.player) return mine;
+    if (!cache.has(r.temper)) cache.set(r.temper, policyFor(r.temper));
+    return cache.get(r.temper);
+  };
+  s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
+  const from = s.log.length;
+  step(s, policies);
+  delete s.termsOf;
+  return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
+}
+
+const year = (t) => 1100 + Math.floor(t / 2);
+const season = (t) => (t % 2 === 0 ? 'winter' : 'summer');
+
+/** Everything a screen shows, computed by the engine. The screens compute nothing. */
+export function view(s) {
+  const me = s.realms[s.player];
+  const lad = ladder(s);
+  const out = {
+    t: s.t, year: year(s.t), season: season(s.t), turns: D.turns,
+    house: s.player, ended: s.ended,
+    standing: { ...s.standing },
+    zeal: { ...s.zeal },
+    legacy: lad.mine, rung: lad.rank, of: lad.of,
+    won: s.ended ? won(s) : null, great: s.ended ? great(s) : null,
+  };
+  if (!me.alive) return out;
+  const provs = provsOf(s, me.id);
+  out.realm = {
+    id: me.id, faith: me.faith, culture: me.culture, capital: me.capital,
+    provinces: provs.length, gold: Math.round(me.gold), men: Math.round(me.men * 10) / 10,
+    levy: Math.round(manpower(s, me.id) * 10) / 10, income: Math.round(income(s, me) * 10) / 10,
+    power: Math.round(power(s, me) * 10) / 10,
+    authority: Math.round(authOf(s, me) * 10) / 10, load: Math.round(load(s, me) * 10) / 10,
+    margin: Math.round(margin(s, me) * 10) / 10,
+    ruler: { ...me.ruler, kids: me.ruler.kids.map((k) => ({ ...k })) }, kin: me.kin,
+    vassals: boundTo(s, me.id).map((b) => ({ id: b.id, loy: Math.round(b.loy) })),
+    posts: [...(me.posts || [])], maxPosts: maxPosts(s, me), patronOf: me.patronOf || null,
+    neighbours: neighbours(s, me).map((x) => ({ id: x.id, faith: x.faith, power: Math.round(power(s, x) * 10) / 10 })),
+  };
+  out.wars = s.wars.filter((w) => w.a.includes(me.id) || w.d.includes(me.id)).map((w) => ({ a: [...w.a], d: [...w.d], holy: w.holy || null, target: w.target || null, since: year(w.t0) }));
+  if (s.t % 2 === 0) out.options = options(s, me);
+  return out;
+}
+
+/** The winter's choices, each with its price and, when it cannot be taken, why (rule 6).
+ *  The engine checks every one again when it is carried out. */
+function options(s, me) {
+  const own = provsOf(s, me.id).filter((p) => !s.prov[p].occ);
+  const atWar = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
+  const offensive = s.wars.some((w) => w.a[0] === me.id);
+  const priced = (cost, extra = {}) => ({ cost, ok: me.gold >= cost, why: me.gold >= cost ? '' : `needs ${cost} gold`, ...extra });
+  return {
+    tax: ['low', 'normal', 'high'].map((k) => ({ id: k, auth: D.taxAuth[k], income: D.tax[k] })),
+    build: own.filter((p) => s.prov[p].dev < D.devMax).map((p) => ({ id: p, dev: s.prov[p].dev, ...priced(D.buildCost * (s.prov[p].dev + 1)) })),
+    walls: own.filter((p) => s.prov[p].walls < D.wallMax).map((p) => ({ id: p, walls: s.prov[p].walls, ...priced(D.wallCost * (s.prov[p].walls + 1)) })),
+    piety: { cost: D.pietyGold, auth: D.pietyAuth, ok: me.gold >= D.pietyGold },
+    marry: s.t - (me.wed ?? -99) < 8 ? { why: 'a match was sought in the last four years' } : alive(s)
+      .filter((x) => x.id !== me.id && !tied(me, x) && FAMILY[x.faith] === FAMILY[me.faith] && FAMILY[me.faith] !== 'pagan' && hops(me.capital, x.capital) <= 6)
+      .map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10 })),
+    post: (me.posts || []).length >= maxPosts(s, me) ? { why: `you keep ${maxPosts(s, me)} posts already` }
+      : s.order.filter((p) => s.prov[p].hub && canPost(s, me, p)).map((p) => ({ id: p, holder: s.prov[p].owner, ...priced(D.postCost) })),
+    war: offensive ? { why: 'you are already waging a war' } : (me.rest ?? -1) > s.t ? { why: `your realm is worn from its last war until ${year(me.rest)}` }
+      : neighbours(s, me).filter((x) => canAttack(s, me, x)).map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare })),
+    patron: me.faith !== 'latin' ? { why: 'the military orders are latin' } : me.patronOf ? { why: `you are already a patron of the ${me.patronOf}` }
+      : s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.length, ...priced(D.patronCost) })),
+    atWar,
+  };
+}
+
+/** The houses a new game can start as, with what the new-game screen shows. */
+export function starts() {
+  return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
+}
+
+/** MIGRATIONS[v](save) returns the save at version v + 1. Add one per version bump. */
+export const MIGRATIONS = {};
+
+export function migrate(save) {
+  let s = save;
+  if (!s || typeof s !== 'object' || !Number.isInteger(s.v)) throw new Error('not a save');
+  if (s.v > SAVE_VERSION) throw new Error(`save is from a newer version (${s.v}) than this build (${SAVE_VERSION})`);
+  while (s.v < SAVE_VERSION) {
+    const next = MIGRATIONS[s.v];
+    if (!next) throw new Error(`no migration from save version ${s.v}`);
+    s = next(s);
+  }
+  return s;
+}
+export const serialize = (state) => JSON.stringify(state);
+export const deserialize = (text) => migrate(JSON.parse(text));
+/** A save as text, to move between devices. */
+export function toCode(state) {
+  const b64 = btoa(unescape(encodeURIComponent(serialize(state))));
+  return CODE_PREFIX + b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function fromCode(code) {
+  const text = String(code).trim();
+  if (!text.startsWith(CODE_PREFIX.slice(0, -2))) throw new Error('That is not a save code for this game.');
+  const body = text.slice(text.indexOf('.') + 1).replace(/-/g, '+').replace(/_/g, '/');
+  return deserialize(decodeURIComponent(escape(atob(body))));
+}
+
+export { legacy, alive };

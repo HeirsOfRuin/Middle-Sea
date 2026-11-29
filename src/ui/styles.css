@@ -1,0 +1,68 @@
+/* Phone first. The manuscript palette (docs/DESIGN.md §7, approved): every colour is a token,
+   so the look is one block. 44px touch targets; safe-area insets through tokens. */
+
+:root {
+  --vellum: #EFE6D2;
+  --card: #F6F0E2;
+  --sea: #C9D3CF;
+  --wild: #E2D9C3;
+  --ink: #2A2420;
+  --ink-2: #6B5F55;
+  --vermilion: #B8432F;
+  --gold: #B8902F;
+  --lapis: #2E4A7D;
+  --porphyry: #6B2E4F;
+  --malachite: #2F6B4F;
+  --danger: #8C1C1C;
+  --line: #D6CAB0;
+  --sa-top: env(safe-area-inset-top, 0px);
+  --sa-bottom: env(safe-area-inset-bottom, 0px);
+  --tap: 44px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--vellum); color: var(--ink); }
+body { font: 16px/1.45 Georgia, "Iowan Old Style", "Palatino Linotype", serif; overscroll-behavior-y: none; }
+#app { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
+
+h1, h2 { line-height: 1.15; margin: 0 0 .5em; font-variant: small-caps; letter-spacing: .02em; }
+h1 { font-size: 2.2rem; color: var(--vermilion); }
+h2 { font-size: 1.25rem; }
+p { margin: 0 0 .8em; }
+ul { margin: 0 0 .8em; padding-left: 1.2em; }
+
+button { min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+button.primary { background: var(--vermilion); border-color: var(--vermilion); color: #fff; text-align: center; }
+button:disabled { opacity: .5; cursor: default; }
+button small { display: block; color: var(--ink-2); }
+.stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+
+.title { padding: calc(48px + var(--sa-top)) 20px 24px; }
+.lede { font-size: 1.1rem; }
+.hint, .empty { color: var(--ink-2); font-size: .92rem; }
+.warn, .banner { background: #f3dcd3; border: 1px solid var(--danger); border-radius: 8px; padding: 8px 12px; }
+
+.hud { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: calc(8px + var(--sa-top)) 14px 8px; background: var(--card); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hud .turn { font-weight: bold; font-variant: small-caps; }
+.grip { padding: 2px 8px; border-radius: 6px; background: #e5ddc4; }
+.grip.warn { background: #f0dcab; }
+.grip.bad { background: #f0c4b8; color: var(--danger); }
+
+.panel { flex: 1; padding: 14px; }
+.tabs { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px calc(6px + var(--sa-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.tabs button { text-align: center; padding: 6px 4px; }
+.tabs button.on { border-color: var(--vermilion); color: var(--vermilion); font-weight: bold; }
+
+.form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-variant: small-caps; }
+.form label.check { flex-direction: row; align-items: center; gap: 8px; font-variant: normal; }
+.form select { min-height: var(--tap); width: 100%; font: inherit; font-variant: normal; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.why { color: var(--ink-2); font-variant: normal; }
+
+.mapwrap { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--sea); }
+.mapwrap canvas { display: block; touch-action: manipulation; }
+
+.scrim { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(42,36,32,.35); }
+.sheet { width: 100%; max-width: 600px; max-height: 85dvh; overflow: auto; padding: 18px 16px calc(18px + var(--sa-bottom)); background: var(--card); border-radius: 14px 14px 0 0; }
+textarea { width: 100%; font: 13px/1.3 ui-monospace, monospace; }

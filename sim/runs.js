@@ -1,7 +1,10 @@
 // Shared by gate.js, check.js and the workers: how an arm is built and what a run reports.
-import { play, ladder, great, won, provsOf, alive } from './model.js';
-import { policy, TEMPERS, policyFor } from './policies.js';
-import { D, FAMILY, REALMS } from './data.js';
+import { play } from '../src/engine/turn.js';
+import { ladder, great, won } from '../src/engine/legacy.js';
+import { provsOf, alive } from '../src/engine/world.js';
+import { policy, TEMPERS, policyFor } from '../src/engine/policy.js';
+import { FAMILY, REALMS } from '../src/data/era1100.js';
+import { D } from '../src/data/tuning.js';
 
 // Syria and Egypt: where the jihad unified the Muslim houses (Zengi, Nur ad-Din, Saladin).
 const LEVANT = ['aleppo', 'damascus', 'homs', 'mosul', 'edessa', 'antioch', 'tripoli', 'tyre', 'acre', 'jaffa', 'jerusalem', 'ascalon', 'cairo', 'alexandria', 'qus'];

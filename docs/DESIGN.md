@@ -1,8 +1,9 @@
 # Middle Sea: Phase 0 design proposal
 
 Stage 3 of the workflow. It covers the stack, the architecture, the screens,
-the look and the build plan, for the author's approval before any game code is
-written.
+the look and the build plan. **Approved by the author, 2026-11-29**, with two
+conditions now written in: the grip is not to be simplistic (§6), and a turn is
+never just a couple of buttons and "next" (§4).
 
 Inputs:
 - `SPEC.md`: the game and every decision.
@@ -90,13 +91,34 @@ rule: what is measured is what is played.
 
 ## 4. A turn, on the screen
 
-**Winter: the court.** The year's decisions, with defaults carried forward, so
-a quiet winter takes three taps:
-1. Read the chronicle: what happened, what is coming (a ruler ageing, a vassal
-   wavering, a call building).
-2. Act on the court card: taxes, building or walls, an envoy (marriage, a
-   trading post, a vassal offer), patronage, war or peace.
-3. **End the winter.**
+**Winter: the court.** The author: "make sure the turns aren't just hitting a
+couple buttons then hitting next". So a winter has two layers:
+1. **Matters.** Two or three each winter, drawn from the realm's state, never
+   from a script:
+   - a vassal asking for land or threatening to leave;
+   - a neighbour's ruler dying with your claim or tie in the line;
+   - a marriage offer;
+   - a merchant house wanting a post at a hub;
+   - an order asking for a patron;
+   - a frontier lord asking leave to raid;
+   - a rival massing on the border;
+   - a call building in Rome or among the emirs;
+   - a province with low loyalty;
+   - a debt falling due.
+
+   Each matter has two or three answers. Each answer shows its cost and its
+   effect from `derive`, and each is best on some seeds: the instruments
+   measure every matter as they measure every policy part (rule 2).
+   A matter cannot be skipped. Ignoring it is one of its answers, with its own
+   price.
+2. **Standing orders.** Taxes, building, walls and the army's levy carry
+   forward until changed. They are one card, and changing them is a choice,
+   not a chore.
+
+Then **end the winter.** The chronicle opens the next winter with what
+happened and what is coming. Phase 2 measures decisions per turn: a winter
+with no matter should be rare, and the playtest says whether three matters is
+too many or too few.
 
 **Summer: the campaign.** Each war asks once:
 - *commit*: how much of the army to send;
@@ -112,7 +134,9 @@ A battle is resolved and reported in a line. Quiet summers pass with one tap.
 - *a peace offered*.
 
 Each card shows what an option costs and what it needs, never what it will do
-(game-building: chance moves numbers, never decides what beats what).
+(game-building: chance moves numbers, never decides what beats what). Matters
+and cards are both decks with ids, and no authored line repeats in a run
+(Divine Mismanagement's deck, from the first commit that writes one).
 
 ## 5. Screens
 
@@ -135,11 +159,24 @@ without doing arithmetic. One bar, **the grip**, shows authority filled
 against load. It is green with room to spare, amber near the line and red past
 it. A notch marks where the heir would stand if the ruler died today.
 
-- Every action that moves it shows how far, before it is taken: annexing
-  Zaragoza, for example, moves load by 9.5 and authority by 3.
+- Every action that moves it shows how far, before it is taken. For example,
+  annexing Zaragoza might add 9.5 to load and cost 3 authority.
 - The chronicle warns, in words, when the notch is past the line. Round 4
   measured what that means: a succession past 1.25 loses land three times in
   four.
+
+**Not simplistic** (the author). A tap on the grip opens its working, every line
+from the same function the engine uses (rule 1):
+- *Authority:* where it stands, what it settles toward (stewardship, holy places
+  held, taxes), and what moved it this year (battles, wars, annexations, gifts,
+  answers to calls), with dates.
+- *Load:* every province and vassal with its cost to hold, and why. Distance
+  from the capital, faith, tongue and fresh conquest are each a column, and
+  the size brake is shown as its own line.
+- *The heir:* age, what share of authority they would inherit, and the
+  resulting notch. Beside it, which provinces and vassals would test their
+  loyalty against them, ranked by how likely each is to break.
+- *The trend:* authority and load over the reign, as a small chart with a key.
 
 ## 7. Visual identity (proposal; the author's to change)
 
@@ -222,3 +259,86 @@ provinces, generated arms, and the map's own coastlines carry the look.
    (default), or words only ("firm", "strained", "failing")?
 4. **Turn length.** Half-years as decided (default). Phase 2's playtest
    decides whether to fold summer into a yearly turn.
+
+---
+
+## 13. Phase 1, as built (2026-11-29), part one
+
+Where the build differs from the plan above, this section wins.
+
+**Built:**
+- **The engine.** The kill-gate model was moved into `src/engine/` by subject:
+  geo, world, authority, realm, trade, legacy, diplomacy, war, holywar, turn
+  and policy, with the data split into `src/data/era1100.js` and `tuning.js`.
+  The move was mechanical, and it was proved before the prototype was retired:
+  **336 runs** (4 world settings × 6 houses × 8 bots) ended byte-identical to
+  the prototype. `prototypes/killgate/` is gone; git keeps it.
+- **One rule change, deliberate.** Every realm now decides from the winter as
+  it stands, and the decisions are carried out after. Before, each realm
+  decided in turn and saw moves made earlier the same winter. A person
+  deciding from the screen cannot do that, so the bots no longer can. Peace is
+  now made at the end of the summer, which is the same point in the turn
+  (proved neutral: the only runs that changed ended identically, one step's
+  bookkeeping sooner).
+- **The facade** (`src/engine/game.js`): `newGame`, `advance`, `view`, the save
+  contract (key `middlesea.save`, `v` 1, `MSEA1.` codes), and the winter's
+  options with their prices and the reason any is closed. The player's
+  standing orders (the answer to a call, terms at a peace, mercenaries) answer
+  for the player between decisions.
+- **Tests:**
+  - *verbs*: every temperament on every house, through the player's verbs,
+    ends byte-identical to the rules;
+  - *invariants*: clocks move, nothing non-finite, no land held by the dead,
+    deterministic;
+  - *the save contract*, with its v1 fixture;
+  - *the golden set*: twelve centuries hashed.
+- **Instruments.** `sim/gate.js` and `sim/check.js` run on the engine.
+  `sim/adapter.js` and `sim/bot.js` connect the game-measure kit through the
+  player's verbs.
+- **The shell,** from `game-scaffold` shape B: the installable site, the
+  service worker, icons, the Pages workflow, the bundle (257 KB), the bundle
+  check and the phone smoke test.
+  - `tools/bundle.js` gained ring linking: the rules' modules import one
+    another in a ring, as the rules call one another, and the kit's bundler
+    refused cycles and then looped forever on them. It is a local change, to
+    go back to Game-Workshop.
+- **The map,** from Natural Earth (`tools/build-map.mjs`, after Imperator's):
+  223 × 191 tiles, 122 provinces on 38 landmasses. Each tile belongs to the
+  nearest capital *on the same landmass*, within the province's reach.
+  Without the landmass rule, Ireland was Welsh and Corsica Sardinian.
+- **Placeholder screens** (§10, Phase 1):
+  - the court, with every winter option priced;
+  - the campaign summer;
+  - the map in Held mode, tap for a province;
+  - the realm;
+  - the menu.
+
+  New game starts Sicily, the tutorial house; "Choose a house" picks any
+  other. Smoke clean at 390 × 844.
+
+**Measured on the engine** (26,400 runs, 132 arms × 200 seeds, ±1 SE). The
+winter change moved nothing past the noise of round 4:
+
+| | Engine | Round 4 |
+|---|---|---|
+| Strategic wins, top three | 27.6 ±1.3%, 10.8 ±0.9% | 27.8 ±1.3%, 11.8 ±0.9% |
+| Strategic ahead of careful, wide, blob (houses) | 5, 6, 6 of 6 | 5, 5, 6 of 6 |
+| Passive, tall, merchant win | 0.5, 3.6, 28.6% | 0.4, 2.8, 28.3% |
+| Strategic minus blob, with and without authority | +27.2, +18.7 | +27.7, +20.4 |
+| Over-reach above 1.25 cracks at succession | 73.4 ±0.4% (10,884) | 74.0 ±0.4% |
+
+`gate:check`: deterministic; all 34 policy parts and 11 world switches change
+the end state on 10% or more of 40 seeds.
+
+**Still open for Phase 1's exit** (KILLGATE R4.3, unchanged by the move):
+
+| Claim | Pass | Now |
+|---|---|---|
+| Crusades a century | 2 to 5 on most seeds | 0.82; 2-5 in 20.3% of runs |
+| Jihads a century | 2 to 5 on most seeds | 1.65; 2-5 in 54.3% |
+| Each answer best on some seeds | yes | the four answers give the same win rates |
+| Patronage pays on the latin frontier | yes | it costs 10.5 ±2.8 points as Castile, 6.0 ±3.0 as Sicily |
+| Building pays inside good play | yes | −1.0 ±1.2 `~` |
+| War pays inside good play | yes | strategic play without war wins 8.9 ±1.2 points *more* |
+
+Next: tune these in the engine, measured with the gate; then Phase 2.

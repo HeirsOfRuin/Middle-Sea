@@ -1,0 +1,201 @@
+// Declaring war, the summer engagement, sieges and peace: one resolver for player, rivals and bots.
+// Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
+// change of behaviour: test/golden.test.js holds every later change to a known set of end states.
+
+import { FAMILY } from '../data/era1100.js';
+import { D } from '../data/tuning.js';
+import { canBind } from './diplomacy.js';
+import { ADJ, hops } from './geo.js';
+import { holySpoils, orderMen, orderMenOf } from './holywar.js';
+import { manpower, power, transfer } from './realm.js';
+import { streamFor } from './rng.js';
+import { addAuth, adult, alive, bindTo, boundTo, crisis, neighbours, note, provsOf, tied } from './world.js';
+
+
+/** May r go to war with x? */
+export function canAttack(s, r, x) {
+  if (!x || !x.alive || x.id === r.id) return false;
+  if (r.over === x.id || x.over === r.id) return false;
+  if (r.over && x.over === r.over) return false;
+  if ((s.truce[[r.id, x.id].sort().join('|')] ?? -1) > s.t) return false;
+  if (s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(x.id)) || (w.d.includes(r.id) && w.a.includes(x.id)))) return false;
+  return true;
+}
+export function declare(s, r, x, holy = false) {
+  if (!canAttack(s, r, x)) return null;
+  if (s.wars.some((w) => w.a[0] === r.id)) return null;            // one offensive war at a time
+  if (!holy && (r.rest ?? -1) > s.t) return null;                   // the realm is still worn from its last war
+  const w = { a: [r.id], d: [x.id], t0: s.t, score: { a: 0, d: 0 }, sanctioned: holy, quiet: 0 };
+  // The defender's friends: its overlord, its bound realms, and tied houses near enough to care.
+  const rng = streamFor(s.seed, s.t, 'allies:' + x.id);
+  const friends = [];
+  if (x.over && s.realms[x.over]?.alive && x.over !== r.id) friends.push(s.realms[x.over]);
+  for (const b of boundTo(s, x.id)) if (b.id !== r.id && b.loy >= D.boundDefend && rng.chance(b.loy / 100)) friends.push(b);
+  for (const [id, u] of Object.entries(x.ties)) {
+    const f = s.realms[id];
+    if (u > 0 && f?.alive && f.id !== r.id && !tied(f, r) && hops(f.capital, x.capital) <= 4 && rng.chance(0.5)) friends.push(f);
+  }
+  // A realm that has grown fast frightens its neighbours: they may stand with its victim.
+  if (!s.opts.noCoalition) for (const n of neighbours(s, r)) {
+    if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
+    if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
+  }
+  for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r)) w.d.push(f.id);
+  // The attacker's bound realms follow it.
+  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) w.a.push(b.id);
+  s.wars.push(w);
+  if (!holy) addAuth(r, D.warDeclare);
+  if (r.id === s.player) s.stats.wars++;
+  if (x.id === s.player || w.d.includes(s.player)) {
+    if (power(s, r) >= power(s, s.realms[s.player])) crisis(s, s.realms[s.player], 'attacked by a stronger realm');
+  }
+  note(s, r, 'war', { on: x.id }); note(s, x, 'attacked', { by: r.id });
+  return w;
+}
+
+// ---------------------------------------------------------------------------------------
+// Summer: one engagement per war. The stronger side advances on a province of the other.
+export function summer(s, policies) {
+  // Mercenaries: gold into men for a realm at war whose policy hires.
+  for (const r of alive(s)) {
+    if (!s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) || policies(r).hire === false) continue;
+    const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
+    const k = Math.min(room, (r.gold - (policies(r).hireKeep ?? D.mercKeep)) / D.mercCost);
+    if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
+  }
+  // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
+  const jh = s.realms[s.prov.jerusalem.owner];
+  if (jh && jh.faith === 'latin' && !s.opts.noOrders && !s.opts.noHolyWar) jh.men = Math.min(jh.men + D.pilgrims, manpower(s, jh.id) + D.pilgrimCap);
+  for (const w of s.wars) {
+    if (!w.a.length || !w.d.length) continue;
+    const rng = streamFor(s.seed, s.t, 'battle:' + w.t0 + ':' + w.a[0] + ':' + w.d[0]);
+    const lead = { a: s.realms[w.a[0]], d: s.realms[w.d[0]] };
+    // The attacker leaves garrisons and marches; the defender fights at home with everything.
+    // Every army thins with the distance from its own capital to the province fought over.
+    const share = (side, i) => w.shares?.[w[side][i]] ?? (i > 0 ? D.allyCommit : side === 'a' ? D.commit : D.defCommit);
+    const reach = (id, pid) => Math.max(D.reachFloor, 1 - D.reach * hops(s.realms[id].capital, pid));
+    // The military orders fight only against another faith.
+    const foeOf = (side) => s.realms[w[side === 'a' ? 'd' : 'a'][0]];
+    const knights = (side) => (foeOf(side) && FAMILY[foeOf(side).faith] !== 'christian' ? w[side].reduce((m, id) => m + orderMen(s, s.realms[id]), 0) : 0);
+    // A contingent sent to a holy war elsewhere is not at home: what is left fights here.
+    const atHome = (id) => Math.max(0, 1 - s.wars.reduce((a, v) => a + (v !== w && v.a[0] !== id ? v.shares?.[id] || 0 : 0), 0));
+    const committed = (side, pid) => w[side].reduce((m, id, i) => m + (s.realms[id]?.men || 0) * share(side, i) * atHome(id) * (pid ? reach(id, pid) : 1), 0) + knights(side);
+    const adv = committed('a') >= committed('d') ? 'a' : 'd', def = adv === 'a' ? 'd' : 'a';
+    const target = pickTarget(s, w, adv);
+    const ca = target ? committed('a', target) : 0, cd = target ? committed('d', target) : 0;
+    if (!target) { w.quiet++; continue; }
+    if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
+    const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
+    const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
+    const pa = (adv === 'a' ? ca : cd) * (1 + D.generalBonus * lead[adv].ruler.mar) * (1 - D.luck / 2 + D.luck * rng.next());
+    const cdef = adv === 'a' ? cd : ca;
+    const pd = cdef * (1 + D.generalBonus * lead[def].ruler.mar) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * (1 - D.luck / 2 + D.luck * rng.next());
+    let advWon = true;
+    if (cdef > 0.5) {
+      advWon = pa > pd;
+      const [W, L] = advWon ? [adv, def] : [def, adv];
+      for (const id of w[W]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossWinner * (w.shares?.[id] ?? (id === w[W][0] ? D.commit : D.allyCommit));
+      for (const id of w[L]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossLoser * (w.shares?.[id] ?? (id === w[L][0] ? D.commit : D.allyCommit));
+      // The orders bleed with the side they fought for: the men they sent, not the whole order.
+      for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) if (knights(side) > 0) for (const o of s.orders) {
+        const sent = w[side].reduce((m, id) => m + orderMenOf(s, o, s.realms[id]), 0);
+        o.men = Math.max(0, o.men - loss * sent);
+      }
+      addAuth(lead[W], D.battleWon); addAuth(lead[L], D.battleLost);
+      w.score[W] += 0.1;
+      for (const [side, won] of [[W, true], [L, false]]) {
+        const ru = lead[side].ruler;
+        if (adult(ru.age) && ru.age <= 60 && rng.chance(won ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+      }
+    }
+    if (!advWon) { s.prov[target].siege = 0; continue; }
+    const p = s.prov[target];
+    if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; continue; }   // liberated
+    const capital = s.realms[p.owner]?.capital === p.id;
+    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+    if (p.siege >= 1) {
+      p.occ = lead[adv].id; p.siege = 0;
+      if (p.owner === s.player && p.id === s.realms[s.player].capital) crisis(s, s.realms[s.player], 'capital taken');
+    }
+  }
+}
+export function pickTarget(s, w, side) {
+  const me = s.realms[w[side][0]], foe = s.realms[w[side === 'a' ? 'd' : 'a'][0]];
+  const mine = (pid) => s.prov[pid].owner === me.id || s.prov[pid].occ === me.id;
+  // Take back your own first.
+  const back = provsOf(s, me.id).filter((pid) => s.prov[pid].occ === foe.id);
+  if (back.length) return back[0];
+  if (w.holy && side === 'a' && s.prov[w.target]?.owner === foe.id && s.prov[w.target].occ !== me.id) return w.target;
+  const cands = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id && (ADJ[pid].some(mine) || (w.holy && side === 'a' && (pid === w.target || ADJ[pid].includes(w.target)))));
+  if (!cands.length) return null;
+  return cands.sort((x, y) => (s.prov[x].walls * D.siegeWalls + s.prov[x].dev) - (s.prov[y].walls * D.siegeWalls + s.prov[y].dev) || (x < y ? -1 : 1))[0];
+}
+export function occupiedValue(s, w, side) {
+  const me = s.realms[w[side][0]], foe = s.realms[w[side === 'a' ? 'd' : 'a'][0]];
+  if (!me || !foe) return 0;
+  const theirs = provsOf(s, foe.id);
+  const tot = theirs.reduce((a, p) => a + s.prov[p].dev, 0) || 1;
+  return theirs.filter((p) => s.prov[p].occ === me.id).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
+}
+export function peaceCheck(s, w) {
+  const len = s.t - w.t0;
+  const live = w.a.length && w.d.length && s.realms[w.a[0]]?.alive && s.realms[w.d[0]]?.alive;
+  const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
+  const sa = oa + w.score.a, sd = od + w.score.d;
+  const capFell = live && (s.prov[s.realms[w.d[0]].capital].occ === w.a[0] || s.prov[s.realms[w.a[0]].capital].occ === w.d[0]);
+  const done = !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || (len >= D.whitePeace && oa === 0 && od === 0);
+  if (!done) return;
+  s.wars.splice(s.wars.indexOf(w), 1);
+  // A holy war that ends without taking its target has failed, and its faith's zeal sours.
+  const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
+  if (!live) return holyFailed();
+  const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
+  for (const pid of [...provsOf(s, A.id), ...provsOf(s, Dd.id)]) if (!s.prov[pid].occ) s.prov[pid].siege = 0;   // a peace ends every siege
+  s.truce[[A.id, Dd.id].sort().join('|')] = s.t + D.truce;
+  A.rest = s.t + D.rest; Dd.rest = s.t + D.rest;
+  const winnerSide = oa > od ? 'a' : od > oa ? 'd' : (sa > sd + 0.15 ? 'a' : sd > sa + 0.15 ? 'd' : null);
+  if (!winnerSide) {
+    holyFailed();
+    addAuth(A, D.warNothing);
+    for (const p of Object.values(s.prov)) if (p.occ === A.id && p.owner === Dd.id || p.occ === Dd.id && p.owner === A.id) { p.occ = null; p.siege = 0; }
+    return;
+  }
+  const W = winnerSide === 'a' ? A : Dd, L = winnerSide === 'a' ? Dd : A;
+  addAuth(W, D.warWon); addAuth(L, D.warLost);
+  for (const id of w[winnerSide].slice(1)) if (s.realms[id]?.alive) addAuth(s.realms[id], 2);
+  if (W.id === s.player) s.stats.warsWon++;
+  if (L.id === s.player) { s.stats.warsLost++; crisis(s, L, 'war lost'); }
+  // The winner's terms, by its policy: take what it holds, or bind the loser.
+  const held = provsOf(s, L.id);
+  const occ = held.filter((p) => s.prov[p].occ === W.id && (p !== L.capital || held.length <= D.takeMax));
+  const crushing = Math.abs(sa - sd) >= D.crushing;
+  const taken = [...occ].sort((x, y) => s.prov[y].dev - s.prov[x].dev || (x < y ? -1 : 1)).slice(0, crushing ? D.takeMax : 1);
+  for (const p of occ) if (!taken.includes(p)) { s.prov[p].occ = null; s.prov[p].siege = 0; }
+  for (const p of held) if (s.prov[p].occ === W.id && !occ.includes(p)) { s.prov[p].occ = null; s.prov[p].siege = 0; }
+  // A holy war's outcome: zeal, Outremer, and the binding of the reluctant.
+  if (w.holy) {
+    const ok = W.id === A.id && taken.includes(w.target);
+    if (s.stats.holy[w.holyIdx]) s.stats.holy[w.holyIdx].ok = ok;
+    const other = w.holy === 'latin' ? 'sunni' : 'latin';
+    if (ok) s.zeal[other] = Math.min(100, s.zeal[other] + D.zealWin); else s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail);
+    if (ok) return holySpoils(s, w, A, Dd, taken);
+  }
+  const terms = s.termsOf(W, L, taken);
+  for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
+  if (terms === 'bind' && L.id !== s.player && !L.over && canBind(s, W, L)) {
+    for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }
+    bindTo(s, L, W.id, 40);
+    for (const b of [...boundTo(s, L.id)]) bindTo(s, b, W.id);
+    W.infamy = (W.infamy || 0) + D.infamyBind;
+    if (W.id === s.player) s.stats.bound++;
+    note(s, W, 'bound', { who: L.id });
+    return;
+  }
+  for (const pid of taken) {
+    transfer(s, pid, W.id);
+    W.infamy = (W.infamy || 0) + D.infamyAnnex;
+    addAuth(W, D.annexAuth);
+    if (W.id === s.player) s.stats.annexed++;
+  }
+  if (taken.length) note(s, W, 'annex', { n: taken.length, from: L.id });
+}

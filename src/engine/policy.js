@@ -1,10 +1,16 @@
-// Policies: how a realm decides each winter. The player's arm and every rival's
+// Policies: how a realm decides each winter. Moved from the kill-gate model unchanged. The player's arm and every rival's
 // temperament are built by the same function from the same parts (rule 7).
 //
 // A part that changes nothing is decoration; check.js fails it.
 
-import { margin, load, authOf, power, provsOf, neighbours, canAttack, canBind, tied, cost, boundTo, alive, hops, ADJ, canPost, maxPosts } from './model.js';
-import { HOLY, FAMILY, D } from './data.js';
+import { HOLY, FAMILY } from '../data/era1100.js';
+import { D } from '../data/tuning.js';
+import { authOf, cost, margin } from './authority.js';
+import { ADJ, hops } from './geo.js';
+import { power } from './realm.js';
+import { canPost, maxPosts } from './trade.js';
+import { canAttack } from './war.js';
+import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
 export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
@@ -84,7 +90,7 @@ export function policy(parts = {}) {
         const prospect = (x) => provsOf(s, x.id).reduce((a, p) => a + s.prov[p].dev, 0) * (x.ruler.age >= 45 ? 2 : 1) * (x.ruler.kids.length === 0 ? 2 : 1) * (x.kin === 0 ? 1.5 : 1);
         pick = cands.sort((a, b) => prospect(b) - prospect(a) || (a.id < b.id ? -1 : 1))[0];
       }
-      if (pick) { d.marry = pick.id; r.wed = s.t; }
+      if (pick) d.marry = pick.id;   // the engine notes the match (r.wed) when it is carried out
     }
 
     // Trading posts abroad: the hub that sways the most wealth not already ours.

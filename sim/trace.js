@@ -1,7 +1,7 @@
 // One run as a chronicle of the player's house, for reading what the numbers did.
-//   node prototypes/killgate/trace.js [start=byz] [temperament=careful] [seed=7919]
+//   node sim/trace.js [start=byz] [temperament=careful] [seed=7919]
 import { runArm } from './runs.js';
-import { ladder } from './model.js';
+import { ladder } from '../src/engine/legacy.js';
 
 const [start = 'byz', pol = 'careful', seed = '7919'] = process.argv.slice(2);
 const s = runArm({ name: 'trace', start, pol }, Number(seed));

@@ -1,13 +1,14 @@
 // The kill-gate tables: the four claims in docs/SPEC.md "Kill gate", and the test of the
 // core (does authority do work a big army does not). docs/KILLGATE.md reads them.
-//   node prototypes/killgate/gate.js [runs=200]
+//   node sim/gate.js [runs=200]
 // Every arm plays the same seeds. Rates are % with ±1 SE; a paired gap is real past 2 SE
 // (marked ~ when it is not). Runs are spread over the machine's cores; the tables do not
 // depend on how they are spread.
 
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { PLAYABLE, D } from './data.js';
+import { PLAYABLE } from '../src/data/era1100.js';
+import { D } from '../src/data/tuning.js';
 import { seRate, paired, summarize, quantile } from './stats.js';
 
 const runs = Number(process.argv[2] || 200);
