@@ -395,3 +395,39 @@ commit before the playtest, so the gate's tables stand as measured in §13.
 ventures, charters) and `FRAME-newhouse.md` (your own house on a throne of
 1100 first; a lord inside a kingdom as its own frame). The winter's matters
 (§4) are still Phase 2.
+
+## 15. The winter's matters and playtest 2 (2026-11-29): what changed
+
+Where this differs from §4, this section wins.
+
+- **Matters** (`src/engine/matters.js`), as §4 planned. Every living realm draws
+  up to three each winter from its state: debt, a restless province, a stronger
+  neighbour massing, a wavering vassal, a marriage offered, merchants seeking a
+  charter, a military order seeking a patron, a frontier raid, a holy war being
+  preached (only to a prince able to call one), the men of religion. Each has two
+  or three answers with their cost and effect as numbers; the last is what
+  ignoring it costs, and is taken when no answer is given. The player's matter
+  opens with an authored line from a deck that never repeats in a run
+  (`src/data/matters.text.js`, 52 lines). A winter with no matter: about 1 in 12.
+- **Cards** (`src/engine/cards.js`). The author: "Make sure no decisions are made
+  without the player choosing it." The terms of a won peace (take land and which,
+  bind, or tribute), the answer to a holy war's call, and a friend's or vassal's
+  call to arms stop the year; the turn cannot end until each is answered. A card
+  raised in summer is resolved before the next half-year begins; in winter, after
+  every realm has made its plan (the player plans with the card open), which keeps
+  the verbs test true. Rivals decide the same matters at once by policy.
+  Mercenaries moved from standing orders to the War tab; the other standing
+  orders are now only the bots' answers.
+- **War in plain words.** No raw score: "you are more than halfway to victory",
+  a bar, and "holding their land and winning battles moves it". One short line a
+  battle with the one reason that mattered. Icons for gold, authority and the army.
+- **A house of your own** (`FRAME-newhouse.md` B): any throne of 1100 bound to no
+  one, house and founder named, lord or lady, 15 points over martial, stewardship
+  and diplomacy (2 to 8 each), an age that sets the family. Measured difficulty
+  for every such throne (`sim/difficulty.js`, written to `src/data/difficulty.js`)
+  is shown on the picker in words. The tutorial stays Sicily.
+- **Portraits** (`src/ui/portrait.js`) for the family, from culture, faith, sex,
+  age and rank. A layered pixel style is proposed to replace them
+  (`FRAME-art.md`); the author chooses the style.
+
+Measured in KILLGATE round 5.

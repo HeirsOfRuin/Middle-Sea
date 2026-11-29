@@ -1,6 +1,8 @@
 # Kill gate: results
 
 **Where the build is (2026-11-29):** Stage 4, Phase 1 of the approved
+`docs/DESIGN.md`, with the first two playtests answered (DESIGN §14 and §15).
+Round 5 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`. The model was moved into the engine (`src/engine/`) and this
 prototype retired; the engine reproduces round 4 (DESIGN §13). This file is now
 the record. Round 4 below was the last round of the numbers model. The holy war
@@ -11,6 +13,62 @@ What is still wrong is tuning, not structure, and is carried into the engine
 
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
+
+## R5 Round 5, on the engine: the winter's matters and the player's cards (2026-11-29)
+
+Measured on the engine (`npm run gate`), 200 seeds per arm, 132 arms, **26,400
+runs** (2,402 s on four cores), ±1 SE, ~ inside 2 SE.
+
+**What changed.** Every realm draws two or three matters each winter
+(`src/engine/matters.js`, DESIGN §4), answered by policy for rivals and by the
+player on the screen. The player's own decisions between winters are cards the
+year stops for (`src/engine/cards.js`): a won peace's terms, a holy war's call,
+a friend's call to arms. The bot answers the player's cards by the same policy.
+
+**The first measurement broke three things** (same arms, before the fix):
+crusades **13.81** a century and jihads 5.02 (target 2 to 5): every latin realm
+that answered "preach" raised zeal. Strategic play ahead of careful on **2 of
+6** houses (5 of 6 in round 4). Authority doing **no work**: strategic minus
+blob +26.1 ±1.3 with authority, +27.8 ±1.3 without. Strategic play lost its
+capital in 37% of runs.
+
+**The fix:** only a prince with the authority to call a holy war (D.callAuth,
+60) is asked whether to preach it; preaching adds 6 zeal, not 8.
+
+**After the fix:**
+
+| | Round 5 | Round 4 (engine) |
+|---|---|---|
+| Strategic wins, top three | 32.4 ±1.4%, 16.2 ±1.1% | 27.6 ±1.3%, 10.8 ±0.9% |
+| Strategic ahead of careful, wide, blob (houses) | 5, 6, 6 of 6 | 5, 6, 6 of 6 |
+| Crusades, jihads a century | **2.03, 2.49** | 0.82, 1.65 |
+| Runs with 2 to 5 crusades | 35.3 ±1.4% | |
+| Strategic minus blob, with and without authority | +32.3, +27.3 | +27.2, +18.7 |
+| Careful minus blob, with and without authority | +16.4, +21.7 | |
+| Building taken out of strategic play | **−3.7 ±1.4** (pays) | −1.0 ±1.2 ~ |
+| War taken out of strategic play | +6.8 ±1.4 (war costs) | +8.9 ±1.2 |
+| Trade, marriage taken out | −11.3 ±1.0, −8.0 ±1.4 | |
+| Patronage taken out (latin houses) | −2.0 to +4.5, all ~ | Castile −10.5, Sicily −6.0 |
+
+Strategic wins by house: Byzantium 75.5 ±3.0, Sicily 40.5 ±3.5, Hungary
+29.0 ±3.2, Castile 24.5 ±3.0, Rum 17.5 ±2.7, Jerusalem 7.5 ±1.9. Jerusalem is
+the hardest house and Rum hard, as the author asked.
+
+**Closed:** holy war frequency (open since round 4); building pays inside good
+play; patronage no longer costs good play.
+
+**Open, carried:**
+1. **Byzantium is too easy** (75.5%), and merchant play is its best single
+   style on 93% of seeds. Sicily is no longer the easiest house.
+2. **War still costs strategic play** (+6.8 when taken away), most on Sicily
+   (+25) and Byzantium (+12). Battle orders (FRAME-battle) are the next system
+   and the place to look.
+3. **Authority's work is smaller** than in round 4 (+5.0 against +8.5 for
+   strategic play), and for careful play it reverses (−5.3). Not tuned away:
+   the author's word is needed before that gap moves on purpose.
+4. **The answer to a call barely matters** now that calls are rare: every
+   answer within noise on four houses; half pays on Sicily (51.0 against 40.5).
+5. **Top three at 16.2%** against a target of about 10%.
 
 ## R4.1 What changed since round 3
 
