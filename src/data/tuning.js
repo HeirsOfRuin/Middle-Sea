@@ -135,7 +135,7 @@ export const D = {
     orderChance: 0.25, orderEvery: 10, orderPrice: 0.75,
     raidChance: 0.45, raidGold: 4, raidInfamy: 0.5, forbidAuth: 1,
     threatRatio: 1.3, threatChance: 0.6, levyGold: 20, levyMen: 0.15, bribeGold: 15, bribeTruce: 6,
-    callBand: 20, callChance: 0.4, preachZeal: 6, preachAuth: 1, quietZeal: 4, quietAuth: 1,
+    callBand: 20, callChance: 0.4, preachZeal: 7, preachAuth: 1, quietZeal: 4, quietAuth: 1,
     clergyChance: 0.4, endowGold: 20, endowAuth: 3, titheGold: 20, titheAuth: 3, snubAuth: 1,
     debtGold: 25, borrowGold: 40, borrowPay: 5, borrowTurns: 10, plateGold: 25, plateAuth: 4, disband: 0.25,
   },

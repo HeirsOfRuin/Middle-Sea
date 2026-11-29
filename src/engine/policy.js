@@ -181,6 +181,9 @@ export function policy(parts = {}) {
     let p;
     if (role === 'def') p = ratio < 0.8 ? (steppe ? 'raid' : 'hold') : 'pitched';
     else if (o.war === 'always' || o.war === 'opportunist') p = 'pitched';
+    // Good play (sim/plans.js: a forced siege beat the judged plans): besiege unless far the
+    // stronger, and only then seek the field.
+    else if (o.war === 'strategic') p = ratio > 2 ? 'pitched' : 'siege';
     else p = ratio < 1.2 && steppe ? 'raid' : ratio > 1.6 ? 'pitched' : 'siege';
     if (rng.chance(D.planSwerve)) p = rng.pick(PLANS.filter((x) => x !== p));
     return p;
