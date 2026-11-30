@@ -118,6 +118,11 @@ Jerusalem hardly moves, because its runs are lost to the crusade's war, not to m
 cut sized to each house (Hard about half its standard wins, Very hard about a quarter), put to
 the author. The aims page shows each house's measured number either way.
 
+Founded thrones (`sim/difficulty.js`, 50 thrones × 3 levels × 40 seeds, 6,000 runs; the standard
+rows unchanged to the run): mean win 24.6% standard, 17.4% Hard, 13.3% Very hard; never won 7, 9
+and 10 of 50. The strong thrones step down as Byzantium does (Pereyaslavl 88, 78, 60); the weak
+ones hit the floor, as the hard houses do.
+
 ## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
 
 Full gate on 161d7e2: 200 seeds per arm, **138 arms, 27,600 runs** (5,685 s on four cores).
