@@ -1,0 +1,198 @@
+// Style 1, "icon": faces as the age painted itself, in Romanesque and Byzantine manuscripts and
+// icons. A long oval face drawn in ink; almond eyes under high arched brows, one brow running
+// down into the long narrow nose; a small mouth. The skin is modelled as the icon painters did:
+// an olive shadow (proplasmos) round the edges of the face, warm flesh on its planes, white
+// strokes of light on the brow, nose and cheek. Hair and beard fall in locks drawn as lines.
+// The ground is gold, with a roundel in the house colour.
+import { clamp, finish, mixc, ramp, sheet, sitter, tone, W, H } from './common.js';
+
+export function iconPortrait(p, scale = 2) {
+  const f = sitter(p), g = f.g, R = f.R;
+  const P = sheet(), { set, get, each } = P;
+  const s = f.child ? 0.84 : 1;
+  const cx = 40, cy = f.child ? 46 : 41;
+  const rx = (13.4 + 1.6 * g.width) * s * (f.male ? 1 : 0.95), ry = (20.5 + 1.6 * g.jaw) * s;
+  const jawK = 0.42 + 0.22 * g.jaw * (f.male ? 1 : 0.5);
+  const shoulderY = Math.round(cy + ry + 6);
+  const veiled = !f.male && f.adult, coif = f.rank === 'knight' && f.male && !f.muslim, turban = f.male && f.muslim && f.adult;
+  const ink = mixc(R.hair[3], '#2a1810', 0.5);
+  const flesh = f.skin, olive = mixc(f.skin, '#5e5a2e', 0.5), deep = mixc(f.skin, '#3a3020', 0.62), light = mixc(f.skin, '#fff8e8', 0.5);
+  const goldLeaf = ramp('#d8b04a', '#7a5520');
+
+  // The gold ground, with the faint punched pattern of gold leaf; a roundel in the house colour.
+  each((x, y) => {
+    const d = Math.hypot(x - cx, y - (cy - 2));
+    if (d < 27) set(x, y, d > 25.6 ? goldLeaf[3] : tone(ramp(mixc(f.robe, '#efe6d2', 0.45), '#5a5048'), 0.55 - (y - cy) * 0.006, x, y), 'bg');
+    else set(x, y, (x % 6 === 0 && y % 6 === 0) || ((x + 3) % 6 === 0 && (y + 3) % 6 === 0) ? goldLeaf[0] : goldLeaf[1], 'bg');
+  });
+
+  // The face's outline: a long oval, the jaw narrowing to a small chin.
+  const headW = (y) => { const dy = (y - cy) / ry; const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy)); return dy <= 0.05 ? w : w * (1 - (dy - 0.05) * (1 - jawK) * 1.05); };
+  const inHead = (x, y) => Math.abs(x + 0.5 - cx) <= headW(y + 0.5) && Math.abs(y + 0.5 - cy) <= ry;
+
+  // Hair behind (a girl's falls to her shoulders), the body, the neck.
+  const hairR = [mixc(f.hairBase, '#fff0d8', 0.22), f.hairBase, mixc(f.hairBase, '#140c08', 0.4), mixc(f.hairBase, '#140c08', 0.7)];
+  const lockLine = f.old ? mixc(hairR[3], ink, 0.3) : mixc(hairR[3], ink, 0.6);
+  const locks = (x, y, ox = cx, oy = cy - ry * 0.3) => {
+    // Locks: bands following the fall of the hair, each with a dark line and a lit edge.
+    const ang = Math.atan2(y - oy, x - ox), k = ang * 9 + Math.hypot(x - ox, y - oy) * 0.12;
+    const t = k - Math.floor(k);
+    return t < 0.16 ? lockLine : t < 0.4 ? hairR[0] : t < 0.75 ? hairR[1] : hairR[2];
+  };
+  if (!f.male && !veiled) each((x, y) => { const t = (y - (cy - ry * 0.4)) / (ry * 2); if (t < 0 || t > 1) return; const half = rx + 3.5 - (t > 0.8 ? (t - 0.8) * 25 : 0); if (Math.abs(x + 0.5 - cx) <= half) set(x, y, locks(x, y), 'hair'); });
+
+  // The body: a garment of flat colour with folds drawn as lines, a jewelled collar.
+  const robeR = ramp(f.robe, '#1e1a2e');
+  each((x, y) => {
+    const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
+    const top = shoulderY + 6 * dx * dx; if (y < top) return;
+    // Folds: thin dark lines falling from the shoulders, lighter cloth beside them.
+    const fold = Math.abs(((x - cx) * 0.55 + (y - shoulderY) * 0.18 * Math.sign(x - cx)) % 8) < 0.6 && y > top + 4;
+    set(x, y, fold ? robeR[3] : Math.abs(dx) > 0.82 ? robeR[2] : dx < -0.3 ? robeR[0] : robeR[1], 'robe');
+  });
+  const pearl = (x, y) => set(x, y, '#f4efe2', 'robe');
+  each((x, y) => { const u = (x + 0.5 - cx) / 13, cyl = shoulderY + 2 + 3 * u * u + Math.abs(u) * 1.5; if (Math.abs(y - cyl) < 1.6 && Math.abs(u) < 1.2) set(x, y, f.rank === 'ruler' || f.rank === 'noble' ? (Math.round(x) % 3 === 0 && Math.abs(y - cyl) < 0.6 ? '#9e1f4a' : goldLeaf[1]) : robeR[3], 'robe'); });
+  if (f.rank === 'ruler' || f.rank === 'noble') for (let x = cx - 14; x <= cx + 14; x += 3) { const u = (x + 0.5 - cx) / 13; pearl(x, Math.round(shoulderY + 4.2 + 3 * u * u + Math.abs(u) * 1.5)); }
+  if (f.greek && f.rank === 'ruler') each((x, y) => { if (y > shoulderY + 4 && Math.abs(x + 0.5 - cx) <= 4) set(x, y, (y % 4 === 0 && Math.abs(x + 0.5 - cx) < 2) ? '#2e4a7d' : (x + y) % 4 === 0 ? '#f4efe2' : goldLeaf[(y % 2)], 'robe'); });
+  if (f.rank === 'knight') each((x, y) => { if ((Math.abs(x + 0.5 - cx) <= 1 && y > shoulderY + 7 && y < shoulderY + 25) || (Math.abs(y - (shoulderY + 12)) <= 1 && Math.abs(x + 0.5 - cx) < 7)) set(x, y, '#b0392c', 'robe'); });
+  // The neck: olive in the jaw's shadow, a lit stroke down one side.
+  each((x, y) => { if (y >= cy + ry - 6 && y < shoulderY + 3 && Math.abs(x + 0.5 - cx) <= 5 * s) set(x, y, y < cy + ry + 2 ? olive : x < cx - 2 ? flesh : mixc(flesh, olive, 0.5), 'skin'); });
+
+  // Hair on the head: a mass round the face, parted in the middle, in locks.
+  const vol = [2.5, 3.5, 2, 4][g.style] + (f.male ? 0 : 1);
+  if (!veiled && !coif && !turban) each((x, y) => {
+    const dx = (x + 0.5 - cx) / (rx + vol), dy = (y + 0.5 - (cy - 2)) / (ry + vol * 0.7);
+    if (dx * dx + dy * dy > 1) return;
+    const lowest = f.male ? cy + ry * 0.25 : cy + ry * 0.7;
+    if (y > lowest) return;
+    set(x, y, locks(x, y), 'hair');
+  });
+
+  // The face: flesh on its planes, olive round its edge and in its hollows.
+  const ey = Math.round(cy - 2 + g.eyes * 1.2), ex = Math.round(6 * s + g.eyes);
+  const hairline = (x) => { const u = (x + 0.5 - cx) / rx; return cy - ry * (0.62 - 0.05 * g.style) + ry * 0.5 * u * u; };
+  each((x, y) => {
+    if (!inHead(x, y)) return;
+    if (!veiled && !coif && !turban && y < hairline(x)) return;
+    const w = headW(y + 0.5), d = 1 - Math.abs(x + 0.5 - cx) / Math.max(1, w), dy = (y + 0.5 - cy) / ry;
+    // Distance from the face's edge decides the tone: olive at the edge, then flesh.
+    const edge = Math.min(d, (ry - Math.abs(y + 0.5 - cy)) / ry * 2.2);
+    const shadowSide = x + 0.5 > cx;                       // the light comes from the left
+    let c = edge < (shadowSide ? 0.3 : 0.16) ? olive : edge < (shadowSide ? 0.42 : 0.26) ? mixc(olive, flesh, 0.5) : flesh;
+    if (dy > 0.7 && edge < 0.4) c = olive;
+    set(x, y, c, 'skin');
+  });
+  // The cheeks' red, the icon painter's round flush.
+  for (const sx of [-1, 1]) each((x, y) => { if (((x + 0.5 - (cx + sx * (ex + 0.5))) / 3.4) ** 2 + ((y + 0.5 - (ey + 6)) / 2.2) ** 2 <= 1 && get(x, y)?.[1] === 'skin') set(x, y, mixc(get(x, y)[0], '#c8584a', 0.22), 'skin'); });
+
+  // Eyes: large almonds under heavy lids, looking a little aside; a shadow beneath each.
+  const iris = mixc(f.iris, '#2a1a10', 0.35);
+  for (const sx of [-1, 1]) {
+    const x0 = cx + sx * ex;
+    for (let k = -4; k <= 4; k++) set(x0 + k, ey + 3, Math.abs(k) < 3 ? olive : mixc(olive, flesh, 0.5), 'skin');                 // the shadow beneath
+    for (let k = -4; k <= 3; k++) set(x0 + k - (sx < 0 ? 0 : -1), ey - 1 - (Math.abs(k + 0.5) < 2.5 ? 1 : 0), ink, 'eye');     // the upper lid, arched
+    for (let k = -3; k <= 3; k++) {
+      const xx = x0 + k, ik = k + 1;                                                    // the gaze: a little to the viewer's left
+      const inIris = ik >= -1 && ik <= 1;
+      set(xx, ey, inIris ? (ik === 0 ? '#120a08' : iris) : Math.abs(k) === 3 ? mixc(R.white[2], olive, 0.5) : R.white[1], 'eye');
+      set(xx, ey + 1, inIris ? iris : Math.abs(k) >= 3 ? ink : R.white[2], 'eye');
+    }
+    set(x0 + (sx < 0 ? -1 : -1), ey, mixc('#ffffff', iris, 0.25), 'eye');               // the catch-light
+    for (let k = -2; k <= 2; k++) set(x0 + k, ey + 2, mixc(ink, flesh, 0.55), 'eye');   // the lower lid
+    // The brow: a high arch, ink; the left brow runs down into the nose's lit side.
+    const by = ey - 4 - Math.round(g.brow * 1.5);
+    for (let k = -4; k <= 4; k++) set(x0 + k, by + (Math.abs(k) >= 3 ? 1 : 0) + (k * sx >= 4 ? 1 : 0), f.aged ? '#8a8478' : ink, 'brow');
+  }
+  // The nose: long and narrow; the line of the left brow comes down its left side, its right
+  // side in olive, a white stroke of light on its ridge, the wings drawn in ink.
+  const nl = Math.round((9 + 3 * g.noseLen) * s), nw = 1 + Math.round(g.nose);
+  for (let k = -3; k <= nl; k++) {
+    set(cx - 2, ey + k, k < 0 ? mixc(ink, flesh, 0.35) : mixc(ink, flesh, 0.45), 'skin');
+    set(cx + 1, ey + k, olive, 'skin');
+    if (k > 0 && k < nl - 1) set(cx - 1, ey + k, light, 'skin');
+    set(cx, ey + k, k > nl - 3 ? light : flesh, 'skin');
+  }
+  for (let k = -nw - 1; k <= nw + 1; k++) set(cx + k, ey + nl + 1, Math.abs(k) >= nw ? ink : olive, 'skin');
+  set(cx - nw - 1, ey + nl, ink, 'skin'); set(cx + nw + 1, ey + nl, ink, 'skin');
+  // Strokes of light on the brow and the lit cheek.
+  for (const [dx, dy, n] of [[-3, -9, 3], [0, -10, 2], [3, -9, 2]]) for (let k = 0; k < n; k++) if (get(cx + dx + k, ey + dy)?.[1] === 'skin') set(cx + dx + k, ey + dy, light, 'skin');
+  for (let k = 0; k < 3; k++) if (get(cx - ex - 2 + k, ey + 5)?.[1] === 'skin') set(cx - ex - 2 + k, ey + 5, light, 'skin');
+  // The mouth: small; a dark upper line with a bow, the lower lip red, olive beneath.
+  const my = ey + nl + 4, mw = Math.round(2.5 + 1.2 * g.mouth);
+  const lip = mixc('#b8483a', flesh, f.male ? 0.35 : 0.15);
+  for (let k = -mw; k <= mw; k++) { set(cx + k, my - 1, mixc(lip, olive, 0.5), 'lip'); set(cx + k, my, k === 0 ? mixc(ink, lip, 0.3) : ink, 'lip'); }
+  for (let k = -mw + 1; k <= mw - 1; k++) set(cx + k, my + 1, k < 0 ? mixc(lip, '#ffe8d8', 0.25) : lip, 'lip');
+  for (let k = -mw + 1; k <= mw - 1; k++) set(cx + k, my + 3, olive, 'skin');
+  if (f.old) { for (const sx of [-1, 1]) { set(cx + sx * (ex + 4), ey + 1, olive, 'skin'); set(cx + sx * (ex + 5), ey + 2, olive, 'skin'); set(cx + sx * (mw + 2), my - 2, olive, 'skin'); set(cx + sx * (mw + 2), my - 1, olive, 'skin'); } }
+
+  // The beard: locks falling from the cheeks, a moustache over the lip; round, full or long.
+  if (f.beard) {
+    const depth = [0, 2, 8, 14][f.beard];
+    each((x, y) => {
+      const ux = (x + 0.5 - cx) / rx;
+      // The beard's top: at the mouth in the middle, rising up the cheek to the temple.
+      const top = f.beard > 1 ? (my - 2) - ((my - 2) - (cy + 3)) * Math.min(1, Math.abs(ux) ** 1.4) : my + 1;
+      const onFace = inHead(x, y) && y >= top && !(Math.abs(y - my) <= 1 && Math.abs(x + 0.5 - cx) <= mw + 0.5);
+      // Below the chin the beard narrows to a rounded end.
+      const tb = (y + 0.5 - (cy + ry - 6)) / (depth + 6);
+      const below = f.beard > 1 && tb > 0 && tb <= 1 && Math.abs(x + 0.5 - cx) <= rx * 0.74 * Math.sqrt(Math.max(0, 1 - tb * tb)) * (1 - 0.25 * tb);
+      if (!onFace && !below) return;
+      if (f.beard === 1 && !below && y < my + 2) return;
+      // Wavy locks, each with a dark line between.
+      const u = (x + 0.5 - cx) * 0.42 + Math.sin(y * 0.55 + (x - cx) * 0.2) * 0.45 + 50, t = u - Math.floor(u);
+      set(x, y, t < 0.2 ? lockLine : t < 0.5 ? hairR[0] : hairR[1], 'beard');
+    });
+    for (let k = -mw - 2; k <= mw + 2; k++) set(cx + k, my - 1, Math.abs(k) > mw ? ink : hairR[1], 'beard');
+  }
+
+  // Headwear.
+  if (veiled || coif) {
+    // The maphorion, the veil of the icons, in a deep colour with a gold border; or mail.
+    const veilR = f.muslim ? ramp(mixc(f.robe, '#d8cfb8', 0.35), '#2a2430') : ramp(mixc(f.robe, '#2a1830', 0.25), '#140c18');
+    each((x, y) => {
+      const dx = (x + 0.5 - cx) / (rx + 4.5), dy = (y + 0.5 - (cy - 1)) / (ry + 4);
+      const fall = y > cy && y < shoulderY + 8 && Math.abs(x + 0.5 - cx) <= rx + 4 + (y - cy) * 0.3;
+      if (dx * dx + dy * dy > 1 && !fall) return;
+      const face = inHead(x, y) && y > cy - ry * 0.62 && Math.abs(x + 0.5 - cx) < headW(y + 0.5) - 0.8 && y < cy + ry * (coif ? 0.92 : 0.95);
+      if (face) return;
+      const border = !coif && (() => { const fx = Math.abs(x + 0.5 - cx) - (headW(y + 0.5) - 0.8), fy = (cy - ry * 0.62) - y; return y < cy + ry * 0.95 && ((fx > -0.5 && fx < 2.2 && y > cy - ry * 0.7) || (fy > -0.5 && fy < 2.2 && Math.abs(x + 0.5 - cx) < rx)); })();
+      if (coif) set(x, y, ((x + y) % 2 ? R.mail[1] : R.mail[2]), 'mail');
+      else set(x, y, border ? goldLeaf[(x + y) % 3 === 0 ? 0 : 1] : (Math.abs(((x - cx) * 0.6 + y * 0.2) % 5) < 0.7 ? veilR[3] : x < cx - 3 ? veilR[0] : veilR[1]), 'veil');
+    });
+  }
+  if (turban) each((x, y) => {
+    const ty = cy - ry * 0.55, dx = (x + 0.5 - cx) / (rx + 4), dy = (y + 0.5 - ty) / (ry * 0.62);
+    if (dx * dx + dy * dy > 1 || y > ty + ry * 0.2) return;
+    const band = (((y - ty) * 1.2 + (x - cx) * 0.55 + 320) % 3.6) < 0.8;
+    set(x, y, band ? mixc(R.white[2], ink, 0.3) : x < cx - 2 ? R.white[0] : R.white[1], 'turban');
+  });
+  if (f.rank === 'ruler' && !turban) {
+    const y0 = Math.round(cy - ry * (veiled ? 1.02 : 0.86));
+    if (f.greek) {
+      // The stemma: a closed crown, jewelled, with strings of pearls at the temples.
+      each((x, y) => { if (y >= y0 - 8 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1 - (y0 - y) * 0.7) set(x, y, (y === y0 - 3 && x % 3 === 0) ? '#2e4a7d' : (y === y0 && x % 3 === 1) ? '#9e1f4a' : (y === y0 - 1 && x % 2 === 0) ? '#f4efe2' : goldLeaf[y < y0 - 5 ? 0 : 1], 'crown'); });
+      set(cx, y0 - 9, goldLeaf[0], 'crown'); set(cx, y0 - 10, '#9e1f4a', 'crown');
+      for (const sx of [-1, 1]) for (let k = 1; k <= 10; k++) set(Math.round(cx + sx * (rx + 0.5)), y0 + k, k % 2 ? '#f4efe2' : goldLeaf[2], 'crown');
+    } else {
+      // An open crown: a jewelled band with lilies.
+      each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1.5) set(x, y, y === y0 && x % 4 === 0 ? (x % 8 ? '#2e4a7d' : '#9e1f4a') : goldLeaf[y === y0 - 1 ? 0 : 1], 'crown'); });
+      for (const k of [-9, -4.5, 0, 4.5, 9]) { const x = Math.round(cx + k); set(x, y0 - 2, goldLeaf[1], 'crown'); set(x, y0 - 3, goldLeaf[0], 'crown'); set(x, y0 - 4, goldLeaf[0], 'crown'); set(x - 1, y0 - 3, goldLeaf[1], 'crown'); set(x + 1, y0 - 3, goldLeaf[1], 'crown'); }
+    }
+  }
+  if (turban && f.rank === 'ruler') { const y = Math.round(cy - ry * 0.95); set(cx, y, '#2e7d6b', 'crown'); set(cx, y - 1, goldLeaf[0], 'crown'); set(cx - 1, y, goldLeaf[1], 'crown'); set(cx + 1, y, goldLeaf[1], 'crown'); }
+
+  // Ink: every figure in an icon is drawn before it is painted. Outline where a part meets
+  // another part or the ground.
+  const out = P.px.map((r) => r.map((c) => c && [...c]));
+  each((x, y) => {
+    const c = P.px[y][x]; if (!c || c[1] === 'bg') return;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = P.px[y + dy]?.[x + dx];
+      if (!n) continue;
+      if (n[1] === 'bg' || (c[1] === 'skin' && ['hair', 'veil', 'mail', 'turban', 'robe'].includes(n[1]) && !(c[1] === 'skin' && n[1] === 'robe' && y < shoulderY)))
+        if (out[y][x][1] === c[1] && c[1] !== 'robe' || n[1] === 'bg') out[y + dy][x + dx] = n[1] === 'bg' ? [ink, 'line'] : out[y + dy][x + dx];
+    }
+  });
+  P.px.forEach((r, y) => r.forEach((c, x) => { P.px[y][x] = out[y][x]; }));
+  return finish(P, f, scale, []);
+}

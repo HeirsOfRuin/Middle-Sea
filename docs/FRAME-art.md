@@ -107,3 +107,23 @@ good, not comedic or poor quality in any way."
 a Byzantine, a Norman, a Seljuk and a Fatimid court and one family across two
 generations. The full part set (§5.2's counts), card scenes, icons and map terrain wait
 on it. The old vector portraits stay as the fallback where no genes are known.
+
+## 8. The people redrawn: three styles on trial (2026-11-30)
+
+The author, on the style sheet of §7: "I like the art type and the colors, but the style of
+people I don't like. Give me 3 other examples we could use instead." The pixel art, its palette,
+its light and its frames stay; only how people are drawn changes. Three samples, each drawing
+the same twelve sitters (four courts, a knight, a girl, one family across two generations), in
+`prototypes/portraits/` (`node prototypes/portraits/sheet.mjs` draws the sheet):
+
+1. **Icon**: Romanesque and Byzantine manuscript faces. Long ovals, almond eyes under high arched
+   brows, the left brow running into a long narrow nose, olive shadow at the face's edge,
+   strokes of white light, locks of hair and beard drawn as lines; a gold ground with a
+   roundel in the house colour.
+2. **Turned**: three-quarter view, the head a solid turned toward the light, so the far eye
+   and cheek foreshorten and the near cheek falls into shade on every face; six tones a skin.
+3. **Profile**: the head in profile on a beaded roundel, as on coins and seals; a face is its
+   line of brow, nose, lips and chin, drawn from the genes.
+
+All three take the game's genes unchanged, so a family looks like a family in any of them.
+Waiting on the author's choice; the game's portraits (`src/ui/pixel.js`) are unchanged until then.
