@@ -33,10 +33,11 @@ export const CODE_PREFIX = 'MSEA1.';
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false } = {}) {
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false, hard = 0 } = {}) {
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
-  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}) });
+  if (hard && (tutorial || founder || !D.hardFor.includes(start) || !D.hard[hard])) throw new Error(`no harder start for ${start}`);
+  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)
@@ -86,7 +87,7 @@ export function view(s) {
   const lad = ladder(s);
   const out = {
     t: s.t, year: year(s.t), season: season(s.t), turns: D.turns,
-    house: s.player, ended: s.ended,
+    house: s.player, ended: s.ended, hard: s.opts.hard || 0,
     standing: { ...s.standing },
     zeal: { ...s.zeal },
     legacy: lad.mine, rung: lad.rank, of: lad.of,
@@ -177,6 +178,12 @@ export function kingdoms() {
 }
 
 /** The houses a new game can start as, with what the new-game screen shows. */
+/** The harder starts a house of 1100 offers (D.hard), each with what it cuts and how strategic
+ *  play fared when measured. Empty for a house that offers none. */
+export function hardLevels(start) {
+  if (!D.hardFor.includes(start)) return [];
+  return D.hard.map((h, level) => ({ level, cut: Math.round(h.income * 100), win: Math.round(h.win), n: h.n }));
+}
 export function starts() {
   return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
 }

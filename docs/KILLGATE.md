@@ -81,6 +81,24 @@ Sardinia, Edessa, Pomerania, Polotsk, the Cumans, Norway). England fell from 63%
 40 seeds), not yet traced. `src/data/difficulty.js` is rewritten from this run; the creation
 screen reads it.
 
+**A harder Sicily** (the author, 2026-11-30: the tutorial stays easy; a harder setting when Sicily
+is chosen outside it). A level cuts the player's realm's income and levy by the same share
+(`D.hard`). Strategic play on Sicily, 200 seeds an arm, 1,000 runs, paired by seed:
+
+| Cut to income and levy | Win | Top three | Survive |
+|---|---|---|---|
+| none (Standard) | 71.0 ±3.2% | 44.0% | 89.0% |
+| 15% (tried) | 43.5 ±3.5% | 16.5% | 82.5% |
+| **25% (Hard)** | **31.5 ±3.3%** | 7.0% | 82.5% |
+| **35% (Very hard)** | **19.0 ±2.8%** | 5.0% | 81.5% |
+| 45% (tried) | 7.0 ±1.8% | 0.5% | 78.5% |
+
+Hard lands on the author's target for good play (about 30% won, 10% top three); Very hard on
+Castile's and Hungary's 20 to 23%. Survival barely moves (89 to 82%): a poorer Sicily still
+lives, it stops growing enough to win. The setting changes 40 of 40 seeds at each level (`sim/check.js`
+now tries it, with the setting itself taken out of the compared state). Standard is the game as
+measured: the golden set and the gate are unchanged.
+
 ## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
 
 Full gate on 161d7e2: 200 seeds per arm, **138 arms, 27,600 runs** (5,685 s on four cores).

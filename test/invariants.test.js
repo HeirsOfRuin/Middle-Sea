@@ -50,3 +50,14 @@ test('the view is computed, never NaN, for every house', () => {
     assert.equal(v.year, 1100); assert.equal(v.season, 'winter');
   }
 });
+
+// A harder start (D.hard) takes from the player's realm only, and is offered only where the
+// data says: never in the tutorial, never to a founded house or a house not in D.hardFor.
+test('a harder start cuts the player and no one else', () => {
+  const a = newGame({ seed: 7, start: 'sicily' }), b = newGame({ seed: 7, start: 'sicily', hard: 2 });
+  assert.ok(view(b).realm.income < view(a).realm.income && view(b).realm.levy < view(a).realm.levy);
+  for (const id of Object.keys(a.realms)) if (id !== a.player) assert.equal(a.realms[id].men, b.realms[id].men);
+  assert.equal(view(b).hard, 2);
+  assert.throws(() => newGame({ seed: 7, start: 'byz', hard: 1 }));
+  assert.throws(() => newGame({ seed: 7, start: 'sicily', hard: 1, tutorial: true }));
+});

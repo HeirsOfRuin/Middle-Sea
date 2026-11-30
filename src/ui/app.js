@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { aimsFor, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -69,7 +69,7 @@ function title() {
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
 }
-const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house' };
+const DIFFICULTY = { sicily: 'The easiest house, with harder settings to choose', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house' };
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem' };
 function picker() {
   const order = ['sicily', 'byz', 'castile', 'hungary', 'rum', 'jerusalem'];
@@ -84,7 +84,16 @@ function aimsSheet() {
   const n = pending.aims.length;
   return `<h2>Your aims for the century</h2><p class="hint">Choose three. Each one met by 1200 adds to your Legacy. They do not win by themselves.</p>
     <div class="acts">${list.map((o) => { const on = pending.aims.includes(o.id); return `<button data-act="aim-pick" data-id="${o.id}" class="${on ? 'on' : ''}" ${!on && n >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(o.text)}<small>${esc(o.why)}</small></button>`; }).join('')}</div>
+    ${hardSeg()}
     <div class="stack"><button class="primary" data-act="begin" ${n === 3 ? '' : 'disabled'}>${n === 3 ? 'Begin' : `Choose ${3 - n} more`}</button><button data-act="newgame">Back</button></div>`;
+}
+/** A harder start, for a house that offers one (outside the tutorial; the author, 2026-11-30). */
+const HARD = ['Standard', 'Hard', 'Very hard'];
+function hardSeg() {
+  const levels = pending.founder ? [] : hardLevels(pending.start);
+  if (!levels.length) return '';
+  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy. Measured with good play over ${levels[0].n} centuries.</p>
+    ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${h.cut ? `−${h.cut}% income and levy; ` : ''}won ${h.win}%</small>`, 'data-hard')}`;
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">
@@ -612,7 +621,7 @@ function aimsBox(v) {
 function menuTab() {
   const v = V;
   return `<h2>Menu</h2>${aimsBox(v)}
-    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs 1.1 and the top third); rung ${v.rung} of ${v.of}. Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
+    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs 1.1 and the top third); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
     <div class="stack">
     <button data-act="export">Copy a save code</button>
     <button data-act="load-code">Load a save code</button>
@@ -647,13 +656,14 @@ app.addEventListener('change', (e) => {
 });
 app.addEventListener('change', (e) => { const f = e.target.dataset?.cfield; if (['start', 'kingdom', 'pid'].includes(f) && creator) { creator[f] = e.target.value; if (f === 'kingdom') creator.pid = null; modal = creatorSheet(); title(); } });
 app.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-mode],[data-zoom],[data-cset],[data-cstep],[data-look]');
+  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-mode],[data-zoom],[data-cset],[data-cstep],[data-look],[data-hard]');
   if (!t || busy) return;
   if (t.dataset.act === 'scrim' && (e.target !== t || openCards(V || {}).length && modal && modal.includes('data-act="card"'))) return;   // a tap inside the sheet, or past a card that must be answered
   busy = true;
   try {
     const ds = t.dataset;
     if (ds.cset) { creator[ds.cset] = ds.val; modal = creatorSheet(); }
+    else if (ds.hard) { pending.hard = Number(ds.val); modal = aimsSheet(); }
     if (ds.look) { const g = founderGenes(creator); creator.look = { ...(creator.look || {}), [ds.look]: (g[ds.look] + Number(ds.d) + 12) % 12 }; modal = creatorSheet(); }
     else if (ds.cstep) { creator[ds.cstep] += Number(ds.d); modal = creatorSheet(); }
     else if (ds.tab) { tab = ds.tab; sel = null; }
@@ -693,7 +703,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'pick') { pending = { start: ds.house, aims: [] }; modal = aimsSheet(); }
       else if (act === 'aim-pick') { pending.aims = pending.aims.includes(ds.id) ? pending.aims.filter((x) => x !== ds.id) : [...pending.aims, ds.id].slice(0, 3); modal = aimsSheet(); }
       else if (act === 'begin') {
-        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims, lord: pending.lord || null });
+        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims, lord: pending.lord || null, hard: pending.hard || 0 });
         pending = null; tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
       }
       else if (act === 'continue') { state = load(); tab = 'map'; mapView = null; }
