@@ -156,6 +156,27 @@ export function pixelPortrait(p, scale = 2) {
   if (f.rank === 'ruler' || f.rank === 'noble') for (let x = cx - 14; x <= cx + 14; x += 3) { const u = (x + 0.5 - cx) / 13; pearl(x, Math.round(shoulderY + 4.2 + 3 * u * u + Math.abs(u) * 1.5)); }
   if (f.greek && f.rank === 'ruler') each((x, y) => { if (y > shoulderY + 4 && Math.abs(x + 0.5 - cx) <= 4) set(x, y, (y % 4 === 0 && Math.abs(x + 0.5 - cx) < 2) ? '#2e4a7d' : (x + y) % 4 === 0 ? '#f4efe2' : goldLeaf[(y % 2)], 'robe'); });
   if (f.rank === 'knight') each((x, y) => { if ((Math.abs(x + 0.5 - cx) <= 1 && y > shoulderY + 7 && y < shoulderY + 25) || (Math.abs(y - (shoulderY + 12)) <= 1 && Math.abs(x + 0.5 - cx) < 7)) set(x, y, '#b0392c', 'robe'); });
+  const latin = p.faith === 'latin', cleric = p.rank === 'cleric', lord = (p.rank === 'ruler' || p.rank === 'noble') && f.adult;
+  // A Latin lord's mantle: a darker cloth over the body, open down the front, pinned on the
+  // right shoulder with a round gold brooch (the fashion of the eleventh and twelfth centuries).
+  if (latin && lord && !cleric) {
+    const mantle = ramp(mixc(f.robe, '#1a1420', 0.38), '#0e0a12');
+    each((x, y) => {
+      const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
+      const top = shoulderY + 6 * dx * dx; if (y < top) return;
+      const opening = (x + 0.5 - cx) > -3 - (y - shoulderY) * 0.35 && (x + 0.5 - cx) < 2 + (y - shoulderY) * 0.12;
+      if (opening) return;
+      const u = (x + 0.5 - cx) / 13; if (Math.abs(u) < 1.25 && y <= shoulderY + 4.5 + 3 * u * u + Math.abs(u) * 1.5) return;   // the collar stays on top
+      const fold = Math.abs(((x - cx) * 0.5 + (y - shoulderY) * 0.3) % 7) < 0.55 && y > top + 4;
+      set(x, y, fold ? mantle[3] : dx < -0.4 ? mantle[0] : mantle[1], 'robe');
+      if (!opening && Math.abs((x + 0.5 - cx) - (2.5 + (y - shoulderY) * 0.12)) < 0.8 && p.rank === 'ruler') set(x, y, goldLeaf[1], 'robe');
+    });
+    const bx = Math.round(cx + 9), by = Math.round(shoulderY + 3);
+    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [2, 1], [0, -1], [1, 2]]) set(bx + dx, by + dy, (dx + dy) % 2 ? goldLeaf[0] : goldLeaf[1], 'robe');
+    set(bx, by, '#9e1f4a', 'robe');
+  }
+  // Muslim dress of rank: tiraz, embroidered bands on the upper sleeves.
+  if (f.muslim && lord) each((x, y) => { const ax = Math.abs(x + 0.5 - cx); if (ax > 19 && ax < 27 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 1.5) set(x, y, (x % 3 === 0 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 0.6) ? '#3a2a20' : goldLeaf[1], 'robe'); });
   // The neck: olive in the jaw's shadow, a lit stroke down one side.
   each((x, y) => { if (y >= cy + ry - 6 && y < shoulderY + 3 && Math.abs(x + 0.5 - cx) <= 5 * s) set(x, y, y < cy + ry + 2 ? olive : x < cx - 2 ? flesh : mixc(flesh, olive, 0.5), 'skin'); });
 
@@ -282,6 +303,15 @@ export function pixelPortrait(p, scale = 2) {
   }
   if (turban && f.rank === 'ruler') { const y = Math.round(cy - ry * 0.95); set(cx, y, '#2e7d6b', 'crown'); set(cx, y - 1, goldLeaf[0], 'crown'); set(cx - 1, y, goldLeaf[1], 'crown'); set(cx + 1, y, goldLeaf[1], 'crown'); }
 
+  // Churchmen: a Latin priest's tonsure, the bare crown of the head; a Greek priest's black
+  // kalimavkion, a tall cylinder of felt.
+  if (p.rank === 'cleric' && f.male && f.adult && !f.muslim) {
+    if (p.faith === 'latin') each((x, y) => { const dx = (x + 0.5 - cx) / (rx * 0.62), dy = (y + 0.5 - (cy - ry * 0.98)) / (ry * 0.2); if (dx * dx + dy * dy <= 1 && P.px[y][x]?.[1] === 'hair') set(x, y, dx < -0.2 ? light : flesh, 'skin'); });
+    else {
+      const y0 = Math.round(cy - ry * 0.84), black = ramp('#2a2228', '#0a0608');
+      each((x, y) => { if (y >= y0 - 9 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1 + (y < y0 - 7 ? 1 : 0)) set(x, y, x + 0.5 < cx - rx * 0.4 ? black[0] : y < y0 - 7 ? black[2] : black[1], 'crown'); });
+    }
+  }
   // Ink: every figure in an icon is drawn before it is painted. Outline where a part meets
   // another part or the ground.
   const out = P.px.map((r) => r.map((c) => c && [...c]));
