@@ -1,4 +1,4 @@
-# Frame: art direction, portraits first (B approved 2026-11-30; the style sheet waits on the art gate)
+# Frame: art direction, portraits first (B approved 2026-11-30; the icon style chosen 2026-11-30)
 
 The author (2026-11-29): "How can we better set up the portraits and art to reflect the
 era (remember eventually this game will have multiple era campaigns. How do we improve
@@ -126,4 +126,8 @@ the same twelve sitters (four courts, a knight, a girl, one family across two ge
    line of brow, nose, lips and chin, drawn from the genes.
 
 All three take the game's genes unchanged, so a family looks like a family in any of them.
-Waiting on the author's choice; the game's portraits (`src/ui/pixel.js`) are unchanged until then.
+**Chosen, 2026-11-30:** the author: "Do the icon ones, but don't make their jaws so pointed, it
+looks near comical." The lower face is now fuller than an ellipse (a superellipse below the
+cheekbones, narrowing to a broad rounded chin). `src/ui/pixel.js` is the icon style, on an 80 x 100
+grid; the turned and profile samples stay in `prototypes/portraits/` as the record. What comes
+next, per §5.2: more hair, headwear and dress for each culture, then card scenes and icons.

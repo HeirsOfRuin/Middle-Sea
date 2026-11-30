@@ -76,10 +76,10 @@ export function portrait(p, size = 64) {
 // pixel stays crisp. Drawn once per person and kept.
 import { genesFrom, pixelPortrait } from './pixel.js';
 const CACHE = new Map();
-/** p: { name, sex, age, culture, faith, rank, colour, genes | seed }; scale 1 is 72 x 90 css px. */
+/** p: { name, sex, age, culture, faith, rank, colour, genes | seed }; scale 1 is 80 x 100 css px. */
 export function face(p, scale = 1) {
   const genes = p.genes || genesFrom(p.seed || p.name || 'x');
   const key = JSON.stringify([genes, p.sex, Math.floor(p.age / 4), p.culture, p.faith, p.rank, p.colour]);
   if (!CACHE.has(key)) CACHE.set(key, pixelPortrait({ ...p, genes }, 2).toDataURL());
-  return `<img class="portrait pixel" src="${CACHE.get(key)}" width="${72 * scale}" height="${90 * scale}" alt="${String(p.name || '').replace(/"/g, '')}">`;
+  return `<img class="portrait pixel" src="${CACHE.get(key)}" width="${80 * scale}" height="${100 * scale}" alt="${String(p.name || '').replace(/"/g, '')}">`;
 }

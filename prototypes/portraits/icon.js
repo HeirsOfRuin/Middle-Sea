@@ -12,7 +12,7 @@ export function iconPortrait(p, scale = 2) {
   const s = f.child ? 0.84 : 1;
   const cx = 40, cy = f.child ? 46 : 41;
   const rx = (13.4 + 1.6 * g.width) * s * (f.male ? 1 : 0.95), ry = (20.5 + 1.6 * g.jaw) * s;
-  const jawK = 0.42 + 0.22 * g.jaw * (f.male ? 1 : 0.5);
+  const jawK = 0.7 + 0.18 * g.jaw * (f.male ? 1 : 0.5);   // the jaw's width at the chin, against the cheek's
   const shoulderY = Math.round(cy + ry + 6);
   const veiled = !f.male && f.adult, coif = f.rank === 'knight' && f.male && !f.muslim, turban = f.male && f.muslim && f.adult;
   const ink = mixc(R.hair[3], '#2a1810', 0.5);
@@ -27,7 +27,9 @@ export function iconPortrait(p, scale = 2) {
   });
 
   // The face's outline: a long oval, the jaw narrowing to a small chin.
-  const headW = (y) => { const dy = (y - cy) / ry; const w = rx * Math.sqrt(Math.max(0, 1 - dy * dy)); return dy <= 0.05 ? w : w * (1 - (dy - 0.05) * (1 - jawK) * 1.05); };
+  // The lower face is fuller than an ellipse (a rounded jaw and a broad chin, not a point), and
+  // narrows only gently below the cheekbones.
+  const headW = (y) => { const dy = (y - cy) / ry; if (Math.abs(dy) > 1) return 0; if (dy <= 0.2) return rx * Math.sqrt(1 - dy * dy); const k = 2.5, base = rx * Math.pow(Math.max(0, 1 - Math.pow(dy, k)), 1 / k); return base * (1 - (dy - 0.2) * (1 - jawK) * 1.1); };
   const inHead = (x, y) => Math.abs(x + 0.5 - cx) <= headW(y + 0.5) && Math.abs(y + 0.5 - cy) <= ry;
 
   // Hair behind (a girl's falls to her shoulders), the body, the neck.

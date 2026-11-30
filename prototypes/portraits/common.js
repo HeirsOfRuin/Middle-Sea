@@ -43,7 +43,7 @@ export function sitter(p) {
   const reg = region(p.culture);
   const f = { g, reg, muslim: p.faith === 'sunni' || p.faith === 'shia', greek: p.culture === 'greek', child: p.age < 14, adult: p.age >= 16, old: p.age >= 50, aged: p.age >= 63, male: p.sex !== 'f', rank: p.rank };
   const hairBase = f.aged ? '#bcbab8' : f.old ? mixc(HAIR[reg][g.hair % HAIR[reg].length], '#b4b2b0', 0.5) : HAIR[reg][g.hair % HAIR[reg].length];
-  const robe = p.colour || '#6b5f55';
+  const robe = p.rank === 'cleric' ? '#33292e' : p.colour || '#6b5f55';   // a churchman wears the dark robe of his order
   f.skin = SKIN[reg][g.skin % SKIN[reg].length];
   f.hairBase = hairBase;
   f.iris = EYES[reg][g.eye % EYES[reg].length];
@@ -52,7 +52,10 @@ export function sitter(p) {
     skin: ramp(f.skin, '#6a3c3c'), skin6: ramp6(f.skin, '#5a3848'), hair: ramp(hairBase, '#1a1418'), hair6: ramp6(hairBase, '#1a1418'), robe: ramp(robe, '#1e1a2e'), robe6: ramp6(robe, '#1e1a2e'), gold: ramp('#d4a93a', '#5a3a1a'),
     white: ramp('#eee8da', '#6a6478'), mail: ramp('#9a9ca2', '#2a2c36'), bg: ramp(mixc(robe, '#efe6d2', 0.72), '#8a8070'),
   };
-  f.beard = f.male && f.adult ? (f.muslim || reg === 'east' || f.old ? Math.max(2, g.beard) : g.beard) : 0;
+  // Men of rank in the Greek church and of Islam wore beards in 1100; elsewhere a beard is the
+  // genes' choice, and age grows one.
+  const bearded = f.muslim || reg === 'east' || ['greek', 'armenian', 'georgian', 'rus'].includes(p.culture);
+  f.beard = f.male && f.adult ? (bearded || f.old ? Math.max(2, g.beard) : g.beard) : 0;
   return f;
 }
 
