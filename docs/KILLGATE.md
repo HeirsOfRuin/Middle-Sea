@@ -14,6 +14,35 @@ What is still wrong is tuning, not structure, and is carried into the engine
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
 
+## R7 Round 7: the council and objectives (2026-11-30)
+
+Full gate on 1de195f: 200 seeds per arm, **138 arms, 27,600 runs** (4,370 s on four cores:
+the council makes a run about 60% slower). ±1 SE, ~ inside 2 SE.
+
+| | Round 7 | Round 6 |
+|---|---|---|
+| Strategic wins, top three | **33.8 ±1.4%**, 13.3 ±1.0% | 31.1, 15.1 |
+| Strategic ahead of careful, wide, blob (houses) | 5, 6, 6 of 6 | 4, 6, 6 |
+| Crusades, jihads a century | **2.87, 2.89** | 1.89, 2.58 |
+| Strategic minus blob, with and without authority | **+33.6, +27.3** | +31.1, +30.3 |
+| Careful minus blob, with and without authority | +16.5, +22.1 | +16.5, +22.7 |
+| Building, trade, war, marriage taken away | −8.8, −9.9, **−1.8 ~**, −10.2 | −0.4 ~, −10.7, +7.5, −6.7 |
+
+Strategic wins by house: Byzantium 68.0, Sicily 51.0, Castile 26.5, Hungary 26.0, Rum 20.5,
+Jerusalem 10.5.
+
+**Closed:** war no longer costs good play (open since round 4: +8.9, +6.8, +8.0, +7.5);
+authority does work again for strategic play (+6.3 between with and without); building pays.
+
+**Objectives** (the new arm: strategic play with neither their reward nor steering toward
+them): pooled, objectives cost strategic play **2.7 ±1.1** points; Sicily −13.5 ±2.9,
+Byzantium −6.0 ±2.9, the other four within noise. Objectives met a run: strategic 0.74 of 3,
+careful 0.69, blob 0.33. The bot values an aim's land and realms too highly as a war target
+(D.objAim 3): the bot's judgement, halved in round 8.
+
+**Open, carried:** Byzantium too easy (68.0%); careful play's authority gap still reversed
+(−5.6); top three at 13.3% against about 10%.
+
 ## R6 Round 6: battle orders (2026-11-29)
 
 Two full gates, 200 seeds per arm, 132 arms, 26,400 runs each (about 2,550 s on four cores).
