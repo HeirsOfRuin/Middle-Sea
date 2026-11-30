@@ -155,6 +155,8 @@ export function policy(parts = {}) {
       const foe = s.realms[w[w.a[0] === r.id ? 'd' : 'a'][0]];
       return [warKey(w), { plan: decide.plan(s, r, w, power(s, r) >= power(s, foe) ? 'adv' : 'def') }];
     }));
+    // The council: appointments and tasks.
+    if (r.council) d.council = councilChoice(o, s, r);
     // The winter's matters.
     const ms = s.matters?.[r.id];
     if (ms?.length) d.answers = Object.fromEntries(ms.map((mt) => [mt.key, matterAnswer(o, s, r, mt)]));
@@ -211,6 +213,36 @@ export function policy(parts = {}) {
   return decide;
 }
 
+/** A policy's council: seat a better candidate where one waits, and set each seat's task by
+ *  what the realm needs now. */
+export function councilChoice(o, s, r) {
+  const m = margin(s, r), appoint = {}, tasks = {};
+  for (const seat of ['chancellor', 'marshal', 'steward', 'chaplain']) {
+    const cur = r.council[seat];
+    const best = (r.pool || []).filter((p) => p.seat === seat && p.loy >= 40).sort((a, b) => b.skill - a.skill || (a.id < b.id ? -1 : 1))[0];
+    if (best && (!cur || best.skill >= cur.skill + 2)) appoint[seat] = best.id;
+  }
+  const own = provsOf(s, r.id).filter((p) => !s.prov[p].occ);
+  const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+  const shaky = boundTo(s, r.id).filter((b) => b.loy < 60).sort((a, b) => a.loy - b.loy || (a.id < b.id ? -1 : 1))[0];
+  const prey = o.war !== 'never' && o.war !== 'careful' ? neighbours(s, r).filter((x) => canAttack(s, r, x) && !tied(r, x)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0] : null;
+  const match = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && hops(r.capital, x.capital) <= 6).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
+  tasks.chancellor = shaky ? { id: 'calm', at: shaky.id } : prey && m > D.strategicRoom ? { id: 'claim', at: prey.id } : match ? { id: 'court', at: match.id } : { id: 'calm', at: null };
+  tasks.marshal = atWar && (r.council.marshal?.skill || 0) > r.ruler.mar ? { id: 'lead' } : { id: 'drill' };
+  const restless = own.filter((p) => s.prov[p].loy < 55).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
+  const cheap = own.filter((p) => s.prov[p].dev < D.devMax).sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1))[0];
+  tasks.steward = restless ? { id: 'settle', at: restless } : r.gold < 30 ? { id: 'collect' } : cheap ? { id: 'build', at: cheap } : { id: 'collect' };
+  const other = own.filter((p) => s.prov[p].faith !== r.faith).sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
+  tasks.chaplain = other ? { id: 'ease', at: other } : m < 10 ? { id: 'clergy' } : o.holyCall ? { id: 'preach' } : { id: 'clergy' };
+  if (o.council === 'none') return { appoint, tasks: {} };
+  // sim/council.js: one task forced on its seat, aimed as the policy would aim it.
+  for (const [seat, id] of Object.entries(o.forceTask || {})) {
+    const at = { court: match?.id, calm: shaky?.id || boundTo(s, r.id)[0]?.id, claim: prey?.id || neighbours(s, r)[0]?.id, scout: neighbours(s, r)[0]?.id,
+      build: cheap, settle: restless || own[0], ease: other }[id] ?? null;
+    tasks[seat] = { id, at };
+  }
+  return { appoint, tasks };
+}
 /** A policy's answer to one matter. judge: what its temperament would do; ignore: the last
  *  answer always; spend: the first answer that can be given (usually the one that costs). */
 export function matterAnswer(o, s, r, mt) {
@@ -232,6 +264,7 @@ export function matterAnswer(o, s, r, mt) {
     case 'order': return o.patron !== 'never' && ok('patron') && r.gold >= 50 ? 'patron' : 'decline';
     case 'raid': return o.war === 'always' || o.war === 'opportunist' || (o.war === 'strategic' && (r.infamy || 0) < D.infamyCap - 1) ? 'allow' : 'forbid';
     case 'call': return o.holyCall ? 'preach' : 'quiet';
+    case 'rumours': return ok('bribe') && r.gold >= 50 ? 'bribe' : mt.facts.loy < 20 ? 'dismiss' : 'trust';
     case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
     default: return last;
   }

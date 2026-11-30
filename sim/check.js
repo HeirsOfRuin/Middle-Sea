@@ -39,7 +39,7 @@ const PARTS = {
   'holyAnswer: home': { holyAnswer: 'home', _starts: ['castile', 'hungary', 'rum'] }, 'holyAnswer: auto': { holyAnswer: 'auto' },
   'patron: never': { patron: 'never', _starts: ['castile', 'sicily', 'jerusalem', 'hungary'] },
   'fortify: off': { fortify: false }, 'hire: off': { hire: false }, 'hireKeep: 40': { hireKeep: 40 },
-  'matters: ignore': { matters: 'ignore' }, 'matters: spend': { matters: 'spend' },
+  'matters: ignore': { matters: 'ignore' }, 'matters: spend': { matters: 'spend' }, 'council: none': { council: 'none' },
   'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
 };
 const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true };

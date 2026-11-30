@@ -15,6 +15,7 @@ export const MATTER = {
   order: { title: '{name} seeks a patron', answers: { patron: 'Become its patron', decline: 'Decline' } },
   raid: { title: 'A raid into {name}', answers: { allow: 'Give leave', forbid: 'Forbid it' } },
   call: { title: 'A holy war is being preached', answers: { preach: 'Preach it at court', quiet: 'Keep the court quiet' } },
+  rumours: { title: 'Rumours about your {name}', answers: { dismiss: 'Dismiss them', bribe: 'Buy their loyalty', trust: 'Trust them' } },
   clergy: { title: 'The men of religion', answers: { endow: 'Endow them', tithe: 'Tax their estates', ignore: 'Keep out of it' } },
 };
 const LINE = Object.fromEntries(Object.values(LINES).flat());
@@ -42,7 +43,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -83,6 +84,10 @@ export function say(e, name) {
     case 'annex': return [`You took ${e.n} ${e.n === 1 ? 'province' : 'provinces'} from ${name(e.from)}.`, 'good'];
     case 'integrate': return [`${name(e.who)} is folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
     case 'matter': { const m = MATTER[e.matter]; return m ? [`${cap(m.title.replace('{name}', e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : ''))}: ${m.answers[e.answer] || e.answer}.`, ''] : [e.matter, '']; }
+    case 'dismissed': return [`${e.name || 'A councillor'} is dismissed from the council${e.origin === 'vassal' && e.from ? `, and ${name(e.from)} takes offence` : ''}.`, ''];
+    case 'councillor died': return [`${e.name || 'A councillor'} has died; the ${e.seat}'s seat is empty.`, ''];
+    case 'betrayed': return [e.kind === 'embezzle' ? `${e.name || 'A councillor'} has fled with ${e.gold} gold from the treasury.` : e.kind === 'leak' ? `${e.name || 'A councillor'} sold your war plans to the enemy, and fled.` : `${e.name || 'A councillor'} went over to ${e.from ? name(e.from) : 'your enemies'}, and fled.`, 'bad'];
+    case 'converted': return [`${at(e.at)} has come over to your faith.`, 'good'];
     case 'tribute': return [`${name(e.who)} pays you ${e.gold} gold in tribute.`, 'good'];
     case 'joined': return [`You join ${name(e.asks)}'s war against ${name(e.foe)}.`, 'war'];
     case 'stood aside': return [`You stood aside when ${name(e.asks)} asked for help against ${name(e.foe)}.`, ''];

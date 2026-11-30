@@ -12,7 +12,8 @@ import { canPost, influence, maxPosts, swayed } from './trade.js';
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
-import { adult, boundTo, provsOf, tied } from './world.js';
+import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { AIM, SEATS, TASKS } from './council.js';
 import { orderMen } from './holywar.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -74,6 +75,8 @@ export function wars(s) {
       // The battle plans (FRAME-battle), with what each beats and what beats it, and who leads.
       plans: PLANS.map((id) => ({ id, beats: BEATS[id], beatenBy: PLANS.filter((x) => BEATS[x].includes(id)) })),
       plan: myOrders.plan || 'pitched', lead: myOrders.lead || 'ruler',
+      // Scouted by the marshal (council.js): the plan the enemy favours.
+      theirPlan: me.scouted?.[w[foe][0]] > s.t ? (w.orders?.[w[foe][0]]?.plan || 'pitched') : null,
       ruler: { name: me.ruler.name || null, martial: me.ruler.mar, age: Math.floor(me.ruler.age) }, captain: D.captainMar, edge: Math.round((D.planEdge - 1) * 100),
       peace: lead ? 'Make peace as the war stands: who holds the most land takes it.' : 'Leave the war: your army comes home, and authority falls a little.',
     };
@@ -204,7 +207,7 @@ export function matters(s) {
   const ORDER = { temple: 'the Temple', hospital: 'the Hospital' };
   return (s.matters?.[s.player] || []).map((m) => ({
     ...m,
-    name: !m.at ? null : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
+    name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
   }));
 }
@@ -243,4 +246,37 @@ export function cards(s) {
     }
     return { key: c.key, kind: c.kind, answers: [] };
   });
+}
+
+/** The council (council.js): each seat's holder and bonus, its task and the targets it can
+ *  take, the candidates waiting at court, and whether a grown heir could be seated. */
+export function council(s) {
+  const me = s.realms[s.player];
+  if (!me?.council) return null;
+  const C = D.council, above = (seat) => (me.council[seat]?.skill ?? C.empty) - 4;
+  const person = (p) => p && { id: p.id, name: p.name || null, sex: p.sex, age: Math.floor(p.age), skill: p.skill, loy: Math.round(p.loy), origin: p.origin, from: p.from ? realmName(s, p.from) : null, heir: !!p.heir, rumoured: !!p.rumoured, seat: p.seat };
+  const own = provsOf(s, me.id).filter((p) => !s.prov[p].occ);
+  const nb = neighbours(s, me);
+  const targets = {
+    realm: alive(s).filter((x) => x.id !== me.id && !tied(me, x) && FAMILY[x.faith] === FAMILY[me.faith] && hops(me.capital, x.capital) <= 6).map((x) => ({ id: x.id, name: realmName(s, x.id) })),
+    vassal: boundTo(s, me.id).map((x) => ({ id: x.id, name: realmName(s, x.id), loy: Math.round(x.loy) })),
+    neighbour: nb.map((x) => ({ id: x.id, name: realmName(s, x.id) })),
+    own: own.map((p) => ({ id: p, name: placeName(p), loy: Math.round(s.prov[p].loy), dev: s.prov[p].dev })),
+    foreignFaith: own.filter((p) => s.prov[p].faith !== me.faith).map((p) => ({ id: p, name: placeName(p), eased: Math.round(s.prov[p].eased || 0) })),
+  };
+  const bonus = {
+    chancellor: `marriages accepted ${above('chancellor') >= 0 ? '+' : ''}${Math.round(100 * C.chancellorMarry * above('chancellor'))}%`,
+    marshal: `leads the army at martial ${me.council.marshal?.skill ?? D.captainMar} when the ruler does not`,
+    steward: `income ${above('steward') >= 0 ? '+' : ''}${Math.round(100 * C.stewardIncome * above('steward'))}%`,
+    chaplain: `authority ${above('chaplain') >= 0 ? '+' : ''}${Math.round(C.chaplainAuth * above('chaplain') * 10) / 10} each winter`,
+  };
+  const h = heirOf(me.ruler);
+  return {
+    seats: SEATS.map((seat) => ({ seat, holder: person(me.council[seat]), bonus: bonus[seat], task: me.tasks?.[seat] || null,
+      tasks: TASKS[seat].map((id) => ({ id, aim: AIM[id], targets: AIM[id] ? targets[AIM[id]] : null })) })),
+    pool: (me.pool || []).map(person),
+    heir: h && adult(h.age) ? { name: h.name || null, age: Math.floor(h.age), sex: h.sex, trained: h.trained || {}, seated: SEATS.find((k) => me.council[k]?.heir) || null } : null,
+    numbers: { calm: C.calmLoy, claim: C.claimTurns / 2, drill: Math.round((C.drill - 1) * 100), collect: C.collectGold, collectLoy: C.collectLoy, build: Math.round((1 - C.overseen) * 100), settle: C.settleLoy, clergy: C.clergyAuth, ease: C.easeRate, court: Math.round(C.courtMarry * 100), learn: C.heirLearn },
+    treachery: C.treachery,
+  };
 }

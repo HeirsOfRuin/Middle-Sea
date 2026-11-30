@@ -69,6 +69,12 @@ export const LINES = {
     ['clergy5', 'Two religious houses dispute a mill, and both have appealed to you.'],
     ['clergy6', 'A preacher in the capital has started naming the court\u2019s sins, with dates.'],
   ],
+  rumours: [
+    ['rumours1', 'A servant swears the {place} has been seen at night with a foreign envoy.'],
+    ['rumours2', 'The accounts kept by your {place} do not add up, and nobody will say why.'],
+    ['rumours3', 'Your {place} has been talking, in company, about who would make a better ruler.'],
+    ['rumours4', 'Letters in a hand very like your {place}\u2019s were found on a courier bound abroad.'],
+  ],
   call: [
     ['call1', 'Preachers on the roads speak of nothing but the holy war.'],
     ['call2', 'A letter goes round the courts of the faith, copied many times, asking who will march.'],

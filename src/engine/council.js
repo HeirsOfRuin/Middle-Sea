@@ -22,7 +22,7 @@ import { D } from '../data/tuning.js';
 import { authOf, heirOf } from './authority.js';
 import { hops } from './geo.js';
 import { streamFor } from './rng.js';
-import { addAuth, adult, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
+import { addAuth, adult, alive, boundTo, bump, clamp, neighbours, note, provsOf, tied } from './world.js';
 
 export const SEATS = ['chancellor', 'marshal', 'steward', 'chaplain'];
 export const TASKS = {
@@ -75,7 +75,7 @@ export const councilMarry = (r) => C().chancellorMarry * above(r, 'chancellor');
 export const marshalMar = (r) => (r.council?.marshal ? r.council.marshal.skill : D.captainMar);
 
 /** The winter's council: candidates come, councillors age and drift, tasks are carried out. */
-export function councilWinter(s, policies) {
+export function councilWinter(s, plans) {
   for (const r of alive(s)) {
     if (!r.council) continue;
     const rng = streamFor(s.seed, s.t, 'council:' + r.id);
@@ -97,10 +97,9 @@ export function councilWinter(s, policies) {
         if (h && h.name === p.name) { h.trained ||= {}; h.trained[seat] = (h.trained[seat] || 0) + C().heirLearn; } else r.council[seat] = null;
       }
     }
-    // Choices: the realm's appointments and tasks (a rival's by its policy, the player's from
-    // the screen, through policies(r).council).
-    const pol = policies(r).council;
-    const orders = pol ? pol(s, r) : null;
+    // Choices: the realm's appointments and tasks, made with its winter plan (a rival's by its
+    // policy, the player's from the screen).
+    const orders = plans[r.id]?.council;
     if (orders) applyOrders(s, r, orders);
     // Treachery: a councillor under the line may betray, after the rumour (matters.js) has run.
     for (const seat of SEATS) {
@@ -137,7 +136,7 @@ function applyOrders(s, r, o) {
 }
 
 /** A councillor sent away offends those who put them forward. */
-function dismiss(s, r, seat, p) {
+export function dismiss(s, r, seat, p) {
   if (p.heir) return;
   if (p.origin === 'vassal' && s.realms[p.from]?.alive) s.realms[p.from].loy = clamp(s.realms[p.from].loy - C().dismissLoy, 0, 100);
   else addAuth(r, -C().dismissAuth);
@@ -171,7 +170,7 @@ function doTask(s, r, seat, t, rng) {
     case 'claim': if (s.realms[at]?.alive && neighbours(s, r).some((x) => x.id === at)) (r.claims ||= {})[at] = Math.max(r.claims?.[at] || 0, s.t + C().claimTurns); break;
     case 'drill': r.drilled = s.t + 2; break;
     case 'scout': if (s.realms[at]?.alive) (r.scouted ||= {})[at] = s.t + 2; break;
-    case 'lead': r.marshalLeads = s.t + 2; break;
+    case 'lead': break;   // read by war.js: the marshal leads while this is the task
     case 'collect': {
       r.gold += C().collectGold * k;
       for (const pid of provsOf(s, r.id)) s.prov[pid].loy = Math.max(0, s.prov[pid].loy - C().collectLoy);
@@ -179,12 +178,15 @@ function doTask(s, r, seat, t, rng) {
     }
     case 'build': if (s.prov[at]?.owner === r.id) r.overseen = { at, until: s.t + 2 }; break;
     case 'settle': if (s.prov[at]?.owner === r.id) s.prov[at].loy = clamp(s.prov[at].loy + C().settleLoy * k, 0, 100); break;
-    case 'preach': if (s.zeal[r.faith] !== undefined) s.zeal[r.faith] = clamp(s.zeal[r.faith] + C().preachZeal, 0, 100); break;
+    // Preaching moves the faith's zeal only from a prince able to call a holy war: with every
+    // chaplain preaching, crusades came 12 a century in a test batch (as the call matter did).
+    case 'preach': if (s.zeal[r.faith] !== undefined && r.auth >= D.callAuth) s.zeal[r.faith] = clamp(s.zeal[r.faith] + C().preachZeal, 0, 100); else addAuth(r, C().clergyAuth * k * 0.5); break;
     case 'clergy': addAuth(r, C().clergyAuth * k); break;
     case 'ease': {
       const p = s.prov[at];
       if (p?.owner === r.id && p.faith !== r.faith) {
         p.eased = (p.eased || 0) + C().easeRate * k;
+        bump(s);   // the province's weight on the grip changed: the cached load is stale
         if (p.eased >= 100) { p.faith = r.faith; p.eased = 0; note(s, r, 'converted', { at, faith: r.faith }); }
       }
       break;

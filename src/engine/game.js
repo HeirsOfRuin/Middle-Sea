@@ -22,7 +22,7 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { cards, dynasty, grip, matters, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { cards, council, dynasty, grip, matters, plan, placeName, province, realmName, trade, wars } from './views.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 1;
@@ -109,6 +109,7 @@ export function view(s) {
   out.trade = trade(s);
   out.matters = s.t % 2 === 0 ? matters(s) : [];
   out.cards = cards(s);
+  out.council = council(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   if (s.t % 2 === 0) out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.

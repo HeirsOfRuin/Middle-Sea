@@ -124,6 +124,17 @@ export const D = {
   founder: { points: 15, min: 2, max: 8,
     ages: { young: { age: 24, spouse: null, kids: [] }, settled: { age: 34, spouse: 29, kids: [6, 3] }, old: { age: 52, spouse: 46, kids: [25, 20, 13] } } },
 
+  // The council (src/engine/council.js; FRAME-council). Skill 1-8; bonuses are a little a point
+  // above 4. Loyalty settles toward loy0, plus kinLoy for kin, minus foreignLoy for a foreigner,
+  // plus loyAuth a point of authority over 50 and loyDip a point of diplomacy over 5, moving
+  // loyDrift of the way each winter. Under treachery, after a rumour, a councillor betrays with
+  // chance betray a winter.
+  council: { empty: 2, pool: 4, loy0: 60, kinLoy: 15, foreignLoy: 15, loyAuth: 0.3, loyDip: 3, loyDrift: 0.2,
+    stewardIncome: 0.03, chaplainAuth: 0.15, chancellorMarry: 0.03, courtMarry: 0.2,
+    treachery: 30, betray: 0.35, embezzle: 6, factionLoy: 20, factionAuth: 4, dismissLoy: 10, dismissAuth: 2, bribeGold: 20, bribeLoy: 25,
+    calmLoy: 1.5, claimTurns: 10, drill: 1.3, collectGold: 0.8, collectLoy: 2.5, overseen: 0.7, settleLoy: 1.5, preachZeal: 0.1, clergyAuth: 0.15, easeRate: 1.5,
+    heirLearn: 0.25 },
+
   // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's
   // and every rival's; the last answer of each is what ignoring it costs.
   matters: {

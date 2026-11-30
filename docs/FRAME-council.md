@@ -7,7 +7,17 @@ foreign court's agent. Section 7 holds the answers.
 The author, after the second playtest (2026-11-29): "Use a council of advisors to do
 actions and ad bonuses."
 
-Nothing here is built yet. Every task is measured
+**Built (2026-11-29)**, `src/engine/council.js` and the Court screen. As built: four seats
+with culture's titles; candidates (kin, a vassal's son, a foreign adventurer, a churchman)
+come one or two a winter to a pool of four; loyalty drifts toward what the realm gives; a
+seated grown heir learns a quarter-point a winter in the seat's skill, carried into the
+reign; under loyalty 30 a rumour comes as a matter (dismiss, bribe, trust), and after it the
+councillor may embezzle, sell the war plans (the enemy fights with the plan that beats yours)
+or side with a vassal or a foreign court, then flee. Preaching moves zeal only from a prince
+able to call a holy war, and a little (with every chaplain preaching, crusades came 8 to 12 a
+century in test batches). Measured: `sim/council.js` and KILLGATE round 7.
+
+Before it was built: every task is measured
 like a policy part (each best on some seeds, none best on most).
 
 ## 1. What it is

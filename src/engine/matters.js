@@ -15,13 +15,14 @@ import { LINES } from '../data/matters.text.js';
 import { D } from '../data/tuning.js';
 import { margin } from './authority.js';
 import { wed, nTies } from './diplomacy.js';
+import { dismiss } from './council.js';
 import { hops } from './geo.js';
 import { manpower, power, income } from './realm.js';
 import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
 
 const M = () => D.matters;
-export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy'];
+export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy', 'rumours'];
 const atWar = (s, id) => s.wars.some((w) => w.a.includes(id) || w.d.includes(id));
 const atWarWith = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 const truce = (s, a, b) => (s.truce[[a, b].sort().join('|')] ?? -1) > s.t;
@@ -58,6 +59,18 @@ export function mattersOf(s, r) {
   const gold = r.gold;
   const pay = (a, cost) => (gold >= cost ? a : { ...a, ok: false, why: `needs ${cost} gold` });
   const own = provsOf(s, r.id);
+
+  // Rumours about a councillor whose loyalty has fallen under the line (council.js): the warning
+  // before treachery. Once the rumour has run, the councillor may betray.
+  const sly = ['chancellor', 'marshal', 'steward', 'chaplain'].map((k) => r.council?.[k]).find((p) => p && !p.heir && p.loy < D.council.treachery && !p.rumoured);
+  if (sly) {
+    sly.rumoured = true;
+    add('rumours', sly.seat, { loy: Math.round(sly.loy), name: sly.name || null, origin: sly.origin }, [
+      { id: 'dismiss', auth: sly.origin === 'vassal' ? 0 : -D.council.dismissAuth, note: sly.origin === 'vassal' ? 'their house is offended' : '' },
+      pay({ id: 'bribe', gold: -D.council.bribeGold, loy: D.council.bribeLoy }, D.council.bribeGold),
+      { id: 'trust' },
+    ]);
+  }
 
   // Debt: the treasury is nearly empty and the year runs at a loss.
   const net = income(s, r) - D.upkeep * r.men - (r.loan && r.loan.until > s.t ? r.loan.pay : 0);
@@ -207,6 +220,13 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id === 'allow') { const x = s.realms[mt.at]; if (x?.alive) x.gold = Math.max(0, x.gold - a.gold); r.infamy = (r.infamy || 0) + a.infamy; }
       break;
     case 'call': s.zeal[mt.at] = clamp(s.zeal[mt.at] + a.zeal, 0, 100); break;
+    case 'rumours': {
+      const p = r.council?.[mt.at];
+      if (!p) break;
+      if (a.id === 'dismiss') { dismiss(s, r, mt.at, p); r.council[mt.at] = null; }
+      if (a.id === 'bribe') p.loy = clamp(p.loy + a.loy, 0, 100);
+      break;
+    }
   }
 }
 

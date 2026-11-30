@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
+import { councilIncome } from './council.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
@@ -11,7 +12,7 @@ export function income(s, r) {
   let g = 0;
   for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] + (p.hub && !s.opts.noHubs ? D.hubGold : 0); }
   if (!s.opts.noTrade) g += D.postGold * (r.posts?.length || 0);
-  return g;
+  return g * councilIncome(r);
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {
@@ -81,7 +82,7 @@ export function economy(s) {
     if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
     const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
     const cap = manpower(s, r.id);
-    if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1));
+    if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1) * (r.drilled > s.t ? D.council.drill : 1));
     else r.men = Math.max(cap, r.men * 0.9);
   }
 }

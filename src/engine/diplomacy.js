@@ -5,6 +5,7 @@
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { power } from './realm.js';
+import { councilMarry } from './council.js';
 import { addAuth, adult, bindTo, boundTo, bump, christen, clamp, ended, note, provsOf, setOwner, tied } from './world.js';
 
 
@@ -15,7 +16,7 @@ export function marry(s, r, x, rng) {
   if (FAMILY[r.faith] !== FAMILY[x.faith] || FAMILY[r.faith] === 'pagan') return no('they will not marry outside their faith');
   if (nTies(r) >= D.maxTies) return no(`your house is tied to ${D.maxTies} houses already`);
   if (nTies(x) >= D.maxTies) return no(`their house is tied to ${D.maxTies} houses already`);
-  if (!rng.chance(D.marryAccept)) return no('they declined the match this winter');
+  if (!rng.chance(D.marryAccept + councilMarry(r) + (r.courted?.[x.id] > s.t ? D.council.courtMarry : 0))) return no('they declined the match this winter');
   wed(s, r, x, rng);
 }
 /** Two houses tied by a marriage: the ruler wed if unwed, standing if the match is above you. */

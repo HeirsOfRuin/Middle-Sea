@@ -17,7 +17,7 @@ export function cost(s, r, pid) {
   const p = s.prov[pid];
   const h = Math.min(D.costHopCap, hops(r.capital, pid));
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
-  return D.costBase + D.costHop * h + (p.faith !== r.faith ? D.costFaith : 0) + (p.culture !== r.culture ? D.costCulture : 0) + D.costFresh * fresh;
+  return D.costBase + D.costHop * h + (p.faith !== r.faith ? D.costFaith * (1 - Math.min(1, (p.eased || 0) / 100)) : 0) + (p.culture !== r.culture ? D.costCulture : 0) + D.costFresh * fresh;
 }
 /** Everything the ruler's authority has to carry: own land, plus a share of bound realms' land. */
 export function load(s, r) {
@@ -135,7 +135,9 @@ export function succeed(s, r, rng, policies) {
   let base;
   if (heir) {
     r.kin += old.kids.filter((k) => k !== heir && adult(k.age)).length;
-    const ru = newRuler(rng); ru.age = heir.age; ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
+    const ru = newRuler(rng); ru.age = heir.age;
+    // What the heir learnt on the council comes into the reign.
+    if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
     if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; if (ru.spouse) ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); }
     base = D.heirBase + D.heirDip * ru.dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);

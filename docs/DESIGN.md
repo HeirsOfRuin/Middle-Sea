@@ -431,3 +431,19 @@ Where this differs from §4, this section wins.
   (`FRAME-art.md`); the author chooses the style.
 
 Measured in KILLGATE round 5.
+
+## 16. Battle orders and the council (2026-11-29)
+
+- **Battle orders** (`FRAME-battle`, approved and built): each war each summer, a plan
+  (pitched battle, hold strong ground, raid and harry, siege) and who leads (the ruler in
+  person, or the marshal or a captain). Every realm gives its plans as war orders with its
+  winter decisions; a war with no order fights a pitched battle. A traitor on a council can
+  leak the plans; a marshal sent to scout tells the enemy's.
+- **The council** (`FRAME-council`, approved and built): on the Court screen, four seats
+  with the culture's titles, each a person with skill and loyalty, a standing bonus and a
+  task a winter aimed at a realm or province where it needs one. Candidates wait at court; a
+  grown heir can be seated to learn. Disloyalty: rumours first (a matter), then
+  embezzlement, leaked plans or a faction, and flight. Every realm has a council; rivals
+  choose by temperament.
+- The load cache (`world.js` index) is invalidated when a province's faith weight changes
+  (the chaplain's easing): the verbs test caught the two paths reading different loads.

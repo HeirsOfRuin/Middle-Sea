@@ -8,6 +8,7 @@ import { canBind } from './diplomacy.js';
 import { ADJ, hops } from './geo.js';
 import { holySpoils, orderMen, orderMenOf } from './holywar.js';
 import { manpower, power, transfer } from './realm.js';
+import { marshalMar } from './council.js';
 import { streamFor } from './rng.js';
 import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
@@ -48,7 +49,8 @@ export function declare(s, r, x, holy = false) {
   // The attacker's bound realms follow it.
   for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) w.a.push(b.id);
   s.wars.push(w);
-  if (!holy) addAuth(r, D.warDeclare);
+  // A claim pressed by the chancellor (council.js) makes the war just: it costs no authority.
+  if (!holy && !(r.claims?.[x.id] > s.t)) addAuth(r, D.warDeclare);
   if (r.id === s.player) s.stats.wars++;
   if (x.id === s.player || w.d.includes(s.player)) {
     if (power(s, r) >= power(s, s.realms[s.player])) crisis(s, s.realms[s.player], 'attacked by a stronger realm');
@@ -163,6 +165,7 @@ export function summer(s, policies) {
  *  siege's town falls while the raiders ride (a raid against a siege takes half). */
 export const BEATS = { pitched: ['siege', 'raid'], hold: ['pitched'], raid: [], siege: [] };
 export const PLANS = Object.keys(BEATS);
+const COUNTER = { pitched: 'hold', siege: 'pitched', raid: 'pitched', hold: 'raid' };
 /** A side's plan this summer: its leader's order, else its policy's choice. A defender's
  *  "siege" is to sit behind its walls: it is read as holding. */
 export function planOf(s, w, r, role, policies) {
@@ -171,11 +174,16 @@ export function planOf(s, w, r, role, policies) {
   // pitched battle; a rival's policy chooses for it.
   let p = o?.plan || (o?.stance === 'hold' ? 'hold' : null) || (r.id !== s.player && policies(r).plan ? policies(r).plan(s, r, w, role) : 'pitched');
   if (!BEATS[p]) p = 'pitched';
+  // A plan leaked by a traitor on the other side's council (council.js): this side knows it and
+  // takes the plan that beats it.
+  const opp = s.realms[w.a[0] === r.id ? w.d[0] : w.a[0]];
+  if (opp && w.leaked?.[opp.id] > s.t) p = COUNTER[w.orders?.[opp.id]?.plan || 'pitched'];
   return role === 'def' && p === 'siege' ? 'hold' : p;
 }
 /** Who leads: the ruler in person (his martial, and his life at risk) or a captain. */
-export const leadsInPerson = (w, r) => (w.orders?.[r.id]?.lead || 'ruler') === 'ruler';
-export const generalOf = (w, r) => (leadsInPerson(w, r) ? r.ruler.mar : D.captainMar);
+export const leadsInPerson = (w, r) => (w.orders?.[r.id]?.lead || (r.tasks?.marshal?.id === 'lead' && r.council?.marshal ? 'captain' : 'ruler')) === 'ruler';
+/** The general's martial: the ruler's in person, else the marshal's (council.js), else a captain's. */
+export const generalOf = (w, r) => (leadsInPerson(w, r) ? r.ruler.mar : marshalMar(r));
 const plansFor = (myAdv, planA, planD) => (myAdv ? { mine: planA, theirs: planD } : { mine: planD, theirs: planA });
 /** Where a side can strike this summer, in the order its general would choose by himself:
  *  its own land the foe holds, a holy war's goal, then the foe's land along its border,

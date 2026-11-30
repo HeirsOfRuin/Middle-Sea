@@ -14,6 +14,37 @@ What is still wrong is tuning, not structure, and is carried into the engine
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
 
+## R6 Round 6: battle orders (2026-11-29)
+
+Two full gates, 200 seeds per arm, 132 arms, 26,400 runs each (about 2,550 s on four cores).
+
+**e8dc895, battle orders as first built** (`FRAME-battle`): strategic play won 30.5 ±1.3%,
+top three 13.9 ±1.0; ahead of careful on only **3 of 6** houses (the author's rule
+slipped); authority's work within noise (strategic minus blob +30.4 with, +29.3 without);
+war costs strategic play +8.0 ±1.4 when taken away; crusades 1.52, jihads 2.39 a century.
+`sim/plans.js` had shown a forced siege beating the strategic bot's own plans: the bot, not
+the rule. Good play now besieges unless more than twice as strong.
+
+**94e3982, good play besieging, preaching a step stronger:**
+
+| | Round 6 | Round 5 |
+|---|---|---|
+| Strategic wins, top three | 31.1 ±1.3%, 15.1 ±1.0% | 32.4, 16.2 |
+| Strategic ahead of careful, wide, blob (houses) | **4**, 6, 6 of 6 | 5, 6, 6 |
+| Crusades, jihads a century | 1.89, 2.58 | 2.03, 2.49 |
+| Strategic minus blob, with and without authority | +31.1, +30.3 | +32.3, +27.3 |
+| Careful minus blob, with and without authority | +16.5, +22.7 | +16.4, +21.7 |
+| Building, war, trade, marriage taken away | −0.4 ~, +7.5, −10.7, −6.7 | −3.7, +6.8, −11.3, −8.0 |
+
+`sim/plans.js` (strategic play, each plan forced, 40 seeds × 6 houses, 1,200 runs, before
+the bot learnt to besiege): pitched 31.3%, hold 35.4%, raid 35.0%, siege 38.3% against
+judged 35.4%; each plan best of the four on 14% to 37% of seeds.
+
+**Open, carried, and one grown:** authority's work is now within noise for strategic play
+and reversed for careful play. Authority is the core (SPEC); this is not tuned on purpose
+without the author's word, but it is the first thing to read with a trace (CLAUDE.md:
+"read a trace before changing a rule"). Building no longer pays past the noise.
+
 ## R5 Round 5, on the engine: the winter's matters and the player's cards (2026-11-29)
 
 Measured on the engine (`npm run gate`), 200 seeds per arm, 132 arms, **26,400

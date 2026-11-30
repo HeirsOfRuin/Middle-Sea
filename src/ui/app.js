@@ -110,6 +110,7 @@ function decisions() {
   const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => x && !(Array.isArray(x) && !x.length) && !((k === 'campaign' || k === 'answers') && !Object.values(x).some(Boolean))));
   if (d.answers) d.answers = Object.fromEntries(Object.entries(d.answers).filter(([, x]) => x));
   delete d.land;
+  if (d.council) { const a = Object.fromEntries(Object.entries(d.council.appoint || {}).filter(([, x]) => x !== undefined)); d.council = { appoint: a, tasks: d.council.tasks || {} }; }
   return d;
 }
 function render() {
@@ -186,6 +187,56 @@ function cardEffects(a, c) {
   return out.join(' · ');
 }
 
+// ---------------------------------------------------------------------------------------
+// The council (FRAME-council): four seats, a task each a winter, candidates, the heir.
+const SEAT_TITLE = {
+  latin: { chancellor: 'Chancellor', marshal: 'Constable', steward: 'Chamberlain', chaplain: 'Chaplain' },
+  orthodox: { chancellor: 'Logothete', marshal: 'Domestic', steward: 'Sakellarios', chaplain: 'Synkellos' },
+  muslim: { chancellor: 'Vizier', marshal: 'Amir of the armies', steward: 'Treasurer', chaplain: 'Qadi' },
+};
+const seatTitle = (seat) => { const f = state.realms[state.player].faith; return SEAT_TITLE[f === 'orthodox' ? 'orthodox' : f === 'sunni' || f === 'shia' ? 'muslim' : 'latin'][seat]; };
+const TASK = {
+  court: (n) => ['Court a house', `the next match with them is likelier (+${n.court}%)`],
+  calm: (n) => ['Calm a vassal', `their loyalty +${n.calm} a point of skill, each winter`],
+  claim: (n) => ['Press a claim', `war on them costs no authority for ${n.claim} years`],
+  drill: (n) => ['Drill the levy', `the army refills ${n.drill}% faster`],
+  scout: () => ['Scout a neighbour', 'their plan in a war with you is told'],
+  lead: () => ['Lead the army', "the marshal's martial in battle; the ruler stays home"],
+  collect: (n) => ['Collect', `+${n.collect} gold a point of skill; loyalty −${n.collectLoy} everywhere`],
+  build: (n) => ['Oversee building', `building there costs ${n.build}% less`],
+  settle: (n) => ['Settle a province', `its loyalty +${n.settle} a point of skill, each winter`],
+  preach: () => ['Preach', "authority; from a great prince, the faith's zeal"],
+  clergy: (n) => ['Win the clergy', `authority +${n.clergy} a point of skill, each winter`],
+  ease: (n) => ['Ease a province of another faith', `its faith weighs less on the grip; in time it converts (${n.ease} a point of skill a winter, of 100)`],
+};
+const ORIGIN = { kin: 'kin', vassal: 'a vassal\'s', foreign: 'from abroad', church: 'a churchman' };
+function councilBox(v) {
+  const c = v.council;
+  if (!c) return '';
+  const pc = plan.council || {};
+  const col = colourOf(state.player);
+  const face = (p, size = 48) => portrait({ name: p.name, sex: p.sex, age: p.age, culture: state.realms[state.player].culture, faith: state.realms[state.player].faith, colour: col, seed: `council|${p.id}|${p.name}` }, size);
+  const loyWord = (l) => (l < c.treachery ? `<span class="bad">loyalty ${l}</span>` : `loyalty ${l}`);
+  const seatCard = (st) => {
+    const chosen = pc.appoint?.[st.seat];
+    const p = st.holder;
+    const task = pc.tasks?.[st.seat] ?? st.task;
+    const tdef = st.tasks.find((t) => t.id === task?.id);
+    const cands = c.pool.filter((x) => x.seat === st.seat);
+    return `<div class="seatcard">
+      <div class="person">${p ? face(p) : '<div class="emptyseat"></div>'}<span><b>${seatTitle(st.seat)}</b>${p ? `<br>${esc(p.name || (p.heir ? 'your heir' : 'unnamed'))}${p.heir ? ' <span class="tag">heir</span>' : ''}<small>skill ${p.skill} · ${loyWord(p.loy)} · ${esc(p.heir ? 'learning the seat' : `${ORIGIN[p.origin]}${p.from ? ` (${p.from})` : ''}`)}${p.rumoured ? ' · <span class="bad">rumours</span>' : ''}</small>` : '<small>empty: the seat does nothing</small>'}<small>${esc(st.bonus)}</small></span></div>
+      ${p ? `<div class="seg tasks">${st.tasks.map((t) => `<button data-act="ctask" data-seat="${st.seat}" data-id="${t.id}" class="${task?.id === t.id ? 'on' : ''}">${TASK[t.id](c.numbers)[0]}<small>${esc(TASK[t.id](c.numbers)[1])}</small></button>`).join('')}</div>
+        ${tdef?.aim ? (tdef.targets.length ? `<label class="pick"><select data-ctarget="${st.seat}"><option value="">choose where</option>${tdef.targets.map((x) => `<option value="${x.id}" ${task?.at === x.id ? 'selected' : ''}>${esc(x.name)}${x.loy !== undefined ? `, loyalty ${x.loy}` : ''}${x.eased !== undefined ? `, eased ${x.eased}%` : ''}</option>`).join('')}</select></label>` : '<p class="hint">Nowhere to aim this task.</p>') : ''}` : ''}
+      ${cands.length || (c.heir && !c.heir.seated) ? `<details><summary>${cands.length} waiting for this seat${c.heir && !c.heir.seated ? ', or your heir' : ''}</summary><div class="acts">
+        ${cands.map((x) => `<button data-act="appoint" data-seat="${st.seat}" data-id="${x.id}" class="${chosen === x.id ? 'on' : ''}"><span class="person">${face(x, 36)}<span>${chosen === x.id ? '✓ ' : ''}${esc(x.name || 'a candidate')}<small>skill ${x.skill} · loyalty ${x.loy} · ${esc(ORIGIN[x.origin])}${x.from ? ` (${esc(x.from)})` : ''}, ${x.age}</small></span></span></button>`).join('')}
+        ${c.heir && !c.heir.seated ? `<button data-act="appoint" data-seat="${st.seat}" data-id="heir" class="${chosen === 'heir' ? 'on' : ''}">${chosen === 'heir' ? '✓ ' : ''}Seat your heir, ${esc(c.heir.name || '')}<small>learns ${c.numbers.learn} a winter in this seat's skill, carried into the reign</small></button>` : ''}
+      </div></details>` : ''}
+      ${p && !p.heir ? `<button class="chip small" data-act="appoint" data-seat="${st.seat}" data-id="" ${chosen === null ? 'class="on"' : ''}>${chosen === null ? '✓ ' : ''}Dismiss</button>` : ''}
+    </div>`;
+  };
+  return `<section class="box council"><h3>The council</h3><p class="hint">Each seat gives its bonus and does one task a winter. A councillor whose loyalty falls under ${c.treachery} may betray you; rumours come first.</p>${c.seats.map(seatCard).join('')}</section>`;
+}
+
 /** The matters at court: each with its line, its facts and its answers, priced. */
 function mattersBox(v) {
   if (!v.matters?.length) return '<section class="box"><h3>Matters at court</h3><p class="empty">No one waits on you this winter.</p></section>';
@@ -193,6 +244,7 @@ function mattersBox(v) {
     const chosen = plan.answers?.[m.key];
     const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${m.facts.theirs} thousand; yours ${m.facts.ours}.`
       : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}.`
+      : m.kind === 'rumours' ? `${m.facts.name || 'They'}: loyalty ${m.facts.loy}. Trusted now, they may betray you.`
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     return `<div class="matter"><h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}
       <div class="acts">${m.answers.map((a) => {
@@ -354,6 +406,7 @@ function courtTab(v, p) {
   const st = { ...v.standing, ...standing };
   return `<h2>The court, winter ${v.year}</h2>
     ${mattersBox(v)}
+    ${councilBox(v)}
     <section class="box"><h3>This winter's plan</h3>
       ${lines.length ? `<ul class="plan">${lines.join('')}</ul>` : '<p class="empty">Nothing planned yet. Tap a province on the map to build, raise walls, open a trading post, marry, or make war.</p>'}
       <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
@@ -410,7 +463,7 @@ function warCard(v, w) {
     ${seg(w.key, w.commits, ord.commit || 'normal', (x) => ({ light: 'Light<small>half the usual; fewer losses</small>', normal: 'Usual', full: 'Everything<small>all of it; heavier losses</small>' })[x], 'data-commit')}
     ${w.lead ? `<h4>Battle plan</h4>
       <div class="acts plans">${w.plans.map((p) => `<button data-act="plan-war" data-war="${esc(w.key)}" data-id="${p.id}" class="${(ord.plan || 'pitched') === p.id ? 'on' : ''}">${(ord.plan || 'pitched') === p.id ? '✓ ' : ''}${PLAN[p.id].name}<small>${PLAN[p.id].what}${p.beats.length ? ` · ${icon('flag')}beats ${p.beats.map((x) => PLAN[x].short).join(' and ')}` : ''}${p.beatenBy.length ? ` · loses to ${p.beatenBy.map((x) => PLAN[x].short).join(' and ')}` : ''}</small></button>`).join('')}</div>
-      <p class="hint">They choose their plan at the same moment; neither side sees the other's. The plan that beats the other's fights a third harder.</p>
+      <p class="hint">${w.theirPlan ? `<b>Your scouts report they favour ${esc(PLAN[w.theirPlan].name.toLowerCase())}.</b> ` : ''}They choose their plan at the same moment; neither side sees the other's${w.theirPlan ? '' : ' (a marshal sent to scout them would tell you)'}. The plan that beats the other's fights a third harder.</p>
       <h4>Who leads</h4>${seg(w.key, ['ruler', 'captain'], ord.lead || 'ruler', (x) => (x === 'ruler' ? `${esc(w.ruler.name || 'The ruler')} in person<small>martial ${w.ruler.martial}; may fall in battle</small>` : `A captain<small>martial ${w.captain}; the ruler stays safe</small>`), 'data-lead')}` : ''}
     ${w.battles.length ? `<h4>The last battles</h4><ul class="report">${w.battles.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone}">${e.year}: ${esc(t)}</li>`; }).join('')}</ul>` : ''}
     ${winter ? `<button data-act="peace" data-war="${esc(w.key)}" class="${plan.peace === w.key ? 'on' : ''}">${plan.peace === w.key ? '✓ ' : ''}${esc(w.peace)}</button>` : ''}
@@ -515,6 +568,10 @@ function fail(err) {
 // Input.
 function campaignOf(key) { plan.campaign ||= {}; return (plan.campaign[key] ||= { ...(V.wars.find((w) => w.key === key)?.orders || {}) }); }
 app.addEventListener('input', (e) => { const f = e.target.dataset?.cfield; if (f && f !== 'start' && creator) creator[f] = e.target.value; });
+app.addEventListener('change', (e) => {
+  const seat = e.target.dataset?.ctarget;
+  if (seat) { plan.council ||= {}; plan.council.tasks ||= {}; const cur = plan.council.tasks[seat] ?? V.council.seats.find((x) => x.seat === seat).task; plan.council.tasks[seat] = { ...(cur || {}), at: e.target.value || null }; render(); }
+});
 app.addEventListener('change', (e) => { const f = e.target.dataset?.cfield; if (f === 'start' && creator) { creator.start = e.target.value; modal = creatorSheet(); title(); } });
 app.addEventListener('click', (e) => {
   const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-mode],[data-zoom],[data-cset],[data-cstep]');
@@ -582,6 +639,8 @@ app.addEventListener('click', (e) => {
         else plan[k] = plan[k] === id ? undefined : id;
       }
       else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
+      else if (act === 'ctask') { plan.council ||= {}; plan.council.tasks ||= {}; const cur = plan.council.tasks[ds.seat] ?? V.council.seats.find((x) => x.seat === ds.seat).task; plan.council.tasks[ds.seat] = { id: ds.id, at: cur?.id === ds.id ? cur.at : null }; }
+      else if (act === 'appoint') { plan.council ||= {}; plan.council.appoint ||= {}; const id = ds.id || null; plan.council.appoint[ds.seat] = plan.council.appoint[ds.seat] === id ? undefined : id; }
       else if (act === 'plan-war') { campaignOf(ds.war).plan = ds.id; }
       else if (act === 'aim') { const c = campaignOf(ds.war); c.target = c.target === ds.pid ? null : ds.pid; }
       else if (act === 'answer') { plan.answers ||= {}; plan.answers[ds.key] = plan.answers[ds.key] === ds.id ? undefined : ds.id; }

@@ -11,6 +11,7 @@ import { integrate, marry, offerBond } from './diplomacy.js';
 import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
+import { councilAuth, councilWinter, seatCouncils } from './council.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
@@ -57,6 +58,7 @@ export function newGame(seed, opts = {}) {
   s.realms[s.player].temper = 'player';
   if (opts.founder) found(s, opts.founder);
   nameFamily(s);
+  seatCouncils(s);
   drawMatters(s);
   return s;
 }
@@ -99,7 +101,7 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'pat
     if (kind === 'piety' && d.piety) take('piety', null, D.pietyGold, null);
     if (kind === 'build' && d.build) {
       const p = s.prov[d.build];
-      take('build', d.build, D.buildCost * (p.dev + 1), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
+      take('build', d.build, Math.round(D.buildCost * (p.dev + 1) * (r.overseen?.at === d.build && r.overseen.until > s.t ? D.council.overseen : 1)), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
     }
     if (kind === 'walls' && d.walls) {
       const p = s.prov[d.walls];
@@ -153,7 +155,7 @@ export function winter(s, policies) {
     r.tax = d.tax || 'normal';
     // Authority's winter: the throne, stewardship, holy places, taxes, and the pull back.
     const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
-    addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth);
+    addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth + councilAuth(r));
     // The matters at court, answered before anything is bought.
     answerMatters(s, r, d.answers);
     // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
@@ -192,6 +194,8 @@ export function winter(s, policies) {
     if (d.war && !declare(s, r, s.realms[d.war])) note(s, r, 'refused', { what: 'war', at: d.war, why: warBar(s, r, s.realms[d.war]) });
     giveOrders(s, r, d.campaign);
   }
+  // The councils: candidates, loyalty, appointments and tasks (from each realm's plan), treachery.
+  councilWinter(s, plans);
   holyWinter(s, policies);
 }
 
