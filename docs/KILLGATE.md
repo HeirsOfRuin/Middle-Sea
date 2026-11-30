@@ -1,8 +1,8 @@
 # Kill gate: results
 
-**Where the build is (2026-11-29):** Stage 4, Phase 1 of the approved
+**Where the build is (2026-11-30):** Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`, with the first two playtests answered (DESIGN §14 and §15).
-Round 5 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
+Round 8 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`. The model was moved into the engine (`src/engine/`) and this
 prototype retired; the engine reproduces round 4 (DESIGN §13). This file is now
 the record. Round 4 below was the last round of the numbers model. The holy war
@@ -13,6 +13,42 @@ What is still wrong is tuning, not structure, and is carried into the engine
 
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
+
+## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
+
+Full gate on 161d7e2: 200 seeds per arm, **138 arms, 27,600 runs** (5,685 s on four cores).
+±1 SE, ~ inside 2 SE. What changed: trade routes, goods, ventures and charters
+(`FRAME-trade`, built); a founded house may hold a fief inside a kingdom (`FRAME-newhouse` A);
+the bot's pull toward its aims halved (D.objAim 3 to 1.5).
+
+| | Round 8 | Round 7 |
+|---|---|---|
+| Strategic wins, top three | 33.3 ±1.4%, 14.5 ±1.0% | 33.8, 13.3 |
+| Strategic ahead of careful, wide, blob (houses) | **4**, 6, 6 of 6 | 5, 6, 6 |
+| Crusades, jihads a century | 3.01, 2.75 | 2.87, 2.89 |
+| Strategic minus blob, with and without authority | +33.1, +29.2 | +33.6, +27.3 |
+| Careful minus blob, with and without authority | +14.8, +21.6 | +16.5, +22.1 |
+| Building, trade, war, marriage taken away | −7.3, **−11.1**, −2.3 ~, −8.2 | −8.8, −9.9, −1.8 ~, −10.2 |
+| Objectives' cost to strategic play | −2.3 ±0.9 | −2.7 ±1.1 |
+
+Strategic wins by house: Byzantium 69.5, Sicily 57.0, Castile 28.5, Hungary 19.0, Rum 18.5,
+Jerusalem 7.0. Strategic is ahead of careful past the noise on four houses; on Jerusalem
+(+3.5 ±2.1) and Hungary (+5.0 ±3.4) it leads inside it. The author's rule asks "most houses":
+four of six holds it.
+
+**Trade pays** (−11.1 ±1.0 taken away; Byzantium −37, Sicily −23). Merchant play, peaceful,
+won 44.5% on Byzantium and 40.5% on Sicily, 16.2% pooled: sitting still loses unless the realm
+goes heavily into trade, as the rule says. On Byzantium the merchant is the best single style
+on 71% of seeds. The author on this, 2026-11-30: "Certain roads should best others for each
+realms situation, but that doesn't mean others shouldn't be viable. Unless it's game breaking,
+it's fine." Strategic play is still best there (66% of seeds against merchant's 30%); recorded,
+not tuned.
+
+**Open, carried:** Byzantium too easy (69.5%); top three 14.5% against about 10%; careful
+play's authority gap still reversed (−6.8: careful minus blob is 14.8 with authority, 21.6
+without; careful itself wins 14.9% with and 23.3% without, the cause not yet traced); Sicily's aims
+cost it 11.0 ±2.3 points, the bot still chasing land its aims name; objectives met 0.75 of 3 a
+run.
 
 ## R7 Round 7: the council and objectives (2026-11-30)
 
