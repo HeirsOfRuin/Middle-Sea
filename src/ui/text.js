@@ -43,7 +43,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -88,6 +88,13 @@ export function say(e, name) {
     case 'councillor died': return [`${e.name || 'A councillor'} has died; the ${e.seat}'s seat is empty.`, ''];
     case 'betrayed': return [e.kind === 'embezzle' ? `${e.name || 'A councillor'} has fled with ${e.gold} gold from the treasury.` : e.kind === 'leak' ? `${e.name || 'A councillor'} sold your war plans to the enemy, and fled.` : `${e.name || 'A councillor'} went over to ${e.from ? name(e.from) : 'your enemies'}, and fled.`, 'bad'];
     case 'converted': return [`${at(e.at)} has come over to your faith.`, 'good'];
+    case 'venture': return [`A venture on the ${e.route.replace(/^./, (c) => c.toUpperCase())} route comes home: ${e.gold} gold staked, ${e.back} back${e.cut ? ' (the route was cut)' : ''}${e.pirates ? '; pirates took their share' : ''}.`, e.back >= e.gold ? 'good' : 'bad'];
+    case 'charter': return [`Your charter at ${at(e.at)} is sealed with ${name(e.holder)}.`, 'good'];
+    case 'charter broken': return [`War has broken your charter at ${at(e.at)}.`, 'bad'];
+    case 'granted': return [`${name(e.by)} grants your house ${at(e.at)} for its service.`, 'good'];
+    case 'rebelled': return [`You rise against ${name(e.against)}. The bond is broken.`, 'war'];
+    case 'answered summons': return [`You answer ${name(e.liege)}'s summons against ${name(e.foe)}.`, 'war'];
+    case 'refused summons': return [`You refuse ${name(e.liege)}'s summons. His favour cools.`, 'bad'];
     case 'tribute': return [`${name(e.who)} pays you ${e.gold} gold in tribute.`, 'good'];
     case 'joined': return [`You join ${name(e.asks)}'s war against ${name(e.foe)}.`, 'war'];
     case 'stood aside': return [`You stood aside when ${name(e.asks)} asked for help against ${name(e.foe)}.`, ''];

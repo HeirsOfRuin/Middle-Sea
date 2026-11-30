@@ -11,6 +11,7 @@ import { integrate, marry, offerBond } from './diplomacy.js';
 import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
+import { canCharter, charter, ROUTES, stake, tradeIncome } from './routes.js';
 import { councilAuth, councilWinter, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { score, value } from './legacy.js';
@@ -50,6 +51,15 @@ export function newGame(seed, opts = {}) {
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }
+  // A lord inside a kingdom (FRAME-newhouse A): the player's house is carved from one of the
+  // king's provinces, bound to him.
+  if (opts.lord) {
+    const { kingdom, pid } = opts.lord, k = s.realms[kingdom];
+    if (!k || s.prov[pid]?.owner !== kingdom || pid === k.capital || k.over) throw new Error('a lord needs a province, not the capital, of a kingdom bound to no one');
+    const nr = newRealm(s, [pid], streamFor(seed, 0, 'lord'), 'lord');
+    bindTo(s, nr, kingdom, D.lordLoy);
+    s.player = nr.id;
+  }
   for (const r of Object.values(s.realms)) r.men = 0.7 * manpower(s, r.id);
   for (const h of Object.values(s.houses)) h.start = value(s, h.id, false);
   // Temperaments: every rival draws one; the draw does not depend on the player's arm.
@@ -61,6 +71,8 @@ export function newGame(seed, opts = {}) {
   nameFamily(s);
   seatCouncils(s);
   assignObjectives(s, opts.objectives);
+  // The routes' first half-year of income, so the first winter's treasury knows it (routes.js).
+  s.tradeIncome = Object.fromEntries(Object.entries(tradeIncome(s).gold).map(([k, v]) => [k, Math.round(v * 100) / 100]));
   drawMatters(s);
   return s;
 }
@@ -69,7 +81,6 @@ export function newGame(seed, opts = {}) {
 function found(s, f) {
   const F = D.founder, r = s.realms[s.player];
   const pts = [f.mar, f.stw, f.dip];
-  if (r.over) throw new Error('a house of your own needs a realm bound to no one');
   if (pts.some((x) => !Number.isInteger(x) || x < F.min || x > F.max) || pts.reduce((a, x) => a + x, 0) !== F.points) throw new Error(`a founder has ${F.points} points, each from ${F.min} to ${F.max}`);
   const A = F.ages[f.age] || F.ages.settled;
   const rng = streamFor(s.seed, 0, 'founder');
@@ -91,7 +102,7 @@ function nameFamily(s) {
 /** What a winter's purchases cost and which can be paid, in the order the engine pays them,
  *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
  *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
-export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron'], gold0 = r.gold) {
+export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
   let gold = gold0;
   const items = [];
   const take = (kind, id, cost, why) => {
@@ -112,6 +123,11 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'pat
     if (kind === 'post' && d.post) {
       take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
     }
+    if (kind === 'venture' && d.venture) {
+      const route = ROUTES.find((x) => x.id === d.venture.route), g = d.venture.gold;
+      take('venture', d.venture.route, g, !route ? 'no such route' : !D.stakes.includes(g) ? 'not a stake the merchants take' : (r.ventures || []).length >= D.maxVentures ? `you have ${D.maxVentures} ventures at sea already` : null);
+    }
+    if (kind === 'charter' && d.charter) take('charter', d.charter, D.charterCost, canCharter(s, r, d.charter) ? null : 'only a hub you already sway, held by a house at peace with you');
     if (kind === 'patron' && d.patron) {
       const o = s.orders.find((x) => x.id === d.patron);
       take('patron', d.patron, D.patronCost, !o ? 'no such order' : r.faith !== 'latin' ? 'the orders are latin' : r.patronOf ? `you are already a patron of the ${r.patronOf}` : s.t < D.orderFrom ? 'the orders are not yet founded' : null);
@@ -179,11 +195,20 @@ export function winter(s, policies) {
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
     // A trading post abroad, and patronage of a military order: paid from what is left.
-    for (const it of budget(s, r, d, ['post', 'patron']).items) {
+    for (const it of budget(s, r, d, ['post', 'patron', 'venture', 'charter']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
       r.gold -= it.cost;
       if (it.kind === 'post') { (r.posts ||= []).push(it.id); if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1; note(s, r, 'post', { at: it.id }); }
+      if (it.kind === 'venture') stake(s, r, it.id, it.cost);
+      if (it.kind === 'charter') charter(s, r, it.id);
       if (it.kind === 'patron') { const o = s.orders.find((x) => x.id === it.id); r.patronOf = o.id; o.patrons.push(r.id); if (r.id === s.player) s.stats.patronOf = o.id; note(s, r, 'patron', { of: o.id }); }
+    }
+    // A lord rising against the liege (FRAME-newhouse A): the bond is broken and war declared.
+    if (d.rebel && r.over) {
+      const liege = s.realms[r.over];
+      bindTo(s, r, null);
+      if (liege?.alive && declare(s, r, liege)) { addAuth(liege, -4); note(s, r, 'rebelled', { against: liege.id }); }
+      else { bindTo(s, r, liege?.id || null, Math.max(0, r.loy - D.refuseLiege)); note(s, r, 'refused', { what: 'rebel', why: liege?.alive ? warBar(s, r, liege) : 'your liege is gone' }); }
     }
     // Making peace as the war stands (a side's leader), or leaving a war one joined (an ally).
     if (d.peace) {

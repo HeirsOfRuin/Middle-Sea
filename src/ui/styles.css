@@ -148,3 +148,11 @@ li.heir { font-weight: bold; }
 .aims { list-style: none; padding: 0; }
 .aims li { padding: 5px 0; border-bottom: 1px dotted var(--line); }
 .aims small { display: block; color: var(--ink-2); }
+
+.route { padding: 6px 0 8px; border-bottom: 1px dotted var(--line); }
+.route.cut { opacity: .75; }
+.route small { display: block; color: var(--ink-2); }
+.rhead { display: flex; justify-content: space-between; }
+.share { height: 6px; background: #e5ddc4; border-radius: 3px; margin: 4px 0 2px; overflow: hidden; }
+.share span { display: block; height: 100%; background: var(--gold); }
+.seg.stakes button { min-width: 0; }

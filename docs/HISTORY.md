@@ -93,6 +93,11 @@ either.
   because no one ruled there. Seats are placed from memory (town positions to
   about a tenth of a degree) and shape the drawing only: the rules link
   provinces by the distance between their points.
+- **Goods and routes** (`src/data/trade.js`): the good each province is remembered for c. 1100,
+  and nine routes as the great lines of the age (the Adriatic run, the Levant run, the Nile and
+  the Red Sea, the Silk Road's end, the Gulf and Persia, the Varangian road, the road to the
+  Champagne fairs, the northern seas, the African coast). Judgement from memory, unchecked; no
+  number in them is sourced.
 - **Each house's colour** (`src/data/colours.js`): the convention a modern
   reader knows it by, its later arms, or a shade of its kin's. Heraldry is
   younger than 1100 for nearly every house here.

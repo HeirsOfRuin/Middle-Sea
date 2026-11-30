@@ -33,9 +33,10 @@ export const CODE_PREFIX = 'MSEA1.';
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null } = {}) {
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null } = {}) {
+  if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
-  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}) });
+  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   return s;
@@ -105,6 +106,12 @@ export function view(s) {
     neighbours: neighbours(s, me).map((x) => ({ id: x.id, faith: x.faith, power: Math.round(power(s, x) * 10) / 10 })),
   };
   out.realm.name = realmName(s, me.id);
+  // A lord's liege (FRAME-newhouse A): who, the favour, and whether a rising could be declared.
+  if (me.over && s.realms[me.over]?.alive) {
+    const L = s.realms[me.over];
+    out.liege = { id: L.id, name: realmName(s, L.id), favour: Math.round(me.loy), power: Math.round(power(s, L) * 10) / 10, mine: Math.round(power(s, me) * 10) / 10,
+      grip: Math.round(margin(s, L) * 10) / 10, tribute: 20, rise: (me.rest ?? -1) > s.t ? `your realm is worn from its last war until ${year(me.rest)}` : s.wars.some((w) => w.a[0] === me.id) ? 'you are already waging a war' : null };
+  }
   out.wars = wars(s);
   out.dynasty = dynasty(s);
   out.trade = trade(s);
@@ -147,17 +154,24 @@ function options(s, me) {
 /** The realms a house of your own can be founded in: every realm of 1100 bound to no one, with
  *  how it fared when measured (src/data/difficulty.js), for the creation screen. */
 export function foundable() {
-  return Object.entries(REALMS).filter(([, d]) => !d.over).map(([id, d]) => ({
-    id, name: REALM_NAMES[id] || id, faith: d.faith, culture: d.culture, capital: d.capital,
+  return Object.entries(REALMS).map(([id, d]) => ({
+    id, name: REALM_NAMES[id] || id, faith: d.faith, culture: d.culture, capital: d.capital, liege: d.over ? (REALM_NAMES[d.over] || d.over) : null,
     provinces: PROVINCES.filter((p) => p[3] === id).length, measured: DIFFICULTY[id] || null,
   })).sort((a, b) => b.provinces - a.provinces || (a.name < b.name ? -1 : 1));
 }
 export const FOUNDER = D.founder;
 
 /** The aims a new game's house can choose from (FRAME-objectives), before the game begins. */
-export function aimsFor({ start, founder = null }) {
-  const s = newWorld(1, { start, ...(founder ? { founder } : {}) });
-  return objectiveList(s, s.realms[start]).map((o) => aimView(s, o, null));
+export function aimsFor({ start, founder = null, lord = null }) {
+  const s = newWorld(1, { start: lord ? lord.kingdom : start, ...(founder ? { founder } : {}), ...(lord ? { lord } : {}) });
+  return objectiveList(s, s.realms[s.player]).map((o) => aimView(s, o, s.realms[s.player]));
+}
+/** The kingdoms a lord can serve (FRAME-newhouse A): realms of three provinces or more bound to
+ *  no one, with the provinces (not the capital) a lord's house can begin in. */
+export function kingdoms() {
+  return Object.entries(REALMS).filter(([, d]) => !d.over).map(([id, d]) => ({ id, name: REALM_NAMES[id] || id, faith: d.faith, culture: d.culture,
+    provinces: PROVINCES.filter((p) => p[3] === id && p[0] !== d.capital).map((p) => ({ id: p[0], name: p[0].split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '), culture: p[5], faith: p[4] })) }))
+    .filter((k) => k.provinces.length >= 1).sort((a, b) => b.provinces.length - a.provinces.length || (a.name < b.name ? -1 : 1));
 }
 
 /** The houses a new game can start as, with what the new-game screen shows. */

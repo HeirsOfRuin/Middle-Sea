@@ -17,13 +17,23 @@ const place = (pid) => pid.split('_').map((w) => w[0].toUpperCase() + w.slice(1)
 /** The list a realm chooses from, at the start of the era. */
 export function objectiveList(s, r) {
   if (HISTORIC[r.id] && !(r.id === s.player && s.founder)) return HISTORIC[r.id];
+  // A lord inside a kingdom (FRAME-newhouse A) has a lord's aims first.
+  const liege = r.id === s.player && r.over ? s.realms[r.over] : null;
+  const lordly = liege ? [
+    { id: 'lord-favour', kind: 'favour', n: 80, text: `Stand high in ${liege.id}'s favour at the end`, realmName: liege.id, why: 'Serve the crown, and be rewarded for it.' },
+    { id: 'lord-lands', kind: 'lands', n: 3, text: 'Hold three provinces', why: 'By grant, by marriage, or by the sword.' },
+    { id: 'lord-free', kind: 'free', text: 'Break free of your liege', why: 'Many great houses began as vassals who would not stay so.' },
+    { id: 'lord-crown', kind: 'take', pids: [liege.capital], n: 1, text: `Hold ${place(liege.capital)}, the king's seat`, why: 'The crown itself.' },
+  ] : [];
   const own = provsOf(s, r.id);
-  const border = [...new Set(own.flatMap((p) => ADJ[p]))].filter((p) => s.prov[p].owner !== r.id && s.realms[s.prov[p].owner]?.over !== r.id);
+  // Never the liege or a fellow vassal of the same liege: the rules forbid that war.
+  const fellow = (id) => id === r.over || (r.over && s.realms[id]?.over === r.over);
+  const border = [...new Set(own.flatMap((p) => ADJ[p]))].filter((p) => s.prov[p].owner !== r.id && s.realms[s.prov[p].owner]?.over !== r.id && !fellow(s.prov[p].owner));
   const richest = (pids) => [...pids].sort((a, b) => s.prov[b].dev0 - s.prov[a].dev0 || (a < b ? -1 : 1))[0];
   const infidel = richest(border.filter((p) => FAMILY[s.prov[p].faith] !== FAMILY[r.faith]));
   const any = richest(border);
   const kin = neighbours(s, r).filter((x) => FAMILY[x.faith] === FAMILY[r.faith] && x.id !== r.over).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
-  const small = neighbours(s, r).filter((x) => provsOf(s, x.id).length <= 2 && !x.over).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
+  const small = neighbours(s, r).filter((x) => provsOf(s, x.id).length <= 2 && !x.over && !fellow(x.id)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
   const list = [
     { id: 'gen-capital', kind: 'keep', pids: [r.capital], text: `Hold ${place(r.capital)} all century`, why: 'A house that loses its seat loses everything.' },
     infidel && { id: 'gen-frontier', kind: 'take', pids: [infidel], n: 1, text: `Take ${place(infidel)}`, why: 'The richest land of another faith on your border.' },
@@ -36,7 +46,7 @@ export function objectiveList(s, r) {
     (r.faith === 'latin' || r.faith === 'sunni') && { id: 'gen-holy', kind: 'holy', text: 'Win a holy war', why: 'The age of crusade and jihad.' },
     r.faith === 'latin' && { id: 'gen-patron', kind: 'patron', text: 'Patron of a military order', why: 'The orders remembered their patrons.' },
   ];
-  return list.filter(Boolean);
+  return [...lordly, ...list.filter(Boolean)];
 }
 
 /** Every realm's three, into s.objectives; the player's from opts.objectives (ids) if given. */
@@ -78,6 +88,9 @@ export function met(s, r, o) {
     case 'posts': return (r.posts || []).length >= o.n;
     case 'holy': return !!s.holyWon?.[r.id];
     case 'patron': return !!r.patronOf;
+    case 'favour': return !!r.over && r.loy >= o.n;
+    case 'lands': return provsOf(s, r.id).length >= o.n;
+    case 'free': return !r.over;
     default: return false;
   }
 }

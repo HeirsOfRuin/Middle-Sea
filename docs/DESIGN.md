@@ -447,3 +447,14 @@ Measured in KILLGATE round 5.
   choose by temperament.
 - The load cache (`world.js` index) is invalidated when a province's faith weight changes
   (the chaplain's easing): the verbs test caught the two paths reading different loads.
+
+## 17. Objectives, trade and a lord inside a kingdom (2026-11-30)
+
+- **Objectives** (`FRAME-objectives`): three aims a century for every house, chosen at a new game
+  from its realm's list; 0.1 Legacy each met; good play aims at them. The Menu shows them.
+- **Trade** (`FRAME-trade`): routes, goods, ventures and charters; the Trade tab and the map's
+  trade view. The flat hub and post gold is gone: a hub's holder and the realms that sway it share
+  its routes' gold.
+- **A lord inside a kingdom** (`FRAME-newhouse` A): a fief carved from a kingdom, or a vassal
+  realm of 1100; summons, favour, grants, and rising by choice. The liege's box on the Court
+  screen shows favour, tribute, his strength and grip, and the rising.

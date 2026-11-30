@@ -6,7 +6,15 @@ in-depth game like crusader Kings or knights of honour").
 The author, after the first playtest (2026-11-29): "Trade is hollow, building
 is near the only thing you can do."
 
-Nothing here is built yet. It goes through
+**Built (2026-11-30)**, `src/data/trade.js` and `src/engine/routes.js`, steps 1 to 3 of §4
+except the embargo: goods for every province, nine routes between the twelve hubs, route gold
+shared at the hubs by holding and sway (a charter doubling it), replacing the flat gold a hub and
+a post paid; ventures (20, 40 or 60 gold on a route for a year, two at sea at most); charters
+(50 gold, ten years, at a hub you already sway). The Trade tab shows every route, your share,
+its goods and why it is cut; the map's trade view draws them. The embargo waits. Measured in
+KILLGATE round 8.
+
+Before it was built: it goes through
 the gate, because trade is the road the author's rule leaves open to a realm
 that does not fight ("sitting still loses unless the realm goes heavily into
 trade and diplomacy").

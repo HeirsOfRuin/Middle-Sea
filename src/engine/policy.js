@@ -10,6 +10,7 @@ import { ADJ, hops } from './geo.js';
 import { power } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
 import { canAttack, PLANS, warKey } from './war.js';
+import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
 import { streamFor } from './rng.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
@@ -105,6 +106,16 @@ export function policy(parts = {}) {
       }
     }
 
+    // Ventures and charters (routes.js): a trading house stakes on the richest route not cut, and
+    // a heavy trader buys a charter at the richest hub it already sways.
+    if (o.trade !== 'none' && (r.ventures || []).length < D.maxVentures && r.gold >= (o.trade === 'heavy' ? 70 : 160)) {
+      const best = ROUTES.filter((rt) => !routeCut(s, rt)).sort((a, b) => routeValue(s, b) - routeValue(s, a) || (a.id < b.id ? -1 : 1))[0];
+      if (best) d.venture = { route: best.id, gold: o.trade === 'heavy' ? 40 : 20 };
+    }
+    if (o.trade === 'heavy' && r.gold >= 140 && (r.posts || []).length) {
+      const hub = (r.posts || []).filter((p) => canCharter(s, r, p)).sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
+      if (hub) d.charter = hub;
+    }
     // Patronage of a military order: the one with the fewest patrons.
     if (o.patron !== 'never' && r.faith === 'latin' && !r.patronOf && s.t >= D.orderFrom && r.gold >= D.patronCost + 20
       && neighbours(s, r).some((x) => FAMILY[x.faith] !== FAMILY[r.faith])) {
@@ -159,6 +170,12 @@ export function policy(parts = {}) {
       const foe = s.realms[w[w.a[0] === r.id ? 'd' : 'a'][0]];
       return [warKey(w), { plan: decide.plan(s, r, w, power(s, r) >= power(s, foe) ? 'adv' : 'def') }];
     }));
+    // A lord (the player only; a rival vassal breaks free by the rules' loyalty roll): rise against
+    // a liege who cannot hold his realm when strong enough to win.
+    if (r.id === s.player && r.over && s.realms[r.over]?.alive && o.war !== 'never') {
+      const liege = s.realms[r.over];
+      if (margin(s, liege) < 0 && power(s, r) > 0.8 * power(s, liege) && !s.wars.some((w) => w.a[0] === r.id)) d.rebel = true;
+    }
     // The council: appointments and tasks.
     if (r.council) d.council = councilChoice(o, s, r);
     // The winter's matters.
@@ -198,7 +215,7 @@ export function policy(parts = {}) {
   decide.card = (s, r, c) => {
     if (c.kind === 'terms') { const L = s.realms[c.foe]; return L?.alive ? decide.terms(s, r, L, c.taken) : 'annex'; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
-    if (c.kind === 'ally') return 'join';
+    if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     return null;
   };
   // The answer to a holy war. auto: under threat at home, send a tenth (or fight the frontier at

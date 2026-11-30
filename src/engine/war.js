@@ -47,7 +47,11 @@ export function declare(s, r, x, holy = false) {
     w.d.push(f.id);
   }
   // The attacker's bound realms follow it.
-  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) w.a.push(b.id);
+  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) {
+    // A lord's liege summons him: the player's card (cards.js), answered as the summer begins.
+    if (b.id === s.player) { addCard(s, { kind: 'summons', war: warKey(w), liege: r.id, foe: x.id }); continue; }
+    w.a.push(b.id);
+  }
   s.wars.push(w);
   // A claim pressed by the chancellor (council.js) makes the war just: it costs no authority.
   if (!holy && !(r.claims?.[x.id] > s.t)) addAuth(r, D.warDeclare);
@@ -279,6 +283,7 @@ export function peaceCheck(s, w, sue = false) {
 }
 /** A won peace's terms carried out: bind the loser, take the land, or take tribute. */
 export function settle(s, W, L, taken, terms) {
+  taken = [...taken];
   for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
   if (terms === 'tribute') {
     for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }
@@ -295,6 +300,17 @@ export function settle(s, W, L, taken, terms) {
     if (W.id === s.player) s.stats.bound++;
     note(s, W, 'bound', { who: L.id });
     return;
+  }
+  // A liege rewards a lord who fought beside him (FRAME-newhouse A): with chance by favour, one
+  // of the provinces taken is granted to the lord.
+  const lord = s.realms[s.player];
+  if (lord?.alive && lord.over === W.id && taken.length && W.id !== s.player && lordFought(s, lord, W)) {
+    const rng = streamFor(s.seed, s.t, 'grant:' + W.id);
+    if (rng.chance(D.grantChance * lord.loy / 100)) {
+      const pid = [...taken].sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1))[0];
+      transfer(s, pid, lord.id); taken = taken.filter((p) => p !== pid);
+      note(s, lord, 'granted', { at: pid, by: W.id });
+    }
   }
   for (const pid of taken) {
     transfer(s, pid, W.id);
@@ -332,4 +348,19 @@ export function resolveAlly(s, r, c, ans) {
   if (asks?.alive && asks.over === r.id) asks.loy = Math.max(0, asks.loy - D.refuseLiegeLoy);
   else if (asks?.alive && tied(r, asks)) { delete r.ties[asks.id]; delete asks.ties[r.id]; }
   note(s, r, 'stood aside', { asks: c.asks, foe: c.foe });
+}
+
+/** Whether the player, a lord, fought beside the liege in the war just ended (recorded when the
+ *  summons was answered). */
+const lordFought = (s, lord, W) => (s.stats.foughtFor || []).includes(W.id);
+/** The player's answer to the liege's summons: go to war beside him, or refuse at a cost. */
+export function resolveSummons(s, r, c, ans) {
+  const w = s.wars.find((v) => warKey(v) === c.war), foe = s.realms[c.foe];
+  if (ans === 'join' && w && foe?.alive && !w.a.includes(r.id) && canAttack(s, r, foe)) {
+    w.a.push(r.id); (s.stats.foughtFor ||= []).push(c.liege);
+    note(s, r, 'answered summons', { liege: c.liege, foe: c.foe }); return;
+  }
+  if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
+  r.loy = Math.max(0, r.loy - D.refuseLiege); addAuth(r, -2);
+  note(s, r, 'refused summons', { liege: c.liege, foe: c.foe });
 }
