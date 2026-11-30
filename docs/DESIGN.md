@@ -472,10 +472,11 @@ Measured in KILLGATE round 5.
   1100 holdings or 2, whichever is larger, not the great houses' floor of 6 (the author, on
   2026-11-30: "Sure"). Round 7 found 27 of 50 thrones never won by a founded house under the
   floor of 6.
-- **A harder Sicily** (the author, 2026-11-30): chosen as a house of 1100, not the tutorial, Sicily
-  offers Standard, Hard and Very hard on the aims page; each harder level cuts the player's income
-  and levy (`D.hard`, `D.hardFor`; measured in KILLGATE R9: 71, 31.5 and 19% won). The Menu
-  names the level.
+- **Hard mode** (the author, 2026-11-30): every house of 1100 and every founded throne offers
+  Standard, Hard and Very hard on the aims page; the tutorial and a lord inside a kingdom do not.
+  Each harder level cuts the player's income and levy (`D.hard`). Measured per house by
+  `sim/hard.js` (into `src/data/hard.js`) and, for founded thrones, `sim/difficulty.js`; the page
+  shows each level's measured win. The Menu names the level.
 - **Portraits** (`FRAME-art` B, §7 as built): high-definition pixel faces with genes; families
   share them; the founder's looks are chosen on the creation screen.
 - **The gate's core table** shows survival with and without authority, and wide play's wins,

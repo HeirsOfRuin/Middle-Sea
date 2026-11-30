@@ -99,6 +99,25 @@ lives, it stops growing enough to win. The setting changes 40 of 40 seeds at eac
 now tries it, with the setting itself taken out of the compared state). Standard is the game as
 measured: the golden set and the gate are unchanged.
 
+**Hard mode on every house** (the author, 2026-11-30: "Yea, I think a "hard" mode would be a good
+feature"). The same two cuts on every house of 1100, measured by `sim/hard.js` (strategic play,
+200 seeds a level, 3,600 runs; Sicily reproduced to the run):
+
+| House | Standard | Hard (−25%) | Very hard (−35%) |
+|---|---|---|---|
+| Sicily | 71.0 ±3.2 | 31.5 ±3.3 | 19.0 ±2.8 |
+| Byzantium | 67.0 ±3.3 | 44.0 ±3.5 | 27.5 ±3.2 |
+| León and Castile | 25.5 ±3.1 | 8.5 ±2.0 | 2.5 ±1.1 |
+| Rum | 19.5 ±2.8 | 8.5 ±2.0 | 7.5 ±1.9 |
+| Hungary | 14.0 ±2.5 | 3.0 ±1.2 | 1.5 ±0.9 |
+| Jerusalem | 4.5 ±1.5 | 4.0 ±1.4 | 2.0 ±1.0 |
+
+On the two easy houses a level is a real step (Byzantium's Very hard lands on the author's 30%).
+On the hard ones the same cut is a wall: Castile and Hungary's Hard is near hopeless.
+Jerusalem hardly moves, because its runs are lost to the crusade's war, not to money. **Open:** a
+cut sized to each house (Hard about half its standard wins, Very hard about a quarter), put to
+the author. The aims page shows each house's measured number either way.
+
 ## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
 
 Full gate on 161d7e2: 200 seeds per arm, **138 arms, 27,600 runs** (5,685 s on four cores).
