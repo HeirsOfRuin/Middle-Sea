@@ -9,6 +9,7 @@ import { ADJ, hops } from './geo.js';
 import { holySpoils, orderMen, orderMenOf } from './holywar.js';
 import { manpower, power, transfer } from './realm.js';
 import { marshalMar } from './council.js';
+import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth } from './army.js';
 import { streamFor } from './rng.js';
 import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
@@ -89,10 +90,14 @@ export function summer(s, policies) {
     const knights = (side) => (foeOf(side) && FAMILY[foeOf(side).faith] !== 'christian' ? w[side].reduce((m, id) => m + orderMen(s, s.realms[id]), 0) : 0);
     // A contingent sent to a holy war elsewhere is not at home: what is left fights here.
     const atHome = (id) => Math.max(0, 1 - s.wars.reduce((a, v) => a + (v !== w && v.a[0] !== id ? v.shares?.[id] || 0 : 0), 0));
-    const committed = (side, pid) => w[side].reduce((m, id, i) => m + (s.realms[id]?.men || 0) * share(side, i) * atHome(id) * (pid ? reach(id, pid) : 1), 0) + knights(side);
+    // Each side's realms with the part of their strength each sends (and, toward a province, the
+    // thinning with distance); the men-at-arms go with the levy (army.js).
+    const sent = (side, pid) => w[side].map((id, i) => [s.realms[id], share(side, i) * atHome(id) * (pid ? reach(id, pid) : 1)]).filter(([x]) => x);
+    const levy = (side, pid) => sent(side, pid).reduce((m, [x, f]) => m + (x.men || 0) * f, 0) + knights(side);
+    // Before the plans: men-at-arms weigh as men. With them: by the plan, against the enemy's.
+    const committed = (side, pid, plan) => levy(side, pid) + (plan ? maaWorth(s, sent(side, pid), plan, sent(side === 'a' ? 'd' : 'a')) : sent(side, pid).reduce((m, [x, f]) => m + maaMen(x) * f, 0));
     const adv = committed('a') >= committed('d') ? 'a' : 'd', def = adv === 'a' ? 'd' : 'a';
     const target = pickTarget(s, w, adv);
-    const ca = target ? committed('a', target) : 0, cd = target ? committed('d', target) : 0;
     const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
     const tell = (extra) => { if (mineIn) note(s, s.realms[s.player], 'battle', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], ...extra }); };
     if (!target) { w.quiet++; tell({ quiet: true }); continue; }
@@ -104,6 +109,7 @@ export function summer(s, policies) {
     const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
     const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
     const edgeA = BEATS[planA].includes(planD) ? D.planEdge : 1, edgeD = BEATS[planD].includes(planA) ? D.planEdge : 1;
+    const ca = committed('a', target, adv === 'a' ? planA : planD), cd = committed('d', target, adv === 'd' ? planA : planD);
     const pa = (adv === 'a' ? ca : cd) * (1 + D.generalBonus * generalOf(w, lead[adv])) * edgeA * (1 - D.luck / 2 + D.luck * rng.next());
     const cdef = adv === 'a' ? cd : ca;
     const pd = cdef * (1 + D.generalBonus * generalOf(w, lead[def])) * edgeD * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * (1 - D.luck / 2 + D.luck * rng.next());
@@ -115,8 +121,11 @@ export function summer(s, policies) {
     if (battle) {
       advWon = pa > pd;
       const [W, L] = advWon ? [adv, def] : [def, adv];
-      for (const id of w[W]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossWinner * commitOf(w, id, w.shares?.[id] ?? (id === w[W][0] ? D.commit : D.allyCommit));
-      for (const id of w[L]) if (s.realms[id]) s.realms[id].men *= 1 - D.lossLoser * commitOf(w, id, w.shares?.[id] ?? (id === w[L][0] ? D.commit : D.allyCommit));
+      for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) for (const id of w[side]) if (s.realms[id]) {
+        const f = loss * commitOf(w, id, w.shares?.[id] ?? (id === w[side][0] ? D.commit : D.allyCommit));
+        s.realms[id].men *= 1 - f;
+        bleed(s.realms[id], f);   // the men-at-arms bleed as the levy does
+      }
       // The orders bleed with the side they fought for: the men they sent, not the whole order.
       for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) if (knights(side) > 0) for (const o of s.orders) {
         const sent = w[side].reduce((m, id) => m + orderMenOf(s, o, s.realms[id]), 0);
@@ -141,20 +150,25 @@ export function summer(s, policies) {
       plans: plansFor(myAdv, planA, planD), raided: lost ? Math.round(lost) : 0,
       // The strengths as they met: generals, home ground, a capital's last stand, and luck.
       felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 }, home: home && !myAdv ? 'ours' : home ? 'theirs' : null, last };
+    // The men-at-arms that told in the battle, each side's (army.js), for the report.
+    if (battle && mineIn) {
+      const other = mineIn === 'a' ? 'd' : 'a', planOfSide = (x) => (x === adv ? planA : planD);
+      fought.maa = { mine: decisive(s, sent(mineIn, target), planOfSide(mineIn), sent(other, target)), theirs: decisive(s, sent(other, target), planOfSide(other), sent(mineIn, target)) };
+    }
     if (!advWon) { s.prov[target].siege = 0; tell({ ...fought, won: lead[adv].id !== lead[mineIn]?.id, siege: 0 }); continue; }
     const p = s.prov[target];
     if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, freed: true }); continue; }   // liberated
     // A raid takes gold and loyalty, not ground.
     if (planA === 'raid') {
       const o = s.realms[p.owner];
-      const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (planD === 'hold' ? D.raidHold : 1)) : 0;
+      const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (planD === 'hold' ? D.raidHold : 1) * (1 + D.army.lightPlunder * lightHorse(lead[adv]))) : 0;
       if (o) { o.gold -= g; lead[adv].gold += g; }
       p.loy = Math.max(0, p.loy - D.raidLoy); w.score[adv] += D.raidScore;
       tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, plunder: Math.round(g) });
       continue;
     }
     const capital = s.realms[p.owner]?.capital === p.id;
-    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * engineers(sent(adv, target))) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
     const siege = p.siege;
     if (p.siege >= 1) {
       p.occ = lead[adv].id; p.siege = 0;

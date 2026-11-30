@@ -22,7 +22,7 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { aimView, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { aimView, army, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
@@ -33,12 +33,13 @@ export const CODE_PREFIX = 'MSEA1.';
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null } = {}) {
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false } = {}) {
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
   const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
+  if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)
   return s;
 }
 
@@ -119,6 +120,7 @@ export function view(s) {
   out.cards = cards(s);
   out.council = council(s);
   out.objectives = objectivesView(s);
+  out.army = army(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   if (s.t % 2 === 0) out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.

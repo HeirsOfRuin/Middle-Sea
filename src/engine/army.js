@@ -1,0 +1,96 @@
+// Men-at-arms (docs/FRAME-army.md, approved 2026-11-30). The author: "I also want to add
+// recruitment of troops, like CK3. It was a good management system for it".
+//
+// A realm's army is its levy (r.men, raised from the land, as before) and its regiments of
+// men-at-arms (r.maa: [{ id, type, men }], 0.5 thousand men at full strength), bought with gold
+// and kept with gold. In a battle a regiment's man is worth more or less than a levyman by the
+// plan his side fights with (data/army.js TYPES), and less where the enemy brings the type that
+// beats his. Every realm recruits by the same rules; the player at court, rivals by policy.
+
+import { armyOf, TYPES } from '../data/army.js';
+import { D } from '../data/tuning.js';
+import { note, provsOf } from './world.js';
+
+const A = () => D.army;
+export const regimentsOf = (r) => r.maa || [];
+export const maaMen = (r) => regimentsOf(r).reduce((a, m) => a + m.men, 0);
+
+/** How many regiments a realm may keep: a base, one for every two provinces, one more for a
+ *  marshal of skill 6 or better (council.js). */
+export function slots(s, r) {
+  return A().slots + Math.floor(provsOf(s, r.id).length / 2) + ((r.council?.marshal?.skill || 0) >= 6 ? 1 : 0);
+}
+/** A type's price for a realm: its own culture's type is cheaper. */
+export function priceOf(r, type) {
+  return Math.round(TYPES[type].cost * (armyOf(r.culture).own === type ? A().ownCost : 1));
+}
+/** Upkeep a half-year: each regiment's, in proportion to its strength, doubled at war. */
+export function upkeep(s, r) {
+  const war = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+  return regimentsOf(r).reduce((a, m) => a + TYPES[m.type].upkeep * (m.men / A().size), 0) * (war ? A().warUpkeep : 1);
+}
+/** Gold to bring a regiment back to full strength. */
+export const refillCost = (r, m) => Math.round(priceOf(r, m.type) * A().refillPrice * (A().size - m.men) / A().size);
+
+/** Recruit, refill and disband, from a realm's winter plan (paid by turn.js budget). */
+export function recruit(s, r, type) {
+  r.maa ||= [];
+  r.maa.push({ id: `${r.id}-${s.t}-${r.maa.length}`, type, men: A().size });
+  note(s, r, 'recruited', { type });
+}
+export function refill(s, r, id) { const m = regimentsOf(r).find((x) => x.id === id); if (m) m.men = A().size; }
+export function disband(s, r, ids) {
+  if (!ids?.length) return;
+  r.maa = regimentsOf(r).filter((m) => !ids.includes(m.id));
+}
+
+/** A side's regiments' worth in a battle, in levymen: each man x his type's worth in his side's
+ *  plan, his edge cut where the enemy brings the type that beats him (by how much of the enemy's
+ *  force it is). `realms`: the side's realms with the share each sends. */
+export function maaWorth(s, realms, plan, enemies) {
+  const enemyMen = enemies.reduce((a, [x, f]) => a + ((x.men || 0) + maaMen(x)) * f, 0) || 1;
+  const enemyOf = (type) => enemies.reduce((a, [x, f]) => a + regimentsOf(x).filter((m) => m.type === type).reduce((b, m) => b + m.men, 0) * f, 0);
+  let total = 0;
+  for (const [r, f] of realms) for (const m of regimentsOf(r)) {
+    const t = TYPES[m.type];
+    // A type's edge over a levyman (its worth above 1) is scaled by one tuned number.
+    let worth = 1 + ((t.worth[plan] ?? 1) - 1) * (t.worth[plan] > 1 ? A().edge : 1);
+    if (armyOf(r.culture).own === m.type) worth *= A().ownWorth;
+    if (t.beatenBy && worth > 1) worth = 1 + (worth - 1) * (1 - A().counterCut * Math.min(1, A().counterScale * enemyOf(t.beatenBy) / enemyMen));
+    total += m.men * f * worth;
+  }
+  return total;
+}
+/** For a battle's report: the type of regiment that added most to a side's strength, beyond
+ *  what as many levymen would have, and the enemy's regiments that beat it, if any were there. */
+export function decisive(s, realms, plan, enemies) {
+  const gain = {}, owner = {};
+  for (const [r, f] of realms) for (const m of regimentsOf(r)) {
+    gain[m.type] = (gain[m.type] || 0) + maaWorth(s, [[{ culture: r.culture, maa: [m] }, f]], plan, enemies) - m.men * f;
+    owner[m.type] ||= r;
+  }
+  const top = Object.entries(gain).sort((a, b) => b[1] - a[1])[0];
+  if (!top || top[1] < 0.2) return null;
+  const type = top[0], by = TYPES[type].beatenBy;
+  const foe = by && enemies.find(([x, f]) => f > 0 && regimentsOf(x).some((m) => m.type === by));
+  return { type, name: armyOf(owner[type].culture).names[type], gain: Math.round(top[1] * 10) / 10, met: foe ? armyOf(foe[0].culture).names[by] : null };
+}
+/** Engineers speed a siege: each regiment adds a share of the progress. */
+export const engineers = (realms) => realms.reduce((a, [r]) => a + regimentsOf(r).filter((m) => m.type === 'engineers').length, 0);
+/** Light horse raise a raid's plunder. */
+export const lightHorse = (r) => regimentsOf(r).filter((m) => m.type === 'light').length;
+
+/** Battle losses fall on regiments as on the levy. */
+export function bleed(r, loss) { for (const m of regimentsOf(r)) m.men = Math.max(0, m.men * (1 - loss)); r.maa = regimentsOf(r).filter((m) => m.men > 0.02); }
+
+/** The half-year's upkeep; a treasury that cannot pay disbands the newest regiment. */
+export function payArmy(s, r) {
+  const u = upkeep(s, r);
+  r.gold -= u;
+  while (r.gold < 0 && regimentsOf(r).length) {
+    const m = r.maa.pop();
+    r.gold += TYPES[m.type].upkeep * A().warUpkeep;
+    note(s, r, 'regiment disbanded', { type: m.type, why: 'unpaid' });
+  }
+  return u;
+}

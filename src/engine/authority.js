@@ -6,6 +6,7 @@ import { D } from '../data/tuning.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
+import { childGenes, newGenes } from './genes.js';
 import { addAuth, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
 
@@ -113,12 +114,12 @@ export function lives(s, policies) {
     if (ru.spouse) { ru.spouse += 0.5; if (rng.chance(annual(ru.spouse) / 2)) ru.spouse = null; }
     if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && rng.chance(D.birth)) {
       const k = { age: 0, sex: rng.chance(0.5) ? 'm' : 'f' };
-      if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
+      if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); k.genes = childGenes(s, 'born' + ru.kids.length, ru.genes, ru.spouseGenes); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
       ru.kids.push(k);
     }
     if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && rng.chance(0.5)) {   // a match at home
       ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);
-      if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; }
+      if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
     }
     ru.age += 0.5;
     if (isWinter(s) && r.kin < 2 && rng.chance(D.kinGrow)) r.kin++;
@@ -140,12 +141,12 @@ export function succeed(s, r, rng, policies) {
     // What the heir learnt on the council comes into the reign.
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
-    if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; if (ru.spouse) ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); }
+    if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
     base = D.heirBase + D.heirDip * ru.dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);
   } else if (r.kin > 0) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
-    if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; }
+    if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; r.ruler.genes = newGenes(s, 'kin'); }
     base = D.heirBase + D.heirDip * r.ruler.dip + D.heirKin;
   } else {
     // The line is ended.

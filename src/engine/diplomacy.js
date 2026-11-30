@@ -6,6 +6,7 @@ import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { power } from './realm.js';
 import { councilMarry } from './council.js';
+import { newGenes } from './genes.js';
 import { addAuth, adult, bindTo, boundTo, bump, christen, clamp, ended, note, provsOf, setOwner, tied } from './world.js';
 
 
@@ -25,7 +26,7 @@ export function wed(s, r, x, rng) {
   r.ties[x.id] = until; x.ties[r.id] = until;
   if (!r.ruler.spouse && adult(r.ruler.age)) {
     r.ruler.spouse = clamp(r.ruler.age - rng.range(0, 10), 16, 45);
-    if (r.id === s.player) { r.ruler.spouseName = christen(s, r, r.ruler.sex === 'f' ? 'm' : 'f', x.culture, x.faith, 'wed'); r.ruler.spouseFrom = x.id; }
+    if (r.id === s.player) { r.ruler.spouseName = christen(s, r, r.ruler.sex === 'f' ? 'm' : 'f', x.culture, x.faith, 'wed'); r.ruler.spouseFrom = x.id; r.ruler.spouseGenes = newGenes(s, 'wed:' + x.id); }
   }
   if (power(s, x) > power(s, r)) addAuth(r, D.marryUp);
   note(s, r, 'marriage', { with: x.id });

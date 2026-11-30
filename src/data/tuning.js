@@ -46,7 +46,7 @@ export const D = {
   swayPow: 2, swayFloor: 0.1, tradeNet: 0.15, tradeSkill: 0.06, tradeTie: 1.5,
   winFloor: 1.1,                    // a win needs the house to have grown by a tenth
   ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
-  legacyBase: 6,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
+  legacyBase: 6, legacyBaseFounded: 2,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,
@@ -134,6 +134,15 @@ export const D = {
   routeBase: 0.6, routeDev: 0.1, routeGold: 1.1, holdWeight: 1, swayWeightTrade: 2, charterWeight: 2,
   stakes: [20, 40, 60], ventureTurns: 2, ventureRate: 0.25, ventureNorm: 7.5, ventureCut: 0.5, piracy: 0.1, piracyTake: 0.3,
   charterCost: 50, charterTurns: 20, maxVentures: 2,
+
+  // Men-at-arms (src/engine/army.js; FRAME-army). A regiment is size thousand men; a realm keeps
+  // slots + one a two provinces (+1 for a marshal of 6+); its own culture's type costs ownCost and
+  // fights at ownWorth; upkeep doubles at war (warUpkeep); refilling costs refillPrice of the
+  // price for the men missing; a regiment facing its counter loses counterCut of its edge when
+  // counterScale x the counter's share of the enemy reaches 1; a man-at-arms counts maaPower
+  // levymen when a realm's strength is weighed; each engineer regiment adds engineer to a
+  // siege's progress, each light horse regiment lightPlunder to a raid's.
+  army: { edge: 2, size: 1, slots: 2, ownCost: 0.8, ownWorth: 1.15, warUpkeep: 1.5, refillPrice: 0.5, counterCut: 0.5, counterScale: 3, maaPower: 1.5, engineer: 0.35, lightPlunder: 0.25 },
 
   // A lord inside a kingdom (FRAME-newhouse A): the favour a new lord starts with; the chance a
   // liege grants a lord who fought beside him one of the provinces he takes (x favour/100); the

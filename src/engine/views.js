@@ -7,7 +7,7 @@ import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
-import { income, power } from './realm.js';
+import { income, manpower, power } from './realm.js';
 import { canPost, influence, maxPosts, swayed } from './trade.js';
 import { canCharter, goodOf, hubsOf, ROUTES, tradeIncome } from './routes.js';
 import { ROUTES as ROUTE_DATA } from '../data/trade.js';
@@ -18,6 +18,8 @@ import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } fro
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { AIM, SEATS, TASKS } from './council.js';
 import { met } from './objectives.js';
+import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
+import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -98,10 +100,10 @@ export function dynasty(s) {
     house: s.founder?.house || HOUSES[me.id] || realmName(s, me.id),
     portrait: s.founder?.portrait ?? null,
     culture: me.culture, faith: me.faith,
-    ruler: { name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
-    spouse: ru.spouse ? { name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null,
+    ruler: { genes: ru.genes || null, name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
+    spouse: ru.spouse ? { genes: ru.spouseGenes || null, name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null,
       culture: s.realms[ru.spouseFrom]?.culture || me.culture, faith: s.realms[ru.spouseFrom]?.faith || me.faith } : null,
-    children: ru.kids.map((k) => ({ name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir }))
+    children: ru.kids.map((k) => ({ genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir }))
       .sort((a, b) => b.age - a.age),
     kin: me.kin,
     heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex } : null,
@@ -318,4 +320,22 @@ export function objectivesView(s) {
 export function aimView(s, o, r) {
   const text = o.realmName ? o.text.replace(o.realmName, realmName(s, o.realmName)) : o.text;
   return { id: o.id, text, why: o.why, kind: o.kind, met: r ? met(s, r, o) : false, failed: r ? !!s.objFailed?.[r.id + '|' + o.id] : false, legacy: D.objLegacy };
+}
+
+/** The army (army.js): the levy, each regiment, what can be recruited and at what price. */
+export function army(s) {
+  const me = s.realms[s.player];
+  const A = D.army, names = armyOf(me.culture).names, own = armyOf(me.culture).own;
+  // The battles a type is made for: its best, and any within a quarter of it.
+  const best = (t) => { if (t === 'engineers') return ['siege']; const w = Object.entries(TYPES[t].worth).sort((a, b) => b[1] - a[1]); return w.filter(([, x]) => x >= 0.75 * w[0][1]).map(([k]) => k); };
+  const atWar = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
+  return {
+    levy: { men: r1(me.men), full: r1(manpower(s, me.id)), atWar },
+    regiments: regimentsOf(me).map((m) => ({ id: m.id, type: m.type, name: names[m.type], men: Math.round(m.men * 1000), full: Math.round(A.size * 1000),
+      upkeep: r1(TYPES[m.type].upkeep * (m.men / A.size) * (atWar ? A.warUpkeep : 1)), refill: m.men < A.size ? refillCost(me, m) : 0, own: own === m.type })),
+    slots: slots(s, me), upkeep: r1(upkeep(s, me)),
+    types: Object.keys(TYPES).map((t) => ({ id: t, name: names[t], cost: priceOf(me, t), upkeep: TYPES[t].upkeep, best: best(t), beatenBy: TYPES[t].beatenBy ? names[TYPES[t].beatenBy] : null,
+      worth: TYPES[t].worth, own: own === t, siege: t === 'engineers' ? Math.round(A.engineer * 100) : 0, plunder: t === 'light' ? Math.round(A.lightPlunder * 100) : 0 })),
+    size: Math.round(A.size * 1000), warUpkeep: A.warUpkeep,
+  };
 }

@@ -1,4 +1,4 @@
-# Frame: art direction, portraits first (proposal, not approved)
+# Frame: art direction, portraits first (B approved 2026-11-30; the style sheet waits on the art gate)
 
 The author (2026-11-29): "How can we better set up the portraits and art to reflect the
 era (remember eventually this game will have multiple era campaigns. How do we improve
@@ -77,3 +77,33 @@ replaces the sprites one pack at a time without touching the code.
    between two style samples.)*
 2. Does the art gate come before the council and the other systems, or alongside them?
    *(Default: alongside: style samples first, the full part set after battle orders.)*
+
+## 7. As built (2026-11-30), and what waits on the author
+
+The author approved B on 2026-11-30: "I agree, high res pixle is good. Make sure they look
+good, not comedic or poor quality in any way."
+
+- **Renderer** `src/ui/pixel.js`: a 72 × 90 grid (smaller than §3's 96 × 120: at phone size
+  the larger grid read no better and its faces looked thinner), shown at whole-number
+  scale. Every part is shaded as a solid lit from the upper left, four tones a material,
+  dithered only where one tone gives way to the next (full dithering read as noise on the
+  first sheet). A dark outline closes each silhouette.
+- **Dress for 1100** by faith, culture, sex, age and rank: the Greek stemma with pendants,
+  an open crown with fleurons, a turban in wrapped bands, a veil and wimple, a mail coif
+  for a knight of an order, a robe with a trim in the house's colour.
+- **Genes** `src/engine/genes.js`: seven proportions and five colourings, drawn from their
+  own random streams so they move no rule. A child takes each from one parent, with an
+  8% chance of its own. Saved with the ruler, spouse, children and heirs.
+- **The founder's choices**: on the creation screen, skin, hair colour, hair cut, eyes and
+  (for a lord) beard, each stepped through the colours that culture's people have;
+  "Another face" draws the proportions again. A lady's hair is under her veil and is
+  said to be: her children take it.
+- **Faults found on the contact sheet and fixed:** dithering everywhere (noise); faces too
+  small in the frame; flat hair; a girl's long hair drawn over her chin; a hairline so low
+  on some men that hair hid the brows; a beard whose top was one straight line across the
+  cheeks (a mask); white hair the same value as pale skin.
+
+**Waiting on the author (the art gate, §4):** the style sheet sent to the author on 2026-11-30:
+a Byzantine, a Norman, a Seljuk and a Fatimid court and one family across two
+generations. The full part set (§5.2's counts), card scenes, icons and map terrain wait
+on it. The old vector portraits stay as the fallback where no genes are known.

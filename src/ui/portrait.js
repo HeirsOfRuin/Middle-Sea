@@ -70,3 +70,16 @@ export function portrait(p, size = 64) {
   out.push(`<g clip-path="url(#c${hash(p.seed ?? p.name) % 100000})">${g.join('')}</g>`);
   return `<svg class="portrait" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="${String(p.name || '').replace(/"/g, '')}">${out.join('')}</svg>`;
 }
+
+// ---------------------------------------------------------------------------------------
+// The pixel portraits (src/ui/pixel.js, FRAME-art B): an <img> at a whole-number scale, so every
+// pixel stays crisp. Drawn once per person and kept.
+import { genesFrom, pixelPortrait } from './pixel.js';
+const CACHE = new Map();
+/** p: { name, sex, age, culture, faith, rank, colour, genes | seed }; scale 1 is 72 x 90 css px. */
+export function face(p, scale = 1) {
+  const genes = p.genes || genesFrom(p.seed || p.name || 'x');
+  const key = JSON.stringify([genes, p.sex, Math.floor(p.age / 4), p.culture, p.faith, p.rank, p.colour]);
+  if (!CACHE.has(key)) CACHE.set(key, pixelPortrait({ ...p, genes }, 2).toDataURL());
+  return `<img class="portrait pixel" src="${CACHE.get(key)}" width="${72 * scale}" height="${90 * scale}" alt="${String(p.name || '').replace(/"/g, '')}">`;
+}

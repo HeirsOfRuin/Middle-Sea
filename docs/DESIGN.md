@@ -458,3 +458,25 @@ Measured in KILLGATE round 5.
 - **A lord inside a kingdom** (`FRAME-newhouse` A): a fief carved from a kingdom, or a vassal
   realm of 1100; summons, favour, grants, and rising by choice. The liege's box on the Court
   screen shows favour, tribute, his strength and grip, and the rising.
+
+## 18. Troops, the guided winters and the playtest build (2026-11-30)
+
+- **Men-at-arms** (`FRAME-army`, approved, §8 as built): the levy and five types of regiment,
+  named by culture, recruited, refilled and disbanded on the War tab; battles weigh each type by
+  the plan its side fights with and by what the enemy brings. Every realm recruits by the same
+  rules.
+- **The tutorial's guide** (§12's "first ten winters guided"): one card a winter for the first
+  ten, each on one system and pointing to its tab (`src/ui/guide.js`). Only in a game begun as
+  the tutorial; "No more guidance" puts it away for good.
+- **A small house measured against its own start:** a founded house's Legacy counts against its
+  1100 holdings or 2, whichever is larger, not the great houses' floor of 6 (the author, on
+  2026-11-30: "Sure"). Round 7 found 27 of 50 thrones never won by a founded house under the
+  floor of 6.
+- **Portraits** (`FRAME-art` B, §7 as built): high-definition pixel faces with genes; families
+  share them; the founder's looks are chosen on the creation screen.
+- **The gate's core table** shows survival with and without authority, and wide play's wins,
+  beside the win gaps (the author, 2026-11-30: "Sure").
+- **Played through the screens:** whole centuries through the real screens, choices at random,
+  three starts (the tutorial, Rum, a lord's fief): no errors; the slowest turn 0.33 s; the
+  tutorial reaches 1200 and its ending in 200 turns. A save resumes after a reload with the same
+  turn, faces and regiments.

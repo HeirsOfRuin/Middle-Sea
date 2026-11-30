@@ -163,6 +163,9 @@ console.log('\nCLAIM 2  Over-reaching realms crack at succession; careful play i
 console.log('\nTHE CORE  Does authority do work that a big army does not? The same arms with authority switched off');
 console.log('  (no-authority: authority fixed at the top, nothing carried, successions shake every realm alike)');
 for (const pol of ['strategic', 'careful', 'wide', 'blob']) { line(`    ${pol}`, pool(pol)); line(`    ${pol}, no authority`, pool(pol, '/no-authority')); }
+// The author (2026-11-30) agreed the core is also read in survival and in what it does to wide play.
+console.log(`  survival with authority minus without: ${['strategic', 'careful', 'wide', 'blob'].map((p) => `${p} ${gap(pool(p, '/no-authority'), pool(p), surv)}`).join(' | ')}`);
+console.log(`  wide play's wins with authority ${rate(pool('wide'), (r) => r.won)}, without ${rate(pool('wide', '/no-authority'), (r) => r.won)}`);
 console.log(`  strategic - blob: with authority ${gap(pool('blob'), pool('strategic'), (r) => r.won)}; without ${gap(pool('blob', '/no-authority'), pool('strategic', '/no-authority'), (r) => r.won)}`);
 console.log(`  careful - blob: with authority ${gap(pool('blob'), pool('careful'), (r) => r.won)}; without ${gap(pool('blob', '/no-authority'), pool('careful', '/no-authority'), (r) => r.won)}`);
 console.log(`  wide - careful: with authority ${gap(pool('careful'), pool('wide'), (r) => r.won)}; without ${gap(pool('careful', '/no-authority'), pool('wide', '/no-authority'), (r) => r.won)}`);

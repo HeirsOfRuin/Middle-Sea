@@ -11,9 +11,12 @@ import { integrate, marry, offerBond } from './diplomacy.js';
 import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
+import { disband, priceOf, recruit, refill, refillCost, regimentsOf, slots } from './army.js';
+import { TYPES } from '../data/army.js';
 import { canCharter, charter, ROUTES, stake, tradeIncome } from './routes.js';
 import { councilAuth, councilWinter, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
+import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
@@ -86,6 +89,8 @@ function found(s, f) {
   const rng = streamFor(s.seed, 0, 'founder');
   r.ruler = { age: A.age, mar: f.mar, stw: f.stw, dip: f.dip, spouse: A.spouse, kids: A.kids.map((age) => ({ age, sex: rng.chance(0.5) ? 'm' : 'f' })), name: String(f.name || '').trim().slice(0, 30) || null, sex: f.sex === 'f' ? 'f' : 'm', from: 0 };
   s.founder = { house: String(f.house || '').trim().slice(0, 30) || null, portrait: f.portrait ?? null };
+  // The face chosen on the creation screen (its genes), kept if well formed.
+  if (f.genes && typeof f.genes === 'object' && Object.values(f.genes).every((v) => Number.isFinite(v))) r.ruler.genes = { ...f.genes };
 }
 /** The player's family of 1100 by name (src/data/names.js); a name not remembered is drawn. */
 function nameFamily(s) {
@@ -94,6 +99,9 @@ function nameFamily(s) {
   ru.name = f.ruler || christen(s, r, ru.sex, r.culture, r.faith, 'ruler'); ru.from = 0;
   if (ru.spouse) ru.spouseName = f.spouse || christen(s, r, ru.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed');
   ru.kids.forEach((k, i) => { k.name = f.kids?.[i] || christen(s, r, k.sex, r.culture, r.faith, 'kid' + i); });
+  // Their faces (genes.js): the ruler's and spouse's drawn, the children's inherited.
+  ru.genes ||= newGenes(s, 'ruler'); if (ru.spouse) ru.spouseGenes = newGenes(s, 'spouse');
+  ru.kids.forEach((k, i) => { k.genes = childGenes(s, 'kid' + i, ru.genes, ru.spouseGenes); });
   s.dynasty = [];
 }
 
@@ -102,7 +110,7 @@ function nameFamily(s) {
 /** What a winter's purchases cost and which can be paid, in the order the engine pays them,
  *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
  *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
-export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
+export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'recruit', 'refill', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
   let gold = gold0;
   const items = [];
   const take = (kind, id, cost, why) => {
@@ -122,6 +130,15 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'post', 'pat
     }
     if (kind === 'post' && d.post) {
       take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
+    }
+    // Men-at-arms (army.js): one regiment recruited a winter, regiments brought back to strength.
+    if (kind === 'recruit' && d.recruit) {
+      const left = slots(s, r) - regimentsOf(r).filter((m) => !(d.disband || []).includes(m.id)).length;
+      take('recruit', d.recruit, TYPES[d.recruit] ? priceOf(r, d.recruit) : 0, !TYPES[d.recruit] ? 'no such troops' : left <= 0 ? `you keep ${slots(s, r)} regiments already` : null);
+    }
+    if (kind === 'refill') for (const id of d.refill || []) {
+      const m = regimentsOf(r).find((x) => x.id === id);
+      take('refill', id, m ? refillCost(r, m) : 0, !m ? 'that regiment is gone' : m.men >= D.army.size ? 'it is at full strength' : null);
     }
     if (kind === 'venture' && d.venture) {
       const route = ROUTES.find((x) => x.id === d.venture.route), g = d.venture.gold;
@@ -177,11 +194,15 @@ export function winter(s, policies) {
     // The matters at court, answered before anything is bought.
     answerMatters(s, r, d.answers);
     // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
-    for (const it of budget(s, r, d, ['piety', 'build', 'walls']).items) {
+    // Regiments disbanded go first: their slots are free for this winter's recruiting.
+    disband(s, r, d.disband);
+    for (const it of budget(s, r, d, ['piety', 'build', 'walls', 'recruit', 'refill']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
       r.gold -= it.cost;
       if (it.kind === 'piety') { addAuth(r, D.pietyAuth); note(s, r, 'gave', { gold: it.cost, auth: D.pietyAuth }); }
       if (it.kind === 'build') { s.prov[it.id].dev++; if (r.id === s.player) s.stats.built++; note(s, r, 'built', { at: it.id, dev: s.prov[it.id].dev, gold: it.cost }); }
+      if (it.kind === 'recruit') recruit(s, r, it.id);
+      if (it.kind === 'refill') refill(s, r, it.id);
       if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; note(s, r, 'walled', { at: it.id, walls: s.prov[it.id].walls, gold: it.cost }); }
     }
     // Marriage: the ruler's, then the heir's.

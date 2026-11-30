@@ -61,3 +61,39 @@ The War tab gains **Your army**: the levy (raised, its full size, how fast it re
 regiment (type, men of 500, what it is good in and beaten by, upkeep), recruiting (each type's
 price and what it does, the slots left), bringing a regiment back to strength, and disbanding.
 A battle line names the regiments that decided it.
+
+## 8. As built (2026-11-30)
+
+Where the build differs from the frame above, and why:
+
+- **A regiment is 1,000 men, not 500, and war raises upkeep by half, not double.** As first
+  built (500 men, double upkeep, the worths of §3 lower), strategic play with men-at-arms won
+  17% of 24 paired centuries against 38% without them: the regiments cost more than they
+  won. At 1,000 men, stronger worths and ×1.5 upkeep at war, 33% against 29% (24 centuries,
+  inside the noise; the 600 below overturned it).
+- **Worth in each plan** (how many levymen a man is worth; `src/data/army.js`): heavy horse
+  3.0 in a pitched battle, 1.5 or less otherwise; spearmen and archers 2.4 holding ground
+  (archers 1.9 in a siege); light horse 2.8 raiding; engineers below a levyman in a fight,
+  each regiment adding 35% to a siege's progress. A culture's own type costs 80% and is
+  worth 15% more. Where the enemy brings the type that beats a regiment, its edge is cut by
+  up to half, in proportion to how much of the enemy is that type (three times its share,
+  capped).
+- **Light horse raise a raid's plunder** by 25% a regiment.
+- **Slots**: 2, plus one for every two provinces, plus one for a marshal of skill 6.
+- **Losses** fall on regiments as on the levy; refilling costs half the price for the men
+  missing. A treasury that cannot pay disbands the newest regiment.
+- **Each type's edge is doubled** (`D.army.edge` 2: a type's worth above a levyman's, in the
+  battles it is made for, times two; heavy horse in a pitched battle is worth 5 levymen). At
+  the worths above alone, 600 paired centuries of strategic play won 35.8% recruiting nothing
+  and 32.0% recruiting as it judged: regiments cost good play 3.8 ±1.8 points. Raised only for
+  a war and paid off at peace, they did no better than none (35.8% both): at that edge a
+  regiment earned no more in war than it cost. At edge 2: judged 32.0%, none 31.7%, raised
+  for war only 34.0%.
+- **Good play raises regiments for a war and pays them off at peace** when no neighbour
+  threatens, as paid soldiers were in the age. Rivals recruit by temperament (aggressive:
+  heavy horse, kept; careful: spearmen and archers, kept; merchant: archers; strategic: its
+  own culture's type, engineers at war, paid off at peace).
+- **The screen**: the War tab's Your army; each type shows its price, the battles it is made
+  for, what beats it and its upkeep; a type the winter's other plans leave no gold for cannot
+  be ticked, and the gold to spare is shown. A battle's report names the regiments that told,
+  and what blunted them.

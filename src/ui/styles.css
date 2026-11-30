@@ -156,3 +156,21 @@ li.heir { font-weight: bold; }
 .share { height: 6px; background: #e5ddc4; border-radius: 3px; margin: 4px 0 2px; overflow: hidden; }
 .share span { display: block; height: 100%; background: var(--gold); }
 .seg.stakes button { min-width: 0; }
+
+.regs { list-style: none; padding: 0; }
+.regs li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dotted var(--line); }
+.regs small { display: block; color: var(--ink-2); }
+.regacts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+
+.guide { background: #eef1f6; border: 1px solid var(--lapis); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; }
+.guide p { margin: 4px 0 6px; font-size: .92rem; }
+.guideacts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+img.portrait.pixel { image-rendering: pixelated; image-rendering: crisp-edges; flex: none; border-radius: 2px; }
+.looks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 8px 0; }
+.looks + .hint { margin-top: 0; }
+.look { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
+.look small { flex: 1; text-align: center; white-space: nowrap; }
+.look .chip { min-width: 40px; width: 40px; padding: 0; flex: none; }
+.declare .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.declare .acts button { margin: 0; padding: 6px 8px; min-height: var(--tap); }

@@ -43,7 +43,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -67,8 +67,13 @@ export function say(e, name) {
       const why = [];
       if (e.battle && !e.won && e.mine > e.theirs) why.push(e.home === 'theirs' ? (e.last ? 'they held their capital' : 'they fought at home') : 'luck was against you');
       if (e.battle && e.won && e.mine < e.theirs) why.push(e.home === 'ours' ? 'you fought at home' : 'your general carried it');
+      // The men-at-arms that told: whose regiments added most, and what met them.
+      const m = e.maa || {}, regs = [];
+      // "Carried the day" only where, as levymen, they would not have been the margin.
+      if (m.mine) regs.push(m.mine.met ? `Your ${m.mine.name} met their ${m.mine.met}, which blunted them.` : `Your ${m.mine.name} ${e.won && e.mine >= e.theirs && e.mine - m.mine.gain < e.theirs ? 'carried the day' : 'fought in the front rank'}.`);
+      if (m.theirs) regs.push(m.theirs.met ? `Their ${m.theirs.name} were blunted by your ${m.theirs.met}.` : `Their ${m.theirs.name} ${!e.won && e.theirs >= e.mine && e.theirs - m.theirs.gain < e.mine ? 'decided it' : 'fought in the front rank'}.`);
       const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
-      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
+      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];
@@ -95,6 +100,8 @@ export function say(e, name) {
     case 'rebelled': return [`You rise against ${name(e.against)}. The bond is broken.`, 'war'];
     case 'answered summons': return [`You answer ${name(e.liege)}'s summons against ${name(e.foe)}.`, 'war'];
     case 'refused summons': return [`You refuse ${name(e.liege)}'s summons. His favour cools.`, 'bad'];
+    case 'recruited': return ['A regiment of men-at-arms is raised.', 'good'];
+    case 'regiment disbanded': return ['A regiment went unpaid and has disbanded.', 'bad'];
     case 'tribute': return [`${name(e.who)} pays you ${e.gold} gold in tribute.`, 'good'];
     case 'joined': return [`You join ${name(e.asks)}'s war against ${name(e.foe)}.`, 'war'];
     case 'stood aside': return [`You stood aside when ${name(e.asks)} asked for help against ${name(e.foe)}.`, ''];

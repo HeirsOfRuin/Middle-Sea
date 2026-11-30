@@ -11,6 +11,8 @@ import { power } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
 import { canAttack, PLANS, warKey } from './war.js';
 import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
+import { priceOf, regimentsOf, slots } from './army.js';
+import { armyOf } from '../data/army.js';
 import { streamFor } from './rng.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
@@ -35,6 +37,7 @@ export const DEFAULT = {
   trade: 'none',         // none | some | heavy: trading posts abroad
   marryEvery: 8,         // turns between matches sought: 4 is a house busy with diplomacy
   matters: 'judge',      // judge | ignore | spend: how the winter's matters are answered (matters.js)
+  recruit: 'judge',      // judge | war | none | a type: men-at-arms recruited (army.js)
 };
 
 export const TEMPERS = {
@@ -72,6 +75,27 @@ export function policy(parts = {}) {
         const c = D.buildCost * (s.prov[mine[0]].dev + 1);
         if (r.gold >= (o.build === 'max' ? c + 10 : 2 * c + 20)) d.build = mine[0];
       }
+    }
+
+    // Men-at-arms (army.js): a realm at war, threatened or warlike recruits by its temperament
+    // and culture; damaged regiments are brought back when gold allows.
+    if (o.recruit !== 'none') {
+      const mine = regimentsOf(r), free = slots(s, r) - mine.length;
+      const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+      const threat = neighbours(s, r).some((x) => power(s, x) > 1.2 * power(s, r));
+      // Good play keeps one regiment in peace and raises more for war or a threat; the warlike keep more.
+      // Good play raises regiments for a war and pays them off at peace when nothing threatens
+      // (sim/army.js: keeping them through peace cost it 3.8 ±1.8 points of wins in 600 paired
+      // centuries); 'war' asks the same of any temperament.
+      const lean = o.recruit === 'war' || o.war === 'strategic';
+      const warlike = !lean && (o.war === 'always' || o.war === 'opportunist' || (o.war === 'strategic' && mine.length < 1));
+      if (free > 0 && (atWar || (threat && !lean) || warlike)) {
+        const type = o.recruit === 'judge' || o.recruit === 'war' ? pickType(o, r, mine, atWar) : o.recruit;
+        if (type && r.gold >= priceOf(r, type) + (o.war === 'never' || o.war === 'careful' ? 60 : 30)) d.recruit = type;
+      }
+      if (lean && !atWar && !threat && mine.length) d.disband = mine.map((m) => m.id);
+      const hurt = mine.filter((m) => m.men < 0.7 * D.army.size).map((m) => m.id).slice(0, 2);
+      if (hurt.length && r.gold >= 60) d.refill = hurt;
     }
 
     // Walls on the border with a stronger realm come before wealth.
@@ -234,6 +258,20 @@ export function policy(parts = {}) {
   return decide;
 }
 
+/** The type a realm recruits next, by temperament and culture. */
+function pickType(o, r, mine, atWar) {
+  const own = armyOf(r.culture).own, n = (t) => mine.filter((m) => m.type === t).length;
+  if (o.war === 'always' || o.war === 'opportunist') return own === 'light' ? 'light' : 'heavy';
+  if (o.war === 'never' || o.war === 'careful') return n('spear') <= n('archer') ? 'spear' : 'archer';
+  if (o.trade === 'heavy') return 'archer';
+  // Good play: its own type first, then a balance that leaves no counter unanswered, and
+  // engineers for the sieges it plans.
+  if (own && !n(own)) return own;
+  if (atWar && !n('engineers')) return 'engineers';
+  // It besieges unless far the stronger (war.js plans): archers serve a siege best.
+  const order = ['archer', 'spear', 'heavy', 'light'];
+  return order.sort((a, b) => n(a) - n(b) || order.indexOf(a) - order.indexOf(b))[0];
+}
 /** A policy's council: seat a better candidate where one waits, and set each seat's task by
  *  what the realm needs now. */
 export function councilChoice(o, s, r) {

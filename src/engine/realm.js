@@ -5,6 +5,7 @@
 import { D } from '../data/tuning.js';
 import { councilIncome } from './council.js';
 import { tradeHalfYear } from './routes.js';
+import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
@@ -18,7 +19,7 @@ export function income(s, r) {
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {
-  let m = r.men + orderMen(s, r);   // the knights who would fight for it (against another faith) deter too
+  let m = r.men + orderMen(s, r) + D.army.maaPower * maaMen(r);   // the orders' knights and the men-at-arms deter too
   for (const b of boundTo(s, r.id)) m += D.allyCommit * b.men;
   if (r.over && s.realms[r.over]?.alive) m += D.allyCommit * s.realms[r.over].men;
   return m;
@@ -81,6 +82,8 @@ export function economy(s) {
     if (r.charter > s.t) g += D.matters.charterGold;
     if (r.loan && r.loan.until > s.t) g -= r.loan.pay;
     r.gold += g;
+    // Men-at-arms are paid; an empty treasury disbands the newest regiment first (army.js).
+    payArmy(s, r);
     r.infamy = (r.infamy || 0) * D.infamyDecay;
     if (r.gold < 0 && r.patronOf) { const o = s.orders.find((x) => x.id === r.patronOf); if (o) o.patrons = o.patrons.filter((id) => id !== r.id); r.patronOf = null; }
     if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
