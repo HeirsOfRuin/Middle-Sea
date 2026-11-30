@@ -134,3 +134,18 @@ the line is called history. The aims themselves are judgement (`FRAME-objectives
 | Jerusalem | An order | the Templars, c. 1119 | unchecked |
 | Hungary | Dalmatia; Croatia | Coloman crowned King of Croatia 1102; the towns 1105 | unchecked |
 | Hungary | Galicia | campaigns for Halych from 1188 | unchecked |
+
+## 5. Dress in the portraits (`src/ui/pixel.js`), unchecked
+
+From memory of the period's own images (manuscripts, mosaics, coins, seals); none checked
+against a source yet. Each is checked before more dress is drawn on it.
+
+| Claim | Drawn as | Checked |
+|---|---|---|
+| Byzantine emperors wore the closed stemma with pendants (prependoulia) and the jewelled loros | gold dome crown, pearl strings at the temples, a jewelled band down the front | no |
+| Latin men of rank wore a mantle pinned on the right shoulder | darker mantle, open at the front, a round gold brooch at the right shoulder | no |
+| Latin married women wore a veil, and a wimple under the chin | veil framing the face; a white wimple for Latin women | no |
+| Men of rank in the Greek church and of Islam were bearded c. 1100 | always drawn with a full beard | no |
+| Tiraz, embroidered bands on the upper sleeve, marked rank in the Islamic world | gold bands on the upper sleeves | no |
+| A Latin priest bore the tonsure; a Greek priest wore a black kalimavkion | bare crown; tall black cylinder hat | no (the kalimavkion's form in 1100 is the likeliest to be wrong) |
+| Knights of the Hospital wore a mail coif and a red cross in 1100 | mail coif; red cross on white | no (the Hospital's military role and its colours both come later than 1100: the likeliest to be wrong) |
