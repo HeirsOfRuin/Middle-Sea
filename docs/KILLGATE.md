@@ -43,6 +43,12 @@ careful 0.69, blob 0.33. The bot values an aim's land and realms too highly as a
 **Open, carried:** Byzantium too easy (68.0%); careful play's authority gap still reversed
 (−5.6); top three at 13.3% against about 10%.
 
+`gate:check` on 1de195f: deterministic over 320 runs; every part changes the end state:
+"council: none" 40 of 40 seeds, "objectives: ignored" 17 of 40. `sim/difficulty.js` (50 thrones
+× 40 seeds, 2,000 runs): **27 of 50 still never won** by a founded house (round 5: 25):
+objectives' 0.1 each does not lift a small realm over Legacy's floor of 6. Carried, with a
+remedy to propose to the author: measure a small house against its own start, not the floor.
+
 ## R6 Round 6: battle orders (2026-11-29)
 
 Two full gates, 200 seeds per arm, 132 arms, 26,400 runs each (about 2,550 s on four cores).
