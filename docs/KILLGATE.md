@@ -65,6 +65,22 @@ on 62% of seeds against merchant's 32%.
 about 10%; careful play's authority gap; the holy war's automatic answer on Castile; Jerusalem
 at 3.5%, hardest as the author asked, but near unwinnable for the bot.
 
+`gate:check` on 4287983: deterministic over 320 runs (round 8's, rerun on 161d7e2 after its chain
+was cut short, was the same); every part and switch changes the end state, 52 of 52. The three troop switches ("recruit:
+none", "war", "heavy") each change 13 of 40 seeds: the seeds with no war are untouched, as they
+should be.
+
+`sim/lords.js` (19 kingdoms × 20 seeds, 380 runs, strategic play as a founded lord inside the
+kingdom): wins 37%, survives 56%, holds 1.16 provinces at the end, meets 0.38 aims of 3. From
+90% (Cordoba under the Almoravids; Smolensk under Pereyaslavl) to 0% (Jaffa, Algiers,
+Tripolitania). At 20 seeds a fief carries about ±10 points.
+
+`sim/difficulty.js` (50 thrones × 40 seeds, 2,000 runs, a founded house): **7 of 50 never won**,
+from 27 in round 7, now that a small house is measured against its own start (Valencia,
+Sardinia, Edessa, Pomerania, Polotsk, the Cumans, Norway). England fell from 63% to 23% (±7 at
+40 seeds), not yet traced. `src/data/difficulty.js` is rewritten from this run; the creation
+screen reads it.
+
 ## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
 
 Full gate on 161d7e2: 200 seeds per arm, **138 arms, 27,600 runs** (5,685 s on four cores).
