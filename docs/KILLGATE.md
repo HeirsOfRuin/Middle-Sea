@@ -2,7 +2,7 @@
 
 **Where the build is (2026-11-30):** Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`, with the first two playtests answered (DESIGN §14 and §15).
-Round 8 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
+Round 9 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`. The model was moved into the engine (`src/engine/`) and this
 prototype retired; the engine reproduces round 4 (DESIGN §13). This file is now
 the record. Round 4 below was the last round of the numbers model. The holy war
@@ -13,6 +13,57 @@ What is still wrong is tuning, not structure, and is carried into the engine
 
 Round 4 is the current model and verdict; `npm run gate` reproduces it (about
 33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
+
+## R9 Round 9: troops (2026-11-30)
+
+Full gate on 4287983 (the rules since are unchanged): 200 seeds per arm, **138 arms, 27,600
+runs** (7,690 s on four cores). ±1 SE, ~ inside 2 SE. What changed: men-at-arms regiments
+(`FRAME-army`, built; §8 says how they differ from the frame); good play raises them for a war
+and pays them off at peace; a founded house's Legacy is measured against its own start, with a
+floor of 2 holdings, not 6 (the remedy carried from round 7).
+
+| | Round 9 | Round 8 |
+|---|---|---|
+| Strategic wins, top three | 33.1 ±1.4%, 15.3 ±1.0% | 33.3, 14.5 |
+| Strategic ahead of careful, wide, blob (houses) | 4, **5**, 6 of 6 | 4, 6, 6 |
+| Crusades, jihads a century | 3.33, 2.60 | 3.01, 2.75 |
+| Strategic minus blob, with and without authority | +29.1, +19.0 | +33.1, +29.2 |
+| Careful minus blob, with and without authority | +10.8, +12.7 | +14.8, +21.6 |
+| Building, trade, war, marriage taken away | −6.8, −7.8, −2.5 ~, −6.2 | −7.3, −11.1, −2.3 ~, −8.2 |
+| Objectives' cost to strategic play | −0.7 ±0.9 ~ | −2.3 ±0.9 |
+
+Strategic wins by house: Sicily **73.0**, Byzantium 64.5, Castile 22.5, Hungary 19.5, Rum 15.5,
+Jerusalem 3.5. The author's rule holds: strategic play is ahead of careful past the noise on four
+houses (Jerusalem +2.0 ±1.6 and Hungary +5.5 ±3.2 inside it), of wide on five (Castile +5.0
+±3.2 inside it), of blob on all six.
+
+**What the troops did.** The core grew. Authority is now worth 10.1 points of good play's lead
+over the blob (+29.1 with it, +19.0 without), against 3.9 in round 8 (+33.1, +29.2). With
+regiments for sale an army is easier to buy; what gold cannot buy is authority. The paired
+measure of the regiments themselves is `FRAME-army` §8 (600 centuries: recruiting for war only
+34.0%, judged 32.0%, none 31.7%); no type is best on most seeds and none is useless.
+
+**Sicily rose 16 points** (57.0 to 73.0) and is now the easiest throne. It is the tutorial
+start, so easiest is right; 73% is more than a tutorial needs. Its aims no longer cost it (−4.0
+±2.0, from −11.0). Not yet traced: the likeliest cause is the Normans' own type, heavy horse,
+at its doubled edge in pitched battles. A trace comes before any change.
+
+**Careful play's reversed authority gap narrowed** (careful wins 14.8% with authority, 21.0%
+without: −6.2, round 8 −6.8 at 14.9 and 23.3). Still reversed, still not traced.
+
+**The holy war's automatic answer is the worst one on Castile**: forced answers won 32.0 ±3.3
+sending half, 29.0 a tenth, 27.5 refusing, against 22.5 ±3.0 for the bot's own choice. The
+player chooses this answer, so the bot's rule only matters for the rivals and the gate; it is
+carried to Phase 1d with the other holy war claims.
+
+**Merchant play** won 52.0% on Byzantium and 48.5% on Sicily, 18.4% pooled, and is the best single
+style on 86% of Byzantium's seeds. The author's word of 2026-11-30 covers it (a road may best
+others for a realm's situation unless it is game-breaking); strategic play is still best there
+on 62% of seeds against merchant's 32%.
+
+**Open, carried:** Sicily too easy (73.0%), Byzantium (64.5%) next; top three 15.3% against
+about 10%; careful play's authority gap; the holy war's automatic answer on Castile; Jerusalem
+at 3.5%, hardest as the author asked, but near unwinnable for the bot.
 
 ## R8 Round 8: trade routes and the lord inside a kingdom (2026-11-30)
 
