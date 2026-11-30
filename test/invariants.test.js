@@ -4,7 +4,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newGame, advance, view } from '../src/engine/game.js';
+import { newGame, advance, view, kingdoms } from '../src/engine/game.js';
 import { decide } from '../sim/bot.js';
 import { TEMPERS } from '../src/engine/policy.js';
 
@@ -51,13 +51,19 @@ test('the view is computed, never NaN, for every house', () => {
   }
 });
 
-// A harder start (D.hard) takes from the player's realm only, and is offered only where the
-// data says: never in the tutorial, never to a founded house or a house not in D.hardFor.
+// A harder start (D.hard) takes from the player's realm only. Any house may take it, a founded
+// one too; never the tutorial, never a lord inside a kingdom.
 test('a harder start cuts the player and no one else', () => {
   const a = newGame({ seed: 7, start: 'sicily' }), b = newGame({ seed: 7, start: 'sicily', hard: 2 });
   assert.ok(view(b).realm.income < view(a).realm.income && view(b).realm.levy < view(a).realm.levy);
   for (const id of Object.keys(a.realms)) if (id !== a.player) assert.equal(a.realms[id].men, b.realms[id].men);
   assert.equal(view(b).hard, 2);
-  assert.throws(() => newGame({ seed: 7, start: 'byz', hard: 1 }));
+  assert.equal(view(newGame({ seed: 7, start: 'byz', hard: 1 })).hard, 1);
+  assert.throws(() => newGame({ seed: 7, start: 'sicily', hard: 3 }));
+  const k = kingdoms()[0], founder = { house: 'Test', name: 'Founder', sex: 'm', mar: 5, stw: 5, dip: 5, age: 'settled' };
+  const lord = { kingdom: k.id, pid: k.provinces[0].id };
+  assert.doesNotThrow(() => newGame({ seed: 7, founder, lord }));
+  assert.throws(() => newGame({ seed: 7, founder, lord, hard: 1 }));
+  assert.equal(view(newGame({ seed: 7, start: 'aragon', founder, hard: 2 })).hard, 2);
   assert.throws(() => newGame({ seed: 7, start: 'sicily', hard: 1, tutorial: true }));
 });

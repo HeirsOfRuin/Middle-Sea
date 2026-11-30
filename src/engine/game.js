@@ -10,6 +10,7 @@
 import { PLAYABLE, PROVINCES, REALMS } from '../data/era1100.js';
 import { REALM_NAMES } from '../data/names.js';
 import { DIFFICULTY } from '../data/difficulty.js';
+import { HARD, HARD_N } from '../data/hard.js';
 import { D } from '../data/tuning.js';
 import { giveOrders, newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
@@ -36,7 +37,7 @@ const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, pa
 export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false, hard = 0 } = {}) {
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
-  if (hard && (tutorial || founder || !D.hardFor.includes(start) || !D.hard[hard])) throw new Error(`no harder start for ${start}`);
+  if (hard && (tutorial || lord || !D.hard[hard])) throw new Error(`no harder start here: ${start}${tutorial ? ', the tutorial' : lord ? ', a lord' : ''}`);
   const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
@@ -178,11 +179,12 @@ export function kingdoms() {
 }
 
 /** The houses a new game can start as, with what the new-game screen shows. */
-/** The harder starts a house of 1100 offers (D.hard), each with what it cuts and how strategic
- *  play fared when measured. Empty for a house that offers none. */
-export function hardLevels(start) {
-  if (!D.hardFor.includes(start)) return [];
-  return D.hard.map((h, level) => ({ level, cut: Math.round(h.income * 100), win: Math.round(h.win), n: h.n }));
+/** The harder starts (D.hard) for a house of 1100, or for a founded house on a throne: each with
+ *  what it cuts and how strategic play fared when measured (null where it was not). */
+export function hardLevels(start, founded = false) {
+  const wins = founded ? (DIFFICULTY[start] ? [DIFFICULTY[start].win, ...(DIFFICULTY[start].hard || [])] : []) : HARD[start] || [];
+  const n = founded ? DIFFICULTY[start]?.n : HARD_N;
+  return D.hard.map((h, level) => ({ level, cut: Math.round(h.income * 100), win: wins[level] ?? null, n }));
 }
 export function starts() {
   return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));

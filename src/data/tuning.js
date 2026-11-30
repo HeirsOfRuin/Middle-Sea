@@ -47,13 +47,12 @@ export const D = {
   winFloor: 1.1,                    // a win needs the house to have grown by a tenth
   ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
   legacyBase: 6, legacyBaseFounded: 2,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
-  // A harder start (the author, 2026-11-30: Sicily outside the tutorial "include a difficulty
-  // increase setting"). A level cuts the player's realm only: its income and its levy by these
-  // shares. Level 0 is the game as measured. Tuned in KILLGATE round 9's addendum.
-  // Offered only on the houses in hardFor, never in the tutorial. win: strategic play's wins, %,
-  // over n centuries (tools measured them on the gate's engine; KILLGATE R9).
-  hard: [{ income: 0, levy: 0, win: 71.0, n: 200 }, { income: 0.25, levy: 0.25, win: 31.5, n: 200 }, { income: 0.35, levy: 0.35, win: 19.0, n: 200 }],
-  hardFor: ['sicily'],
+  // A harder start (the author, 2026-11-30: "include a difficulty increase setting" for Sicily
+  // outside the tutorial; then, "a 'hard' mode would be a good feature", for every house). A level
+  // cuts the player's realm only: its income and its levy by these shares. Level 0 is the game as
+  // measured. Each house's wins at each level: src/data/hard.js (sim/hard.js) for the houses of
+  // 1100, src/data/difficulty.js (sim/difficulty.js) for founded thrones.
+  hard: [{ income: 0, levy: 0 }, { income: 0.25, levy: 0.25 }, { income: 0.35, levy: 0.35 }],
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,

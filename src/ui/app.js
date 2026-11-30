@@ -69,13 +69,14 @@ function title() {
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
 }
-const DIFFICULTY = { sicily: 'The easiest house, with harder settings to choose', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house' };
+const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house' };
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem' };
 function picker() {
   const order = ['sicily', 'byz', 'castile', 'hungary', 'rum', 'jerusalem'];
   const all = starts();
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}"><strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
+    <p class="hint">Every house can be played harder: the choice comes with your aims.</p>
     <button data-act="close">Back</button>`;
 }
 /** Choosing the house's three aims for the century (FRAME-objectives). */
@@ -87,13 +88,13 @@ function aimsSheet() {
     ${hardSeg()}
     <div class="stack"><button class="primary" data-act="begin" ${n === 3 ? '' : 'disabled'}>${n === 3 ? 'Begin' : `Choose ${3 - n} more`}</button><button data-act="newgame">Back</button></div>`;
 }
-/** A harder start, for a house that offers one (outside the tutorial; the author, 2026-11-30). */
+/** A harder start for any house but a lord's; the tutorial has none (the author, 2026-11-30). */
 const HARD = ['Standard', 'Hard', 'Very hard'];
 function hardSeg() {
-  const levels = pending.founder ? [] : hardLevels(pending.start);
-  if (!levels.length) return '';
-  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy. Measured with good play over ${levels[0].n} centuries.</p>
-    ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${h.cut ? `−${h.cut}% income and levy; ` : ''}won ${h.win}%</small>`, 'data-hard')}`;
+  if (pending.lord) return '';
+  const levels = hardLevels(pending.start, !!pending.founder), measured = levels.some((h) => h.win !== null);
+  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy.${measured ? ` Measured with good play over ${levels[0].n} centuries.` : ''}</p>
+    ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${[h.cut ? `−${h.cut}% income and levy` : '', h.win !== null ? `won ${Math.round(h.win)}%` : ''].filter(Boolean).join('; ')}</small>`, 'data-hard')}`;
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">
