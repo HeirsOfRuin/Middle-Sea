@@ -4,14 +4,16 @@
 
 import { D } from '../data/tuning.js';
 import { councilIncome } from './council.js';
+import { tradeHalfYear } from './routes.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev; }
 export function income(s, r) {
   let g = 0;
-  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] + (p.hub && !s.opts.noHubs ? D.hubGold : 0); }
-  if (!s.opts.noTrade) g += D.postGold * (r.posts?.length || 0);
+  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax]; }
+  // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
+  g += s.tradeIncome?.[r.id] || 0;
   return g * councilIncome(r);
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
@@ -68,6 +70,8 @@ export function newRealm(s, pids, rng, why) {
 // ---------------------------------------------------------------------------------------
 // Every turn: money, men, loyalty, revolts, lives, successions, legacy.
 export function economy(s) {
+  // The routes pay, ventures come home, broken charters lapse (routes.js).
+  tradeHalfYear(s);
   for (const r of alive(s)) {
     let g = income(s, r) - D.upkeep * r.men / 1;
     // Tribute: a bound realm pays a fifth of its income.

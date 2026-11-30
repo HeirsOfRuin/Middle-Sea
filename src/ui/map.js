@@ -146,6 +146,16 @@ export class MapView {
         g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (dc ? 0 : px), y0 + (dr ? 0 : px)); g.stroke();
       }
     }
+    // Trade routes (the trade view): a line through the route's provinces, gold where you share
+    // in it, dashed where it is cut.
+    for (const rt of this.layer.routes || []) {
+      const pts = rt.path.map((pid) => MID[pid]).filter(Boolean).map(at);
+      if (pts.length < 2) continue;
+      g.setLineDash(rt.cut ? [6, 5] : []);
+      g.lineWidth = rt.mine ? 4 : 2.5; g.strokeStyle = rt.cut ? 'rgba(140,28,28,.7)' : rt.mine ? 'rgba(184,144,47,.95)' : 'rgba(46,74,125,.55)';
+      g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+    }
+    g.setLineDash([]);
     // Markers: capitals, sieges, occupation, posts, war targets.
     const sz = Math.max(4, Math.min(10, px * 1.2));
     for (const m of this.layer.marks) {

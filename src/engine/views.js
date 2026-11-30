@@ -9,6 +9,9 @@ import { authOf, cost, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
 import { income, power } from './realm.js';
 import { canPost, influence, maxPosts, swayed } from './trade.js';
+import { canCharter, goodOf, hubsOf, ROUTES, tradeIncome } from './routes.js';
+import { ROUTES as ROUTE_DATA } from '../data/trade.js';
+const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
@@ -128,15 +131,31 @@ export function trade(s) {
   };
   const swayList = [...mine].map(([pid, f]) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), share: Math.round(f * 100), weight: r1(sw.get(pid) || 0), legacy: r1(D.swayWeight * f * s.prov[pid].dev0), rivals: rivalsAt(pid) }))
     .sort((a, b) => b.legacy - a.legacy);
+  // The routes (routes.js): worth, whether cut and why, and what this realm takes.
+  const ti = tradeIncome(s);
+  const routes = ROUTES.map((rt) => {
+    const st = ti.routes.find((x) => x.id === rt.id);
+    const take = st.pays * (st.shares[me.id] || 0);
+    return { id: rt.id, name: ROUTE_NAMES[rt.id], value: r1(st.value), pays: r1(st.pays), mine: r1(take), share: Math.round(100 * (st.shares[me.id] || 0)),
+      cut: st.cut ? { at: placeName(st.cut.at), why: st.cut.why === 'war' ? `${realmName(s, st.cut.a)} and ${realmName(s, st.cut.b)} are at war` : `${placeName(st.cut.at)} is occupied` } : null,
+      path: rt.path, hubs: hubsOf(s, rt).map((h) => ({ id: h, name: placeName(h), holder: realmName(s, s.prov[h].owner) })),
+      goods: [...new Set(rt.path.map(goodOf))] };
+  }).sort((a, b) => b.mine - a.mine || b.pays - a.pays);
   return {
-    income: { hubs: hubs.length * D.hubGold, posts: (me.posts || []).length * D.postGold, total: r1(income(s, me)) },
+    income: { routes: r1(s.tradeIncome?.[me.id] || 0), total: r1(income(s, me)) },
+    routes,
     hubs: hubs.map((pid) => ({ id: pid, name: placeName(pid), sways: (me.posts || []).length > 0 })),
-    posts: (me.posts || []).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), gold: D.postGold, share: Math.round((mine.get(pid) || 0) * 100), rivals: rivalsAt(pid) })),
+    posts: (me.posts || []).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), share: Math.round((mine.get(pid) || 0) * 100), rivals: rivalsAt(pid), charter: me.charters?.[pid] > s.t ? year(me.charters[pid]) : null })),
     maxPosts: maxPosts(s, me), postCost: D.postCost,
     open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid) })),
+    ventures: (me.ventures || []).map((v) => ({ route: ROUTE_NAMES[v.route], gold: v.gold, back: year(v.back) + (v.back % 2 ? ' summer' : ' winter') })),
+    stakes: D.stakes, maxVentures: D.maxVentures, ventureYears: D.ventureTurns / 2, piracy: Math.round(D.piracy * 100), ventureCut: Math.round(D.ventureCut * 100),
+    charters: Object.entries(me.charters || {}).filter(([, u]) => u > s.t).map(([pid, u]) => ({ id: pid, name: placeName(pid), until: year(u) })),
+    charterable: s.order.filter((pid) => canCharter(s, me, pid, inf)).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner) })),
+    charterCost: D.charterCost, charterYears: D.charterTurns / 2,
     sway: swayList,
     legacy: r1(swayList.reduce((a, x) => a + x.legacy, 0)),
-    rule: `Influence over a province is shared in proportion to the square of each realm's sway there; a realm under ${Math.round(D.swayFloor * 100)}% of the leader's takes nothing. Sway grows with hubs held and posts kept, the ruler's stewardship and diplomacy, and marriage. Home hubs sway their neighbours only while you keep a post abroad.`,
+    rule: `A route pays while no realms along it are at war with each other and no province on it is occupied. Its gold is shared at its hubs: the holder of a hub takes a share, and every realm that sways the hub (a trading post, a marriage, a hub of its own nearby) takes one by its sway there, a charter doubling it.`,
   };
 }
 
@@ -243,6 +262,13 @@ export function cards(s) {
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
           { id: 'refuse', ok: true, auth: -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.liege ? '' : 'the marriage tie between your houses ends' },
+        ] };
+    }
+    if (c.kind === 'summons') {
+      return { key: c.key, kind: 'summons', liege: realmName(s, c.liege), foe: realmName(s, c.foe), favour: Math.round(me.loy),
+        answers: [
+          { id: 'join', ok: true, note: 'you march beside your liege; a lord who fought may be granted land' },
+          { id: 'refuse', ok: true, auth: -2, loy: -D.refuseLiege, note: '' },
         ] };
     }
     return { key: c.key, kind: c.kind, answers: [] };

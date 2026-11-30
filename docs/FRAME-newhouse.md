@@ -8,8 +8,14 @@ The author, after the first playtest (2026-11-29): "Yes, having historical
 family's to play as is great, but I also what to be able to make my own house
 in a kingdom".
 
-Nothing here is built. It waits for the author's word, and the part that
-changes the rules goes through the gate before it is called done.
+**A built (2026-11-30)**: on the creation screen, "A fief in a kingdom": choose a kingdom and
+one of its provinces (not the capital), or found your house on a vassal realm of 1100 (Normandy
+under France, Bohemia under the Empire). As built: tribute of a fifth of income; the liege's wars
+summon you by a card (answer, or lose favour); a liege who wins with you beside him may grant
+you one of the provinces he takes (chance by favour); you never break free by chance, only by
+choosing to rise (bond broken, war declared); marriage into his line can bring the crown by the
+existing inheritance rule; a lord's aims (high favour, three provinces, breaking free, the
+king's seat) come first in his list. Measured in KILLGATE round 8.
 
 ## 1. What "a house in a kingdom" can mean
 

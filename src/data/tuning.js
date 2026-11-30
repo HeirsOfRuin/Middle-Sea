@@ -124,9 +124,25 @@ export const D = {
   founder: { points: 15, min: 2, max: 8,
     ages: { young: { age: 24, spouse: null, kids: [] }, settled: { age: 34, spouse: 29, kids: [6, 3] }, old: { age: 52, spouse: 46, kids: [25, 20, 13] } } },
 
+  // Trade routes (src/engine/routes.js; FRAME-trade). A province on a route is worth its good x
+  // (routeBase + routeDev x its wealth); a route not cut pays routeGold x its worth a half-year,
+  // shared at its hubs: the holder holdWeight, each realm swaying the hub its share x
+  // swayWeightTrade, a charter doubling it (charterWeight). A venture of stakes[] gold returns
+  // after ventureTurns with 1 + ventureRate x the route's worth / ventureNorm, ventureCut of the
+  // stake if the route is cut, less piracyTake with chance piracy. A charter costs charterCost and
+  // lasts charterTurns.
+  routeBase: 0.6, routeDev: 0.1, routeGold: 1.1, holdWeight: 1, swayWeightTrade: 2, charterWeight: 2,
+  stakes: [20, 40, 60], ventureTurns: 2, ventureRate: 0.25, ventureNorm: 7.5, ventureCut: 0.5, piracy: 0.1, piracyTake: 0.3,
+  charterCost: 50, charterTurns: 20, maxVentures: 2,
+
+  // A lord inside a kingdom (FRAME-newhouse A): the favour a new lord starts with; the chance a
+  // liege grants a lord who fought beside him one of the provinces he takes (x favour/100); the
+  // favour lost by refusing the liege's summons, and by rising against him.
+  lordLoy: 70, grantChance: 0.5, refuseLiege: 15,
+
   // Objectives (src/engine/objectives.js; FRAME-objectives): Legacy for each of a house's three
   // met at the end, and the wealth a "raise your lands" aim asks for.
-  objLegacy: 0.1, objWealth: 4, objAim: 3,   // objAim: how much more a bot values an objective's land or realm as a war target
+  objLegacy: 0.1, objWealth: 4, objAim: 1.5,   // objAim: how much more a bot values an objective's land or realm as a war target
 
   // The council (src/engine/council.js; FRAME-council). Skill 1-8; bonuses are a little a point
   // above 4. Loyalty settles toward loy0, plus kinLoy for kin, minus foreignLoy for a foreigner,

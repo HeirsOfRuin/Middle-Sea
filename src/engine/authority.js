@@ -70,7 +70,8 @@ export function revolts(s, rng, cause = 'unrest') {
       if (r.id === s.player) s.stats.lostToRevolt++;
     }
     // A bound realm that has had enough walks away.
-    if (r.over && r.loy < D.revoltBelow && rng.chance((D.revoltBelow - r.loy) / D.revoltScale)) {
+    // The player never breaks free by chance: a lord rises against the liege by choice (turn.js).
+    if (r.over && r.id !== s.player && r.loy < D.revoltBelow && rng.chance((D.revoltBelow - r.loy) / D.revoltScale)) {
       const o = s.realms[r.over]; r.over = null; bump(s); r.loy = 50; if (o) addAuth(o, -4);
       if (o && o.id === s.player) crisis(s, o, 'vassal broke');
       note(s, o || r, 'broke free', { who: r.id, cause });

@@ -11,7 +11,7 @@
 //   ally   a friend or vassal attacked asks for help: join, or stand aside at a cost
 
 import { answerCall } from './holywar.js';
-import { resolveAlly, resolveTerms, warKey } from './war.js';
+import { resolveAlly, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
   const list = s.cards || [];
@@ -23,6 +23,7 @@ export function resolveCards(s, policies) {
     const ans = policies(r).card ? policies(r).card(s, r, c) : null;
     if (c.kind === 'terms') resolveTerms(s, r, c, ans);
     else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
+    else if (c.kind === 'summons') resolveSummons(s, r, c, ans);
     else if (c.kind === 'call') {
       const w = s.wars.find((v) => warKey(v) === c.war), foe = s.realms[c.foe];
       if (w && foe?.alive && !w.a.includes(r.id) && !w.d.includes(r.id)) answerCall(s, r, w, foe, ans || 'refuse', c.zeal);
