@@ -136,13 +136,17 @@ export function policy(parts = {}) {
         : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))
         : A >= 35 && m >= D.carefulRoom && r.ruler.age < 58 && (r.ruler.age < 45 || r.ruler.kids.some((k) => k.age >= D.adult));
       if (ok) {
+        // Good play steers toward its objectives (objectives.js): their land and realms weigh more.
+        const aims = o.aims === false ? [] : s.objectives?.[r.id] || [];
+        const aim = { pids: new Set(aims.filter((a) => a.kind === 'take').flatMap((a) => a.pids)), realms: new Set(aims.filter((a) => a.kind === 'bind').flatMap((a) => a.realms)) };
         let best = null, bestV = 0;
         for (const x of neighbours(s, r)) {
           if (!canAttack(s, r, x) || (o.respectTies && tied(r, x))) continue;
           const ratio = power(s, r) / Math.max(1, power(s, x));
           if (ratio < RATIO[o.war]) continue;
           let v = 0;
-          for (const p of provsOf(s, x.id)) if (ADJ[p].some((q) => s.prov[q].owner === r.id)) v += s.prov[p].dev + (HOLY[p]?.includes(r.faith) ? 3 : 0);
+          for (const p of provsOf(s, x.id)) if (ADJ[p].some((q) => s.prov[q].owner === r.id)) v += s.prov[p].dev + (HOLY[p]?.includes(r.faith) ? 3 : 0) + (aim.pids.has(p) ? D.objAim : 0);
+          if (aim.realms.has(x.id)) v += D.objAim;
           v *= Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1);
           if (v > bestV || (v === bestV && best && x.id < best.id)) { best = x; bestV = v; }
         }

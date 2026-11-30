@@ -12,6 +12,7 @@ import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
 import { councilAuth, councilWinter, seatCouncils } from './council.js';
+import { assignObjectives, trackObjectives } from './objectives.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
@@ -59,6 +60,7 @@ export function newGame(seed, opts = {}) {
   if (opts.founder) found(s, opts.founder);
   nameFamily(s);
   seatCouncils(s);
+  assignObjectives(s, opts.objectives);
   drawMatters(s);
   return s;
 }
@@ -234,6 +236,7 @@ export function step(s, policies) {
   tidy(s);
   score(s);
   judge(s);
+  trackObjectives(s);
   const me = s.realms[s.player];
   s.stats.live.push(me.alive ? [s.t, provsOf(s, me.id).length, Math.round(me.auth), Math.round(load(s, me))] : [s.t]);
   s.t++;

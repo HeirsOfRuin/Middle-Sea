@@ -124,6 +124,10 @@ export const D = {
   founder: { points: 15, min: 2, max: 8,
     ages: { young: { age: 24, spouse: null, kids: [] }, settled: { age: 34, spouse: 29, kids: [6, 3] }, old: { age: 52, spouse: 46, kids: [25, 20, 13] } } },
 
+  // Objectives (src/engine/objectives.js; FRAME-objectives): Legacy for each of a house's three
+  // met at the end, and the wealth a "raise your lands" aim asks for.
+  objLegacy: 0.1, objWealth: 4, objAim: 3,   // objAim: how much more a bot values an objective's land or realm as a war target
+
   // The council (src/engine/council.js; FRAME-council). Skill 1-8; bonuses are a little a point
   // above 4. Loyalty settles toward loy0, plus kinLoy for kin, minus foreignLoy for a foreigner,
   // plus loyAuth a point of authority over 50 and loyDip a point of diplomacy over 5, moving

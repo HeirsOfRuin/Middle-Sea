@@ -264,7 +264,7 @@ export function peaceCheck(s, w, sue = false) {
     news(s, 'holy war ended', { faith: w.holy, on: w.target, ok });
     const other = w.holy === 'latin' ? 'sunni' : 'latin';
     if (ok) s.zeal[other] = Math.min(100, s.zeal[other] + D.zealWin); else s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail);
-    if (ok) return holySpoils(s, w, A, Dd, taken);
+    if (ok) { for (const id of w.a) (s.holyWon ||= {})[id] = true; return holySpoils(s, w, A, Dd, taken); }
   }
   // The player's own terms are a card: the year stops for them (cards.js). The land the player
   // holds stays held until the terms are given, at the start of the next half-year.

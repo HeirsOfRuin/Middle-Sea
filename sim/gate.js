@@ -25,6 +25,8 @@ for (const start of PLAYABLE) arms.push({ name: `${start}/wide/no building`, sta
 const ANSWERS = ['half', 'tenth', 'refuse', 'home'];
 for (const start of PLAYABLE) for (const a of ANSWERS) arms.push({ name: `${start}/strategic/answer ${a}`, start, pol: 'strategic', parts: { holyAnswer: a } });
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no patron`, start, pol: 'strategic', parts: { patron: 'never' } });
+// Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
 
 // ---------------------------------------------------------------------------------------
 const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
@@ -132,6 +134,12 @@ console.log('\nTHE HOLY WAR  docs/FRAME-holywar.md, "What will be measured"');
   console.log(`    ${pad('pooled', 10)} ${bestOn((a) => PLAYABLE.flatMap((st) => A(`${st}/strategic/answer ${a}`)), (r) => r.legacy, ANSWERS)}`);
   console.log('  patronage of a military order (strategic play with and without; latin houses):');
   for (const st of ['castile', 'sicily', 'jerusalem', 'hungary']) console.log(`    ${pad(st, 10)} patron ${rate(A(`${st}/strategic`), (r) => r.won)} (survive ${rate(A(`${st}/strategic`), surv)}) | none ${rate(A(`${st}/strategic/no patron`), (r) => r.won)} (survive ${rate(A(`${st}/strategic/no patron`), surv)}) | gap ${gap(A(`${st}/strategic/no patron`), A(`${st}/strategic`), (r) => r.won)}`);
+}
+
+console.log('\nOBJECTIVES  docs/FRAME-objectives.md: three aims a house, each met adding Legacy; they never win alone');
+{
+  for (const st of PLAYABLE) console.log(`  ${pad(st, 10)} win with ${rate(A(`${st}/strategic`), (r) => r.won)} | without (no reward, no steering) ${rate(A(`${st}/strategic/no objectives`), (r) => r.won)} | gap ${gap(A(`${st}/strategic/no objectives`), A(`${st}/strategic`), (r) => r.won)} | met a run ${mean(A(`${st}/strategic`).map((r) => r.objMet ?? 0)).toFixed(2)}`);
+  console.log(`  ${pad('pooled', 10)} gap ${gap(pool('strategic', '/no objectives'), pool('strategic'), (r) => r.won)}; objectives met a run, by style: ${POLS.map((p) => `${p} ${mean(pool(p).map((r) => r.objMet ?? 0)).toFixed(2)}`).join(', ')}`);
 }
 
 // ---------------------------------------------------------------------------------------

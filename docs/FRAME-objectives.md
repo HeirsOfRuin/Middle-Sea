@@ -7,7 +7,14 @@ the six historical houses included, chooses its three from a list for that realm
 The author, after the second playtest (2026-11-29): "Victory objectives for each realm
 is useful."
 
-Nothing here is built yet. The history is checked before
+**Built (2026-11-29)**: `src/data/objectives.js` (six or seven aims for each historical
+house, their history unchecked in `HISTORY.md` §4), `src/engine/objectives.js` (a list made by
+rule for every other realm and a founded house; three chosen at a new game; "all century" aims
+tracked each half-year; 0.1 Legacy each met, for every house alike; good play values an aim's
+land and realms as war targets). The tutorial takes Sicily's first three. Measured in
+KILLGATE round 7.
+
+Before it was built: the history is checked before
 an objective is written into the game, and the reward is measured.
 
 ## 1. What they are

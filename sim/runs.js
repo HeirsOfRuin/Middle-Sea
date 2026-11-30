@@ -3,6 +3,7 @@ import { play } from '../src/engine/turn.js';
 import { ladder, great, won } from '../src/engine/legacy.js';
 import { provsOf, alive } from '../src/engine/world.js';
 import { policy, TEMPERS, policyFor } from '../src/engine/policy.js';
+import { met as objMet } from '../src/engine/objectives.js';
 import { FAMILY, REALMS } from '../src/data/era1100.js';
 import { D } from '../src/data/tuning.js';
 
@@ -34,6 +35,7 @@ export function row(arm, seed, s) {
   startRealms.delete(s.player);
   return {
     arm: arm.name, start: arm.start, seed,
+    objMet: me.alive ? (s.objectives?.[me.id] || []).filter((o) => objMet(s, me, o)).length : 0,
     why: s.ended.why, t: s.ended.t, won: won(s), great: great(s),
     legacy: l.mine, rank: l.rank, of: l.of,
     parts: (h.parts || [0, 0, 0]).map((x) => x / (Math.max(h.start, D.legacyBase) * D.turns)),

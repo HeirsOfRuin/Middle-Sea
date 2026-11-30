@@ -22,7 +22,8 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { cards, council, dynasty, grip, matters, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { aimView, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 1;
@@ -32,9 +33,9 @@ export const CODE_PREFIX = 'MSEA1.';
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null } = {}) {
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null } = {}) {
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
-  const s = newWorld(seed >>> 0, founder ? { start, founder } : { start });
+  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   return s;
@@ -110,6 +111,7 @@ export function view(s) {
   out.matters = s.t % 2 === 0 ? matters(s) : [];
   out.cards = cards(s);
   out.council = council(s);
+  out.objectives = objectivesView(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   if (s.t % 2 === 0) out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
@@ -151,6 +153,12 @@ export function foundable() {
   })).sort((a, b) => b.provinces - a.provinces || (a.name < b.name ? -1 : 1));
 }
 export const FOUNDER = D.founder;
+
+/** The aims a new game's house can choose from (FRAME-objectives), before the game begins. */
+export function aimsFor({ start, founder = null }) {
+  const s = newWorld(1, { start, ...(founder ? { founder } : {}) });
+  return objectiveList(s, s.realms[start]).map((o) => aimView(s, o, null));
+}
 
 /** The houses a new game can start as, with what the new-game screen shows. */
 export function starts() {

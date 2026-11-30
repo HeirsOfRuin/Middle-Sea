@@ -144,3 +144,7 @@ li.heir { font-weight: bold; }
 .seg.tasks button { min-width: 0; }
 .emptyseat { width: 48px; height: 48px; border-radius: 50%; border: 1px dashed var(--ink-2); flex: none; }
 .chip.small { min-height: 32px; font-size: .85rem; }
+
+.aims { list-style: none; padding: 0; }
+.aims li { padding: 5px 0; border-bottom: 1px dotted var(--line); }
+.aims small { display: block; color: var(--ink-2); }

@@ -96,3 +96,36 @@ either.
 - **Each house's colour** (`src/data/colours.js`): the convention a modern
   reader knows it by, its later arms, or a shade of its kin's. Heraldry is
   younger than 1100 for nearly every house here.
+
+## 4. The objectives of the six houses (`src/data/objectives.js`)
+
+Each objective is an aim a ruler of 1100 plausibly held, with the event it points to.
+**All from memory, not yet checked**; each date is to be checked against a source before
+the line is called history. The aims themselves are judgement (`FRAME-objectives.md`).
+
+| House | Aim | Points to | Status |
+|---|---|---|---|
+| Byzantium | Retake Antioch | Bohemond kept Antioch, sworn to Alexios in 1097 | unchecked |
+| Byzantium | Hold Nicaea and the coast | Nicaea won back in 1097 | unchecked |
+| Byzantium | Recover the plateau | lost after Manzikert, 1071 | unchecked |
+| Byzantium | Hold Dyrrachium | Bohemond's siege, 1107 | unchecked |
+| Byzantium | Cilicia | John II's campaign, 1137 | unchecked |
+| Byzantium, Hungary | The Árpád marriage | John II and Piroska, c. 1105 | unchecked |
+| Sicily | Apulia; a crown | Roger II took Apulia 1127, crowned 1130 | unchecked |
+| Sicily | Mahdia; Tripoli | taken 1148 and 1146 | unchecked |
+| Castile | Toledo | taken 1085; Uclés 1108 | unchecked |
+| Castile | Zaragoza or Valencia | Valencia lost 1102; Zaragoza to Aragon 1118 | unchecked |
+| Castile | Aragon | Alfonso VII hailed emperor, 1135 | unchecked |
+| Castile | The Guadalquivir | Córdoba 1236, Seville 1248 | unchecked |
+| Castile | Coimbra | Portugal from 1139 | unchecked |
+| Rum | Nicaea; Konya | Nicaea lost 1097 | unchecked |
+| Rum | The Danishmends; Malatya | absorbed by 1178 | unchecked |
+| Rum | The sea | Antalya 1207 | unchecked |
+| Jerusalem | Acre or Tyre | 1104, 1124 | unchecked |
+| Jerusalem | Ascalon | 1153 | unchecked |
+| Jerusalem | Jerusalem all century | lost 1187 | unchecked |
+| Jerusalem | Tripoli | the County founded 1109 | unchecked |
+| Jerusalem | Damascus | the Second Crusade's siege, 1148 | unchecked |
+| Jerusalem | An order | the Templars, c. 1119 | unchecked |
+| Hungary | Dalmatia; Croatia | Coloman crowned King of Croatia 1102; the towns 1105 | unchecked |
+| Hungary | Galicia | campaigns for Halych from 1188 | unchecked |

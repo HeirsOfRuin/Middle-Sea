@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { foundable, FOUNDER, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { aimsFor, foundable, FOUNDER, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { portrait } from './portrait.js';
 import { MAP } from '../data/map.js';
@@ -20,7 +20,7 @@ import { registerSW, installPrompt } from './sw-register.js';
 
 const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
-let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null;
+let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null, pending = null;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 let V = null;   // the view of the current state, rebuilt on every render
@@ -75,6 +75,14 @@ function picker() {
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}"><strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <button data-act="close">Back</button>`;
+}
+/** Choosing the house's three aims for the century (FRAME-objectives). */
+function aimsSheet() {
+  const list = aimsFor(pending);
+  const n = pending.aims.length;
+  return `<h2>Your aims for the century</h2><p class="hint">Choose three. Each one met by 1200 adds to your Legacy. They do not win by themselves.</p>
+    <div class="acts">${list.map((o) => { const on = pending.aims.includes(o.id); return `<button data-act="aim-pick" data-id="${o.id}" class="${on ? 'on' : ''}" ${!on && n >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(o.text)}<small>${esc(o.why)}</small></button>`; }).join('')}</div>
+    <div class="stack"><button class="primary" data-act="begin" ${n === 3 ? '' : 'disabled'}>${n === 3 ? 'Begin' : `Choose ${3 - n} more`}</button><button data-act="newgame">Back</button></div>`;
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">
@@ -533,12 +541,16 @@ function gripSheet() {
 }
 function endTab(v) {
   const why = { era: 'Your house came through the century.', capital: 'Your capital fell.', extinct: 'Your line ended.', deposed: 'Your ruler was deposed.' }[v.ended.why];
-  return `<h2>${v.won ? 'A Legacy that lasts.' : 'The century is done.'}</h2><p>${esc(why)} Legacy ${v.legacy.toFixed(2)}, rung ${v.rung} of ${v.of}.</p>
+  return `<h2>${v.won ? 'A Legacy that lasts.' : 'The century is done.'}</h2><p>${esc(why)} Legacy ${v.legacy.toFixed(2)}, rung ${v.rung} of ${v.of}.</p>${aimsBox(v)}
     <button class="primary" data-act="new">Play again as Sicily</button> <button data-act="choose">Choose a house</button>`;
+}
+function aimsBox(v) {
+  if (!v.objectives?.length) return '';
+  return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => `<li class="${o.met ? 'good' : o.failed ? 'bad' : ''}">${o.met ? '✓' : o.failed ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? `met as things stand: +${o.legacy} Legacy at the end` : esc(o.why)}</small></li>`).join('')}</ul></section>`;
 }
 function menuTab() {
   const v = V;
-  return `<h2>Menu</h2>
+  return `<h2>Menu</h2>${aimsBox(v)}
     <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs 1.1 and the top third); rung ${v.rung} of ${v.of}. Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
     <div class="stack">
     <button data-act="export">Copy a save code</button>
@@ -610,10 +622,16 @@ app.addEventListener('click', (e) => {
       else if (act === 'reface') { creator.portrait++; modal = creatorSheet(); }
       else if (act === 'found') {
         const c = creator;
-        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: c.start, founder: { house: c.house, name: c.name, sex: c.sex, mar: c.mar, stw: c.stw, dip: c.dip, age: c.age, portrait: c.portrait } });
-        tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
+        pending = { start: c.start, founder: { house: c.house, name: c.name, sex: c.sex, mar: c.mar, stw: c.stw, dip: c.dip, age: c.age, portrait: c.portrait }, aims: [] };
+        modal = aimsSheet();
       }
-      else if (act === 'new' || act === 'pick') { state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: ds.house || 'sicily' }); tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save(); }
+      else if (act === 'new') { state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: 'sicily' }); tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save(); }
+      else if (act === 'pick') { pending = { start: ds.house, aims: [] }; modal = aimsSheet(); }
+      else if (act === 'aim-pick') { pending.aims = pending.aims.includes(ds.id) ? pending.aims.filter((x) => x !== ds.id) : [...pending.aims, ds.id].slice(0, 3); modal = aimsSheet(); }
+      else if (act === 'begin') {
+        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims });
+        pending = null; tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
+      }
       else if (act === 'continue') { state = load(); tab = 'map'; mapView = null; }
       else if (act === 'close' || act === 'scrim') { modal = null; if (state && openCards(view(state)).length) modal = cardSheet(view(state)); }
       else if (act === 'card') {

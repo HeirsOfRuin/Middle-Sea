@@ -14,6 +14,7 @@ import { answersGold } from './matters.js';
 import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { AIM, SEATS, TASKS } from './council.js';
+import { met } from './objectives.js';
 import { orderMen } from './holywar.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -279,4 +280,16 @@ export function council(s) {
     numbers: { calm: C.calmLoy, claim: C.claimTurns / 2, drill: Math.round((C.drill - 1) * 100), collect: C.collectGold, collectLoy: C.collectLoy, build: Math.round((1 - C.overseen) * 100), settle: C.settleLoy, clergy: C.clergyAuth, ease: C.easeRate, court: Math.round(C.courtMarry * 100), learn: C.heirLearn },
     treachery: C.treachery,
   };
+}
+
+/** The player's three objectives (objectives.js): what each asks, whether it is met now, and
+ *  whether an aim to hold something all century has already failed. */
+export function objectivesView(s) {
+  const me = s.realms[s.player];
+  return (s.objectives?.[s.player] || []).map((o) => aimView(s, o, me));
+}
+/** One aim for the screen, its realm names resolved. */
+export function aimView(s, o, r) {
+  const text = o.realmName ? o.text.replace(o.realmName, realmName(s, o.realmName)) : o.text;
+  return { id: o.id, text, why: o.why, kind: o.kind, met: r ? met(s, r, o) : false, failed: r ? !!s.objFailed?.[r.id + '|' + o.id] : false, legacy: D.objLegacy };
 }

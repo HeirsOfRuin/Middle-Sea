@@ -4,6 +4,7 @@
 
 import { D } from '../data/tuning.js';
 import { influence } from './trade.js';
+import { objectiveBonus } from './objectives.js';
 import { alive, boundTo, provsOf } from './world.js';
 
 /** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
@@ -27,7 +28,8 @@ export function legacy(s, house) {
   const h = s.houses[house];
   // Measured against the house's 1100 holdings or legacyBase, whichever is larger: a house of
   // one town does not double its Legacy by taking a second.
-  return h && h.start > 0 ? h.sum / (Math.max(h.start, D.legacyBase) * D.turns) : 0;
+  // Plus what the house's objectives (objectives.js) add, met as things stand.
+  return h && h.start > 0 ? h.sum / (Math.max(h.start, D.legacyBase) * D.turns) + objectiveBonus(s, house) : 0;
 }
 /** The ladder: every house that started with at least 4 of value, the player's excepted. */
 export function ladder(s) {
