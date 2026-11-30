@@ -58,6 +58,7 @@ test('a harder start cuts the player and no one else', () => {
   assert.ok(view(b).realm.income < view(a).realm.income && view(b).realm.levy < view(a).realm.levy);
   for (const id of Object.keys(a.realms)) if (id !== a.player) assert.equal(a.realms[id].men, b.realms[id].men);
   assert.equal(view(b).hard, 2);
+  assert.ok(b.opts.cut > 0 && b.opts.cut < 1);   // the cut is the save's own, fixed when the game began
   assert.equal(view(newGame({ seed: 7, start: 'byz', hard: 1 })).hard, 1);
   assert.throws(() => newGame({ seed: 7, start: 'sicily', hard: 3 }));
   const k = kingdoms()[0], founder = { house: 'Test', name: 'Founder', sex: 'm', mar: 5, stw: 5, dip: 5, age: 'settled' };

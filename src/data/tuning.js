@@ -48,11 +48,14 @@ export const D = {
   ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
   legacyBase: 6, legacyBaseFounded: 2,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
   // A harder start (the author, 2026-11-30: "include a difficulty increase setting" for Sicily
-  // outside the tutorial; then, "a 'hard' mode would be a good feature", for every house). A level
-  // cuts the player's realm only: its income and its levy by these shares. Level 0 is the game as
-  // measured. Each house's wins at each level: src/data/hard.js (sim/hard.js) for the houses of
-  // 1100, src/data/difficulty.js (sim/difficulty.js) for founded thrones.
-  hard: [{ income: 0, levy: 0 }, { income: 0.25, levy: 0.25 }, { income: 0.35, levy: 0.35 }],
+  // outside the tutorial; "a 'hard' mode would be a good feature", for every house; and, told one
+  // cut was a wall on the hard houses, "size it per house"). A level cuts the player's realm only,
+  // its income and its levy by one share, sized for each house so that strategic play wins about
+  // `share` of what it wins at standard. The cut is found by sim/hard.js (houses of 1100, into
+  // src/data/hard.js) and sim/difficulty.js (founded thrones, into src/data/difficulty.js), from
+  // the cuts in hardGrid; `cut` is used for a house not measured. A game keeps its cut in its save.
+  hard: [{ share: 1, cut: 0 }, { share: 0.5, cut: 0.25 }, { share: 0.25, cut: 0.35 }],
+  hardGrid: [0.1, 0.2, 0.3, 0.4, 0.5],
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,

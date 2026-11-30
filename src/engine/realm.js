@@ -9,15 +9,16 @@ import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
-/** What a harder start takes from the player's realm (D.hard; level 0 takes nothing). */
-const kept = (s, id, k) => (s.opts.hard && id === s.player ? 1 - D.hard[s.opts.hard][k] : 1);
-export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev * kept(s, id, 'levy'); }
+/** What a harder start leaves the player's realm of its income and levy (D.hard; the cut is the
+ *  save's own, s.opts.cut, set when the game began; level 0 takes nothing). */
+const kept = (s, id) => (s.opts.hard && id === s.player ? 1 - (s.opts.cut ?? D.hard[s.opts.hard].cut) : 1);
+export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev * kept(s, id); }
 export function income(s, r) {
   let g = 0;
   for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax]; }
   // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
   g += s.tradeIncome?.[r.id] || 0;
-  return g * councilIncome(r) * kept(s, r.id, 'income');
+  return g * councilIncome(r) * kept(s, r.id);
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {

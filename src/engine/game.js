@@ -38,7 +38,7 @@ export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = n
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
   if (hard && (tutorial || lord || !D.hard[hard])) throw new Error(`no harder start here: ${start}${tutorial ? ', the tutorial' : lord ? ', a lord' : ''}`);
-  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard } : {}) });
+  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard, cut: hardCut(start, !!founder, hard) } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)
@@ -179,12 +179,19 @@ export function kingdoms() {
 }
 
 /** The houses a new game can start as, with what the new-game screen shows. */
-/** The harder starts (D.hard) for a house of 1100, or for a founded house on a throne: each with
- *  what it cuts and how strategic play fared when measured (null where it was not). */
+/** The share a harder level cuts from a house's income and levy: measured for the house where it
+ *  was (src/data/hard.js; a founded throne's in src/data/difficulty.js), D.hard's otherwise. */
+function hardCut(start, founded, level) {
+  const m = founded ? DIFFICULTY[start]?.cut : HARD[start]?.cut;
+  return m?.[level] ?? D.hard[level].cut;
+}
+/** The harder starts for a house of 1100, or for a founded house on a throne: each with what it
+ *  cuts and how strategic play fared when measured (null where it was not). */
 export function hardLevels(start, founded = false) {
-  const wins = founded ? (DIFFICULTY[start] ? [DIFFICULTY[start].win, ...(DIFFICULTY[start].hard || [])] : []) : HARD[start] || [];
-  const n = founded ? DIFFICULTY[start]?.n : HARD_N;
-  return D.hard.map((h, level) => ({ level, cut: Math.round(h.income * 100), win: wins[level] ?? null, n }));
+  const d = DIFFICULTY[start];
+  const wins = founded ? (d ? [d.win, ...(d.hard || [])] : []) : HARD[start]?.win || [];
+  const n = founded ? d?.n : HARD_N;
+  return D.hard.map((_, level) => ({ level, cut: Math.round(hardCut(start, founded, level) * 100), win: wins[level] ?? null, n }));
 }
 export function starts() {
   return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
