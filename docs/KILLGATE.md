@@ -2,15 +2,154 @@
 
 **Where the build is (2026-12-01):** Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
-court every half-year, the council on judgement, a matters tray) and step 2 (armies on the map)
-are built; step 3 (research and building slots) is next. Round 10 (below) is the current
+court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
+step 3 (research and building slots, DESIGN §21) are built. Round 11 (below) is the current
 measurement. The model was moved into the engine (`src/engine/`) in Phase 1 and the prototype
 retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
-`npm run gate` reproduces round 10: 27,600 runs, about 2 h 45 min on four cores since every
-realm decides every half-year (round 9 took 2 h 8 min).
+`npm run gate` reproduces round 11: 31,200 runs, about 2 h 50 min on four cores.
 
-## R10 Round 10: one kind of turn and armies on the map (2026-12-01)
+## R11 Round 11: research and building slots (2026-12-01)
+
+Full gate on a5582db: 200 seeds per arm, **156 arms, 31,200 runs** (10,215 s on four cores).
+±1 SE, ~ inside 2 SE. What changed since round 10:
+- step 3: twenty advances and building slots (DESIGN §21);
+- a win needs the top quarter of the ladder, not the top third (the author's word, SPEC 2026-12-01);
+- every realm raises a building only from gold it can spare;
+- Legacy counts wealth grown since 1100 at half weight (the author's word);
+- every building's effect on its province is tripled.
+
+The last three are the fixes this round found; each is below.
+
+| | Round 11 | Round 10 |
+|---|---|---|
+| Strategic wins, top three | **33.8 ±1.4%, 22.4 ±1.2%** | 41.0, 24.2 (top third) |
+| Strategic ahead of careful, wide, blob (houses) | 5, 5, 5 of 6 | 5, 5, 6 |
+| Crusades, jihads a century | 5.57, 2.80 | 5.14, 2.65 |
+| Strategic minus blob, with and without authority | +32.9, +31.3 | +32.0, +29.5 |
+| Careful minus blob, with and without authority | +9.8, +17.7 | +10.3, +18.3 |
+| Building, trade, war, marriage taken away | **−17.8**, −5.6, −15.3, −7.8 | −6.7, −6.1, −15.6, −4.9 |
+| Research, slots taken away | **−0.9 ±1.0 ~**, −1.3 ±0.7 ~ | (not built) |
+| Objectives' cost to strategic play | −0.9 ±1.0 ~ | −1.1 ±1.1 ~ |
+
+Strategic wins by house: Sicily **84.5**, Byzantium 32.5, Castile 29.5, Rum 29.5, Hungary 26.0,
+Jerusalem 1.0.
+
+The author's rule holds. Strategic play is ahead past the noise on five houses against each of
+careful, wide and blob. Jerusalem is the one inside the noise on all three (+1.0 ±0.7 each):
+strategic play survives 9.5% of its runs there.
+
+The pooled win, 33.8%, is near the author's 30%. The top three, 22.4%, is twice his 10%: Sicily
+puts 74.5% of its runs there, and the other houses 3.5 to 21%.
+
+### The first gate on step 3 found the bots' building cost good play
+
+The first full gate on step 3 (a7257b8, 30,000 runs) found the fault. Taking building slots away
+*added* 11.6 ±1.5 points to good play's wins.
+
+The cause was the raise rule. Every realm raised a building whenever 25 gold was left after the
+winter's other building. The court pays raising early (after piety and building, before raising
+troops, walls, posts and patronage), so a raise starved what came after it.
+
+The player's own reserve, tested on the same 60 seeds a house (360 runs an arm):
+
+| Gold the player keeps before raising | Strategic wins |
+|---|---|
+| 25 (the rule as it was) | 37.5% |
+| 80 | 46.1% |
+| 120 | 46.9% |
+| never raises | 46.1% |
+
+Every realm now keeps `D.raiseSpare` (80) before it raises, plus 20 for a cautious temperament
+(80a676d). With every realm on that rule, slots moved good play by +1.1 ±1.3: no longer a cost,
+not yet a gain.
+
+### Building never paid in Legacy
+
+Legacy counted every province at its 1100 wealth, so a level gained paid only in income. A mill
+was the slowest way to buy that. Put to the author with two remedies, he answered: "I agree, go
+with 2". Legacy now counts each province at its 1100 wealth plus half of every level gained
+since (`D.grownWeight`, 7e8506e).
+
+Only Legacy and the win read it, so play is unchanged and only the scoring moved. On the same
+360 runs an arm:
+
+| Style | Old scoring | New scoring |
+|---|---|---|
+| Strategic | 35.3% | 36.9% |
+| Careful | 13.1% | 10.3% |
+| Tall | 0.8% | 4.2% |
+| Blob | 5.6% | 0.3% |
+
+Building taken away now costs good play 20.3 ±2.4 points on those runs.
+
+Still, slots moved nothing (−0.3 ±1.1). The test was whether the bot built badly or the buildings
+were weak:
+- **The bot's taste:** raising from 40 gold instead of 80 cost 11.7 ±2.4. Leaning to growth
+  buildings moved −0.8 ±1.3 ~.
+- **The buildings:** they were weak for their price. A level of wealth costs 24 to 36 gold and
+  pays at once. A mill added about half a level in a century.
+
+Every building's effect on its own province is now three times as large; realm-wide effects
+(authority, regiments, cheaper troops) are unchanged (a5582db). With slots against without, on
+the same 360 runs:
+
+| Building effects | With slots | Without | Gain |
+|---|---|---|---|
+| doubled | 35.0% | 33.6% | +1.4 ±1.5 |
+| tripled (taken) | 38.1% | 34.2% | +3.9 |
+
+The silk workshop is doubled only. Tripled, it alone lifted Byzantium from 33% to 47%, and
+`FRAME-buildings.md` says no house's own building decides the game. Doubled, it still pays more
+than a market, which costs less.
+
+### What the full gate says about step 3
+
+- **Building pays most of any part:** −17.8 ±1.3 taken away (Byzantium −30, Sicily −26, Castile
+  −20). Tall play, building alone, wins 4.0%; wide play with no building 1.4%. Building pays
+  inside good play and does not win alone, as the rule asks.
+- **Slots pay a little:** −1.3 ±0.7, just inside two SE. Sicily (−4) is the one house past the
+  noise.
+- **Which building the bot chooses does not matter:** its judgement against the first that can be
+  raised is +0.1 ±0.8 ~. The choice is the player's, and a player may choose better than the bot;
+  but the bot's judgement does not show that the choice matters.
+- **Research does not pay: a fault.** A realm that learns nothing all century wins 0.9 ±1.0 ~
+  fewer (−4.7 ±1.2 in the first gate, before the fixes above). No house is past the noise.
+  Strategic play learns 7.5 advances; the largest effects are 6% more income and 25% faster
+  growth. Being measured next (below).
+
+### Byzantium and Sicily
+
+**Byzantium fell 12.5 points** (45.0 to 32.5) under the stricter ladder. Merchant play is the
+best single style on 91% of its seeds (86% in round 9). The author's word of 2026-11-30 covers it:
+strategic play is still best there on 62% of seeds against merchant's 35%. Trade taken away costs
+Byzantium 25 points; doubled silk put it at 32.5, against 30.5 in the first gate.
+
+**Sicily** wins 84.5% and puts 74.5% in the top three. It is the tutorial start, and still far
+too easy for that. Hard mode is measured below.
+
+### The core, after step 3 (the author: re-examine it once step 3 is measured)
+
+Authority is worth **1.6 points** of good play's lead over the blob: +32.9 with it, +31.3
+without. That has fallen each round: 10.1 in round 9, 2.5 in round 10.
+
+What authority still does is keep realms alive:
+- it adds 7.8 ±1.4 points of survival to strategic play, 8.1 to wide and 8.9 to blob;
+- it is what lets wide play win at all (14.2% with it, 6.4% without);
+- careful play does better without it: 18.7% against 10.8%, so the gap over the blob reverses
+  (+9.8 with authority, +17.7 without).
+
+So authority now decides who holds what they take, not who wins. A careful realm pays for it and
+gains nothing it does not already have. The rule is not to tune the core without the author's
+word; put to him.
+
+### Carried
+
+- The holy war's automatic answer is still the worst on Castile: 29.5% against 37.5 sending half.
+  Patronage of an order costs Castile 8.0 ±3.5.
+- Byzantium's aims now cost it 8.5 ±2.7, a new fault; pooled they cost −0.9 ~.
+- Jerusalem: strategic play wins 1.0%.
+
 
 Full gate on 1618c3c (fa30bd1 since is a speed-up only; the golden set holds it): 200 seeds per
 arm, **138 arms, 27,600 runs** (9,894 s on four cores). ±1 SE, ~ inside 2 SE. What changed since

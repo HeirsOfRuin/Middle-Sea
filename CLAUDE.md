@@ -24,7 +24,7 @@
   neutral refactor leaves them unchanged. A change meant to move the numbers
   runs `npm run golden`, and its commit says so and carries the re-measured gate.
 - **The gate.** `npm run gate` prints the kill-gate tables from the engine, 200
-  seeds an arm (about 33 minutes on four cores: run it in the background with a
+  seeds an arm (about 3 hours on four cores: run it in the background with a
   long time limit). `npm run gate:check` proves the rules are deterministic and
   that every policy part and world switch changes the end state. Re-run both
   after any change to `src/engine/` rules, `src/data/tuning.js` or
