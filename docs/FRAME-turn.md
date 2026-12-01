@@ -148,6 +148,46 @@ Each step ends with a playable build, its measurements, and a commit.
 5. How many armies a realm may field: up to three (a small realm one)? *(Default: one per
    ten provinces held, rounded up, at most three.)*
 
+## Step 2 as designed (2026-12-01): the rules armies follow
+
+B1 was approved in outline. These are its working rules, written before the build so the
+gate can test them; DESIGN gets the as-built section.
+
+- **Armies are raised by war.** At peace the levy is at home and nothing stands on the map. On
+  the turn a war begins, each realm in it musters its armies: one per ten provinces, rounded
+  up, at most three. The first musters at the capital, the others at the provinces nearest the
+  enemy. When the realm's last war ends, they go home.
+- **An army is a share of the realm's men.** The shares of all a realm's armies sum to what it
+  commits (as `D.commit` today). Losses, refills and mercenaries move the realm's men, and every
+  army moves with them, so the economy's rules stay as they are. The men-at-arms march with the
+  first army; the military orders' knights join whichever army fights another faith.
+- **Moving.** Each turn an army has a destination and moves up to two provinces along the
+  shortest road (sea lanes included), three if it is horse alone. It stops on entering a
+  province where a hostile army stands. All armies move one step at a time together, so
+  neither side moves first.
+- **Battles.** Hostile armies in one province fight: every army of each side present, with the
+  side's battle plan, the best general present, home ground for the side that owns the province,
+  a capital's last stand, and luck, by the same resolver as today. The loser retreats one
+  province toward its capital. A battle won counts `D.battleScore` toward the war.
+- **Sieges.** An army in an enemy province with no hostile army there besieges it (or raids, if
+  that is its plan), by today's siege rule with that army's strength. An army in its own
+  occupied province frees it.
+- **Supply.** An army loses men in winter if it moves (`D.winterLoss`), and a little every turn
+  it spends more than two provinces from its own or an ally's land (`D.supplyLoss`). This
+  replaces today's thinning with distance (`D.reach`).
+- **The odds.** One function gives a battle's expected strength on each side. The screen shows
+  it before you move ("you are favoured, about 2 to 1"), and the bots decide from the same
+  function.
+- **Judgement, as with the council.** An army with no order from you moves by its general's
+  judgement, the rule the rivals' armies follow: strike the war's target; meet an invader it
+  can beat; fall back on a walled town before one it cannot; keep winter quarters unless far
+  the stronger. An order (march here, hold here) stands until it is reached or changed.
+- **Holy war.** Each realm that answers sends an army of its share. It marches to the goal and
+  takes as long as the road does.
+- **Built in three parts:** the engine and the rivals' judgement, measured against today's war;
+  then the map screen (banners, tap to move, the odds); then the gate, and the tuning that
+  brings strategic play back toward about 30%.
+
 ## Status
 
 Approved 2026-12-01 with the changes above. Step 1 under way.
