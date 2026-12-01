@@ -16,6 +16,11 @@
 //   heavy, archer, light, spear: that type's edge over a levyman, this share more
 //   hold     its armies' worth when they hold ground, this share more
 //   venture  its ventures pay this share more             orderCost a patron's gift costs this share less
+//
+// Strength (KILLGATE round 11): at first a realm that learned nothing all century won 0.9 +/-1.0
+// fewer (31,200 runs), so the advances did not pay. Every effect but research and wallMax was
+// doubled: on 60 seeds a house that took learning's worth from 5.3 +/-1.8 to 9.2 +/-2.0 points.
+// Research is not doubled, so a century still learns about the author's seven.
 
 const LATIN = (r) => r.faith === 'latin';
 const MUSLIM = (r) => r.faith === 'sunni' || r.faith === 'shia';
@@ -25,29 +30,29 @@ export const BRANCHES = ['war', 'land', 'trade', 'learning'];
 
 export const ADVANCES = {
   // War.
-  lance: { branch: 'war', from: 1100, start: LATIN, fx: { heavy: 0.15 } },
-  crossbow: { branch: 'war', from: 1100, start: LATIN, fx: { archer: 0.2, walls: 0.25 } },
-  keeps: { branch: 'war', from: 1100, start: (r) => LATIN(r) || GREEK(r), fx: { walls: 0.5, wallMax: 1 } },
-  trebuchet: { branch: 'war', from: 1165, start: null, fx: { siege: 0.3 } },
-  greekfire: { branch: 'war', from: 1100, start: GREEK, only: GREEK, fx: { hold: 0.15, walls: 0.5 } },
+  lance: { branch: 'war', from: 1100, start: LATIN, fx: { heavy: 0.3 } },
+  crossbow: { branch: 'war', from: 1100, start: LATIN, fx: { archer: 0.4, walls: 0.5 } },
+  keeps: { branch: 'war', from: 1100, start: (r) => LATIN(r) || GREEK(r), fx: { walls: 1, wallMax: 1 } },
+  trebuchet: { branch: 'war', from: 1165, start: null, fx: { siege: 0.6 } },
+  greekfire: { branch: 'war', from: 1100, start: GREEK, only: GREEK, fx: { hold: 0.3, walls: 1 } },
   // Land.
-  threefield: { branch: 'land', from: 1100, start: LATIN, fx: { growth: 0.25, levy: 0.05 } },
-  watermill: { branch: 'land', from: 1100, start: null, fx: { income: 0.06 } },
-  clearing: { branch: 'land', from: 1100, start: null, fx: { growth: 0.2, levy: 0.05 } },
-  windmill: { branch: 'land', from: 1180, start: null, fx: { growth: 0.15, income: 0.04 } },
-  irrigation: { branch: 'land', from: 1100, start: (r) => ['andalusi', 'egyptian', 'arab'].includes(r.culture), fx: { growth: 0.25, income: 0.03 } },
+  threefield: { branch: 'land', from: 1100, start: LATIN, fx: { growth: 0.5, levy: 0.1 } },
+  watermill: { branch: 'land', from: 1100, start: null, fx: { income: 0.12 } },
+  clearing: { branch: 'land', from: 1100, start: null, fx: { growth: 0.4, levy: 0.1 } },
+  windmill: { branch: 'land', from: 1180, start: null, fx: { growth: 0.3, income: 0.08 } },
+  irrigation: { branch: 'land', from: 1100, start: (r) => ['andalusi', 'egyptian', 'arab'].includes(r.culture), fx: { growth: 0.5, income: 0.06 } },
   // Trade.
-  commenda: { branch: 'trade', from: 1100, start: MUSLIM, fx: { venture: 0.25, trade: 0.05 } },
-  fairs: { branch: 'trade', from: 1125, start: null, fx: { trade: 0.15 } },
-  paper: { branch: 'trade', from: 1100, start: MUSLIM, fx: { research: 0.15, income: 0.03 } },
-  credit: { branch: 'trade', from: 1130, start: null, needs: (r) => LATIN(r), fx: { income: 0.05, orderCost: 0.25 } },
-  compass: { branch: 'trade', from: 1187, start: null, fx: { trade: 0.15 } },
+  commenda: { branch: 'trade', from: 1100, start: MUSLIM, fx: { venture: 0.5, trade: 0.1 } },
+  fairs: { branch: 'trade', from: 1125, start: null, fx: { trade: 0.3 } },
+  paper: { branch: 'trade', from: 1100, start: MUSLIM, fx: { research: 0.15, income: 0.06 } },
+  credit: { branch: 'trade', from: 1130, start: null, needs: (r) => LATIN(r), fx: { income: 0.1, orderCost: 0.5 } },
+  compass: { branch: 'trade', from: 1187, start: null, fx: { trade: 0.3 } },
   // Learning.
-  law: { branch: 'learning', from: 1100, start: null, fx: { auth: 0.3, vassal: 5 } },
+  law: { branch: 'learning', from: 1100, start: null, fx: { auth: 0.6, vassal: 10 } },
   schools: { branch: 'learning', from: 1100, start: (r) => GREEK(r) || r.faith === 'shia', fx: { research: 0.2 } },
   translation: { branch: 'learning', from: 1125, start: null, fx: { research: 0.2 } },
-  madrasa: { branch: 'learning', from: 1100, start: (r) => r.faith === 'sunni', needs: MUSLIM, fx: { auth: 0.2, loy: 3 } },
-  reckoning: { branch: 'learning', from: 1100, start: MUSLIM, fx: { income: 0.05 } },
+  madrasa: { branch: 'learning', from: 1100, start: (r) => r.faith === 'sunni', needs: MUSLIM, fx: { auth: 0.4, loy: 6 } },
+  reckoning: { branch: 'learning', from: 1100, start: MUSLIM, fx: { income: 0.1 } },
 };
 export const ADVANCE_IDS = Object.keys(ADVANCES);
 

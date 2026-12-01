@@ -115,8 +115,26 @@ than a market, which costs less.
   but the bot's judgement does not show that the choice matters.
 - **Research does not pay: a fault.** A realm that learns nothing all century wins 0.9 ±1.0 ~
   fewer (−4.7 ±1.2 in the first gate, before the fixes above). No house is past the noise.
-  Strategic play learns 7.5 advances; the largest effects are 6% more income and 25% faster
-  growth. Being measured next (below).
+  Strategic play learns 7.5 advances; the largest effects were 6% more income and 25% faster
+  growth.
+
+**The fix taken: every advance's effect is doubled**, except research speed and the walls' height
+cap. Research speed stays so that a century still learns about the author's seven: strategic play
+learns 8.2 on 24 centuries (7.5 before).
+
+Measured on 60 seeds a house (360 runs an arm), every realm at the same strength, the player's
+learning taken away against the same seeds:
+
+| Advances | Strategic wins | Learning nothing costs |
+|---|---|---|
+| as built | 37.5% | 5.3 ±1.8 |
+| doubled (taken) | 36.9% | 9.2 ±2.0 |
+| tripled | 36.4% | 10.6 ±2.1 |
+
+These runs scaled research speed too; the change taken does not. Good play wins no more, because
+the rivals learn too; what moves is how much learning is worth. At the as-built strength these
+seeds put it higher (5.3) than the full gate did (0.9 ±1.0): two samples about two SE apart.
+Round 12 measures the change on the full gate.
 
 ### Byzantium and Sicily
 
