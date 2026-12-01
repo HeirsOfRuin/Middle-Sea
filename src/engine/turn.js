@@ -20,7 +20,8 @@ import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { BEATS, declare, peaceCheck, summer, warKey } from './war.js';
+import { BEATS, declare, peaceCheck, warKey } from './war.js';
+import { campaign, orderArmies, warBetween } from './armies.js';
 import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
 
 
@@ -247,6 +248,7 @@ export function court(s, policies) {
     // War.
     if (d.war && !declare(s, r, s.realms[d.war])) note(s, r, 'refused', { what: 'war', at: d.war, why: warBar(s, r, s.realms[d.war]) });
     giveOrders(s, r, d.campaign);
+    orderArmies(s, r, d.armies);
   }
   // The councils: appointments, orders and tasks every turn; candidates, loyalty and treachery
   // at the turn of the year.
@@ -264,6 +266,12 @@ export function tidy(s) {
     if (r.over && !s.realms[r.over]?.alive) { r.over = null; bump(s); }
   }
   s.wars = s.wars.filter((w) => w.a.length && w.d.length);
+  // Land held by a realm no longer at war with its holder goes back (an ally that left, a war
+  // ended), except what a won peace's terms still wait on (cards.js).
+  const pending = new Set((s.cards || []).filter((c) => c.kind === 'terms').flatMap((c) => c.occ));
+  for (const p of Object.values(s.prov)) if (p.occ && !pending.has(p.id) && !warBetween(s, p.occ, p.owner)) { p.occ = null; p.siege = 0; }
+  // Armies go home when their realm's last war ends.
+  if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
 }
 export function judge(s) {
   const me = s.realms[s.player];
@@ -283,7 +291,7 @@ export function step(s, policies) {
   // The player's cards from the half-year before are answered after every realm has made its
   // plan (the player plans with the card still open), before anything is carried out.
   court(s, policies);
-  summer(s, policies);
+  campaign(s, policies);
   economy(s);
   if (isWinter(s)) loyalty(s);
   lives(s, policies);
@@ -297,6 +305,8 @@ export function step(s, policies) {
   if (!s.ended && s.t >= D.turns) s.ended = { why: 'era', t: s.t };
   // Peace is made between turns, so every realm (the player too) decides with the wars settled.
   if (!s.ended) for (const w of [...s.wars]) peaceCheck(s, w);
+  // Armies go home with the peace.
+  if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
   // New matters join the ones still waiting (matters.js), drawn from the realm as it stands.
   if (!s.ended) drawMatters(s);
 }

@@ -68,3 +68,41 @@ test('a harder start cuts the player and no one else', () => {
   assert.equal(view(newGame({ seed: 7, start: 'aragon', founder, hard: 2 })).hard, 2);
   assert.throws(() => newGame({ seed: 7, start: 'sicily', hard: 1, tutorial: true }));
 });
+
+// Armies on the map (FRAME-turn B1). The author: "armies move up to 2 provinces a turn and 3 of
+// just cavalry." An army stands only while its realm is at war; a realm fields one army per ten
+// provinces, at most three; no army goes further in a turn than its reach; and an order to
+// march is carried out by the engine, not only shown.
+test('armies stand only in war, number by the land, and march no further than their reach', async () => {
+  const { hops } = await import('../src/engine/geo.js');
+  const { armyCap, reachOf } = await import('../src/engine/armies.js');
+  for (const [seed, start] of [[3, 'castile'], [8, 'byz'], [21, 'hungary']]) {
+    let s = newGame({ seed, start }), seen = 0;
+    while (!s.ended && s.t < 80) {
+      const before = new Map((s.armies || []).map((a) => [a.id, a.at]));
+      s = advance(s, decide(s, 'blob')).state;
+      for (const a of s.armies || []) {
+        seen++;
+        const r = s.realms[a.owner];
+        assert.ok(s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)), `${a.id} stands at peace`);
+        assert.ok(s.armies.filter((x) => x.owner === a.owner).length <= Math.max(armyCap(s, r), 1), `${a.owner} fields too many armies`);
+        // A beaten army falls back one province after its march: the reach plus that one.
+        if (before.has(a.id)) assert.ok(hops(before.get(a.id), a.at) <= reachOf(s, a) + 1, `${a.id} went ${hops(before.get(a.id), a.at)} provinces`);
+      }
+    }
+    assert.ok(seen > 0, `${start}: no army ever stood`);
+  }
+});
+
+test("an order to march is the engine's: the army goes where it is sent and then holds", () => {
+  let s = newGame({ seed: 3, start: 'castile' });
+  let k = 0;
+  while (!(s.armies || []).some((a) => a.owner === s.player) && k++ < 60) s = advance(s, decide(s, 'blob')).state;
+  const a = s.armies.find((x) => x.owner === s.player);
+  assert.ok(a, 'Castile never went to war');
+  const to = s.realms[s.player].capital === a.at ? Object.keys(s.prov).find((p) => s.prov[p].owner === s.player && p !== a.at) : s.realms[s.player].capital;
+  s = advance(s, { decisions: { armies: { [a.id]: { to } } } }).state;
+  const b = (s.armies || []).find((x) => x.id === a.id);
+  if (b && b.at === to) assert.deepEqual(b.order, { hold: true });
+  else if (b) assert.deepEqual(b.order, { to });
+});

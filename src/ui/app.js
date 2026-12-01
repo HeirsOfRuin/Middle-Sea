@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { aimsFor, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -22,6 +22,7 @@ import { registerSW, installPrompt } from './sw-register.js';
 
 const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
+let armySel = null;   // the army being commanded on the map, if any
 let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null, pending = null;
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -325,7 +326,7 @@ function mapTab(v, n) {
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
       ${legend(v)}
     </div>
-    ${sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>${endButton(v)}</div>`}`;
+    ${armySel && v.armies?.some((a) => a.id === armySel) ? armyCard(v, armySel) : sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>${endButton(v)}</div>`}`;
 }
 function legend(v) {
   const L = {
@@ -358,7 +359,13 @@ function paintMap(v) {
   const c = document.getElementById('map');
   if (!mapView || mapView.canvas !== c) {
     const old = mapView;
-    mapView = new MapView(c, (pid) => { sel = pid; render(); });
+    // A tap with an army in command marches it there (its own province: hold); else it opens
+    // the province.
+    mapView = new MapView(c, (pid) => {
+      if (armySel && pid) { const a = V.armies.find((x) => x.id === armySel); (plan.armies ||= {})[armySel] = a && pid === a.at ? 'hold' : { to: pid }; }
+      else sel = pid;
+      render();
+    });
     mapView.size();
     if (old) { mapView.k = old.k; mapView.x = old.x; mapView.y = old.y; } else mapView.centre(middleOf(state.realms[state.player]?.capital) || [MAP.W / 2, MAP.H / 2], 40);
   }
@@ -404,7 +411,35 @@ function paintMap(v) {
   for (const pid of d.release || []) marks.push({ pid, kind: 'planned' });
   for (const k of ['war', 'marry', 'vassalize', 'integrate']) if (d[k] && state.realms[d[k]]) marks.push({ pid: state.realms[d[k]].capital, kind: 'planned' });
   const routes = mode === 'trade' ? (v.trade?.routes || []).map((r) => ({ path: r.path, cut: !!r.cut, mine: r.share > 0 })) : [];
-  mapView.paint({ fills, owner, marks, labels, selected: sel, mine: me, routes });
+  // Armies and, for yours, the road each will take (a planned order's, else as it stands).
+  const armies = (v.armies || []).map((a) => ({ pid: a.at, colour: colourOf(a.owner), mine: a.mine, foe: a.foe, selected: a.id === armySel, label: r0(a.men) }));
+  const roads = (v.armies || []).filter((a) => a.mine).map((a) => {
+    const o = plan.armies?.[a.id];
+    const path = o === undefined ? a.road : o === 'hold' ? [] : o === null ? a.road : march(state, a.id, o.to)?.path || [];
+    return { path: [a.at, ...path], selected: a.id === armySel };
+  });
+  mapView.paint({ fills, owner, marks, labels, selected: sel, mine: me, routes, armies, roads });
+}
+
+/** The army in command: where it is, where it is going, and what a march there would meet. */
+const LEAN = { mine: (b) => `you are favoured, about ${b} to 1`, even: () => 'an even fight', theirs: (b) => `they are favoured, about ${b} to 1` };
+function armyCard(v, id) {
+  const a = v.armies.find((x) => x.id === id);
+  const o = plan.armies?.[id];
+  const to = o === undefined ? (a.order === 'march' ? a.dest : null) : o?.to || null;
+  const pv = to ? march(state, id, to) : null;
+  const now = o === 'hold' || (o === undefined && a.order === 'hold') ? `Holding at ${esc(a.atName)}.` : o === null || (o === undefined && a.order === 'judgement') ? `On its general's judgement: ${a.dest === a.at ? `staying at ${esc(a.atName)}` : `marching on ${esc(a.destName)}`}.` : `Marching on ${esc(placeName(to))}.`;
+  const what = pv ? [
+    `${pv.turns} ${pv.turns === 1 ? 'turn' : 'turns'} away (${pv.path.length} ${pv.path.length === 1 ? 'province' : 'provinces'}, ${pv.reach} a turn)`,
+    pv.enemy ? `${pv.enemy.men} thousand of the enemy stand there: ${LEAN[pv.odds.lean](pv.odds.by)}` : pv.hostileLand ? `no army there: your men would besiege it (walls ${pv.walls}${pv.siege ? `, ${pv.siege}% done` : ''})` : '',
+    v.season === 'winter' && pv.path.length ? 'a winter march costs men' : '',
+  ].filter(Boolean).join('; ') : '';
+  return `<div class="card"><div class="cardhead"><h2>Your ${a.rank} army</h2><button class="chip" data-act="army-done" aria-label="close">✕</button></div>
+    <p class="facts">${a.men} thousand at ${esc(a.atName)}, led by ${esc(a.leader)}. ${now}</p>
+    ${what ? `<p class="hint">${esc(what)}.</p>` : ''}
+    <p class="hint">Tap any province to march there; tap where it stands to hold.</p>
+    <div class="acts"><button data-act="army-hold" class="${o === 'hold' ? 'on' : ''}">Hold here</button><button data-act="army-judge" class="${o === null ? 'on' : ''}">Leave it to the general<small>it moves by the rule every general follows</small></button></div>
+    ${endButton(v)}</div>`;
 }
 
 const ACTION_FIELD = { build: 'build', walls: 'walls', post: 'post', war: 'war', marry: 'marry', vassalize: 'vassalize', integrate: 'integrate' };
@@ -429,8 +464,11 @@ function provinceCard(v, pid) {
     const p = planOf(state, decisions());
     acts = `<div class="acts">${strike}${pv.actions.map((a) => actionButton(a)).join('')}</div><p class="hint">Gold ${p.gold}; after this turn's plan, ${p.left}.</p>`;
   }
+  const here = (v.armies || []).filter((a) => a.at === pid);
+  const armiesHere = here.length ? `<p class="facts">${here.map((a) => `${a.mine ? 'Your' : `${esc(a.name)}'s`} ${a.rank} army, ${a.men} thousand${a.foe ? ' (the enemy)' : ''}`).join('. ')}.</p>
+    ${here.filter((a) => a.mine).map((a) => `<button class="primary" data-act="army" data-id="${esc(a.id)}">Command your ${a.rank} army</button>`).join(' ')}` : '';
   return `<div class="card"><div class="cardhead"><h2>${esc(pv.name)}</h2><button class="chip" data-act="unsel" aria-label="close">✕</button></div>
-    <p class="facts">${facts.join('. ')}.</p>${acts}${endButton(v)}</div>`;
+    <p class="facts">${facts.join('. ')}.</p>${armiesHere}${acts}${endButton(v)}</div>`;
 }
 function actionButton(a) {
   const field = ACTION_FIELD[a.kind];
@@ -511,8 +549,11 @@ function warTab(v) {
     : o?.war?.why ? `<p class="hint">No new war now: ${esc(o.war.why)}.</p>` : '';
   const st = { ...v.standing, ...standing };
   const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep ${st.hireKeep} back</small>` : 'Hire none'), 'data-stand')}</section>`;
+  const mine = (v.armies || []).filter((a) => a.mine);
+  const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
+    <p class="hint">Armies are raised when war comes and go home with peace. Each moves up to ${mine[0].reach} provinces a turn; hostile armies in one province fight.</p></section>` : '';
   if (!v.wars?.length) return `<h2>War</h2>${armyBox(v)}<p class="empty">You are at peace. Your strength: ${v.realm?.power ?? 0} thousand, with a levy of ${v.realm?.levy ?? 0}.</p>${declare}${endButton(v)}`;
-  return `<h2>War</h2>${armyBox(v)}${v.wars.map((w) => warCard(v, w)).join('')}${mercs}${declare}${endButton(v)}`;
+  return `<h2>War</h2>${field}${armyBox(v)}${v.wars.map((w) => warCard(v, w)).join('')}${mercs}${declare}${endButton(v)}`;
 }
 function warCard(v, w) {
   const ord = { ...w.orders, ...(plan.campaign?.[w.key] || {}) };
@@ -691,6 +732,7 @@ app.addEventListener('click', (e) => {
       if (Object.keys(standing).length) input.standing = standing;
       const { state: next, record } = advance(state, input);
       state = next; plan = { tax: d.tax }; standing = {}; save();
+      if (armySel && !(state.armies || []).some((a) => a.id === armySel)) armySel = null;
       lastReport = record; modal = report(record); sel = null;
     } else {
       const act = ds.act;
@@ -737,6 +779,10 @@ app.addEventListener('click', (e) => {
         else plan[k] = plan[k] === id ? undefined : id;
       }
       else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
+      else if (act === 'army') { armySel = ds.id; sel = null; tab = 'map'; }
+      else if (act === 'army-done') { armySel = null; }
+      else if (act === 'army-hold') { (plan.armies ||= {})[armySel] = 'hold'; }
+      else if (act === 'army-judge') { (plan.armies ||= {})[armySel] = null; }
       else if (act === 'cjudge') { plan.council ||= {}; plan.council.tasks ||= {}; plan.council.tasks[ds.seat] = null; }
       else if (act === 'ctask') { plan.council ||= {}; plan.council.tasks ||= {}; const cur = plan.council.tasks[ds.seat] ?? V.council.seats.find((x) => x.seat === ds.seat).task; plan.council.tasks[ds.seat] = { id: ds.id, at: cur?.id === ds.id ? cur.at : null }; }
       else if (act === 'appoint') { plan.council ||= {}; plan.council.appoint ||= {}; const id = ds.id || null; plan.council.appoint[ds.seat] = plan.council.appoint[ds.seat] === id ? undefined : id; }

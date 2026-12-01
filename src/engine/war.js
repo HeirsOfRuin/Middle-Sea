@@ -6,10 +6,9 @@ import { FAMILY, HOLY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { canBind } from './diplomacy.js';
 import { ADJ, hops } from './geo.js';
-import { holySpoils, orderMen, orderMenOf } from './holywar.js';
-import { manpower, power, transfer } from './realm.js';
+import { holySpoils } from './holywar.js';
+import { power, transfer } from './realm.js';
 import { marshalMar } from './council.js';
-import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth } from './army.js';
 import { streamFor } from './rng.js';
 import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
@@ -76,134 +75,6 @@ export function declare(s, r, x, holy = false) {
   return w;
 }
 
-// ---------------------------------------------------------------------------------------
-// The campaign: one engagement per war each half-year, in either season (FRAME-turn: the
-// season changes the conditions, not the menu). In winter a siege goes slower (D.winterSiege)
-// and an army that marches loses men to cold and hunger (D.winterLoss). The stronger side
-// advances on a province of the other.
-export function summer(s, policies) {
-  const winter = s.t % 2 === 0;
-  // Mercenaries: gold into men for a realm at war whose policy hires.
-  for (const r of alive(s)) {
-    if (!s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) || policies(r).hire === false) continue;
-    const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
-    const k = Math.min(room, (r.gold - (policies(r).hireKeep ?? D.mercKeep)) / D.mercCost);
-    if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
-  }
-  // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
-  const jh = s.realms[s.prov.jerusalem.owner];
-  if (!winter && jh && jh.faith === 'latin' && !s.opts.noOrders && !s.opts.noHolyWar) jh.men = Math.min(jh.men + D.pilgrims, manpower(s, jh.id) + D.pilgrimCap);
-  for (const w of s.wars) {
-    if (!w.a.length || !w.d.length) continue;
-    if (w.t0 >= s.t) continue;   // the levies gather the turn a war is declared
-    const rng = streamFor(s.seed, s.t, 'battle:' + w.t0 + ':' + w.a[0] + ':' + w.d[0]);
-    const lead = { a: s.realms[w.a[0]], d: s.realms[w.d[0]] };
-    // The attacker leaves garrisons and marches; the defender fights at home with everything.
-    // Every army thins with the distance from its own capital to the province fought over.
-    const share = (side, i) => commitOf(w, w[side][i], w.shares?.[w[side][i]] ?? (i > 0 ? D.allyCommit : side === 'a' ? D.commit : D.defCommit));
-    const reach = (id, pid) => Math.max(D.reachFloor, 1 - D.reach * hops(s.realms[id].capital, pid));
-    // The military orders fight only against another faith.
-    const foeOf = (side) => s.realms[w[side === 'a' ? 'd' : 'a'][0]];
-    const knights = (side) => (foeOf(side) && FAMILY[foeOf(side).faith] !== 'christian' ? w[side].reduce((m, id) => m + orderMen(s, s.realms[id]), 0) : 0);
-    // A contingent sent to a holy war elsewhere is not at home: what is left fights here.
-    const atHome = (id) => Math.max(0, 1 - s.wars.reduce((a, v) => a + (v !== w && v.a[0] !== id ? v.shares?.[id] || 0 : 0), 0));
-    // Each side's realms with the part of their strength each sends (and, toward a province, the
-    // thinning with distance); the men-at-arms go with the levy (army.js).
-    const sent = (side, pid) => w[side].map((id, i) => [s.realms[id], share(side, i) * atHome(id) * (pid ? reach(id, pid) : 1)]).filter(([x]) => x);
-    const levy = (side, pid) => sent(side, pid).reduce((m, [x, f]) => m + (x.men || 0) * f, 0) + knights(side);
-    // Before the plans: men-at-arms weigh as men. With them: by the plan, against the enemy's.
-    const committed = (side, pid, plan) => levy(side, pid) + (plan ? maaWorth(s, sent(side, pid), plan, sent(side === 'a' ? 'd' : 'a')) : sent(side, pid).reduce((m, [x, f]) => m + maaMen(x) * f, 0));
-    const adv = committed('a') >= committed('d') ? 'a' : 'd', def = adv === 'a' ? 'd' : 'a';
-    const target = pickTarget(s, w, adv);
-    const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
-    const tell = (extra) => { if (mineIn) note(s, s.realms[s.player], 'battle', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], ...extra }); };
-    // Summers in a row in which no battle was fought and no siege pressed: a war that has gone
-    // still ends in a white peace (peaceCheck). A battle or a siege's progress resets it.
-    w.idle = (w.idle ?? 0) + 1;
-    if (!target) { w.quiet++; tell({ quiet: true }); continue; }
-    // Each side's battle plan (FRAME-battle), chosen at once and neither seeing the other's.
-    const planA = planOf(s, w, lead[adv], 'adv', policies), planD = planOf(s, w, lead[def], 'def', policies);
-    // A side whose leader holds does not march: the summer passes unless the other side comes on.
-    if (planA === 'hold') { w.quiet++; if (mineIn) tell({ held: lead[adv].id, plans: plansFor(mineIn === adv, planA, planD), mine: Math.round(committed(mineIn) * 10) / 10, theirs: Math.round(committed(mineIn === 'a' ? 'd' : 'a') * 10) / 10 }); continue; }
-    if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
-    // A winter march costs the marching side men before a blow is struck.
-    if (winter) for (const id of w[adv]) if (s.realms[id]) {
-      const f = D.winterLoss * commitOf(w, id, w.shares?.[id] ?? (id === w[adv][0] ? (adv === 'a' ? D.commit : D.defCommit) : D.allyCommit));
-      s.realms[id].men *= 1 - f; bleed(s.realms[id], f);
-    }
-    const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
-    const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
-    const edgeA = BEATS[planA].includes(planD) ? D.planEdge : 1, edgeD = BEATS[planD].includes(planA) ? D.planEdge : 1;
-    const ca = committed('a', target, adv === 'a' ? planA : planD), cd = committed('d', target, adv === 'd' ? planA : planD);
-    const pa = (adv === 'a' ? ca : cd) * (1 + D.generalBonus * generalOf(w, lead[adv])) * edgeA * (1 - D.luck / 2 + D.luck * rng.next());
-    const cdef = adv === 'a' ? cd : ca;
-    const pd = cdef * (1 + D.generalBonus * generalOf(w, lead[def])) * edgeD * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * (1 - D.luck / 2 + D.luck * rng.next());
-    // A battle is fought when either side seeks one: a pitched battle, or a defender coming out
-    // against a siege or a raid. A siege dug in against a defender behind its walls, or a raid
-    // against a defender who holds or raids back, takes the summer without one.
-    const battle = cdef > 0.5 && (planA === 'pitched' || planD === 'pitched');
-    let advWon = true;
-    if (battle) {
-      advWon = pa > pd;
-      const [W, L] = advWon ? [adv, def] : [def, adv];
-      for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) for (const id of w[side]) if (s.realms[id]) {
-        const f = loss * commitOf(w, id, w.shares?.[id] ?? (id === w[side][0] ? D.commit : D.allyCommit));
-        s.realms[id].men *= 1 - f;
-        bleed(s.realms[id], f);   // the men-at-arms bleed as the levy does
-      }
-      // The orders bleed with the side they fought for: the men they sent, not the whole order.
-      for (const [side, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) if (knights(side) > 0) for (const o of s.orders) {
-        const sent = w[side].reduce((m, id) => m + orderMenOf(s, o, s.realms[id]), 0);
-        o.men = Math.max(0, o.men - loss * sent);
-      }
-      addAuth(lead[W], D.battleWon); addAuth(lead[L], D.battleLost);
-      w.score[W] += D.battleScore;
-      w.idle = 0;
-      for (const [side, won] of [[W, true], [L, false]]) {
-        const ru = lead[side].ruler;
-        // Only a ruler leading in person risks his life; the draw is made either way.
-        if (rng.chance(won ? D.battleDeathWon : D.battleDeathLost) && adult(ru.age) && ru.age <= 60 && leadsInPerson(w, lead[side])) ru.dying = true;
-      }
-    }
-    // The defender raids back: it plunders the attacker's land nearest the fighting.
-    let lost = 0;
-    if (planD === 'raid') {
-      const q = provsOf(s, lead[adv].id).filter((x) => !s.prov[x].occ).sort((x, y) => hops(x, target) - hops(y, target) || (x < y ? -1 : 1))[0];
-      if (q) { lost = Math.min(lead[adv].gold, D.raidLoot * s.prov[q].dev * (planA === 'siege' ? 0.5 : 1)); lead[adv].gold -= lost; lead[def].gold += lost; s.prov[q].loy = Math.max(0, s.prov[q].loy - D.raidLoy); w.score[def] += D.raidScore; }
-    }
-    const myAdv = mineIn && lead[adv].id === lead[mineIn].id;
-    const fought = { at: target, by: lead[adv].id, mine: Math.round((mineIn === 'a' ? ca : cd) * 10) / 10, theirs: Math.round((mineIn === 'a' ? cd : ca) * 10) / 10, battle,
-      plans: plansFor(myAdv, planA, planD), raided: lost ? Math.round(lost) : 0,
-      // The strengths as they met: generals, home ground, a capital's last stand, and luck.
-      felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 }, home: home && !myAdv ? 'ours' : home ? 'theirs' : null, last };
-    // The men-at-arms that told in the battle, each side's (army.js), for the report.
-    if (battle && mineIn) {
-      const other = mineIn === 'a' ? 'd' : 'a', planOfSide = (x) => (x === adv ? planA : planD);
-      fought.maa = { mine: decisive(s, sent(mineIn, target), planOfSide(mineIn), sent(other, target)), theirs: decisive(s, sent(other, target), planOfSide(other), sent(mineIn, target)) };
-    }
-    if (!advWon) { s.prov[target].siege = 0; tell({ ...fought, won: lead[adv].id !== lead[mineIn]?.id, siege: 0 }); continue; }
-    const p = s.prov[target];
-    if (p.occ && p.owner === lead[adv].id) { p.occ = null; p.siege = 0; tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, freed: true }); continue; }   // liberated
-    // A raid takes gold and loyalty, not ground.
-    if (planA === 'raid') {
-      const o = s.realms[p.owner];
-      const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (planD === 'hold' ? D.raidHold : 1) * (1 + D.army.lightPlunder * lightHorse(lead[adv]))) : 0;
-      if (o) { o.gold -= g; lead[adv].gold += g; }
-      p.loy = Math.max(0, p.loy - D.raidLoy); w.score[adv] += D.raidScore;
-      tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, plunder: Math.round(g) });
-      continue;
-    }
-    const capital = s.realms[p.owner]?.capital === p.id;
-    p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * engineers(sent(adv, target))) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
-    const siege = p.siege;
-    w.idle = 0;
-    if (p.siege >= 1) {
-      p.occ = lead[adv].id; p.siege = 0;
-      if (p.owner === s.player && p.id === s.realms[s.player].capital) crisis(s, s.realms[s.player], 'capital taken');
-    }
-    tell({ ...fought, won: lead[adv].id === lead[mineIn]?.id, siege: Math.min(1, Math.round(siege * 100) / 100), fell: siege >= 1 });
-  }
-}
 /** The battle plans (FRAME-battle, approved): in a battle, a pitched battle catches a siege
  *  in its lines and a raid strung out, and breaks on a side holding strong ground. Without a
  *  battle, a siege digs in against a side that holds, a raid plunders one that holds, and a
@@ -230,7 +101,7 @@ export function planOf(s, w, r, role, policies) {
 export const leadsInPerson = (w, r) => (w.orders?.[r.id]?.lead || (r.tasks?.marshal?.id === 'lead' && r.council?.marshal ? 'captain' : 'ruler')) === 'ruler';
 /** The general's martial: the ruler's in person, else the marshal's (council.js), else a captain's. */
 export const generalOf = (w, r) => (leadsInPerson(w, r) ? r.ruler.mar : marshalMar(r));
-const plansFor = (myAdv, planA, planD) => (myAdv ? { mine: planA, theirs: planD } : { mine: planD, theirs: planA });
+export const plansFor = (myAdv, planA, planD) => (myAdv ? { mine: planA, theirs: planD } : { mine: planD, theirs: planA });
 /** Where a side can strike this summer, in the order its general would choose by himself:
  *  its own land the foe holds, a holy war's goal, then the foe's land along its border,
  *  softest first. */
@@ -262,14 +133,15 @@ export function occupiedValue(s, w, side) {
   if (!me || !foe) return 0;
   const theirs = provsOf(s, foe.id);
   const tot = theirs.reduce((a, p) => a + s.prov[p].dev, 0) || 1;
-  return theirs.filter((p) => s.prov[p].occ === me.id).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
+  // Land held by any realm of the side counts (armies on the map: an ally's army takes towns too).
+  return theirs.filter((p) => w[side].includes(s.prov[p].occ)).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
 }
 export function peaceCheck(s, w, sue = false) {
   const len = s.t - w.t0;
   const live = w.a.length && w.d.length && s.realms[w.a[0]]?.alive && s.realms[w.d[0]]?.alive;
   const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
   const sa = oa + w.score.a, sd = od + w.score.d;
-  const capFell = live && (s.prov[s.realms[w.d[0]].capital].occ === w.a[0] || s.prov[s.realms[w.a[0]].capital].occ === w.d[0]);
+  const capFell = live && (w.a.includes(s.prov[s.realms[w.d[0]].capital].occ) || w.d.includes(s.prov[s.realms[w.a[0]].capital].occ));
   const done = sue || !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0);
   if (!done) return;
   s.wars.splice(s.wars.indexOf(w), 1);

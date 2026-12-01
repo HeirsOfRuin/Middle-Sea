@@ -1,0 +1,373 @@
+// Armies on the map (FRAME-turn B1, approved 2026-12-01; the working rules are the frame's
+// "Step 2 as designed"). The author: "armies move up to 2 provinces a turn and 3 of just
+// cavalry."
+//
+// An army is a share of its realm's men standing in a province. Armies are raised when a realm
+// goes to war and go home when its last war ends. Each turn every army moves toward its
+// destination (an order of the player's, or its general's judgement: the rule every rival's
+// army follows), one province at a time and all together, stopping where a hostile army
+// stands. Hostile armies in one province fight a battle; an army alone in an enemy province
+// besieges it or raids it; an army in its own occupied province frees it. One rule for the
+// player and every rival (game-building rule 7).
+
+import { FAMILY } from '../data/era1100.js';
+import { D } from '../data/tuning.js';
+import { ADJ, hops } from './geo.js';
+import { orderMen, orderMenOf } from './holywar.js';
+import { manpower } from './realm.js';
+import { marshalMar } from './council.js';
+import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth, regimentsOf } from './army.js';
+import { streamFor } from './rng.js';
+import { addAuth, adult, alive, crisis, note, provsOf } from './world.js';
+import { BEATS, commitOf, generalOf, leadsInPerson, pickTarget, planOf, plansFor, warKey } from './war.js';
+
+const HORSE = ['heavy', 'light'];
+const sideOf = (w, id) => (w.a.includes(id) ? 'a' : w.d.includes(id) ? 'd' : null);
+const warsOf = (s, id) => s.wars.filter((w) => w.a.includes(id) || w.d.includes(id));
+/** The war in which realms x and y stand on opposite sides, if any. */
+export function warBetween(s, x, y) {
+  return s.wars.find((w) => (w.a.includes(x) && w.d.includes(y)) || (w.d.includes(x) && w.a.includes(y))) || null;
+}
+const hostile = (s, x, y) => x !== y && !!warBetween(s, x, y);
+/** Realms on the same side as x in some war (or x itself). */
+const friendly = (s, x, y) => x === y || s.wars.some((w) => { const k = sideOf(w, x); return k && w[k].includes(y); });
+
+/** How many armies a realm fields: one per ten provinces, rounded up, at most three. */
+export const armyCap = (s, r) => Math.max(1, Math.min(D.armies.max, Math.ceil(provsOf(s, r.id).length / D.armies.per)));
+/** The share of its men a realm sends to its wars: its largest role's share (the war's leader,
+ *  defender, ally, or a holy war's contingent), by the player's order on that war. */
+function commitTotal(s, r) {
+  let c = 0;
+  for (const w of warsOf(s, r.id)) {
+    const side = sideOf(w, r.id), lead = w[side][0] === r.id;
+    const base = w.shares?.[r.id] ?? (lead ? (side === 'a' ? D.commit : D.defCommit) : D.allyCommit);
+    c = Math.max(c, commitOf(w, r.id, base));
+  }
+  return Math.min(1, c);
+}
+export const armiesOf = (s, id) => (s.armies || []).filter((a) => a.owner === id);
+/** An army of horse alone: a steppe people's levy rides, and its regiments are all horse. */
+const mounted = (s, r) => !!D.horse[r.culture] && regimentsOf(r).every((m) => HORSE.includes(m.type));
+export const reachOf = (s, a) => (mounted(s, s.realms[a.owner]) ? D.armies.moveHorse : D.armies.move);
+
+/** Each army's men, in thousands: its share of the realm's levy, its men-at-arms, and (against
+ *  another faith) the military orders' knights, with the first army. */
+export function armyMen(s, a) {
+  const r = s.realms[a.owner];
+  return (r.men || 0) * a.share + maaMen(r) * a.maa;
+}
+const pairs = (s, list) => list.map((a) => [s.realms[a.owner], a]);
+
+/** Raise armies for realms at war that have none; send home those of realms at peace; share the
+ *  men out again (losses, refills and mercenaries move the realm's men, and its armies with
+ *  them). Muster: the capital first, then the provinces nearest the enemy. */
+export function muster(s) {
+  s.armies ||= [];
+  s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && warsOf(s, a.owner).length);
+  for (const r of alive(s)) {
+    const wars = warsOf(s, r.id);
+    if (!wars.length) continue;
+    const mine = armiesOf(s, r.id);
+    // A holy war's contingent from a realm in no war of its own sends one army.
+    const onlyHoly = wars.every((w) => w.holy && w.a[0] !== r.id && w.d[0] !== r.id && w.shares?.[r.id]);
+    const n = onlyHoly ? 1 : armyCap(s, r);
+    if (mine.length < n) {
+      const own = provsOf(s, r.id).filter((p) => !s.prov[p].occ);
+      const foes = wars.flatMap((w) => w[sideOf(w, r.id) === 'a' ? 'd' : 'a']);
+      const near = (p) => Math.min(...foes.map((f) => s.realms[f]?.alive ? Math.min(...provsOf(s, f).map((q) => hops(p, q))) : 99));
+      const spots = [r.capital, ...own.filter((p) => p !== r.capital).sort((x, y) => near(x) - near(y) || (x < y ? -1 : 1))];
+      for (let i = mine.length; i < n; i++) {
+        const at = s.prov[spots[i]] ? spots[i] : r.capital;
+        s.armies.push({ id: `${r.id}#${s.nextArmy = (s.nextArmy || 0) + 1}`, owner: r.id, at, share: 0, maa: 0, order: null, moved: false });
+      }
+    }
+    const list = armiesOf(s, r.id), c = commitTotal(s, r);
+    list.forEach((a, i) => { a.share = c / list.length; a.maa = i === 0 ? c : 0; a.n = i; });
+  }
+}
+
+/** The one estimate of a battle (rule 1): each side's strength as it would meet the other in
+ *  `pid`, before luck, with each side's likely plan. The screens show it as odds, and every
+ *  army's general decides by it. */
+export function odds(s, mine, theirs, pid, plans = {}) {
+  const side = (list, other, plan, home) => {
+    const men = list.reduce((m, a) => m + (s.realms[a.owner].men || 0) * a.share, 0)
+      + maaWorth(s, pairs(s, list).map(([r, a]) => [r, a.maa]), plan || 'pitched', pairs(s, other).map(([r, a]) => [r, a.maa]))
+      + knightsFor(s, list, other);
+    const gen = Math.max(0, ...list.map((a) => general(s, a)));
+    const last = home && list.some((a) => s.realms[a.owner].capital === pid && s.prov[pid].owner === a.owner);
+    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1);
+  };
+  const owner = s.prov[pid].owner;
+  const homeMine = mine.some((a) => friendly(s, a.owner, owner)), homeTheirs = theirs.some((a) => friendly(s, a.owner, owner));
+  return { mine: side(mine, theirs, plans.mine, homeMine && !homeTheirs), theirs: side(theirs, mine, plans.theirs, homeTheirs && !homeMine) };
+}
+/** The military orders' knights fight with a realm's first army, and only against another faith. */
+function knightsFor(s, list, other) {
+  const foe = other[0] && s.realms[other[0].owner];
+  if (!foe) return 0;
+  return list.filter((a) => a.n === 0).reduce((m, a) => m + (FAMILY[foe.faith] !== FAMILY[s.realms[a.owner].faith] ? orderMen(s, s.realms[a.owner]) : 0), 0);
+}
+/** An army's general: the first is led by the ruler (or a captain, by the war orders), the
+ *  second by the marshal, a third by a captain. */
+function general(s, a) {
+  const r = s.realms[a.owner];
+  const w = warsOf(s, r.id)[0];
+  if (a.n === 0) return w ? generalOf(w, r) : r.ruler.mar;
+  return a.n === 1 ? marshalMar(r) : D.captainMar;
+}
+
+/** The next province on the shortest road from `from` to `to` (sea lanes included). */
+export function stepToward(from, to) {
+  if (from === to) return from;
+  const d = hops(from, to);
+  return ADJ[from].filter((n) => hops(n, to) === d - 1).sort()[0] || from;
+}
+
+/** Where an army goes this turn by its general's judgement: the rule every rival's army
+ *  follows, and the player's when no order is given. Meet an invader in your land if the odds
+ *  allow, else fall back on the capital; otherwise strike the war's target (a holy war's goal,
+ *  the player's chosen target, or the softest border province); in winter keep to quarters
+ *  unless far the stronger. */
+export function judge(s, a, policies) {
+  const r = s.realms[a.owner];
+  const w = warsOf(s, r.id).find((v) => v.a[0] === r.id || v.d[0] === r.id) || warsOf(s, r.id)[0];
+  if (!w) return a.at;
+  const side = sideOf(w, r.id), foeSide = side === 'a' ? 'd' : 'a';
+  const foes = (s.armies || []).filter((x) => hostile(s, r.id, x.owner));
+  const mineHere = (pid) => (s.armies || []).filter((x) => x.owner === r.id && hops(x.at, pid) <= 1);
+  // Invaders in our land, nearest first.
+  const home = (pid) => s.prov[pid].owner === r.id;
+  const invaders = foes.filter((x) => home(x.at)).sort((x, y) => hops(a.at, x.at) - hops(a.at, y.at) || (x.id < y.id ? -1 : 1));
+  const winter = s.t % 2 === 0;
+  if (invaders.length) {
+    const t = invaders[0], at = t.at;
+    const stack = foes.filter((x) => x.at === at);
+    const o = odds(s, mineHere(a.at).length ? mineHere(a.at) : [a], stack, at);
+    if (o.mine >= D.armies.meet * o.theirs) return at;
+    return r.capital;
+  }
+  // A holy war's contingent marches on its goal.
+  if (w.holy && w.target && side === 'a' && s.prov[w.target].owner !== r.id) return w.target;
+  // Winter: quarters, unless far the stronger.
+  const enemyMen = w[foeSide].reduce((m, id) => m + (s.realms[id]?.men || 0), 0);
+  if (winter && (r.men || 0) < D.winterNerve * enemyMen) return a.at;
+  // Strike: the leader's target, or the general's choice; an ally follows its leader's target.
+  const lead = w[side][0] === r.id ? r : s.realms[w[side][0]];
+  const target = lead ? pickTarget(s, w, side) : null;
+  if (!target) return a.at;
+  // Do not walk into a stack that would beat us: wait where we are.
+  const there = foes.filter((x) => x.at === target);
+  if (there.length) { const o = odds(s, mineHere(a.at).length ? mineHere(a.at) : [a], there, target); if (o.mine < D.armies.meet * o.theirs) return a.at; }
+  return target;
+}
+
+/** The campaign of one turn, in either season: mercenaries, muster, the march, battles,
+ *  sieges, supply. */
+export function campaign(s, policies) {
+  const winter = s.t % 2 === 0;
+  // Mercenaries: gold into men for a realm at war whose policy hires.
+  for (const r of alive(s)) {
+    if (!warsOf(s, r.id).length || policies(r).hire === false) continue;
+    const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
+    const k = Math.min(room, (r.gold - (policies(r).hireKeep ?? D.mercKeep)) / D.mercCost);
+    if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
+  }
+  // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
+  const jh = s.realms[s.prov.jerusalem.owner];
+  if (!winter && jh && jh.faith === 'latin' && !s.opts.noOrders && !s.opts.noHolyWar) jh.men = Math.min(jh.men + D.pilgrims, manpower(s, jh.id) + D.pilgrimCap);
+  muster(s);
+  for (const w of s.wars) w.idle = (w.idle ?? 0) + 1;
+  // Destinations: a standing order, or the general's judgement. A war in its first turn gathers.
+  const fresh = (a) => warsOf(s, a.owner).every((w) => w.t0 >= s.t);
+  for (const a of s.armies) {
+    a.moved = false; a.stop = false;
+    if (fresh(a)) { a.dest = a.at; continue; }
+    const o = a.order;
+    a.dest = o?.to && s.prov[o.to] ? o.to : o?.hold ? a.at : judge(s, a, policies);
+  }
+  // The march: one province at a time, every army together; contact stops both.
+  const steps = Math.max(D.armies.move, D.armies.moveHorse);
+  for (let k = 0; k < steps; k++) {
+    for (const a of s.armies) {
+      if (a.stop || a.at === a.dest || k >= reachOf(s, a)) continue;
+      a.at = stepToward(a.at, a.dest); a.moved = true;
+    }
+    for (const a of s.armies) if (s.armies.some((b) => b.at === a.at && hostile(s, a.owner, b.owner))) a.stop = true;
+  }
+  // An order to march ends where it arrives: the army holds there.
+  for (const a of s.armies) if (a.order?.to && a.at === a.order.to) a.order = { hold: true };
+  // Winter: a march costs men.
+  if (winter) for (const a of s.armies) if (a.moved) loseMen(s, a, D.winterLoss);
+  // Supply: far from friendly land, an army hungers.
+  for (const a of s.armies) {
+    const near = Math.min(...Object.keys(s.prov).filter((p) => friendly(s, a.owner, s.prov[p].owner) && !s.prov[p].occ).map((p) => hops(a.at, p)));
+    if (near > D.armies.supplyHops) loseMen(s, a, D.supplyLoss);
+  }
+  // Battles, province by province, in the map's order.
+  for (const pid of s.order) {
+    const here = s.armies.filter((a) => a.at === pid);
+    if (here.length < 2) continue;
+    const pair = here.flatMap((a) => here.filter((b) => hostile(s, a.owner, b.owner)).map((b) => [a, b]))[0];
+    if (!pair) continue;
+    battle(s, pid, pair[0], pair[1], policies);
+  }
+  // Sieges, raids, and the freeing of occupied land.
+  for (const pid of s.order) {
+    const here = s.armies.filter((a) => a.at === pid);
+    const p = s.prov[pid];
+    const besieged = here.length && here.some((a) => hostile(s, a.owner, p.owner) && !friendly(s, a.owner, p.occ ?? '§'));
+    if (!here.length) { if (!p.occ) p.siege = 0; continue; }
+    if (p.occ && here.some((a) => friendly(s, a.owner, p.owner)) && !here.some((a) => hostile(s, a.owner, p.owner))) {
+      const a = here.find((x) => friendly(s, x.owner, p.owner));
+      const w = warBetween(s, a.owner, p.occ);
+      p.occ = null; p.siege = 0; if (w) w.idle = 0;
+      tell(s, w, a, { at: pid, by: a.owner, won: true, freed: true });
+      continue;
+    }
+    if (!besieged) { if (!p.occ) p.siege = 0; continue; }
+    siege(s, pid, here.filter((a) => hostile(s, a.owner, p.owner)));
+  }
+  s.armies = s.armies.filter((a) => armyMen(s, a) > 0.02 || s.realms[a.owner]?.men > 0.05);
+}
+
+function loseMen(s, a, f) {
+  const r = s.realms[a.owner];
+  r.men *= 1 - f * a.share;
+  bleed(r, f * a.maa);
+}
+
+/** The battle at `pid` between the side of army x and the side of army y. */
+function battle(s, pid, x, y, policies) {
+  const w = warBetween(s, x.owner, y.owner);
+  const sx = sideOf(w, x.owner), sy = sx === 'a' ? 'd' : 'a';
+  const all = s.armies.filter((a) => a.at === pid);
+  const side = { [sx]: all.filter((a) => w[sx].includes(a.owner)), [sy]: all.filter((a) => w[sy].includes(a.owner)) };
+  // The side whose land this is defends; on neutral ground, the war's defender.
+  const owner = s.prov[pid].owner;
+  const def = w.d.includes(owner) || friendly(s, w.d[0], owner) ? 'd' : w.a.includes(owner) ? 'a' : 'd';
+  const adv = def === 'a' ? 'd' : 'a';
+  const lead = { a: s.realms[w.a[0]], d: s.realms[w.d[0]] };
+  const rng = streamFor(s.seed, s.t, 'battle:' + w.t0 + ':' + w.a[0] + ':' + w.d[0] + ':' + pid);
+  const planA = planOf(s, w, lead[adv], 'adv', policies), planD = planOf(s, w, lead[def], 'def', policies);
+  const plan = { [adv]: planA === 'hold' ? 'pitched' : planA, [def]: planD };
+  const o = odds(s, side[adv], side[def], pid, { mine: plan[adv], theirs: plan[def] });
+  const edgeA = BEATS[plan[adv]].includes(plan[def]) ? D.planEdge : 1, edgeD = BEATS[plan[def]].includes(plan[adv]) ? D.planEdge : 1;
+  const pa = o.mine * edgeA * (1 - D.luck / 2 + D.luck * rng.next());
+  const pd = o.theirs * edgeD * (1 - D.luck / 2 + D.luck * rng.next());
+  const advWon = pa > pd;
+  const W = advWon ? adv : def, L = advWon ? def : adv;
+  for (const [k, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) for (const a of side[k]) loseMen(s, a, loss);
+  // The orders bleed with the side they fought for: the knights sent, not the whole order.
+  for (const [k, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) {
+    const firsts = side[k].filter((a) => a.n === 0).map((a) => s.realms[a.owner]);
+    const foe = side[k === 'a' ? 'd' : 'a'][0] && s.realms[side[k === 'a' ? 'd' : 'a'][0].owner];
+    if (!foe) continue;
+    for (const ord of s.orders) for (const r of firsts) if (FAMILY[foe.faith] !== FAMILY[r.faith]) ord.men = Math.max(0, ord.men - loss * orderMenOf(s, ord, r));
+  }
+  addAuth(lead[W], D.battleWon); addAuth(lead[L], D.battleLost);
+  w.score[W] += D.battleScore; w.idle = 0;
+  if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
+  // A ruler leading the first army in person risks his life.
+  for (const k of [W, L]) for (const a of side[k]) {
+    const r = s.realms[a.owner], ru = r.ruler;
+    if (a.n === 0 && leadsInPerson(w, r) && adult(ru.age) && ru.age <= 60 && rng.chance(k === W ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+  }
+  // The loser falls back one province toward its capital, or is broken if it cannot.
+  for (const a of side[L]) {
+    const cap = s.realms[a.owner].capital;
+    if (a.at === cap) continue;   // behind its own walls
+    const back = ADJ[a.at].filter((n) => !s.armies.some((b) => b.at === n && hostile(s, a.owner, b.owner))).sort((p, q) => hops(p, cap) - hops(q, cap) || (p < q ? -1 : 1))[0];
+    if (back) a.at = back; else s.armies = s.armies.filter((b) => b !== a);
+  }
+  if (!advWon) s.prov[pid].siege = 0;
+  const me = s.player;
+  const mineSide = side.a.some((a) => a.owner === me) ? 'a' : side.d.some((a) => a.owner === me) ? 'd' : null;
+  if (mineSide) {
+    const other = mineSide === 'a' ? 'd' : 'a';
+    const myAdv = mineSide === adv;
+    const sent = (k) => side[k].reduce((m, a) => m + armyMen(s, a), 0);
+    note(s, s.realms[me], 'battle', { foe: w[other][0], at: pid, by: lead[adv].id, battle: true, won: mineSide === W,
+      mine: Math.round(sent(mineSide) * 10) / 10, theirs: Math.round(sent(other) * 10) / 10,
+      plans: plansFor(myAdv, plan[adv], plan[def]), raided: 0,
+      felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 },
+      home: def === mineSide ? 'ours' : 'theirs', last: s.realms[s.prov[pid].owner]?.capital === pid,
+      maa: { mine: decisive(s, pairs(s, side[mineSide]).map(([r, a]) => [r, a.maa]), plan[mineSide], pairs(s, side[other]).map(([r, a]) => [r, a.maa])),
+        theirs: decisive(s, pairs(s, side[other]).map(([r, a]) => [r, a.maa]), plan[other], pairs(s, side[mineSide]).map(([r, a]) => [r, a.maa])) } });
+  }
+}
+
+/** An army alone in an enemy province: it raids if its side's plan is a raid, else besieges. */
+function siege(s, pid, list) {
+  const p = s.prov[pid];
+  const a0 = list[0], w = warBetween(s, a0.owner, p.owner);
+  const side = sideOf(w, a0.owner);
+  const leader = s.realms[w[side][0]];
+  const plan = w.orders?.[leader.id]?.plan;
+  const men = list.reduce((m, a) => m + armyMen(s, a), 0);
+  if (plan === 'raid') {
+    const o = s.realms[p.owner];
+    const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (1 + D.army.lightPlunder * lightHorse(s.realms[a0.owner]))) : 0;
+    if (o) { o.gold -= g; s.realms[a0.owner].gold += g; }
+    p.loy = Math.max(0, p.loy - D.raidLoy); w.score[side] += D.raidScore;
+    tell(s, w, a0, { at: pid, by: a0.owner, won: true, plunder: Math.round(g), plans: null });
+    return;
+  }
+  const capital = s.realms[p.owner]?.capital === pid;
+  const winter = s.t % 2 === 0;
+  const eng = engineers(pairs(s, list).filter(([, a]) => a.maa > 0).map(([r, a]) => [r, a.maa]));
+  p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * men * (plan === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * eng)
+    / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+  w.idle = 0;
+  const done = p.siege >= 1, at = Math.min(1, Math.round(p.siege * 100) / 100);
+  if (done) {
+    p.occ = a0.owner; p.siege = 0;
+    if (p.owner === s.player && pid === s.realms[s.player].capital) crisis(s, s.realms[s.player], 'capital taken');
+  }
+  tell(s, w, a0, { at: pid, by: a0.owner, won: true, siege: at, fell: done });
+}
+
+/** A line in the player's report, when the player is on either side of the war. */
+function tell(s, w, a, extra) {
+  if (!w) return;
+  const k = sideOf(w, s.player);
+  if (!k) return;
+  const foe = w[k === 'a' ? 'd' : 'a'][0];
+  const mine = friendly(s, s.player, a.owner);
+  note(s, s.realms[s.player], 'battle', { foe, mine: 0, theirs: 0, battle: false, ...extra, by: mine ? s.player : foe, won: mine ? extra.won : !extra.won });
+}
+
+/** The player's orders to its armies: { [armyId]: { to: pid } | 'hold' | null (the general's
+ *  judgement) }. */
+export function orderArmies(s, r, orders) {
+  for (const [id, o] of Object.entries(orders || {})) {
+    const a = (s.armies || []).find((x) => x.id === id && x.owner === r.id);
+    if (!a) continue;
+    a.order = o === 'hold' ? { hold: true } : o?.to && s.prov[o.to] ? { to: o.to } : null;
+  }
+}
+/** The road an army would take to `to`, province by province (sea lanes included). */
+export function road(from, to) {
+  const out = [];
+  for (let at = from; at !== to && out.length < 40;) { at = stepToward(at, to); out.push(at); }
+  return out;
+}
+/** The odds in words' terms: favoured, even, or not, and about how many to one. */
+export function oddsWords(o) {
+  const k = o.mine / Math.max(0.01, o.theirs);
+  return { ratio: Math.round(k * 10) / 10, lean: k >= 1.2 ? 'mine' : k <= 1 / 1.2 ? 'theirs' : 'even', by: Math.round((k >= 1 ? k : 1 / k) * 10) / 10 };
+}
+/** What a march of army `id` to `to` would be: the road, the turns it takes, who stands there,
+ *  and the odds if a hostile army does (the same estimate the generals use). */
+export function marchPreview(s, id, to) {
+  const a = (s.armies || []).find((x) => x.id === id);
+  if (!a || !s.prov[to]) return null;
+  const path = road(a.at, to), reach = reachOf(s, a);
+  const there = (s.armies || []).filter((x) => x.at === to && hostile(s, a.owner, x.owner));
+  const mine = (s.armies || []).filter((x) => x.owner === a.owner && (x === a || x.at === to));
+  const o = there.length ? odds(s, mine, there, to) : null;
+  const p = s.prov[to];
+  return { path, turns: Math.ceil(path.length / reach), reach, enemy: there.length ? { men: Math.round(there.reduce((m, x) => m + armyMen(s, x), 0) * 10) / 10, owners: [...new Set(there.map((x) => x.owner))] } : null,
+    odds: o ? oddsWords(o) : null, hostileLand: hostile(s, a.owner, p.owner), walls: p.walls, siege: Math.round(p.siege * 100) };
+}
+export { warKey };

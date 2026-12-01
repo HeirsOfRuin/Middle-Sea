@@ -21,6 +21,7 @@ import { met } from './objectives.js';
 import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
+import { armyMen, judge, reachOf, road } from './armies.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const year = (t) => 1100 + Math.floor(t / 2);
@@ -340,4 +341,25 @@ export function army(s) {
       worth: TYPES[t].worth, own: own === t, siege: t === 'engineers' ? Math.round(A.engineer * 100) : 0, plunder: t === 'light' ? Math.round(A.lightPlunder * 100) : 0 })),
     size: Math.round(A.size * 1000), warUpkeep: A.warUpkeep,
   };
+}
+
+/** Every army on the map (armies.js), for the map and the War tab: where it stands, its men, and
+ *  for the player's, its order and where it is going (an order, or its general's judgement, by
+ *  the rule the rivals' armies follow), with the road there. */
+export function armiesView(s) {
+  const me = s.player;
+  const side = (id) => s.wars.some((w) => (w.a.includes(me) && w.a.includes(id)) || (w.d.includes(me) && w.d.includes(id)));
+  const foe = (id) => s.wars.some((w) => (w.a.includes(me) && w.d.includes(id)) || (w.d.includes(me) && w.a.includes(id)));
+  const LEAD = ['first', 'second', 'third'];
+  return (s.armies || []).map((a) => {
+    const r = s.realms[a.owner], mine = a.owner === me;
+    const out = { id: a.id, owner: a.owner, name: realmName(s, a.owner), at: a.at, atName: placeName(a.at), men: r1(armyMen(s, a)), mine, ally: !mine && side(a.owner), foe: foe(a.owner), n: a.n ?? 0, rank: LEAD[a.n ?? 0] };
+    if (mine) {
+      const dest = a.order?.to || (a.order?.hold ? a.at : judge(s, a));
+      out.order = a.order?.to ? 'march' : a.order?.hold ? 'hold' : 'judgement';
+      out.dest = dest; out.destName = placeName(dest); out.road = road(a.at, dest); out.reach = reachOf(s, a);
+      out.leader = (a.n ?? 0) === 0 ? 'the ruler, or a captain by your war orders' : a.n === 1 ? 'the marshal' : 'a captain';
+    }
+    return out;
+  });
 }

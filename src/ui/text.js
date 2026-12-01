@@ -73,7 +73,7 @@ export function say(e, name) {
       // "Carried the day" only where, as levymen, they would not have been the margin.
       if (m.mine) regs.push(m.mine.met ? `Your ${m.mine.name} met their ${m.mine.met}, which blunted them.` : `Your ${m.mine.name} ${e.won && e.mine >= e.theirs && e.mine - m.mine.gain < e.theirs ? 'carried the day' : 'fought in the front rank'}.`);
       if (m.theirs) regs.push(m.theirs.met ? `Their ${m.theirs.name} were blunted by your ${m.theirs.met}.` : `Their ${m.theirs.name} ${!e.won && e.theirs >= e.mine && e.theirs - m.theirs.gain < e.mine ? 'decided it' : 'fought in the front rank'}.`);
-      const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.won && e.siege > 0 ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
+      const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.siege > 0 && (e.won || !e.battle) ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
       return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {

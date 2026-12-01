@@ -522,3 +522,35 @@ Measured before the full gate (30 centuries a house, 180 runs a style, ±3.7 poi
 same seeds as the old turn with today's war fix: strategic play won 43.9% (40.0% on the old
 turn), blob 8.3% (17.8%), careful 18.3% (18.3%). Strategic play still leads; a winter march's
 cost hit the blob hardest. The gate's numbers follow in KILLGATE.
+
+## 20. Armies on the map (2026-12-01): step 2 of `FRAME-turn.md`, as built
+
+The frame's "Step 2 as designed" is what was built (`src/engine/armies.js`); where it differs:
+
+- **The engine.** `campaign()` replaces the abstract summer engagement in `war.js`. Armies are
+  raised when a realm is at war (one per ten provinces, rounded up, at most three) and sent home
+  with the peace. Each is a share of its realm's men; the first carries the men-at-arms and, in
+  a war on another faith, the military orders' knights. All armies march together one province at
+  a time, up to two a turn (three for a steppe people's army whose regiments are all horse),
+  and stop where a hostile army stands. Hostile armies in one province fight by the old resolver
+  (plans, generals, home ground, a capital's last stand, luck); the loser falls back toward its
+  capital, or is broken if it cannot. An army alone in an enemy province besieges it, or raids
+  it if its side's plan is a raid; in its own occupied province it frees it.
+- **One estimate** (`odds`): the screen's odds and every general's choice come from it.
+- **Judgement** (`judge`): every rival army, and the player's without an order, meets an invader
+  it can beat, falls back on the capital before one it cannot, marches on a holy war's goal or
+  the war's target, and keeps winter quarters unless far the stronger. An order (march, hold)
+  stands until changed; a march ends in holding where it arrives.
+- **Land taken by an ally counts** for its side, and goes back when the war ends unless a won
+  peace's terms still wait on it.
+- **Supply:** more than two provinces from friendly land, an army loses 3% of its men a turn
+  (`D.supplyLoss`); this replaces the thinning with distance (`D.reach`, removed).
+- **The map.** Armies are banners in their house's colour with their thousands; yours larger,
+  the enemy's edged in red. Tap a province with your army, or Command on the War tab, then tap
+  anywhere to march there (the road is drawn, the turns and the odds are given); Hold here, or
+  Leave it to the general.
+
+Measured before the gate (30 centuries a house, 180 runs a style, about ±3.7 points): strategic
+play won 40.6% (step 1: 43.9%), blob 5.0% (8.3%), careful 16.7% (18.3%). Wars (Sicily and
+Byzantium, 15 centuries each): median a year and a half; 5% ran the full five years; 7% of the
+player's wars ended in a white peace.

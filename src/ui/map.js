@@ -170,6 +170,36 @@ export class MapView {
       if (m.kind === 'target') { g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); g.arc(x, y, sz * 1.3, 0, 7); g.moveTo(x - sz * 1.8, y); g.lineTo(x + sz * 1.8, y); g.moveTo(x, y - sz * 1.8); g.lineTo(x, y + sz * 1.8); g.stroke(); }
       if (m.kind === 'planned') { g.fillStyle = css('--lapis'); g.beginPath(); g.arc(x + sz, y - sz, sz * 0.55, 0, 7); g.fill(); }
     }
+    // Roads: where your armies go this turn and after (dashed), the one being commanded bolder.
+    for (const rd of this.layer.roads || []) {
+      const pts = rd.path.map((pid) => MID[pid]).filter(Boolean).map(at);
+      if (pts.length < 2) continue;
+      g.setLineDash([5, 4]); g.lineWidth = rd.selected ? 3.5 : 2; g.strokeStyle = rd.selected ? css('--vermilion') : 'rgba(42,33,24,.55)';
+      g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+      const [ex, ey] = pts[pts.length - 1];
+      g.setLineDash([]); g.beginPath(); g.arc(ex, ey, rd.selected ? 5 : 3.5, 0, 7); g.fillStyle = g.strokeStyle; g.fill();
+    }
+    g.setLineDash([]);
+    // Armies: a banner in the house's colour with its men in thousands; several in one
+    // province stand side by side. Yours larger; the one being commanded ringed.
+    const byProv = {};
+    for (const a of this.layer.armies || []) (byProv[a.pid] ||= []).push(a);
+    for (const [pid, list] of Object.entries(byProv)) {
+      if (!MID[pid]) continue;
+      const [x0, y0] = at(MID[pid]);
+      list.forEach((a, i) => {
+        const w = a.mine ? 26 : 22, h = a.mine ? 17 : 15;
+        const x = x0 - (list.length * (w + 3)) / 2 + i * (w + 3), y = y0 - h - sz - 2;
+        if (x < -40 || y < -40 || x > this.w + 40 || y > this.h + 40) return;
+        g.fillStyle = a.colour; g.strokeStyle = a.foe ? css('--danger') : css('--ink'); g.lineWidth = a.foe ? 2 : 1.2;
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x + w / 2, y + h + 5); g.lineTo(x, y + h); g.closePath(); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + h + 9); g.strokeStyle = css('--ink'); g.lineWidth = 1.5; g.stroke();
+        if (a.selected) { g.strokeStyle = css('--vermilion'); g.lineWidth = 2.5; g.strokeRect(x - 3, y - 3, w + 6, h + 11); }
+        g.font = `bold ${a.mine ? 11 : 10}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.lineWidth = 2.5; g.strokeStyle = 'rgba(246,240,226,.9)'; g.strokeText(a.label, x + w / 2, y + h / 2 + 1);
+        g.fillStyle = css('--ink'); g.fillText(a.label, x + w / 2, y + h / 2 + 1);
+      });
+    }
     // Labels: realms when the whole sea is in view, provinces when close.
     g.textAlign = 'center'; g.textBaseline = 'middle';
     const near = px >= 9;

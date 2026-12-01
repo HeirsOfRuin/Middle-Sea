@@ -17,13 +17,14 @@ import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops } from './geo.js';
 import { canAttack } from './war.js';
+import { marchPreview } from './armies.js';
 import { canPost } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
 import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { aimView, army, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { aimView, armiesView, army, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
@@ -121,6 +122,7 @@ export function view(s) {
   out.council = council(s);
   out.objectives = objectivesView(s);
   out.army = army(s);
+  out.armies = armiesView(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
@@ -236,5 +238,7 @@ export function fromCode(code) {
 }
 
 export { legacy, alive, plan, province, placeName, realmName, grip };
+/** What a march would be (armies.js marchPreview): the road, the turns, and the odds. */
+export const march = (s, id, to) => marchPreview(s, id, to);
 /** One province for the map's popup, with the actions this turn offers there. */
 export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

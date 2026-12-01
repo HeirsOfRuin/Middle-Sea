@@ -89,13 +89,18 @@ export const D = {
   // The player's war orders (no bot gives them): how much of the army a realm sends, against
   // the rule's share, and the most any share can be raised to.
   commitBy: { light: 0.5, normal: 1, full: 1.25 }, commitMax: 1,
-  reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
+  crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 1, capitalWalls: 2, lastStand: 1.5,
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times
   // the other side's strength.
   winterSiege: 0.5, winterLoss: 0.08, winterNerve: 1.5,
+  // Armies on the map (FRAME-turn B1; armies.js). One army per `per` provinces, at most `max`;
+  // an army moves `move` provinces a turn, `moveHorse` if it is horse alone (the author's
+  // numbers); a general meets an invader at `meet` times its strength or better; an army more
+  // than supplyHops from friendly land loses supplyLoss of its men a turn.
+  armies: { per: 10, max: 3, move: 2, moveHorse: 3, meet: 1, supplyHops: 2 }, supplyLoss: 0.03,
   // Battle plans (FRAME-battle; war.js BEATS): in a battle, the plan that beats the other's
   // fights at planEdge. A siege digs in (siegeDig x
   // the progress, and no battle unless the defender comes out); a raid plunders raidLoot gold a
