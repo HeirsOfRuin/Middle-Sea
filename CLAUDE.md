@@ -1,15 +1,20 @@
 # Middle Sea (working title): working rules
 
-- Read `docs/SPEC.md` first in every new session (the design and every decision
-  in the author's words), then `docs/DESIGN.md` (approved: the architecture,
-  screens and build plan, and at its end what each phase built), then
-  `docs/KILLGATE.md` (what the numbers model showed). Do not re-derive any of
-  it from chat.
+- Read first in every new session: `docs/STATUS.md` (where the build is, what
+  is next, what waits on the author), `docs/SPEC.md` (the design, every
+  decision in the author's words, and the Rejected table: do not re-propose
+  anything on it), then `docs/KILLGATE.md` (the current measurement). Read
+  `docs/DESIGN.md` (approved: architecture, screens, build plan, and at its end
+  what each phase built) before touching `src/` or a screen. Kill gate rounds
+  1 to 3 are history in `docs/archive/`, read only when the work touches them.
+  Do not re-derive any of it from chat. (This was 117 KB read before any work.)
+- Update `docs/STATUS.md` in every commit: add what was done, delete what is no
+  longer true, keep it under about 40 lines.
 - Built with the HeirsOfRuin game-building skills (`Game-Workshop/skills/`).
   Read `game-building/SKILL.md` before writing game logic. Follow its stages
   and gates; skipping a stage is allowed, skipping it silently is not.
-- The stage this repo is at is written at the top of `docs/DESIGN.md`'s
-  as-built sections. Phase 1 (engine and instruments) is under way.
+- The stage this repo is at is in `docs/STATUS.md`; what each phase built is
+  in `docs/DESIGN.md`'s as-built sections.
 - **The engine is the only model.** The kill-gate prototype was moved into
   `src/engine/` by subject and retired in Phase 1, after 336 runs ended
   byte-identical. The rules are `src/engine/` (one subject a file); the map of

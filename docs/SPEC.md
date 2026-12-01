@@ -315,3 +315,19 @@ across generations; and painting the map as a record, not just a means.
 | 2026-11-28 | **The spec approved; the kill gate started.** The author: "Repo is made as middle Sea. Let's get going!" Taken as approval of the Stage 1 spec as written and the go-ahead for Stage 2. The model is `prototypes/killgate/`; what it found is `docs/KILLGATE.md`. |
 | 2026-11-28 | **The recommendations taken.** The author: "Go with your recommendations." Taken on that word, and his to change: (1) the player is a dynasty ruling a state; (2) the first era starts c. 1100; (3) a battle is three or four orders on one resolver, with no tactical grid; (4) phone first, like the rest of the stable; (5) the scarce resource is the ruler's authority, tested at succession; (6) eras are separate campaigns on one map and engine; (7) a turn is half a year, winter for the court and summer for the campaign. The win targets (30% / 10%) are the recommender's proposal and have not been confirmed. |
 | 2026-11-28 | **The pitch.** The author: "A 4x like game. A mix between crusader Kings, civilization, total war... heavily strategic, dramatic, management-based, and focusing on several periods that can range anywhere from 1000 BCE to 1600 CE. It would have military, tech, trade, diplomacy, city and nation development, and the lovely pass time of map painting... The map I am thinking is between Europe and the middle East." |
+
+## Rejected (do not re-propose)
+
+Ideas the author turned down, newest first. Every session reads this before
+suggesting anything. Drawn on 2026-12-01 from the Decisions above; the words
+are quoted from those rows.
+
+| Date | Rejected | The author | Instead |
+|---|---|---|---|
+| 2026-12-01 | Turns of different kinds, each allowing only its own actions (the winter court and summer campaign) | "I don't like the 2 turns where you can't do anything but the specified actions." | One kind of turn; the season changes conditions, not the menu |
+| 2026-11-30 | Making Sicily harder in the tutorial | "It's fine for the tutorial." | Hard and Very hard offered outside the tutorial |
+| 2026-11-30 | The first people style; pointed jaws | "the style of people I don't like"; "don't make their jaws so pointed, it looks near comical" | The icon style, the lower face full and rounded |
+| 2026-11-29 | Any decision made for the player (a won peace's terms, a call to holy war or to arms) | "Make sure no decisions are made without the player choosing it." | Cards the player answers; standing orders only as the bots' defaults |
+| 2026-11-29 | Raw scores on screen | "Including numbers like .4 for winning a war can be confusing." | How far toward victory, in words and icons |
+| 2026-11-29 | A turn that is a couple of buttons and next | "make sure the turns aren't just hitting a couple buttons then hitting next" | Matters to decide every turn |
+| 2026-11-28 | Building tall winning on its own; wide expansion with nothing behind it | "building tall is still useful, just not winning on its own. Wide and short is not viable either." | Strategic play beats both (the gate's "THE AUTHOR'S RULE") |
