@@ -1,18 +1,78 @@
 # Kill gate: results
 
-**Where the build is (2026-11-30):** Stage 4, Phase 1 of the approved
-`docs/DESIGN.md`, with the first two playtests answered (DESIGN §14 and §15).
-Round 9 (below) is the current measurement. Before round 5: Stage 4, Phase 1 of the approved
-`docs/DESIGN.md`. The model was moved into the engine (`src/engine/`) and this
-prototype retired; the engine reproduces round 4 (DESIGN §13). This file is now
-the record. Round 4 below was the last round of the numbers model. The holy war
-(`docs/FRAME-holywar.md`, approved) and proportional influence are built in.
-What is still wrong is tuning, not structure, and is carried into the engine
-(R4.3). No screen is drawn and no engine is scaffolded until the author approves
-`docs/DESIGN.md`.
+**Where the build is (2026-12-01):** Stage 4, Phase 1 of the approved
+`docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
+court every half-year, the council on judgement, a matters tray) and step 2 (armies on the map)
+are built; step 3 (research and building slots) is next. Round 10 (below) is the current
+measurement. The model was moved into the engine (`src/engine/`) in Phase 1 and the prototype
+retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
-Round 4 is the current model and verdict; `npm run gate` reproduces it (about
-33 minutes on four cores). Rounds 3, 2 and 1 are kept below as the record.
+`npm run gate` reproduces round 10: 27,600 runs, about 2 h 45 min on four cores since every
+realm decides every half-year (round 9 took 2 h 8 min).
+
+## R10 Round 10: one kind of turn and armies on the map (2026-12-01)
+
+Full gate on 1618c3c (fa30bd1 since is a speed-up only; the golden set holds it): 200 seeds per
+arm, **138 arms, 27,600 runs** (9,894 s on four cores). ±1 SE, ~ inside 2 SE. What changed since
+round 9: wars end when decided, not after two years, and sieges go twice as fast (the playtest,
+SPEC 2026-12-01); every realm decides every half-year, the council runs on judgement and matters
+wait a turn (step 1); armies are pieces on the map, raised by war, marched by order or by the
+general's judgement, fighting where they meet (step 2, DESIGN §20).
+
+| | Round 10 | Round 9 |
+|---|---|---|
+| Strategic wins, top three | **41.0 ±1.4%, 24.2 ±1.2%** | 33.1, 15.3 |
+| Strategic ahead of careful, wide, blob (houses) | 5, 5, 6 of 6 | 4, 5, 6 |
+| Crusades, jihads a century | 5.14, 2.65 | 3.33, 2.60 |
+| Strategic minus blob, with and without authority | +32.0, +29.5 | +29.1, +19.0 |
+| Careful minus blob, with and without authority | +10.3, +18.3 | +10.8, +12.7 |
+| Building, trade, war, marriage taken away | −6.7, −6.1, **−15.6**, −4.9 | −6.8, −7.8, −2.5 ~, −6.2 |
+| Objectives' cost to strategic play | −1.1 ±1.1 ~ | −0.7 ±0.9 ~ |
+
+Strategic wins by house: Sicily **88.5**, Byzantium 45.0, Castile 39.0, Hungary 36.5, Rum 33.5,
+Jerusalem 3.5. The author's rule holds: strategic play is ahead past the noise of careful on five
+houses, of wide on five, of blob on six. Jerusalem is the one inside the noise (+1.5 ±1.5 over
+careful, +2.5 ±1.5 over wide): nearly every Jerusalem run is lost to the crusade's war whatever
+the style (survival 8 to 14%).
+
+**War pays now.** Taking war away from good play costs 15.6 ±1.5 points, against 2.5 in round 9.
+Wars end when they are decided, a battle counts toward the peace, and sieges are faster, so a
+war is cheaper and more often won (strategic play: 9.5 declared, 8.8 won, 3.9 lost a century;
+round 4's record had 8.7, 6.8, 3.0). The war is the lever good play pulls hardest.
+
+**Strategic play rose 8 points, and the armies are not why.** The same 30 seeds a house (180 runs
+a version, about ±3.6) at each commit since round 9: 37.8% on round 9's rules, 40.0% after the
+playtest's war fix, 43.9% after one kind of turn, 40.0% with armies. Each step adds a little;
+faster, more decisive wars and a realm that acts every half-year both reward good play more than
+they reward the rivals' temperaments.
+
+**The core shrank.** Authority is worth 2.5 points of good play's lead over the blob (+32.0 with
+it, +29.5 without), from 10.1 in round 9. Wide play still leans on it (22.5 with, 14.3 without),
+and every style survives 6 to 11 points more with it. Careful play's reversed gap widened (19.3
+with authority, 25.3 without: −6.0). The CLAUDE.md rule is not to tune the core away without
+the author's word; it moved with the turn, not with a tuning, and is put to the author.
+
+**Byzantium fell 20 points** (64.5 to 45.0) and merchant play there from 52.0 to 17.5: its wars
+are against Rum and the Turks, who raise twice the riders, and a war that ends when it is decided
+ends against it more often. **Sicily rose** to 88.5 (73.0). Castile, Hungary and Rum each rose 14
+to 18 points.
+
+**Holy wars are more frequent:** 5.14 crusades a century (3.33), 1.35 of them called by
+Byzantium. Jerusalem changes hands in 74% of runs, 1.16 times on average. The automatic answer
+is still the worst on Castile (39.0 against 45.5 sending half).
+
+**Tried, did not move strategic play's wins past the noise** (20 to 30 seeds a house, paired):
+one province a peace instead of two, truces of 15 years instead of 10, half again the fear of a
+conqueror, sieges at three quarters' speed, 65% and 80% of rivals playing strategically instead
+of 50%. Each moves the rivals as much as the player. A higher Legacy bar (1.2 to 1.4) moves wins
+by under one point: good play's winners stand well above it, and what decides a win is the
+ladder. A stricter place on the ladder (18 houses) would: the top quarter (5) gives 33.9%, the
+top fifth (4) 27.2% on the same 30 seeds, where the top third (6) gives 40.0%. Neither moves the
+top three (23.3%). Put to the author; nothing is changed.
+
+**Open, carried:** strategic wins 41% and top three 24%, against about 30% and 10%; Sicily
+88.5%; the core's shrinking and careful play's reversed gap; the holy war's automatic answer on
+Castile; Jerusalem near unwinnable for the bot.
 
 ## R9 Round 9: troops (2026-11-30)
 
