@@ -70,6 +70,9 @@ ladder. A stricter place on the ladder (18 houses) would: the top quarter (5) gi
 top fifth (4) 27.2% on the same 30 seeds, where the top third (6) gives 40.0%. Neither moves the
 top three (23.3%). Put to the author; nothing is changed.
 
+`gate:check` on 1618c3c: deterministic over 320 runs; every part and switch changes the end
+state, 54 of 54. The fewest: annexing or carrying the terms of a peace (8 of 40 seeds each).
+
 **Open, carried:** strategic wins 41% and top three 24%, against about 30% and 10%; Sicily
 88.5%; the core's shrinking and careful play's reversed gap; the holy war's automatic answer on
 Castile; Jerusalem near unwinnable for the bot.
