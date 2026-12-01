@@ -3,13 +3,13 @@
 //
 // A part that changes nothing is decoration; check.js fails it.
 
-import { HOLY, FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { power } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
-import { canAttack, PLANS, warKey } from './war.js';
+import { canAttack, PLANS, prize, warKey } from './war.js';
 import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
@@ -177,12 +177,8 @@ export function policy(parts = {}) {
         let best = null, bestV = 0;
         for (const x of neighbours(s, r)) {
           if (!canAttack(s, r, x) || (o.respectTies && tied(r, x))) continue;
-          const ratio = power(s, r) / Math.max(1, power(s, x));
-          if (ratio < RATIO[o.war]) continue;
-          let v = 0;
-          for (const p of provsOf(s, x.id)) if (ADJ[p].some((q) => s.prov[q].owner === r.id)) v += s.prov[p].dev + (HOLY[p]?.includes(r.faith) ? 3 : 0) + (aim.pids.has(p) ? D.objAim : 0);
-          if (aim.realms.has(x.id)) v += D.objAim;
-          v *= Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1);
+          if (power(s, r) / Math.max(1, power(s, x)) < RATIO[o.war]) continue;
+          const v = prize(s, r, x, aim);
           if (v > bestV || (v === bestV && best && x.id < best.id)) { best = x; bestV = v; }
         }
         if (best) d.war = best.id;

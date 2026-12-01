@@ -17,6 +17,7 @@ import { margin } from './authority.js';
 import { wed, nTies } from './diplomacy.js';
 import { dismiss } from './council.js';
 import { hops } from './geo.js';
+import { canAttack, prize } from './war.js';
 import { manpower, power, income } from './realm.js';
 import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
@@ -88,8 +89,12 @@ export function mattersOf(s, r) {
     { id: 'ignore', loy: -m.unheardLoy },
   ]);
 
-  // A stronger neighbour massing on the border.
-  const threat = neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && !truce(s, r.id, x.id) && x.over !== r.id && r.over !== x.id && power(s, x) > m.threatRatio * power(s, r))
+  // A stronger neighbour massing on the border: one free to make war whose best prize among its
+  // neighbours is this realm, by the valuation the rivals choose their wars with (war.js prize).
+  // Until 2026-12-01 any stronger neighbour would do, and the author's Sicily was warned of
+  // Byzantium across the strait of Otranto, a realm whose wars were all to the east.
+  const eyes = (x) => !(x.rest > s.t) && neighbours(s, x).every((y) => y === r || !canAttack(s, x, y) || prize(s, x, y) <= prize(s, x, r));
+  const threat = neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > m.threatRatio * power(s, r) && eyes(x))
     .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
   if (threat && roll.threat < m.threatChance) add('threat', threat.id, { theirs: r1(power(s, threat)), ours: r1(power(s, r)) }, [
     pay({ id: 'levy', gold: -m.levyGold, men: r1(m.levyMen * manpower(s, r.id)) }, m.levyGold),

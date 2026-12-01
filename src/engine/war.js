@@ -2,7 +2,7 @@
 // Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY, HOLY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { canBind } from './diplomacy.js';
 import { ADJ, hops } from './geo.js';
@@ -22,6 +22,18 @@ export function canAttack(s, r, x) {
   if ((s.truce[[r.id, x.id].sort().join('|')] ?? -1) > s.t) return false;
   if (s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(x.id)) || (w.d.includes(r.id) && w.a.includes(x.id)))) return false;
   return true;
+}
+/** What a war on x is worth to r: x's land along r's border (its wealth, more for a holy city
+ *  of r's faith or a province r's objectives aim at), scaled by how much stronger r is (to
+ *  three times) and a fifth more against another faith. Rivals choose their war by it
+ *  (policy.js), and the warning of a neighbour massing on the border names only a realm whose
+ *  best prize is the player (matters.js). `aim`: { pids, realms } from the objectives, or none. */
+export function prize(s, r, x, aim) {
+  const ratio = power(s, r) / Math.max(1, power(s, x));
+  let v = 0;
+  for (const p of provsOf(s, x.id)) if (ADJ[p].some((q) => s.prov[q].owner === r.id)) v += s.prov[p].dev + (HOLY[p]?.includes(r.faith) ? 3 : 0) + (aim?.pids.has(p) ? D.objAim : 0);
+  if (aim?.realms.has(x.id)) v += D.objAim;
+  return v * (Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1));
 }
 export function declare(s, r, x, holy = false) {
   if (!canAttack(s, r, x)) return null;
@@ -100,6 +112,9 @@ export function summer(s, policies) {
     const target = pickTarget(s, w, adv);
     const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
     const tell = (extra) => { if (mineIn) note(s, s.realms[s.player], 'battle', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], ...extra }); };
+    // Summers in a row in which no battle was fought and no siege pressed: a war that has gone
+    // still ends in a white peace (peaceCheck). A battle or a siege's progress resets it.
+    w.idle = (w.idle ?? 0) + 1;
     if (!target) { w.quiet++; tell({ quiet: true }); continue; }
     // Each side's battle plan (FRAME-battle), chosen at once and neither seeing the other's.
     const planA = planOf(s, w, lead[adv], 'adv', policies), planD = planOf(s, w, lead[def], 'def', policies);
@@ -132,7 +147,8 @@ export function summer(s, policies) {
         o.men = Math.max(0, o.men - loss * sent);
       }
       addAuth(lead[W], D.battleWon); addAuth(lead[L], D.battleLost);
-      w.score[W] += 0.1;
+      w.score[W] += D.battleScore;
+      w.idle = 0;
       for (const [side, won] of [[W, true], [L, false]]) {
         const ru = lead[side].ruler;
         // Only a ruler leading in person risks his life; the draw is made either way.
@@ -170,6 +186,7 @@ export function summer(s, policies) {
     const capital = s.realms[p.owner]?.capital === p.id;
     p.siege += D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * engineers(sent(adv, target))) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
     const siege = p.siege;
+    w.idle = 0;
     if (p.siege >= 1) {
       p.occ = lead[adv].id; p.siege = 0;
       if (p.owner === s.player && p.id === s.realms[s.player].capital) crisis(s, s.realms[s.player], 'capital taken');
@@ -242,7 +259,7 @@ export function peaceCheck(s, w, sue = false) {
   const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
   const sa = oa + w.score.a, sd = od + w.score.d;
   const capFell = live && (s.prov[s.realms[w.d[0]].capital].occ === w.a[0] || s.prov[s.realms[w.a[0]].capital].occ === w.d[0]);
-  const done = sue || !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || (len >= D.whitePeace && oa === 0 && od === 0);
+  const done = sue || !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0);
   if (!done) return;
   s.wars.splice(s.wars.indexOf(w), 1);
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;

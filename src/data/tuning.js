@@ -91,7 +91,7 @@ export const D = {
   commitBy: { light: 0.5, normal: 1, full: 1.25 }, commitMax: 1,
   reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
-  siegeWalls: 4, siegeRate: 0.5, capitalWalls: 2, lastStand: 1.5,
+  siegeWalls: 4, siegeRate: 1, capitalWalls: 2, lastStand: 1.5,
   // Battle plans (FRAME-battle; war.js BEATS): in a battle, the plan that beats the other's
   // fights at planEdge. A siege digs in (siegeDig x
   // the progress, and no battle unless the defender comes out); a raid plunders raidLoot gold a
@@ -100,7 +100,13 @@ export const D = {
   // ruler leading in person risks death. planSwerve: how often a rival does not pick the plan
   // its temperament would, so its plan cannot be read.
   planEdge: 1.3, siegeDig: 1.4, raidLoot: 4, raidHold: 1.5, raidLoy: 4, raidScore: 0.05, captainMar: 4, planSwerve: 0.25,
-  warMax: 10, warScore: 0.4, whitePeace: 4, truce: 20, takeMax: 2, rest: 8,
+  // A war ends when one side leads by warScore (land held by its wealth, battleScore a battle
+  // won), a capital falls, warMax turns pass, or whiteIdle summers in a row pass with no battle
+  // and no siege pressed and no land held (a white peace). Until 2026-12-01 the white peace came
+  // after two years with no land taken, sieges or not: 83% of wars ended at exactly two years,
+  // and the author's Aleppo siege, 60% done, was called off ("war forced to be a truce after 2
+  // years? Wars feel far too prolonged").
+  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 2, truce: 20, takeMax: 2, rest: 8,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,

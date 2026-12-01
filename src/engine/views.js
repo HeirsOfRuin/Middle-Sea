@@ -71,7 +71,7 @@ export function wars(s) {
       since: year(w.t0), length: len, max: D.warMax,
       ours: strength(side), theirs: strength(foe),
       score: { ours: r1(sMine), theirs: r1(sFoe), held: { ours: r1(oMine), theirs: r1(oFoe) }, decisive: D.warScore },
-      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won 0.1), a capital falls, ${D.warMax / 2} years pass, or ${D.whitePeace / 2} years pass with no land taken.`,
+      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won ${D.battleScore}), a capital falls, ${D.warMax / 2} years pass, or ${D.whiteIdle} summers pass with no battle, no siege pressed and no land held.`,
       targets: tgt.map((pid) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), walls: s.prov[pid].walls, dev: s.prov[pid].dev,
         siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general })),
       threatened,
