@@ -45,8 +45,9 @@
   being best is not. Building pays inside good play but never wins alone; wide
   expansion with no building is not viable. Jerusalem is the hardest house;
   Rum is hard; Sicily is the tutorial start.
-- Legacy counts land at its 1100 wealth, against the house's 1100 holdings or
-  6, whichever is larger. Influence is contested in proportion: influence
+- Legacy counts land at its 1100 wealth plus half of every level gained since
+  (until 2026-12-01 only the 1100 wealth: building never paid), against the house's
+  1100 holdings or 6, whichever is larger. Influence is contested in proportion: influence
   squared over the sum; under a tenth of the leader's, nothing. A win needs
   Legacy of 1.1 or more and the top quarter of the ladder (the top third
   until 2026-12-01, when strategic play won 41%).

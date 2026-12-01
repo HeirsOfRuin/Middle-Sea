@@ -25,7 +25,7 @@ three working sessions.
 | Half-year turns: winter for the court, summer for the campaign; 200 turns an era | SPEC |
 | Battles of three or four orders on one resolver; no tactical grid | SPEC; author, round 0 |
 | Phone first, installable, offline, no accounts | SPEC; every earlier build |
-| Win: Legacy of 1.1 or more and the top quarter of the ladder (top third until 2026-12-01); Legacy paints the map at 1100 wealth | Author, rounds 2-3 |
+| Win: Legacy of 1.1 or more and the top quarter of the ladder (top third until 2026-12-01); Legacy paints the map at 1100 wealth, plus half of each level grown since (2026-12-01) | Author, rounds 2-3 and 11 |
 | Strategic play beats timid and aggressive play; sitting still loses unless heavy in trade and diplomacy | Author, round 2 |
 | Building pays inside good play but never wins alone; wide with no depth is not viable | Author, round 3 |
 | Influence in proportion: influence squared over the sum; under a tenth of the leader, nothing | Author, round 3 |

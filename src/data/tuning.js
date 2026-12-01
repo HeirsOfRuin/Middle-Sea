@@ -39,6 +39,7 @@ export const D = {
 
   // Legacy: each province-half-year counts its wealth times this weight.
   boundWeight: 1 / 3, swayWeight: 0.25,
+  grownWeight: 0.5,   // Legacy counts each level of wealth gained since 1100 at half (legacy.js worth; the author, 2026-12-01)
   // Contested influence (round 4): share = influence^swayPow / sum of all; under swayFloor of
   // the leader's influence, nothing. Influence is multiplied by 1 + tradeNet per hub held or post
   // kept, by 1 + tradeSkill per point of the ruler's stewardship and diplomacy above 5, and by

@@ -18,6 +18,7 @@ import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } fro
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
+import { worth } from './legacy.js';
 import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
@@ -136,7 +137,7 @@ export function trade(s) {
     for (const [id, list] of inf) if (id !== me.id) for (const [p, f] of list) if (p === pid) out.push({ id, name: realmName(s, id), share: Math.round(f * 100) });
     return out.sort((a, b) => b.share - a.share).slice(0, 3);
   };
-  const swayList = [...mine].map(([pid, f]) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), share: Math.round(f * 100), weight: r1(sw.get(pid) || 0), legacy: r1(D.swayWeight * f * s.prov[pid].dev0), rivals: rivalsAt(pid) }))
+  const swayList = [...mine].map(([pid, f]) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), share: Math.round(f * 100), weight: r1(sw.get(pid) || 0), legacy: r1(D.swayWeight * f * worth(s.prov[pid])), rivals: rivalsAt(pid) }))
     .sort((a, b) => b.legacy - a.legacy);
   // The routes (routes.js): worth, whether cut and why, and what this realm takes.
   const ti = tradeIncome(s);

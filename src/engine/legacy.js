@@ -7,9 +7,13 @@ import { influence } from './trade.js';
 import { objectiveBonus } from './objectives.js';
 import { alive, boundTo, provsOf } from './world.js';
 
+/** What one province is worth to Legacy: its wealth in 1100, and D.grownWeight of every level
+ *  it has gained (or lost) since. Until 2026-12-01 only the 1100 wealth counted ("sitting idle
+ *  is not a winning strategy"); round 11 found building then never paid good play (+1.1 +/-1.3
+ *  points), and the author chose to count wealth grown at half weight ("I agree, go with 2"). */
+export const worth = (p) => p.dev0 + D.grownWeight * (p.dev - p.dev0);
 /** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
- *  province's wealth in 1100. Legacy paints the map: wealth built at home raises income and
- *  levies, not Legacy (the author: sitting idle is not a winning strategy). */
+ *  province's worth (above). */
 export function value(s, house, withSway = true) {
   const r = alive(s).find((x) => x.house === house);
   const v = parts(s, r, withSway); return v[0] + v[1] + v[2];
@@ -18,9 +22,9 @@ export function value(s, house, withSway = true) {
 export function parts(s, r, withSway = true, inf = null) {
   if (!r) return [0, 0, 0];
   const v = [0, 0, 0];
-  for (const pid of provsOf(s, r.id)) v[0] += s.prov[pid].dev0;
-  for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * s.prov[pid].dev0;
-  if (withSway) for (const [pid, f] of (inf || influence(s)).get(r.id) || []) v[2] += D.swayWeight * f * s.prov[pid].dev0;
+  for (const pid of provsOf(s, r.id)) v[0] += worth(s.prov[pid]);
+  for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) v[1] += D.boundWeight * worth(s.prov[pid]);
+  if (withSway) for (const [pid, f] of (inf || influence(s)).get(r.id) || []) v[2] += D.swayWeight * f * worth(s.prov[pid]);
   return v;
 }
 /** Legacy: the century's weighted holdings over the house's holdings in 1100. 1.0 = held still. */
