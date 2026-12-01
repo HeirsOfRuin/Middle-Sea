@@ -18,7 +18,7 @@ import { wed, nTies } from './diplomacy.js';
 import { dismiss } from './council.js';
 import { hops } from './geo.js';
 import { canAttack, prize } from './war.js';
-import { manpower, power, income } from './realm.js';
+import { manpower, power, income, byPower } from './realm.js';
 import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
 
@@ -109,8 +109,7 @@ export function mattersOf(s, r, skip = new Set()) {
   // Until 2026-12-01 any stronger neighbour would do, and the author's Sicily was warned of
   // Byzantium across the strait of Otranto, a realm whose wars were all to the east.
   const eyes = (x) => !(x.rest > s.t) && neighbours(s, x).every((y) => y === r || !canAttack(s, x, y) || prize(s, x, y) <= prize(s, x, r));
-  const threat = neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > m.threatRatio * power(s, r) && eyes(x))
-    .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
+  const threat = byPower(s, neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > m.threatRatio * power(s, r) && eyes(x)), -1)[0];
   if (threat && roll.threat < ch.threat) add('threat', threat.id, { theirs: r1(power(s, threat)), ours: r1(power(s, r)) }, [
     pay({ id: 'levy', gold: -m.levyGold, men: r1(m.levyMen * manpower(s, r.id)) }, m.levyGold),
     pay({ id: 'bribe', gold: -m.bribeGold, truce: m.bribeTruce }, m.bribeGold),
@@ -127,8 +126,7 @@ export function mattersOf(s, r, skip = new Set()) {
 
   // A marriage offered: a house of your faith's family, near enough, with room for a tie.
   if (roll.offer < ch.offer && FAMILY[r.faith] !== 'pagan' && nTies(r) < D.maxTies && s.t - (r.wed ?? -99) >= m.offerEvery) {
-    const from = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && nTies(x) < D.maxTies && hops(r.capital, x.capital) <= m.offerReach && !atWarWith(s, r.id, x.id))
-      .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1));
+    const from = byPower(s, alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && nTies(x) < D.maxTies && hops(r.capital, x.capital) <= m.offerReach && !atWarWith(s, r.id, x.id)), -1);
     const x = from.length ? from[Math.floor(roll.offer / ch.offer * from.length)] : null;
     if (x) add('offer', x.id, { theirs: r1(power(s, x)), ours: r1(power(s, r)) }, [
       { id: 'accept', auth: power(s, x) > power(s, r) ? D.marryUp : 0 },
@@ -157,8 +155,7 @@ export function mattersOf(s, r, skip = new Set()) {
   }
 
   // A frontier lord asking leave to raid across a border with another faith.
-  const prey = neighbours(s, r).filter((x) => FAMILY[x.faith] !== FAMILY[r.faith] && !atWarWith(s, r.id, x.id) && !truce(s, r.id, x.id))
-    .sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
+  const prey = byPower(s, neighbours(s, r).filter((x) => FAMILY[x.faith] !== FAMILY[r.faith] && !atWarWith(s, r.id, x.id) && !truce(s, r.id, x.id)), 1)[0];
   if (prey && roll.raid < ch.raid) {
     const edge = provsOf(s, prey.id).filter((p) => own.some((q) => hops(p, q) === 1));
     const loot = Math.round(m.raidGold * Math.max(1, ...edge.map((p) => s.prov[p].dev)));

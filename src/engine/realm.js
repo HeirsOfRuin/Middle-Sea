@@ -22,10 +22,20 @@ export function income(s, r) {
 }
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {
+  if (FROZEN?.s === s && FROZEN.pw.has(r)) return FROZEN.pw.get(r);
   let m = r.men + orderMen(s, r) + D.army.maaPower * maaMen(r);   // the orders' knights and the men-at-arms deter too
   for (const b of boundTo(s, r.id)) m += D.allyCommit * b.men;
   if (r.over && s.realms[r.over]?.alive) m += D.allyCommit * s.realms[r.over].men;
+  if (FROZEN?.s === s) FROZEN.pw.set(r, m);
   return m;
+}
+/** While every realm decides from the half-year as it stands (turn.js court), nothing that
+ *  power() reads can change, so each realm's power is worked out once. A speed-up only: the
+ *  golden set holds that no result moves. */
+let FROZEN = null;
+export function frozen(s, fn) {
+  const was = FROZEN; FROZEN = { s, pw: new Map() };
+  try { return fn(); } finally { FROZEN = was; }
 }
 
 // ---------------------------------------------------------------------------------------
@@ -95,4 +105,11 @@ export function economy(s) {
     if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1) * (r.drilled > s.t ? D.council.drill : 1));
     else r.men = Math.max(cap, r.men * 0.9);
   }
+}
+/** A list of realms in order of power (dir 1 weakest first, -1 strongest first), ties by id:
+ *  the order `.sort((a, b) => power(s, a) - power(s, b) || id)` gives, with power worked out
+ *  once a realm instead of once a comparison. */
+export function byPower(s, list, dir = 1) {
+  const k = new Map(list.map((x) => [x, power(s, x)]));
+  return list.sort((a, b) => dir * (k.get(a) - k.get(b)) || (a.id < b.id ? -1 : 1));
 }

@@ -18,7 +18,7 @@ import { councilAuth, councilTurn, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
-import { economy, manpower, newRealm } from './realm.js';
+import { economy, manpower, newRealm, frozen } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
 import { campaign, orderArmies, warBetween } from './armies.js';
@@ -182,7 +182,7 @@ export function giveOrders(s, r, campaign) {
 export function court(s, policies) {
   const newYear = isWinter(s);
   const plans = {};
-  for (const r of alive(s)) plans[r.id] = policies(r)(s, r);
+  frozen(s, () => { for (const r of alive(s)) plans[r.id] = policies(r)(s, r); });
   resolveCards(s, policies);
   const order = alive(s).map((r) => r.id);
   const rng = streamFor(s.seed, s.t, 'court');

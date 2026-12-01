@@ -7,7 +7,7 @@ import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
-import { power } from './realm.js';
+import { power, byPower } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
 import { canAttack, PLANS, prize, warKey } from './war.js';
 import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
@@ -112,7 +112,7 @@ export function policy(parts = {}) {
       const cands = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && FAMILY[r.faith] !== 'pagan' && hops(r.capital, x.capital) <= 6);
       let pick = null;
       if (o.marry === 'any') pick = cands.sort((a, b) => hops(r.capital, a.capital) - hops(r.capital, b.capital) || (a.id < b.id ? -1 : 1))[0];
-      if (o.marry === 'strong') pick = cands.sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
+      if (o.marry === 'strong') pick = byPower(s, cands, -1)[0];
       if (o.marry === 'heirs') {
         // Houses likely to end, and worth inheriting.
         const prospect = (x) => provsOf(s, x.id).reduce((a, p) => a + s.prov[p].dev, 0) * (x.ruler.age >= 45 ? 2 : 1) * (x.ruler.kids.length === 0 ? 2 : 1) * (x.kin === 0 ? 1.5 : 1);
@@ -155,7 +155,7 @@ export function policy(parts = {}) {
 
     // Binding and folding in.
     if (o.vassalize) {
-      const t = alive(s).filter((x) => tied(r, x) && !x.over && provsOf(s, x.id).length <= 3).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
+      const t = byPower(s, alive(s).filter((x) => tied(r, x) && !x.over && provsOf(s, x.id).length <= 3), 1)[0];
       if (t) d.vassalize = t.id;
     }
     if (o.integrate) {
