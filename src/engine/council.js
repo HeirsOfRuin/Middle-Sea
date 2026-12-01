@@ -19,7 +19,9 @@
 import { FAMILY } from '../data/era1100.js';
 import { namesFor } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, heirOf } from './authority.js';
+import { authOf, heirOf, margin } from './authority.js';
+import { manpower, power } from './realm.js';
+import { canAttack } from './war.js';
 import { hops } from './geo.js';
 import { streamFor } from './rng.js';
 import { addAuth, adult, alive, boundTo, bump, clamp, neighbours, note, provsOf, tied } from './world.js';
@@ -74,12 +76,43 @@ export const councilMarry = (r) => C().chancellorMarry * above(r, 'chancellor');
 /** The marshal leads the army when the realm's order says so (war orders' "lead"). */
 export const marshalMar = (r) => (r.council?.marshal ? r.council.marshal.skill : D.captainMar);
 
-/** The winter's council: candidates come, councillors age and drift, tasks are carried out. */
-export function councilWinter(s, plans) {
+/** The council's turn. Every turn: appointments, orders and the seats' tasks. At the turn of the
+ *  year (winter): candidates come, councillors age, drift and may betray. */
+export function councilTurn(s, plans) {
+  const newYear = s.t % 2 === 0;
   for (const r of alive(s)) {
     if (!r.council) continue;
     const rng = streamFor(s.seed, s.t, 'council:' + r.id);
-    // Candidates: one or two a winter, a pool of at most four (the player's are shown).
+    if (newYear) yearOf(s, r, rng);
+    // Choices: the realm's appointments and tasks, made with its plan (a rival's by its policy,
+    // the player's from the screen).
+    const orders = plans[r.id]?.council;
+    if (orders) applyOrders(s, r, orders);
+    // Treachery: a councillor under the line may betray, after the rumour (matters.js) has run.
+    if (newYear) for (const seat of SEATS) {
+      const p = r.council[seat];
+      if (!p || p.loy >= C().treachery || !p.rumoured || !rng.chance(C().betray)) continue;
+      betray(s, r, seat, p, rng);
+    }
+    // A seat with no task works by judgement (the same rule the rivals' councils use); the
+    // player's seats do, unless given an order, and an order ends itself when its goal is met.
+    if (r.id === s.player) {
+      const own = judgement(s, r, JUDGE).tasks;
+      for (const seat of SEATS) {
+        const t = r.tasks?.[seat];
+        if (t?.order && orderDone(s, r, t)) { note(s, r, 'order done', { seat, task: t.id, at: t.at ?? null, name: r.council[seat]?.name || null }); delete r.tasks[seat]; }
+        if (!r.tasks?.[seat]) (r.tasks ||= {})[seat] = { ...own[seat], judged: true };
+      }
+    }
+    for (const seat of SEATS) if (r.council[seat] && r.tasks?.[seat]) doTask(s, r, seat, r.tasks[seat], rng);
+    // Judged tasks are judged again next turn.
+    if (r.id === s.player) for (const seat of SEATS) if (r.tasks?.[seat]?.judged) delete r.tasks[seat];
+  }
+}
+/** The year's reckoning for one council. */
+function yearOf(s, r, rng) {
+  {
+    // Candidates: one or two a year, a pool of at most four (the player's are shown).
     r.pool = (r.pool || []).filter((p) => p.age < 70);
     for (let k = 0; k < (rng.chance(0.5) ? 2 : 1); k++) if (r.pool.length < C().pool) r.pool.push(candidate(s, r, rng, rng.pick(SEATS)));
     for (const p of r.pool) p.age += 1;
@@ -97,18 +130,56 @@ export function councilWinter(s, plans) {
         if (h && h.name === p.name) { h.trained ||= {}; h.trained[seat] = (h.trained[seat] || 0) + C().heirLearn; } else r.council[seat] = null;
       }
     }
-    // Choices: the realm's appointments and tasks, made with its winter plan (a rival's by its
-    // policy, the player's from the screen).
-    const orders = plans[r.id]?.council;
-    if (orders) applyOrders(s, r, orders);
-    // Treachery: a councillor under the line may betray, after the rumour (matters.js) has run.
-    for (const seat of SEATS) {
-      const p = r.council[seat];
-      if (!p || p.loy >= C().treachery || !p.rumoured || !rng.chance(C().betray)) continue;
-      betray(s, r, seat, p, rng);
-    }
-    // The tasks.
-    for (const seat of SEATS) if (r.council[seat] && r.tasks?.[seat]) doTask(s, r, seat, r.tasks[seat], rng);
+  }
+}
+
+/** How the player's councillors judge when left alone: as a careful rival's would, except that
+ *  they press no claim and preach no holy war, which are the ruler's to order. */
+const JUDGE = { war: 'careful', holyCall: false };
+/** What a seat of the player's council is doing now: an order (with its goal), or its own
+ *  judgement, the same rule councilTurn applies. For the screen. */
+export function seatTask(s, r, seat) {
+  const t = r.tasks?.[seat];
+  if (t?.order) return { id: t.id, at: t.at, order: true, from: t.from };
+  return r.council?.[seat] ? { ...judgement(s, r, JUDGE).tasks[seat], judged: true } : null;
+}
+
+/** What each seat would do now by its own judgement, and what it would aim at: the rule every
+ *  rival's council follows (policy.js councilChoice, with its temperament as `o`), and the
+ *  player's seats when no order is given. */
+export function judgement(s, r, o = {}) {
+  const m = margin(s, r), tasks = {};
+  const own = provsOf(s, r.id).filter((p) => !s.prov[p].occ);
+  const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+  const shaky = boundTo(s, r.id).filter((b) => b.loy < 60).sort((a, b) => a.loy - b.loy || (a.id < b.id ? -1 : 1))[0];
+  const prey = o.war !== 'never' && o.war !== 'careful' ? neighbours(s, r).filter((x) => canAttack(s, r, x) && !tied(r, x)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0] : null;
+  const match = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && hops(r.capital, x.capital) <= 6).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
+  tasks.chancellor = shaky ? { id: 'calm', at: shaky.id } : prey && m > D.strategicRoom ? { id: 'claim', at: prey.id } : match ? { id: 'court', at: match.id } : { id: 'calm', at: null };
+  tasks.marshal = atWar && (r.council.marshal?.skill || 0) > r.ruler.mar ? { id: 'lead' } : { id: 'drill' };
+  const restless = own.filter((p) => s.prov[p].loy < 55).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
+  const cheap = own.filter((p) => s.prov[p].dev < D.devMax).sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1))[0];
+  tasks.steward = restless ? { id: 'settle', at: restless } : r.gold < 30 ? { id: 'collect' } : cheap ? { id: 'build', at: cheap } : { id: 'collect' };
+  const other = own.filter((p) => s.prov[p].faith !== r.faith).sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
+  tasks.chaplain = other ? { id: 'ease', at: other } : m < 10 ? { id: 'clergy' } : o.holyCall ? { id: 'preach' } : { id: 'clergy' };
+  return { tasks, aims: { own, shaky, prey, match, restless, cheap, other } };
+}
+
+/** An order's goal, met: the order ends and the seat goes back to its judgement. A task with no
+ *  goal of its own (collect, scout, win the clergy) runs for a year (C().orderTurns). */
+export function orderDone(s, r, t) {
+  const x = s.realms[t.at], p = s.prov[t.at];
+  const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+  switch (t.id) {
+    case 'court': return !x?.alive || tied(r, x);
+    case 'calm': return !x?.alive || x.over !== r.id || x.loy >= C().goalLoy;
+    case 'claim': return !x?.alive || (r.claims?.[t.at] ?? -1) > s.t;
+    case 'drill': return !atWar && r.men >= manpower(s, r.id);
+    case 'lead': return !atWar;
+    case 'build': return p?.owner !== r.id || p.dev > (t.dev0 ?? p.dev) || p.dev >= D.devMax;
+    case 'settle': return p?.owner !== r.id || p.loy >= C().goalLoy;
+    case 'preach': return s.zeal[r.faith] === undefined || s.zeal[r.faith] >= D.zealCall || s.wars.some((w) => w.holy === r.faith);
+    case 'ease': return p?.owner !== r.id || p.faith === r.faith;
+    default: return s.t - (t.from ?? s.t) >= C().orderTurns;
   }
 }
 
@@ -132,7 +203,13 @@ function applyOrders(s, r, o) {
     const p = r.pool.splice(i, 1)[0];
     r.council[seat] = { ...p, seat };
   }
-  for (const [seat, t] of Object.entries(o.tasks || {})) if (SEATS.includes(seat) && (t === null || TASKS[seat].includes(t?.id))) (r.tasks ||= {})[seat] = t;
+  for (const [seat, t] of Object.entries(o.tasks || {})) {
+    if (!SEATS.includes(seat) || !(t === null || TASKS[seat].includes(t?.id))) continue;
+    // The player's task is an order: it stands until its goal is met (orderDone), or is lifted
+    // (null), and the seat goes back to its judgement. A rival's is its policy's, every turn.
+    if (r.id === s.player) { if (t === null) delete (r.tasks ||= {})[seat]; else (r.tasks ||= {})[seat] = { id: t.id, at: t.at ?? null, order: true, from: s.t, ...(s.prov[t.at] ? { dev0: s.prov[t.at].dev } : {}) }; }
+    else (r.tasks ||= {})[seat] = t;
+  }
 }
 
 /** A councillor sent away offends those who put them forward. */

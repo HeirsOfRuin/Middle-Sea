@@ -485,3 +485,40 @@ Measured in KILLGATE round 5.
   three starts (the tutorial, Rum, a lord's fief): no errors; the slowest turn 0.33 s; the
   tutorial reaches 1200 and its ending in 200 turns. A save resumes after a reload with the same
   turn, faces and regiments.
+
+## 19. One kind of turn (2026-12-01): step 1 of `FRAME-turn.md`, as built
+
+The author: "I don't like the 2 turns where you can't do anything but the specified actions."
+§4's winter court and summer campaign are replaced. As built:
+
+- **Every half-year turn is the same turn.** `turn.js court()` runs every turn: every realm
+  decides, cards are answered, and every choice is carried out (taxes, matters, building, walls,
+  men-at-arms, marriage, posts, ventures, charters, patronage, vassals, peace, war, war orders,
+  the council). The screens offer all of it in either season; nothing on them is gated by season.
+- **The year's reckoning stays at the turn of the year (winter):** authority's yearly gain, the
+  provinces' loyalty drift, the council's candidates, ageing, loyalty and treachery, and the holy
+  wars' winter. Their tuned rates are unchanged.
+- **War in either season** (`war.js summer`, now the campaign of every turn). A war fights from
+  the turn after it is declared (the levies gather). In winter a siege goes at half pace
+  (`D.winterSiege`), an army that marches loses 8% of the men it sends (`D.winterLoss`), a rival
+  advances only at 1.5 times the other side's strength (`D.winterNerve`), and a player who gave
+  no order stays in winter quarters. Peace is checked every turn; a white peace needs three
+  turns with nothing done (`D.whiteIdle`). The pilgrims to Jerusalem come in summer only.
+- **The council on judgement** (`council.js judgement`, the rule the rivals' councils already
+  used, moved there from `policy.js` without a change). A player's seat with no order works by
+  it each turn, pressing no claim and preaching no holy war (those are the ruler's to order). A
+  task the player chooses is an order with a goal (`orderDone`): a vassal or province calmed to
+  70, a marriage made, a claim pressed, a war over, wealth raised, a province converted, or a
+  year for a task with no goal. At the goal it ends, the seat returns to judgement, and the
+  report says so. Tasks act every turn, at half the yearly rates they were tuned at.
+- **The matters tray.** A matter waits one turn (`D.matters.wait`) for an answer, then its last
+  answer is taken and the report says none was given. A kind does not arise again within a year
+  (`every`), and each half-year's chance is the one that gives the tuned yearly chance in two
+  tries. The bots answer at once, as before.
+- **Saves:** version 2. The v1 migration turns the player's standing tasks into orders and makes
+  waiting matters due now.
+
+Measured before the full gate (30 centuries a house, 180 runs a style, ±3.7 points), on the
+same seeds as the old turn with today's war fix: strategic play won 43.9% (40.0% on the old
+turn), blob 8.3% (17.8%), careful 18.3% (18.3%). Strategic play still leads; a winter march's
+cost hit the blob hardest. The gate's numbers follow in KILLGATE.

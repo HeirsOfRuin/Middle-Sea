@@ -16,7 +16,7 @@ import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
-import { AIM, SEATS, TASKS } from './council.js';
+import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
 import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
@@ -24,6 +24,7 @@ import { orderMen } from './holywar.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const year = (t) => 1100 + Math.floor(t / 2);
+const when = (t) => ({ year: year(t), season: t % 2 === 0 ? 'winter' : 'summer' });
 /** A province's name on the screen, from its id. */
 export const placeName = (pid) => pid.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
 /** A realm's name on the screen: its 1100 name, or the province it began in. */
@@ -71,7 +72,7 @@ export function wars(s) {
       since: year(w.t0), length: len, max: D.warMax,
       ours: strength(side), theirs: strength(foe),
       score: { ours: r1(sMine), theirs: r1(sFoe), held: { ours: r1(oMine), theirs: r1(oFoe) }, decisive: D.warScore },
-      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won ${D.battleScore}), a capital falls, ${D.warMax / 2} years pass, or ${D.whiteIdle} summers pass with no battle, no siege pressed and no land held.`,
+      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won ${D.battleScore}), a capital falls, ${D.warMax / 2} years pass, or ${D.whiteIdle / 2} years pass with no battle, no siege pressed and no land held.`,
       targets: tgt.map((pid) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), walls: s.prov[pid].walls, dev: s.prov[pid].dev,
         siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general })),
       threatened,
@@ -224,11 +225,12 @@ export function grip(s) {
   };
 }
 
-/** The player's matters this winter, with the names the screen needs. */
+/** The player's matters in the tray, with the names the screen needs and when each is decided
+ *  (`due`: on that turn an unanswered matter takes its last answer). */
 export function matters(s) {
   const ORDER = { temple: 'the Temple', hospital: 'the Hospital' };
   return (s.matters?.[s.player] || []).map((m) => ({
-    ...m,
+    ...m, waiting: m.t < s.t, dueNow: (m.due ?? s.t) <= s.t, dueWhen: when(m.due ?? s.t),
     name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
   }));
@@ -297,15 +299,15 @@ export function council(s) {
     chancellor: `marriages accepted ${above('chancellor') >= 0 ? '+' : ''}${Math.round(100 * C.chancellorMarry * above('chancellor'))}%`,
     marshal: `leads the army at martial ${me.council.marshal?.skill ?? D.captainMar} when the ruler does not`,
     steward: `income ${above('steward') >= 0 ? '+' : ''}${Math.round(100 * C.stewardIncome * above('steward'))}%`,
-    chaplain: `authority ${above('chaplain') >= 0 ? '+' : ''}${Math.round(C.chaplainAuth * above('chaplain') * 10) / 10} each winter`,
+    chaplain: `authority ${above('chaplain') >= 0 ? '+' : ''}${Math.round(C.chaplainAuth * above('chaplain') * 10) / 10} a year`,
   };
   const h = heirOf(me.ruler);
   return {
-    seats: SEATS.map((seat) => ({ seat, holder: person(me.council[seat]), bonus: bonus[seat], task: me.tasks?.[seat] || null,
+    seats: SEATS.map((seat) => ({ seat, holder: person(me.council[seat]), bonus: bonus[seat], task: seatTask(s, me, seat),
       tasks: TASKS[seat].map((id) => ({ id, aim: AIM[id], targets: AIM[id] ? targets[AIM[id]] : null })) })),
     pool: (me.pool || []).map(person),
     heir: h && adult(h.age) ? { name: h.name || null, age: Math.floor(h.age), sex: h.sex, trained: h.trained || {}, seated: SEATS.find((k) => me.council[k]?.heir) || null } : null,
-    numbers: { calm: C.calmLoy, claim: C.claimTurns / 2, drill: Math.round((C.drill - 1) * 100), collect: C.collectGold, collectLoy: C.collectLoy, build: Math.round((1 - C.overseen) * 100), settle: C.settleLoy, clergy: C.clergyAuth, ease: C.easeRate, court: Math.round(C.courtMarry * 100), learn: C.heirLearn },
+    numbers: { calm: C.calmLoy, claim: C.claimTurns / 2, drill: Math.round((C.drill - 1) * 100), collect: C.collectGold, collectLoy: C.collectLoy, build: Math.round((1 - C.overseen) * 100), settle: C.settleLoy, clergy: C.clergyAuth, ease: C.easeRate, court: Math.round(C.courtMarry * 100), learn: C.heirLearn, goal: C.goalLoy, orderYears: C.orderTurns / 2 },
     treachery: C.treachery,
   };
 }

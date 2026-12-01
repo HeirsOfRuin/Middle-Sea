@@ -47,6 +47,7 @@ const WHAT = { recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', 
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
+const TASK_DONE = { court: 'courting a house', calm: 'calming a vassal', claim: 'pressing a claim', drill: 'drilling the levy', scout: 'scouting', lead: 'leading the army', collect: 'collecting', build: 'overseeing building', settle: 'settling a province', preach: 'preaching', clergy: 'winning the clergy', ease: 'easing a province' };
 /** One sentence for one event. name(id) gives a realm's name. Returns [text, tone]. */
 export function say(e, name) {
   const at = (pid) => (pid ? placeName(pid) : '');
@@ -54,8 +55,8 @@ export function say(e, name) {
     case 'war': return [`You declared war on ${name(e.on)}.`, 'war'];
     case 'attacked': return [`${name(e.by)} declared war on you.`, 'bad'];
     case 'battle': {
-      if (e.quiet) return [`No fighting with ${name(e.foe)} this summer: neither side could reach the other's land.`, ''];
-      if (e.held) return [`${name(e.held)} held strong ground and would not march. No battle with ${name(e.foe)} this summer.`, ''];
+      if (e.quiet) return [`No fighting with ${name(e.foe)} this season: neither side could reach the other's land.`, ''];
+      if (e.held) return [`${name(e.held)} held strong ground and would not march. No battle with ${name(e.foe)} this season.`, ''];
       const P = { pitched: 'a pitched battle', hold: 'strong ground', raid: 'a raid', siege: 'a siege' };
       const plans = e.plans ? ` You chose ${P[e.plans.mine]}; they chose ${P[e.plans.theirs]}.` : '';
       const raided = e.raided ? ` ${e.by === e.foe ? 'Your' : 'Their'} raiders took ${e.raided} gold from ${e.by === e.foe ? 'their' : 'your'} land.` : '';
@@ -90,6 +91,8 @@ export function say(e, name) {
     case 'integrate': return [`${name(e.who)} is folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
     case 'matter': { const m = MATTER[e.matter]; return m ? [`${cap(m.title.replace('{name}', e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : ''))}: ${m.answers[e.answer] || e.answer}.`, ''] : [e.matter, '']; }
     case 'dismissed': return [`${e.name || 'A councillor'} is dismissed from the council${e.origin === 'vassal' && e.from ? `, and ${name(e.from)} takes offence` : ''}.`, ''];
+    case 'order done': return [`${e.name || 'A councillor'} has done what was ordered (${TASK_DONE[e.task] || e.task}${e.at ? `: ${name(e.at) || placeName(e.at)}` : ''}) and goes back to their own judgement.`, 'good'];
+    case 'matter lapsed': { const m = MATTER[e.matter]; return [`No answer was given: ${m ? m.title.replace('{name}', e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : '') : e.matter}.`, '']; }
     case 'councillor died': return [`${e.name || 'A councillor'} has died; the ${e.seat}'s seat is empty.`, ''];
     case 'betrayed': return [e.kind === 'embezzle' ? `${e.name || 'A councillor'} has fled with ${e.gold} gold from the treasury.` : e.kind === 'leak' ? `${e.name || 'A councillor'} sold your war plans to the enemy, and fled.` : `${e.name || 'A councillor'} went over to ${e.from ? name(e.from) : 'your enemies'}, and fled.`, 'bad'];
     case 'converted': return [`${at(e.at)} has come over to your faith.`, 'good'];

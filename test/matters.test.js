@@ -13,12 +13,19 @@ test('no authored matter line is shown twice in a century', () => {
   }
 });
 
-test('a matter left unanswered takes its last answer, and the report says which', () => {
+test('a matter left unanswered waits a turn, then takes its last answer, and the report says which', () => {
   let s = newGame({ seed: 9, start: 'sicily' });
-  for (let k = 0; k < 20 && !view(s).matters.length; k++) s = advance(advance(s, {}).state, {}).state;
-  const ms = view(s).matters;
-  assert.ok(ms.length, 'no matter in twenty winters');
-  const { record } = advance(s, { decisions: {} });
+  for (let k = 0; k < 40 && !view(s).matters.some((m) => !m.dueNow); k++) s = advance(s, {}).state;
+  const ms = view(s).matters.filter((m) => !m.dueNow);
+  assert.ok(ms.length, 'no fresh matter in twenty years');
+  // The first turn unanswered: it waits in the tray, and nothing is reported for it.
+  const one = advance(s, { decisions: {} });
+  for (const m of ms) {
+    assert.ok(!one.record.events.some((x) => x.kind === 'matter' && x.matter === m.kind), `${m.kind}: decided before its turn`);
+    assert.ok(view(one.state).matters.some((x) => x.key === m.key && x.dueNow), `${m.kind}: not waiting, due, in the tray`);
+  }
+  // The second: its turn has come, and its last answer is taken.
+  const { record } = advance(one.state, { decisions: {} });
   for (const m of ms) {
     const e = record.events.find((x) => x.kind === 'matter' && x.matter === m.kind);
     assert.ok(e, `${m.kind}: not reported`);

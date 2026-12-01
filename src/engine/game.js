@@ -12,7 +12,7 @@ import { REALM_NAMES } from '../data/names.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 import { HARD, HARD_N } from '../data/hard.js';
 import { D } from '../data/tuning.js';
-import { giveOrders, newGame as newWorld, step } from './turn.js';
+import { newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops } from './geo.js';
@@ -27,7 +27,7 @@ import { aimView, army, cards, council, dynasty, grip, matters, objectivesView, 
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const CODE_PREFIX = 'MSEA1.';
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
@@ -57,13 +57,13 @@ function playerPolicy(s, decisions, cards = {}) {
   return decide;
 }
 
-/** advance(state, { decisions, standing }) -> { state, record }. Winter takes the player's
- *  decisions; summer takes none. Standing orders change only when given. */
+/** advance(state, { decisions, standing }) -> { state, record }. Every turn takes the player's
+ *  decisions (FRAME-turn: one kind of turn). Standing orders change only when given. */
 export function advance(prev, input = {}) {
   if (prev.ended) throw new Error('the era is over');
   const s = structuredClone(prev);
   if (input.standing) s.standing = standingOf({ ...s.standing, ...input.standing });
-  const mine = playerPolicy(s, s.t % 2 === 0 ? input.decisions : null, input.decisions?.cards || {});
+  const mine = playerPolicy(s, input.decisions, input.decisions?.cards || {});
   const cache = new Map();
   const policies = (r) => {
     if (r.id === s.player) return mine;
@@ -72,8 +72,6 @@ export function advance(prev, input = {}) {
   };
   s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
   const from = s.log.length;
-  // In summer the player can still change a war's orders before the battle.
-  if (s.t % 2 === 1 && input.decisions?.campaign) giveOrders(s, s.realms[s.player], input.decisions.campaign);
   step(s, policies);
   delete s.termsOf;
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
@@ -118,19 +116,19 @@ export function view(s) {
   out.wars = wars(s);
   out.dynasty = dynasty(s);
   out.trade = trade(s);
-  out.matters = s.t % 2 === 0 ? matters(s) : [];
+  out.matters = matters(s);
   out.cards = cards(s);
   out.council = council(s);
   out.objectives = objectivesView(s);
   out.army = army(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
-  if (s.t % 2 === 0) out.options = options(s, me);
+  out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
   out.orders = s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.map((id) => realmName(s, id)), mine: me.patronOf === o.id }));
   return out;
 }
 
-/** The winter's choices, each with its price and, when it cannot be taken, why (rule 6).
+/** The turn's choices, each with its price and, when it cannot be taken, why (rule 6).
  *  The engine checks every one again when it is carried out. */
 function options(s, me) {
   const own = provsOf(s, me.id).filter((p) => !s.prov[p].occ);
@@ -198,7 +196,19 @@ export function starts() {
 }
 
 /** MIGRATIONS[v](save) returns the save at version v + 1. Add one per version bump. */
-export const MIGRATIONS = {};
+export const MIGRATIONS = {
+  // v1 to v2 (2026-12-01, FRAME-turn: one kind of turn). The player's council tasks were set and
+  // stood until changed; now a task given is an order that ends at its goal, and a seat with none
+  // works on its own judgement. Matters had no turn to be decided: those waiting are due now.
+  1: (save) => {
+    const s = structuredClone(save);
+    const me = s.realms?.[s.player];
+    for (const [seat, t] of Object.entries(me?.tasks || {})) if (t) me.tasks[seat] = { id: t.id, at: t.at ?? null, order: true, from: s.t, ...(s.prov[t.at] ? { dev0: s.prov[t.at].dev } : {}) };
+    for (const list of Object.values(s.matters || {})) for (const m of list) { m.t ??= s.t; m.due ??= s.t; }
+    s.v = 2;
+    return s;
+  },
+};
 
 export function migrate(save) {
   let s = save;
@@ -226,5 +236,5 @@ export function fromCode(code) {
 }
 
 export { legacy, alive, plan, province, placeName, realmName, grip };
-/** One province for the map's popup, with the actions this winter offers there. */
-export const provinceView = (s, pid) => province(s, pid, s.t % 2 === 0 && s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);
+/** One province for the map's popup, with the actions this turn offers there. */
+export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

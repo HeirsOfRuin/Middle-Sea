@@ -77,8 +77,12 @@ export function declare(s, r, x, holy = false) {
 }
 
 // ---------------------------------------------------------------------------------------
-// Summer: one engagement per war. The stronger side advances on a province of the other.
+// The campaign: one engagement per war each half-year, in either season (FRAME-turn: the
+// season changes the conditions, not the menu). In winter a siege goes slower (D.winterSiege)
+// and an army that marches loses men to cold and hunger (D.winterLoss). The stronger side
+// advances on a province of the other.
 export function summer(s, policies) {
+  const winter = s.t % 2 === 0;
   // Mercenaries: gold into men for a realm at war whose policy hires.
   for (const r of alive(s)) {
     if (!s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) || policies(r).hire === false) continue;
@@ -88,9 +92,10 @@ export function summer(s, policies) {
   }
   // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
   const jh = s.realms[s.prov.jerusalem.owner];
-  if (jh && jh.faith === 'latin' && !s.opts.noOrders && !s.opts.noHolyWar) jh.men = Math.min(jh.men + D.pilgrims, manpower(s, jh.id) + D.pilgrimCap);
+  if (!winter && jh && jh.faith === 'latin' && !s.opts.noOrders && !s.opts.noHolyWar) jh.men = Math.min(jh.men + D.pilgrims, manpower(s, jh.id) + D.pilgrimCap);
   for (const w of s.wars) {
     if (!w.a.length || !w.d.length) continue;
+    if (w.t0 >= s.t) continue;   // the levies gather the turn a war is declared
     const rng = streamFor(s.seed, s.t, 'battle:' + w.t0 + ':' + w.a[0] + ':' + w.d[0]);
     const lead = { a: s.realms[w.a[0]], d: s.realms[w.d[0]] };
     // The attacker leaves garrisons and marches; the defender fights at home with everything.
@@ -121,6 +126,11 @@ export function summer(s, policies) {
     // A side whose leader holds does not march: the summer passes unless the other side comes on.
     if (planA === 'hold') { w.quiet++; if (mineIn) tell({ held: lead[adv].id, plans: plansFor(mineIn === adv, planA, planD), mine: Math.round(committed(mineIn) * 10) / 10, theirs: Math.round(committed(mineIn === 'a' ? 'd' : 'a') * 10) / 10 }); continue; }
     if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
+    // A winter march costs the marching side men before a blow is struck.
+    if (winter) for (const id of w[adv]) if (s.realms[id]) {
+      const f = D.winterLoss * commitOf(w, id, w.shares?.[id] ?? (id === w[adv][0] ? (adv === 'a' ? D.commit : D.defCommit) : D.allyCommit));
+      s.realms[id].men *= 1 - f; bleed(s.realms[id], f);
+    }
     const home = s.prov[target].owner === lead[def].id || s.prov[target].occ === null;
     const last = s.realms[s.prov[target].owner]?.capital === target && s.prov[target].owner === lead[def].id;
     const edgeA = BEATS[planA].includes(planD) ? D.planEdge : 1, edgeD = BEATS[planD].includes(planA) ? D.planEdge : 1;
@@ -184,7 +194,7 @@ export function summer(s, policies) {
       continue;
     }
     const capital = s.realms[p.owner]?.capital === p.id;
-    p.siege += D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * engineers(sent(adv, target))) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+    p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * (adv === 'a' ? ca : cd) * (planA === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * engineers(sent(adv, target))) / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
     const siege = p.siege;
     w.idle = 0;
     if (p.siege >= 1) {
@@ -207,7 +217,8 @@ export function planOf(s, w, r, role, policies) {
   const o = w.orders?.[r.id];
   // With no order (a war begun this winter, or a player who gave none) the general fights a
   // pitched battle; a rival's policy chooses for it.
-  let p = o?.plan || (o?.stance === 'hold' ? 'hold' : null) || (r.id !== s.player && policies(r).plan ? policies(r).plan(s, r, w, role) : 'pitched');
+  // A player who gave no order keeps the army in winter quarters in winter.
+  let p = o?.plan || (o?.stance === 'hold' ? 'hold' : null) || (r.id !== s.player && policies(r).plan ? policies(r).plan(s, r, w, role) : s.t % 2 === 0 ? 'hold' : 'pitched');
   if (!BEATS[p]) p = 'pitched';
   // A plan leaked by a traitor on the other side's council (council.js): this side knows it and
   // takes the plan that beats it.

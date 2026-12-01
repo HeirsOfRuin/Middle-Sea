@@ -1,5 +1,5 @@
 // What is measured is what is played (Deep Time's rule). A policy driving the player's verbs
-// (game.js advance, with its decisions made from the winter as it stands) must end exactly
+// (game.js advance, with its decisions made from the turn as it stands) must end exactly
 // where the same policy driving the rules (turn.js play) ends, for every temperament.
 
 import { test } from 'node:test';
@@ -17,7 +17,7 @@ for (const pol of Object.keys(TEMPERS)) {
       const bot = policy(TEMPERS[pol]);
       const ruled = play(seed, { start, policy: bot, policyFor });
       let s = newGame({ seed, start, standing: TEMPERS[pol] });
-      while (!s.ended) s = advance(s, { decisions: s.t % 2 === 0 ? bot(s, s.realms[s.player]) : null }).state;
+      while (!s.ended) s = advance(s, { decisions: bot(s, s.realms[s.player]) }).state;
       assert.equal(strip(s), strip(ruled), `${pol} as ${start}, seed ${seed}`);
     }
   });

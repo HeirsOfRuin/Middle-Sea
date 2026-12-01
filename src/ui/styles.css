@@ -73,6 +73,8 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .chip { min-height: 36px; padding: 4px 10px; border-radius: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .chip small { display: inline; }
 .chip.on, .seg button.on, .acts button.on { border-color: var(--vermilion); background: #f6e1d9; color: var(--ink); font-weight: bold; }
+.seg button.judged { border-style: dashed; border-color: var(--vermilion); background: #faf3ea; }
+.hint.due { color: var(--vermilion); }
 .bad, .report li.bad, .plan li.bad { color: var(--danger); }
 .good, .report li.good { color: var(--malachite); }
 .panel.mapmode { padding: 0; display: flex; flex-direction: column; position: relative; }

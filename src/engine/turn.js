@@ -14,7 +14,7 @@ import { resolveCards } from './cards.js';
 import { disband, priceOf, recruit, refill, refillCost, regimentsOf, slots } from './army.js';
 import { TYPES } from '../data/army.js';
 import { canCharter, charter, ROUTES, stake, tradeIncome } from './routes.js';
-import { councilAuth, councilWinter, seatCouncils } from './council.js';
+import { councilAuth, councilTurn, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
@@ -172,10 +172,14 @@ export function giveOrders(s, r, campaign) {
   }
 }
 
-export function winter(s, policies) {
-  // Every realm, the player's too, decides on the winter as it stands; then the decisions are
-  // carried out in a drawn order. No realm reacts to a move made earlier the same winter, so a
-  // person deciding from the screen plays by exactly the rules a policy does.
+/** The court, every half-year (FRAME-turn, approved 2026-12-01: "I don't like the 2 turns where
+ *  you can't do anything but the specified actions"). Every realm, the player's too, decides on
+ *  the turn as it stands; then the decisions are carried out in a drawn order. No realm reacts
+ *  to a move made earlier the same turn, so a person deciding from the screen plays by exactly
+ *  the rules a policy does. The year's reckoning (authority's year, the council's candidates,
+ *  the holy wars' winter) comes only at the turn of the year, in winter. */
+export function court(s, policies) {
+  const newYear = isWinter(s);
   const plans = {};
   for (const r of alive(s)) plans[r.id] = policies(r)(s, r);
   resolveCards(s, policies);
@@ -188,9 +192,11 @@ export function winter(s, policies) {
     const d = plans[id];
     // Taxes.
     r.tax = d.tax || 'normal';
-    // Authority's winter: the throne, stewardship, holy places, taxes, and the pull back.
-    const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
-    addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth + councilAuth(r));
+    // Authority's year: the throne, stewardship, holy places, taxes, and the pull back.
+    if (newYear) {
+      const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
+      addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth + councilAuth(r));
+    }
     // The matters at court, answered before anything is bought.
     answerMatters(s, r, d.answers);
     // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
@@ -242,9 +248,10 @@ export function winter(s, policies) {
     if (d.war && !declare(s, r, s.realms[d.war])) note(s, r, 'refused', { what: 'war', at: d.war, why: warBar(s, r, s.realms[d.war]) });
     giveOrders(s, r, d.campaign);
   }
-  // The councils: candidates, loyalty, appointments and tasks (from each realm's plan), treachery.
-  councilWinter(s, plans);
-  holyWinter(s, policies);
+  // The councils: appointments, orders and tasks every turn; candidates, loyalty and treachery
+  // at the turn of the year.
+  councilTurn(s, plans);
+  if (newYear) holyWinter(s, policies);
 }
 
 export function tidy(s) {
@@ -271,11 +278,12 @@ export function judge(s) {
   s.stats.maxHeld = Math.max(s.stats.maxHeld, provsOf(s, me.id).length);
 }
 
-/** One half-year. */
+/** One half-year: the court, then the campaign, in either season (winter slows it). */
 export function step(s, policies) {
-  // The player's cards from the half-year before are answered before anything else happens; in
-  // winter, after every realm has made its plan (the player plans with the card still open).
-  if (isWinter(s)) winter(s, policies); else { resolveCards(s, policies); summer(s, policies); }
+  // The player's cards from the half-year before are answered after every realm has made its
+  // plan (the player plans with the card still open), before anything is carried out.
+  court(s, policies);
+  summer(s, policies);
   economy(s);
   if (isWinter(s)) loyalty(s);
   lives(s, policies);
@@ -287,11 +295,10 @@ export function step(s, policies) {
   s.stats.live.push(me.alive ? [s.t, provsOf(s, me.id).length, Math.round(me.auth), Math.round(load(s, me))] : [s.t]);
   s.t++;
   if (!s.ended && s.t >= D.turns) s.ended = { why: 'era', t: s.t };
-  // The campaign season ends: peace is made before the winter, so every realm (the player
-  // too) decides with the year's wars settled.
-  if (!s.ended && isWinter(s)) for (const w of [...s.wars]) peaceCheck(s, w);
-  // The new winter's matters, drawn from the realm as the year left it.
-  if (!s.ended && isWinter(s)) drawMatters(s);
+  // Peace is made between turns, so every realm (the player too) decides with the wars settled.
+  if (!s.ended) for (const w of [...s.wars]) peaceCheck(s, w);
+  // New matters join the ones still waiting (matters.js), drawn from the realm as it stands.
+  if (!s.ended) drawMatters(s);
 }
 
 /** A whole run. opts.policy is the player's; opts.policyFor(temper) gives the rivals'. */

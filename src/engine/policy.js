@@ -13,6 +13,7 @@ import { canAttack, PLANS, prize, warKey } from './war.js';
 import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
+import { judgement } from './council.js';
 import { streamFor } from './rng.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 
@@ -229,6 +230,8 @@ export function policy(parts = {}) {
     else if (o.war === 'strategic') p = ratio > 2 ? 'pitched' : 'siege';
     else p = ratio < 1.2 && steppe ? 'raid' : ratio > 1.6 ? 'pitched' : 'siege';
     if (rng.chance(D.planSwerve)) p = rng.pick(PLANS.filter((x) => x !== p));
+    // Winter: the advancing side keeps to its quarters unless it is far the stronger.
+    if (role === 'adv' && s.t % 2 === 0 && ratio < D.winterNerve) p = 'hold';
     return p;
   };
   // A card (cards.js): the decision the year stops for, answered as this policy would.
@@ -271,24 +274,13 @@ function pickType(o, r, mine, atWar) {
 /** A policy's council: seat a better candidate where one waits, and set each seat's task by
  *  what the realm needs now. */
 export function councilChoice(o, s, r) {
-  const m = margin(s, r), appoint = {}, tasks = {};
+  const appoint = {};
   for (const seat of ['chancellor', 'marshal', 'steward', 'chaplain']) {
     const cur = r.council[seat];
     const best = (r.pool || []).filter((p) => p.seat === seat && p.loy >= 40).sort((a, b) => b.skill - a.skill || (a.id < b.id ? -1 : 1))[0];
     if (best && (!cur || best.skill >= cur.skill + 2)) appoint[seat] = best.id;
   }
-  const own = provsOf(s, r.id).filter((p) => !s.prov[p].occ);
-  const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
-  const shaky = boundTo(s, r.id).filter((b) => b.loy < 60).sort((a, b) => a.loy - b.loy || (a.id < b.id ? -1 : 1))[0];
-  const prey = o.war !== 'never' && o.war !== 'careful' ? neighbours(s, r).filter((x) => canAttack(s, r, x) && !tied(r, x)).sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0] : null;
-  const match = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && hops(r.capital, x.capital) <= 6).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
-  tasks.chancellor = shaky ? { id: 'calm', at: shaky.id } : prey && m > D.strategicRoom ? { id: 'claim', at: prey.id } : match ? { id: 'court', at: match.id } : { id: 'calm', at: null };
-  tasks.marshal = atWar && (r.council.marshal?.skill || 0) > r.ruler.mar ? { id: 'lead' } : { id: 'drill' };
-  const restless = own.filter((p) => s.prov[p].loy < 55).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
-  const cheap = own.filter((p) => s.prov[p].dev < D.devMax).sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1))[0];
-  tasks.steward = restless ? { id: 'settle', at: restless } : r.gold < 30 ? { id: 'collect' } : cheap ? { id: 'build', at: cheap } : { id: 'collect' };
-  const other = own.filter((p) => s.prov[p].faith !== r.faith).sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
-  tasks.chaplain = other ? { id: 'ease', at: other } : m < 10 ? { id: 'clergy' } : o.holyCall ? { id: 'preach' } : { id: 'clergy' };
+  const { tasks, aims: { own, shaky, prey, match, restless, cheap, other } } = judgement(s, r, o);
   if (o.council === 'none') return { appoint, tasks: {} };
   // sim/council.js: one task forced on its seat, aimed as the policy would aim it.
   for (const [seat, id] of Object.entries(o.forceTask || {})) {

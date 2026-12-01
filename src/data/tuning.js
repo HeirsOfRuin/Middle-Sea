@@ -92,6 +92,10 @@ export const D = {
   reach: 0.07, reachFloor: 0.5, crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 1, capitalWalls: 2, lastStand: 1.5,
+  // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
+  // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times
+  // the other side's strength.
+  winterSiege: 0.5, winterLoss: 0.08, winterNerve: 1.5,
   // Battle plans (FRAME-battle; war.js BEATS): in a battle, the plan that beats the other's
   // fights at planEdge. A siege digs in (siegeDig x
   // the progress, and no battle unless the defender comes out); a raid plunders raidLoot gold a
@@ -101,12 +105,13 @@ export const D = {
   // its temperament would, so its plan cannot be read.
   planEdge: 1.3, siegeDig: 1.4, raidLoot: 4, raidHold: 1.5, raidLoy: 4, raidScore: 0.05, captainMar: 4, planSwerve: 0.25,
   // A war ends when one side leads by warScore (land held by its wealth, battleScore a battle
-  // won), a capital falls, warMax turns pass, or whiteIdle summers in a row pass with no battle
-  // and no siege pressed and no land held (a white peace). Until 2026-12-01 the white peace came
+  // won), a capital falls, warMax turns pass, or whiteIdle turns in a row pass with no battle
+  // and no siege pressed and no land held (a white peace; three turns: a year and a half,
+  // since wars are fought in either season). Until 2026-12-01 the white peace came
   // after two years with no land taken, sieges or not: 83% of wars ended at exactly two years,
   // and the author's Aleppo siege, 60% done, was called off ("war forced to be a truce after 2
   // years? Wars feel far too prolonged").
-  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 2, truce: 20, takeMax: 2, rest: 8,
+  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 20, takeMax: 2, rest: 8,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
@@ -176,13 +181,21 @@ export const D = {
   council: { empty: 2, pool: 4, loy0: 60, kinLoy: 15, foreignLoy: 15, loyAuth: 0.3, loyDip: 3, loyDrift: 0.2,
     stewardIncome: 0.03, chaplainAuth: 0.15, chancellorMarry: 0.03, courtMarry: 0.2,
     treachery: 30, betray: 0.35, embezzle: 6, factionLoy: 20, factionAuth: 4, dismissLoy: 10, dismissAuth: 2, bribeGold: 20, bribeLoy: 25,
-    calmLoy: 1.5, claimTurns: 10, drill: 1.3, collectGold: 0.8, collectLoy: 2.5, overseen: 0.7, settleLoy: 1.5, preachZeal: 0.1, clergyAuth: 0.15, easeRate: 1.5,
+    // A task is done every half-year turn since 2026-12-01 (FRAME-turn), so the rates a task
+    // moves are half the yearly rates they were tuned at.
+    calmLoy: 0.75, claimTurns: 10, drill: 1.3, collectGold: 0.4, collectLoy: 1.25, overseen: 0.7, settleLoy: 0.75, preachZeal: 0.05, clergyAuth: 0.075, easeRate: 0.75,
+    // An order ends itself at its goal: a vassal or province calmed to goalLoy; a task with no
+    // goal of its own runs orderTurns. Then the seat goes back to its judgement.
+    goalLoy: 70, orderTurns: 2,
     heirLearn: 0.25 },
 
   // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's
   // and every rival's; the last answer of each is what ignoring it costs.
   matters: {
-    max: 3,                                                  // matters a winter, at most
+    max: 3,                                                  // matters in the tray, at most
+    // A matter waits `wait` turns for an answer, then its last answer is taken; a kind does not
+    // arise again within `every` turns of the last time (a year: the rate it was tuned at).
+    wait: 1, every: 2,
     unrestLoy: 45, garrisonGold: 15, garrisonLoy: 12, grantAuth: 3, grantLoy: 20, unheardLoy: 3,
     vassalLoy: 60, giftGold: 20, giftLoy: 15, demandLoy: 5, demandAuth: 1, demandFail: 10, slightLoy: 5,
     offerChance: 0.5, offerReach: 8, offerEvery: 4, dowryGold: 20,

@@ -29,11 +29,19 @@ const atWarWith = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includ
 const truce = (s, a, b) => (s.truce[[a, b].sort().join('|')] ?? -1) > s.t;
 const r1 = (x) => Math.round(x * 10) / 10;
 
-/** Every realm's matters for this winter, into s.matters. Called as each winter begins. */
+/** Every realm's matters, into s.matters, as each turn begins. A matter waits in the tray until
+ *  it is answered or its turn to be decided comes (m.wait turns after it arose: then its last
+ *  answer is taken, answerMatters). New ones join those waiting, up to m.max, and a kind does
+ *  not arise again within m.every turns of the last time it did (FRAME-turn E: matters stop
+ *  being a gate). */
 export function drawMatters(s) {
+  const prev = s.matters || {}, m = M();
   s.matters = {};
   for (const r of alive(s)) {
-    const list = mattersOf(s, r);
+    const waiting = prev[r.id] || [];
+    const fresh = mattersOf(s, r, new Set(waiting.map((x) => x.kind))).slice(0, Math.max(0, m.max - waiting.length));
+    for (const x of fresh) (r.mattersAt ||= {})[x.kind] = s.t;
+    const list = [...waiting, ...fresh];
     if (list.length) s.matters[r.id] = list;
   }
   // The player's matters carry an authored line each, from a deck: none is shown twice in a
@@ -41,6 +49,7 @@ export function drawMatters(s) {
   const rng = streamFor(s.seed, s.t, 'matter lines');
   s.spent ||= {};
   for (const m of s.matters[s.player] || []) {
+    if (m.t !== s.t) continue;   // a waiting matter keeps the line it came with
     const used = s.spent.matters || [];
     const free = (LINES[m.kind] || []).map(([id]) => id).filter((id) => !used.includes(id));
     if (!free.length) continue;
@@ -49,14 +58,20 @@ export function drawMatters(s) {
   }
 }
 
-/** The matters one realm faces now, most pressing first, at most D.matters.max. */
-export function mattersOf(s, r) {
+/** The matters that arise for one realm now, most pressing first, at most D.matters.max. `skip`:
+ *  kinds already waiting in its tray. */
+export function mattersOf(s, r, skip = new Set()) {
   const m = M(), rng = streamFor(s.seed, s.t, 'matters:' + r.id);
   // One roll for every kind, drawn in a fixed order, so whether one kind can arise never moves
   // another's chance.
   const roll = Object.fromEntries(KINDS.map((k) => [k, rng.next()]));
+  // The chances were tuned a year apart; a matter can now arise in either half of it, so each
+  // half-year's chance is the one that gives the same chance in a year (two tries).
+  const ch = Object.fromEntries([['threat', m.threatChance], ['offer', m.offerChance], ['merchants', m.merchantChance], ['order', m.orderChance], ['raid', m.raidChance], ['call', m.callChance], ['clergy', m.clergyChance]]
+    .map(([k, c]) => [k, 1 - Math.sqrt(1 - c)]));
+  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - m.every);
   const out = [];
-  const add = (kind, at, facts, answers) => out.push({ key: `${s.t}:${kind}`, kind, at, facts, answers: answers.map((a) => ({ ok: true, why: '', ...a })) });
+  const add = (kind, at, facts, answers) => { if (may(kind)) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => ({ ok: true, why: '', ...a })) }); };
   const gold = r.gold;
   const pay = (a, cost) => (gold >= cost ? a : { ...a, ok: false, why: `needs ${cost} gold` });
   const own = provsOf(s, r.id);
@@ -64,7 +79,7 @@ export function mattersOf(s, r) {
   // Rumours about a councillor whose loyalty has fallen under the line (council.js): the warning
   // before treachery. Once the rumour has run, the councillor may betray.
   const sly = ['chancellor', 'marshal', 'steward', 'chaplain'].map((k) => r.council?.[k]).find((p) => p && !p.heir && p.loy < D.council.treachery && !p.rumoured);
-  if (sly) {
+  if (sly && may('rumours')) {
     sly.rumoured = true;
     add('rumours', sly.seat, { loy: Math.round(sly.loy), name: sly.name || null, origin: sly.origin }, [
       { id: 'dismiss', auth: sly.origin === 'vassal' ? 0 : -D.council.dismissAuth, note: sly.origin === 'vassal' ? 'their house is offended' : '' },
@@ -96,7 +111,7 @@ export function mattersOf(s, r) {
   const eyes = (x) => !(x.rest > s.t) && neighbours(s, x).every((y) => y === r || !canAttack(s, x, y) || prize(s, x, y) <= prize(s, x, r));
   const threat = neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > m.threatRatio * power(s, r) && eyes(x))
     .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
-  if (threat && roll.threat < m.threatChance) add('threat', threat.id, { theirs: r1(power(s, threat)), ours: r1(power(s, r)) }, [
+  if (threat && roll.threat < ch.threat) add('threat', threat.id, { theirs: r1(power(s, threat)), ours: r1(power(s, r)) }, [
     pay({ id: 'levy', gold: -m.levyGold, men: r1(m.levyMen * manpower(s, r.id)) }, m.levyGold),
     pay({ id: 'bribe', gold: -m.bribeGold, truce: m.bribeTruce }, m.bribeGold),
     { id: 'ignore' },
@@ -111,10 +126,10 @@ export function mattersOf(s, r) {
   ]);
 
   // A marriage offered: a house of your faith's family, near enough, with room for a tie.
-  if (roll.offer < m.offerChance && FAMILY[r.faith] !== 'pagan' && nTies(r) < D.maxTies && s.t - (r.wed ?? -99) >= m.offerEvery) {
+  if (roll.offer < ch.offer && FAMILY[r.faith] !== 'pagan' && nTies(r) < D.maxTies && s.t - (r.wed ?? -99) >= m.offerEvery) {
     const from = alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && nTies(x) < D.maxTies && hops(r.capital, x.capital) <= m.offerReach && !atWarWith(s, r.id, x.id))
       .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1));
-    const x = from.length ? from[Math.floor(roll.offer / m.offerChance * from.length)] : null;
+    const x = from.length ? from[Math.floor(roll.offer / ch.offer * from.length)] : null;
     if (x) add('offer', x.id, { theirs: r1(power(s, x)), ours: r1(power(s, r)) }, [
       { id: 'accept', auth: power(s, x) > power(s, r) ? D.marryUp : 0 },
       power(s, r) > power(s, x) ? { id: 'dowry', gold: m.dowryGold } : { id: 'dowry', ok: false, why: 'only the stronger house can ask a dowry' },
@@ -124,14 +139,14 @@ export function mattersOf(s, r) {
 
   // Merchants seeking a charter at a hub you hold.
   const hub = own.find((p) => s.prov[p].hub && !s.prov[p].occ);
-  if (hub && roll.merchants < m.merchantChance && !(r.charter > s.t)) add('merchants', hub, {}, [
+  if (hub && roll.merchants < ch.merchants && !(r.charter > s.t)) add('merchants', hub, {}, [
     { id: 'charter', gold: m.charterGold, every: true, turns: m.charterTurns, auth: -m.charterAuth },
     { id: 'tax', gold: m.taxGold },
     { id: 'refuse', auth: m.refuseAuth },
   ]);
 
   // A military order seeking a patron: a latin realm on another faith's border.
-  if (roll.order < m.orderChance && r.faith === 'latin' && !r.patronOf && s.t >= D.orderFrom && s.t - (r.orderAsked ?? -99) >= m.orderEvery
+  if (roll.order < ch.order && r.faith === 'latin' && !r.patronOf && s.t >= D.orderFrom && s.t - (r.orderAsked ?? -99) >= m.orderEvery
     && neighbours(s, r).some((x) => FAMILY[x.faith] !== FAMILY[r.faith])) {
     const o = [...s.orders].sort((a, b) => a.patrons.length - b.patrons.length || (a.id < b.id ? -1 : 1))[0];
     const cost = Math.round(D.patronCost * m.orderPrice);
@@ -144,7 +159,7 @@ export function mattersOf(s, r) {
   // A frontier lord asking leave to raid across a border with another faith.
   const prey = neighbours(s, r).filter((x) => FAMILY[x.faith] !== FAMILY[r.faith] && !atWarWith(s, r.id, x.id) && !truce(s, r.id, x.id))
     .sort((a, b) => power(s, a) - power(s, b) || (a.id < b.id ? -1 : 1))[0];
-  if (prey && roll.raid < m.raidChance) {
+  if (prey && roll.raid < ch.raid) {
     const edge = provsOf(s, prey.id).filter((p) => own.some((q) => hops(p, q) === 1));
     const loot = Math.round(m.raidGold * Math.max(1, ...edge.map((p) => s.prov[p].dev)));
     add('raid', prey.id, { loot }, [
@@ -157,14 +172,14 @@ export function mattersOf(s, r) {
   // (authority to call, D.callAuth): with every realm of the faith preaching, zeal ran away and
   // crusades came 14 a century (gate round 5, 26,400 runs) against a target of 2 to 5.
   const faith = r.faith === 'latin' || r.faith === 'sunni' ? r.faith : null;
-  if (faith && roll.call < m.callChance && r.auth >= D.callAuth && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
+  if (faith && roll.call < ch.call && r.auth >= D.callAuth && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
     add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall }, [
       { id: 'preach', zeal: m.preachZeal, auth: -m.preachAuth },
       { id: 'quiet', zeal: -m.quietZeal, auth: m.quietAuth },
     ]);
 
   // The men of religion: land for the faith, or a tithe from it.
-  if (roll.clergy < m.clergyChance) add('clergy', null, {}, [
+  if (roll.clergy < ch.clergy) add('clergy', null, {}, [
     pay({ id: 'endow', gold: -m.endowGold, auth: m.endowAuth }, m.endowGold),
     { id: 'tithe', gold: m.titheGold, auth: -m.titheAuth },
     { id: 'ignore', auth: -m.snubAuth },
@@ -173,22 +188,25 @@ export function mattersOf(s, r) {
   return out.slice(0, m.max);
 }
 
-/** Carry out a realm's answers to its matters. An answer not given, unknown, or no longer
- *  possible is replaced by the matter's last answer (ignoring it), and the player is told. */
+/** Carry out a realm's answers to its matters. A matter not answered waits in the tray until its
+ *  turn to be decided (mt.due); then, or for an answer no longer possible on that turn, the
+ *  matter's last answer (ignoring it) is taken, and the player is told. */
 export function answerMatters(s, r, answers = {}) {
   const list = s.matters?.[r.id];
   if (!list) return;
-  const m = M(), rng = streamFor(s.seed, s.t, 'answers:' + r.id);
+  const m = M(), rng = streamFor(s.seed, s.t, 'answers:' + r.id), waiting = [];
   for (const mt of list) {
     let a = mt.answers.find((x) => x.id === answers[mt.key]);
     if (a && !a.ok) { note(s, r, 'refused', { what: 'answer', why: a.why }); a = null; }
     if (a && a.gold < 0 && r.gold < -a.gold) { note(s, r, 'refused', { what: 'answer', why: `it needs ${-a.gold} gold` }); a = null; }
+    if (!a && (mt.due ?? s.t) > s.t) { waiting.push(mt); continue; }
+    if (!a) note(s, r, 'matter lapsed', { matter: mt.kind, at: mt.at });
     a ||= mt.answers[mt.answers.length - 1];
     if (!a.ok) a = mt.answers.find((x) => x.ok) || a;
     apply(s, r, mt, a, rng, m);
     note(s, r, 'matter', { matter: mt.kind, answer: a.id, at: mt.at });
   }
-  delete s.matters[r.id];
+  if (waiting.length) s.matters[r.id] = waiting; else delete s.matters[r.id];
 }
 
 function apply(s, r, mt, a, rng, m) {
@@ -235,11 +253,13 @@ function apply(s, r, mt, a, rng, m) {
   }
 }
 
-/** The gold a set of answers brings in or costs this winter, for the plan's running budget. */
+/** The gold a set of answers brings in or costs this turn, for the plan's running budget. */
 export function answersGold(s, r, answers = {}) {
   let g = 0;
   for (const mt of s.matters?.[r.id] || []) {
-    const a = mt.answers.find((x) => x.id === answers[mt.key] && x.ok) || mt.answers[mt.answers.length - 1];
+    const given = mt.answers.find((x) => x.id === answers[mt.key] && x.ok);
+    if (!given && (mt.due ?? s.t) > s.t) continue;   // it waits: nothing paid this turn
+    const a = given || mt.answers[mt.answers.length - 1];
     if (a.gold && !a.every) g += a.gold;
   }
   return g;
