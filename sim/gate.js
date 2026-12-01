@@ -18,7 +18,7 @@ const arms = [];
 for (const start of PLAYABLE) for (const pol of POLS) arms.push({ name: `${start}/${pol}`, start, pol });
 for (const start of PLAYABLE) for (const pol of ['careful', 'strategic', 'wide', 'blob']) arms.push({ name: `${start}/${pol}/no-authority`, start, pol, world: { noAuthority: true } });
 // The parts of good play: strategic play with one part taken away, and wide play with no depth.
-const WITHOUT = { 'no building': { build: 'none', fortify: false }, 'no research': { study: 'none' }, 'no slots': { erect: 'none' }, 'no trade': { trade: 'none' }, 'no war': { war: 'never' }, 'no marriage': { marry: 'none' } };
+const WITHOUT = { 'no building': { build: 'none', fortify: false }, 'no research': { study: 'none' }, 'no slots': { erect: 'none' }, 'choice of building': { erect: 'first' }, 'no trade': { trade: 'none' }, 'no war': { war: 'never' }, 'no marriage': { marry: 'none' } };
 for (const start of PLAYABLE) for (const [k, parts] of Object.entries(WITHOUT)) arms.push({ name: `${start}/strategic/${k}`, start, pol: 'strategic', parts });
 for (const start of PLAYABLE) arms.push({ name: `${start}/wide/no building`, start, pol: 'wide', parts: { build: 'none', fortify: false } });
 // The answer to a holy war as the player's choice, and patronage of an order.

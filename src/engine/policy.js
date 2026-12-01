@@ -43,7 +43,7 @@ export const DEFAULT = {
   matters: 'judge',      // judge | ignore | spend: how the winter's matters are answered (matters.js)
   recruit: 'judge',      // judge | war | none | a type: men-at-arms recruited (army.js)
   study: 'judge',        // judge | none: research (tech.js); judge leans to the temperament's branch
-  erect: 'judge',        // judge | none: buildings in a province's slots (tech.js); none also when build is none
+  erect: 'judge',        // judge | first | none: buildings in a province's slots (tech.js), chosen by need or the first allowed; none also when build is none
 };
 
 // What each temperament leans to in research (a branch) and in building (a kind of effect).
@@ -220,13 +220,15 @@ export function policy(parts = {}) {
       if (pick) d.study = pick[0];
     }
     // A building in a free slot: the realm's best province with room, the building its temperament
-    // and the province most want (buildFor), when the gold is there after the winter's building.
+    // and the province most want (buildFor), from gold the realm can spare. A building repays its
+    // price over 10 to 20 years; raised from a war chest of 25 it cost good play 11.6 +/-1.5 points
+    // (KILLGATE round 11), so every realm keeps D.raiseSpare after the winter's other building.
     if (o.erect !== 'none' && o.build !== 'none') {
-      const reserve = (o.war === 'never' || o.war === 'careful' ? 40 : 25) + (d.build ? D.buildCost * (s.prov[d.build].dev + 1) : 0);
+      const reserve = D.raiseSpare + (o.war === 'never' || o.war === 'careful' ? 20 : 0) + (d.build ? D.buildCost * (s.prov[d.build].dev + 1) : 0);
       const where = provsOf(s, r.id).filter((p) => !s.prov[p].occ && !s.prov[p].raising && slotsLeft(s, s.prov[p]) > 0)
         .sort((a, b) => (b === r.capital) - (a === r.capital) || s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
       if (where) {
-        const b = buildFor(o, s, r, where);
+        const b = o.erect === 'first' ? raisable(s, r, where)[0] : buildFor(o, s, r, where);
         if (b && r.gold >= raiseCost(b) + reserve && !cannotRaise(s, r, where, b)) d.raise = { at: where, id: b };
       }
     }

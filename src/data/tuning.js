@@ -78,6 +78,7 @@ export const D = {
   // Money and men.
   tax: { low: 0.75, normal: 1, high: 1.35 },
   hubGold: 3, buildCost: 6, devMax: 6, wallCost: 20, wallMax: 4,
+  raiseSpare: 80,   // gold every realm keeps after raising a building in a slot (policy.js; KILLGATE round 11)
   postCost: 60, postGold: 2, postReach: 4,   // a trading post abroad: price, income a turn, hops from your land
   postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
