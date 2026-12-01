@@ -95,4 +95,7 @@ a granary and a cathedral school, each shown with its cost and its numbers.
 
 ## Status
 
-Proposed 2026-12-01. Not approved.
+Proposed 2026-12-01. The author answered the round-10 questions and left these three
+unanswered after being told they would be built on the defaults; the defaults were taken
+(SPEC 2026-12-01) and are his to change. Built as step 3: `docs/DESIGN.md` §21 says how.
+The frame's "theme fortress" became the pronoia grant (HISTORY §6).

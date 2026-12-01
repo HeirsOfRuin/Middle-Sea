@@ -7,15 +7,21 @@ import { councilIncome } from './council.js';
 import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
+import { provFx, realmFx, seedTech } from './tech.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 /** What a harder start leaves the player's realm of its income and levy (D.hard; the cut is the
  *  save's own, s.opts.cut, set when the game began; level 0 takes nothing). */
 const kept = (s, id) => (s.opts.hard && id === s.player ? 1 - (s.opts.cut ?? D.hard[s.opts.hard].cut) : 1);
-export function manpower(s, id) { return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1), 0) * D.menPerDev * kept(s, id); }
+export function manpower(s, id) {
+  const r = s.realms[id];
+  // Advances and buildings (tech.js): the three fields, clearing, a muster field, a pronoia grant.
+  return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')), 0) * D.menPerDev * kept(s, id) * (1 + realmFx(s, r, 'levy'));
+}
 export function income(s, r) {
   let g = 0;
-  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax]; }
+  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] * (1 + provFx(s, p, r, 'income')); }
+  g *= 1 + realmFx(s, r, 'income');   // mills, paper, reckoning, credit (tech.js)
   // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
   g += s.tradeIncome?.[r.id] || 0;
   return g * councilIncome(r) * kept(s, r.id);
@@ -73,6 +79,7 @@ export function newRealm(s, pids, rng, why) {
   const r = { id, alive: true, faith: p0.faith, culture: p0.culture, capital: pids[0], house: id, auth: 50, ruler,
     kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why };
   r.temper = rng.weighted((s.opts.temperaments || D.tempers).map(([k, w]) => ({ k, weight: w }))).k;
+  seedTech(r);
   s.realms[id] = r; bump(s);
   s.houses[id] = { id, start: 0, sum: 0, end: null };
   for (const pid of pids) transfer(s, pid, id);

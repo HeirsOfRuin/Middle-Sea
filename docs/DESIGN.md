@@ -554,3 +554,45 @@ Measured before the gate (30 centuries a house, 180 runs a style, about ±3.7 po
 play won 40.6% (step 1: 43.9%), blob 5.0% (8.3%), careful 16.7% (18.3%). Wars (Sicily and
 Byzantium, 15 centuries each): median a year and a half; 5% ran the full five years; 7% of the
 player's wars ended in a white peace.
+
+## 21. Research and building slots (2026-12-01): step 3 of `FRAME-turn.md`, as built
+
+`FRAME-turn.md` C1 (approved with the author's numbers) and `FRAME-buildings.md` (its three
+defaults taken; SPEC 2026-12-01). The rules are `src/engine/tech.js`; the advances
+`src/data/advances.js`, the buildings `src/data/buildings.js`; the history behind who holds what
+and from when is `docs/HISTORY.md` §6 (checked 2026-12-01, tertiary). How much each one does is
+judgement, tuned.
+
+- **Twenty advances, five a branch** (war, land, trade, learning). Each changes a number a rule
+  already resolves: income, levy, growth, trade, research, authority, loyalty, walls in a siege,
+  a siege's speed, a type of regiment's edge. A realm holds those its faith and culture held in
+  1100 (Latin: the couched lance, the crossbow, stone keeps, three fields; Sunni: the commenda,
+  paper, the madrasa, Arabic reckoning; Byzantium: keeps, Greek fire, the schools). Some open
+  only from their year (fairs 1125, credit 1130, the trebuchet 1165, the windmill 1180, the
+  compass 1187); Greek fire is Byzantium's alone; the madrasa is for Muslim realms.
+- **Research points** a half-year come from wealth, the steward's and chaplain's skill, schools,
+  monasteries and madrasas, and paper, the schools and translation. An advance costs more for
+  each one held, and up to 40% less as the realm's neighbours, married houses and trading
+  partners know it; translation is cheaper for the holder of Toledo. One is studied at a time;
+  with none chosen the scholars take the cheapest open one (the council's rule: what is left
+  alone runs itself). Tuned on 24 centuries: strategic play learns 7.5 in the centuries it lives
+  through; rivals 3.5, most of them small.
+- **Slots:** two a province, one more at wealth 3 and at 5, one for a capital or hub, at most
+  five. Eighteen buildings, ten common and the rest by faith, culture, coast, route or advance
+  (the frame's "theme fortress" became the **pronoia grant**: the themes had collapsed by 1100,
+  HISTORY §6). One building is begun a turn, paid at court, standing after one to three turns.
+  A raid on a province with a silk workshop carries its weavers to the raider's capital, which
+  may then build one (Roger II's fleet, Thebes and Corinth, 1147).
+- **Growth:** a quiet, loyal, unoccupied province of a realm at peace may rise a level of wealth
+  on its own each half-year; mills, granges, irrigation and the land's advances speed it.
+- **Rivals** study and build by the same rules, leaning by temperament (`policy.js buildFor`).
+- **Saves:** version 3; the migration gives every realm its 1100 advances and every province
+  empty slots.
+- **Screens:** the province card lists its slots, what stands and what is rising, and in your
+  own land what can be raised, with its price, time and effects, or why not. The court's
+  Learning box shows what is studied, how far, and every advance by branch.
+- **A fix found on the way:** a realm that lost land in a war kept the armies its old size had
+  raised; now the last raised folds into the others (`armies.js foldArmies`).
+
+Measured before the gate (20 centuries a house, 360 runs, the top-quarter win): strategic play
+won 36.7 ±4.4%, careful 16.7 ±3.4%, blob 4.2 ±1.8%.

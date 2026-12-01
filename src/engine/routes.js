@@ -15,7 +15,8 @@ import { GOOD_OF, GOODS, ROUTES } from '../data/trade.js';
 import { D } from '../data/tuning.js';
 import { streamFor } from './rng.js';
 import { influence } from './trade.js';
-import { alive, note } from './world.js';
+import { alive, note, provsOf } from './world.js';
+import { provFx, realmFx } from './tech.js';
 
 const atWar = (s, a, b) => a !== b && s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 export const goodOf = (pid) => GOOD_OF[pid] || 'grain';
@@ -73,6 +74,14 @@ export function tradeIncome(s) {
  *  income()), ventures that come home, and charters broken by war. */
 export function tradeHalfYear(s) {
   const { gold } = tradeIncome(s);
+  // Advances and buildings (tech.js): fairs and the compass raise a realm's share; a harbour and
+  // a caravanserai pay their own.
+  for (const r of alive(s)) {
+    const k = realmFx(s, r, 'trade');
+    let own = 0;
+    for (const pid of provsOf(s, r.id)) if (!s.prov[pid].occ) own += provFx(s, s.prov[pid], r, 'tradeGold');
+    if (k || own) gold[r.id] = (gold[r.id] || 0) * (1 + k) + own;
+  }
   s.tradeIncome = Object.fromEntries(Object.entries(gold).map(([k, v]) => [k, Math.round(v * 100) / 100]));
   for (const r of alive(s)) {
     for (const [pid, until] of Object.entries(r.charters || {})) {
@@ -85,7 +94,7 @@ export function tradeHalfYear(s) {
       if (v.back > s.t) return true;
       const route = ROUTES.find((x) => x.id === v.route);
       const cut = routeCut(s, route);
-      let back = v.gold * (1 + D.ventureRate * routeValue(s, route) / D.ventureNorm);
+      let back = v.gold * (1 + D.ventureRate * routeValue(s, route) / D.ventureNorm * (1 + realmFx(s, r, 'venture')));
       if (cut) back = v.gold * D.ventureCut;
       const pirates = rng.chance(D.piracy);
       if (pirates) back *= 1 - D.piracyTake;

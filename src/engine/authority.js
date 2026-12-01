@@ -7,6 +7,7 @@ import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
+import { provFx, realmFx } from './tech.js';
 import { addAuth, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
 
@@ -45,7 +46,7 @@ export function loyalty(s) {
     }
     if (r.over && s.realms[r.over]?.alive) {
       const o = s.realms[r.over], mo = margin(s, o);
-      const T = D.loyBase - D.boundPride + D.loyMargin * mo + (o.faith === r.faith ? D.loyFaith : -D.loyFaith) + (tied(o, r) ? D.loyTie : 0) - (power(s, r) > power(s, o) ? 15 : 0);
+      const T = D.loyBase - D.boundPride + D.loyMargin * mo + (o.faith === r.faith ? D.loyFaith : -D.loyFaith) + (tied(o, r) ? D.loyTie : 0) - (power(s, r) > power(s, o) ? 15 : 0) + realmFx(s, o, 'vassal');
       r.loy = clamp(r.loy + D.loyDrift * (T - r.loy) + (rng.next() - 0.5) * 2 * D.loyNoise, 0, 100);
     }
   }
@@ -54,7 +55,7 @@ export function loyalty(s) {
 export function loyTarget(s, r, p, m) {
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
   return D.loyBase + D.loyMargin * m + (p.faith === r.faith ? D.loyFaith : -D.loyFaith) + (p.culture === r.culture ? D.loyCulture : -D.loyCulture)
-    - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0);
+    - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy');
 }
 export function revolts(s, rng, cause = 'unrest') {
   const broke = [];

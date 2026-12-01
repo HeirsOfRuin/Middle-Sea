@@ -167,6 +167,18 @@ export const D = {
   // counterScale x the counter's share of the enemy reaches 1; a man-at-arms counts maaPower
   // levymen when a realm's strength is weighed; each engineer regiment adds engineer to a
   // siege's progress, each light horse regiment lightPlunder to a raid's.
+  // Research, slots and growth (src/engine/tech.js; step 3 of FRAME-turn, FRAME-buildings).
+  // An advance costs cost x (1 + perHeld x advances held), less up to `spread` when spreadFull
+  // of the realm's contacts hold it. Points a half-year: base + perDev x wealth (to devCap) +
+  // perSkill a point of the steward's and chaplain's mean skill above 4, plus buildings.
+  // Tuned for about seven advances learned in a century (the author).
+  tech: { cost: 35, perHeld: 0.1, spread: 0.4, spreadFull: 0.5, base: 0.4, perDev: 0.05, devCap: 30, perSkill: 0.1 },
+  // Slots: base, one more at each wealth of `at`, one for a capital or hub, at most max (the author: 2 to 5).
+  slots: { base: 2, at: [3, 5], max: 5 },
+  // A quiet, loyal province's wealth rises a level with chance rate x (1 + its growth) /
+  // (1 + perDev x (wealth - 1)) a half-year: about one level a century in a quiet realm's land.
+  grow: { rate: 0.007, perDev: 0.15, loy: 50 },
+
   army: { edge: 2, size: 1, slots: 2, ownCost: 0.8, ownWorth: 1.15, warUpkeep: 1.5, refillPrice: 0.5, counterCut: 0.5, counterScale: 3, maaPower: 1.5, engineer: 0.35, lightPlunder: 0.25 },
 
   // A lord inside a kingdom (FRAME-newhouse A): the favour a new lord starts with; the chance a

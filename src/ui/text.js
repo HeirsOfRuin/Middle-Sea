@@ -18,6 +18,46 @@ export const MATTER = {
   rumours: { title: 'Rumours about your {name}', answers: { dismiss: 'Dismiss them', bribe: 'Buy their loyalty', trust: 'Trust them' } },
   clergy: { title: 'The men of religion', answers: { endow: 'Endow them', tithe: 'Tax their estates', ignore: 'Keep out of it' } },
 };
+// Research and buildings (src/data/advances.js, buildings.js): names, and the words for what they do.
+export const ADV = {
+  lance: 'The couched lance', crossbow: 'The crossbow', keeps: 'Stone keeps', trebuchet: 'The counterweight trebuchet', greekfire: 'Greek fire',
+  threefield: 'Three fields and the heavy plough', watermill: 'Water mills', clearing: 'Clearing the waste', windmill: 'The post windmill', irrigation: 'Irrigation and the noria',
+  commenda: 'The commenda', fairs: 'The great fairs', paper: 'Paper', credit: 'Letters of credit', compass: 'The compass',
+  law: 'Roman and canon law', schools: 'The schools', translation: 'Translation from the Arabic', madrasa: 'The madrasa', reckoning: 'Arabic reckoning',
+};
+export const BRANCH = { war: 'War', land: 'Land', trade: 'Trade', learning: 'Learning' };
+export const BLD = {
+  market: 'Market', mill: 'Mill', muster: 'Muster field', stables: 'Stables', keep: 'Keep', harbour: 'Harbour', church: 'Church',
+  monastery: 'Monastery', school: 'School', granary: 'Granary', grange: 'Cistercian grange', cathedral: 'Cathedral school',
+  silk: 'Silk workshop', pronoia: 'Pronoia grant', madrasa: 'Madrasa', caravanserai: 'Caravanserai', irrigation: 'Irrigation works', pastures: 'Horse pastures',
+};
+const pct = (v) => `+${Math.round(v * 100)}%`;
+const TYPE_WORD = { heavy: 'heavy horse', archer: 'archers and crossbowmen', light: 'light horse', spear: 'spearmen' };
+/** One effect of an advance or a building, in words: { k, v } from the engine's view. */
+export function fxWords({ k, v }) {
+  switch (k) {
+    case 'income': return `income ${pct(v)}`;
+    case 'levy': return `levy ${pct(v)}`;
+    case 'growth': return `growth ${pct(v)}`;
+    case 'trade': return `trade ${pct(v)}`;
+    case 'tradeGold': return `+${v} gold a half-year in trade`;
+    case 'research': return `research ${pct(v)}`;
+    case 'scholars': return `+${v} research a half-year`;
+    case 'auth': return `authority +${v} a year`;
+    case 'loy': return `loyalty +${v}`;
+    case 'loySame': return `loyalty +${v} where they share your faith`;
+    case 'loyMuslim': return `loyalty +${v} in Muslim land`;
+    case 'vassal': return `vassals' loyalty +${v}`;
+    case 'walls': return `walls count +${v} in a siege`;
+    case 'wallMax': return `walls can rise ${v} higher`;
+    case 'siege': return `your sieges ${pct(v)} faster`;
+    case 'hold': return `${pct(v)} slower to besiege`;
+    case 'venture': return `ventures pay ${pct(v)}`;
+    case 'orderCost': return `patronage ${Math.round(v * 100)}% cheaper`;
+    case 'slots': return `+${v} regiment`;
+    default: return TYPE_WORD[k] ? `${TYPE_WORD[k]} ${pct(v)} sharper` : `${k} ${v}`;
+  }
+}
 const LINE = Object.fromEntries(Object.values(LINES).flat());
 /** A matter's authored line, with its names filled in; empty when the deck ran dry. */
 export const lineOf = (m) => (m.line && LINE[m.line] ? LINE[m.line].replace(/\{place\}|\{realm\}|\{order\}/g, m.name || '') : '');
@@ -43,7 +83,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -108,6 +148,10 @@ export function say(e, name) {
     case 'tribute': return [`${name(e.who)} pays you ${e.gold} gold in tribute.`, 'good'];
     case 'joined': return [`You join ${name(e.asks)}'s war against ${name(e.foe)}.`, 'war'];
     case 'stood aside': return [`You stood aside when ${name(e.asks)} asked for help against ${name(e.foe)}.`, ''];
+    case 'learned': return [`Your scholars have mastered ${ADV[e.id] ? ADV[e.id].replace(/^The /, 'the ') : e.id}.`, 'good'];
+    case 'raising': return [`Work begins on a ${(BLD[e.id] || e.id).toLowerCase()} at ${at(e.at)} (${e.gold} gold).`, ''];
+    case 'raised': return [`The ${(BLD[e.id] || e.id).toLowerCase()} at ${at(e.at)} stands.`, 'good'];
+    case 'grew': return [`${at(e.at)} has grown, on its own, to wealth ${e.dev}.`, 'good'];
     case 'built': return [`${at(e.at)} is built up to wealth ${e.dev} (${e.gold} gold).`, 'good'];
     case 'walled': return [`${at(e.at)}'s walls are raised to ${e.walls} (${e.gold} gold).`, 'good'];
     case 'gave': return [`Gifts and piety: ${e.gold} gold, and authority rises by ${e.auth}.`, 'good'];

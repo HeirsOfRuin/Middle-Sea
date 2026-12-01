@@ -17,6 +17,7 @@ import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops } from './geo.js';
 import { canAttack } from './war.js';
+import { seedTech } from './tech.js';
 import { marchPreview } from './armies.js';
 import { canPost } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
@@ -24,11 +25,11 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { aimView, armiesView, army, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 export const CODE_PREFIX = 'MSEA1.';
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
@@ -124,6 +125,7 @@ export function view(s) {
   out.objectives = objectivesView(s);
   out.army = army(s);
   out.armies = armiesView(s);
+  out.research = research(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
@@ -209,6 +211,16 @@ export const MIGRATIONS = {
     for (const [seat, t] of Object.entries(me?.tasks || {})) if (t) me.tasks[seat] = { id: t.id, at: t.at ?? null, order: true, from: s.t, ...(s.prov[t.at] ? { dev0: s.prov[t.at].dev } : {}) };
     for (const list of Object.values(s.matters || {})) for (const m of list) { m.t ??= s.t; m.due ??= s.t; }
     s.v = 2;
+    return s;
+  },
+  // v2 to v3 (2026-12-01, step 3: research and building slots). Every realm takes the advances
+  // its faith and culture held in 1100 (src/data/advances.js) and studies nothing yet; every
+  // province has empty slots.
+  2: (save) => {
+    const s = structuredClone(save);
+    for (const r of Object.values(s.realms || {})) seedTech(r);
+    for (const p of Object.values(s.prov || {})) { p.bld ||= []; p.raising ??= null; }
+    s.v = 3;
     return s;
   },
 };

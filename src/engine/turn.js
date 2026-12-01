@@ -21,8 +21,9 @@ import { score, value } from './legacy.js';
 import { economy, manpower, newRealm, frozen } from './realm.js';
 import { canPost, maxPosts } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
-import { campaign, orderArmies, warBetween } from './armies.js';
+import { campaign, foldArmies, orderArmies, warBetween } from './armies.js';
 import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
+import { beginRaise, cannotRaise, demolish, growth, raiseCost, realmFx, startTech, techTurn } from './tech.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -64,6 +65,7 @@ export function newGame(seed, opts = {}) {
     bindTo(s, nr, kingdom, D.lordLoy);
     s.player = nr.id;
   }
+  startTech(s);   // the advances each realm holds in 1100, and empty building slots (tech.js)
   for (const r of Object.values(s.realms)) r.men = 0.7 * manpower(s, r.id);
   for (const h of Object.values(s.houses)) h.start = value(s, h.id, false);
   // Temperaments: every rival draws one; the draw does not depend on the player's arm.
@@ -111,7 +113,7 @@ function nameFamily(s) {
 /** What a winter's purchases cost and which can be paid, in the order the engine pays them,
  *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
  *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
-export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'recruit', 'refill', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
+export function budget(s, r, d, kinds = ['piety', 'build', 'raise', 'walls', 'recruit', 'refill', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
   let gold = gold0;
   const items = [];
   const take = (kind, id, cost, why) => {
@@ -125,9 +127,11 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'recruit', '
       const p = s.prov[d.build];
       take('build', d.build, Math.round(D.buildCost * (p.dev + 1) * (r.overseen?.at === d.build && r.overseen.until > s.t ? D.council.overseen : 1)), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
     }
+    // A building in a slot (tech.js), paid now, standing when its turns are done.
+    if (kind === 'raise' && d.raise?.at) take('raise', d.raise.at, raiseCost(d.raise.id) || 0, cannotRaise(s, r, d.raise.at, d.raise.id));
     if (kind === 'walls' && d.walls) {
       const p = s.prov[d.walls];
-      take('walls', d.walls, D.wallCost * (p.walls + 1), p.owner !== r.id ? 'it is not your province' : p.walls >= D.wallMax ? 'its walls are already at the most' : null);
+      take('walls', d.walls, D.wallCost * (p.walls + 1), p.owner !== r.id ? 'it is not your province' : p.walls >= D.wallMax + realmFx(s, r, 'wallMax') ? 'its walls are already at the most' : null);
     }
     if (kind === 'post' && d.post) {
       take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
@@ -135,7 +139,7 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'recruit', '
     // Men-at-arms (army.js): one regiment recruited a winter, regiments brought back to strength.
     if (kind === 'recruit' && d.recruit) {
       const left = slots(s, r) - regimentsOf(r).filter((m) => !(d.disband || []).includes(m.id)).length;
-      take('recruit', d.recruit, TYPES[d.recruit] ? priceOf(r, d.recruit) : 0, !TYPES[d.recruit] ? 'no such troops' : left <= 0 ? `you keep ${slots(s, r)} regiments already` : null);
+      take('recruit', d.recruit, TYPES[d.recruit] ? priceOf(r, d.recruit, s) : 0, !TYPES[d.recruit] ? 'no such troops' : left <= 0 ? `you keep ${slots(s, r)} regiments already` : null);
     }
     if (kind === 'refill') for (const id of d.refill || []) {
       const m = regimentsOf(r).find((x) => x.id === id);
@@ -148,7 +152,7 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'walls', 'recruit', '
     if (kind === 'charter' && d.charter) take('charter', d.charter, D.charterCost, canCharter(s, r, d.charter) ? null : 'only a hub you already sway, held by a house at peace with you');
     if (kind === 'patron' && d.patron) {
       const o = s.orders.find((x) => x.id === d.patron);
-      take('patron', d.patron, D.patronCost, !o ? 'no such order' : r.faith !== 'latin' ? 'the orders are latin' : r.patronOf ? `you are already a patron of the ${r.patronOf}` : s.t < D.orderFrom ? 'the orders are not yet founded' : null);
+      take('patron', d.patron, Math.round(D.patronCost * (1 - realmFx(s, r, 'orderCost'))), !o ? 'no such order' : r.faith !== 'latin' ? 'the orders are latin' : r.patronOf ? `you are already a patron of the ${r.patronOf}` : s.t < D.orderFrom ? 'the orders are not yet founded' : null);
     }
   }
   return { items, left: gold };
@@ -196,18 +200,20 @@ export function court(s, policies) {
     // Authority's year: the throne, stewardship, holy places, taxes, and the pull back.
     if (newYear) {
       const holy = provsOf(s, r.id).filter((pid) => HOLY[pid]?.includes(r.faith)).length;
-      addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth + councilAuth(r));
+      addAuth(r, D.authBase + D.authStw * r.ruler.stw + D.holyAuth * holy + D.taxAuth[r.tax] - D.authPull * r.auth + councilAuth(r) + realmFx(s, r, 'auth'));
     }
     // The matters at court, answered before anything is bought.
     answerMatters(s, r, d.answers);
     // What the winter's gold buys, in the order it is paid (budget(): the screen shows the same).
     // Regiments disbanded go first: their slots are free for this winter's recruiting.
     disband(s, r, d.disband);
-    for (const it of budget(s, r, d, ['piety', 'build', 'walls', 'recruit', 'refill']).items) {
+    if (d.demolish?.at) demolish(s, r, d.demolish.at, d.demolish.id);
+    for (const it of budget(s, r, d, ['piety', 'build', 'raise', 'walls', 'recruit', 'refill']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
       r.gold -= it.cost;
       if (it.kind === 'piety') { addAuth(r, D.pietyAuth); note(s, r, 'gave', { gold: it.cost, auth: D.pietyAuth }); }
       if (it.kind === 'build') { s.prov[it.id].dev++; if (r.id === s.player) s.stats.built++; note(s, r, 'built', { at: it.id, dev: s.prov[it.id].dev, gold: it.cost }); }
+      if (it.kind === 'raise') { beginRaise(s, r, it.id, d.raise.id); note(s, r, 'raising', { at: it.id, id: d.raise.id, gold: it.cost }); }
       if (it.kind === 'recruit') recruit(s, r, it.id);
       if (it.kind === 'refill') refill(s, r, it.id);
       if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; note(s, r, 'walled', { at: it.id, walls: s.prov[it.id].walls, gold: it.cost }); }
@@ -253,6 +259,8 @@ export function court(s, policies) {
   // The councils: appointments, orders and tasks every turn; candidates, loyalty and treachery
   // at the turn of the year.
   councilTurn(s, plans);
+  // Research and buildings (tech.js): each realm's points toward its study, buildings that rise.
+  techTurn(s, plans);
   if (newYear) holyWinter(s, policies);
 }
 
@@ -293,6 +301,7 @@ export function step(s, policies) {
   court(s, policies);
   campaign(s, policies);
   economy(s);
+  growth(s);
   if (isWinter(s)) loyalty(s);
   lives(s, policies);
   tidy(s);
@@ -305,8 +314,9 @@ export function step(s, policies) {
   if (!s.ended && s.t >= D.turns) s.ended = { why: 'era', t: s.t };
   // Peace is made between turns, so every realm (the player too) decides with the wars settled.
   if (!s.ended) for (const w of [...s.wars]) peaceCheck(s, w);
-  // Armies go home with the peace.
+  // Armies go home with the peace; a realm that lost land folds the armies it can no longer keep.
   if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
+  foldArmies(s);
   // New matters join the ones still waiting (matters.js), drawn from the realm as it stands.
   if (!s.ended) drawMatters(s);
 }

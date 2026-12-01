@@ -16,6 +16,7 @@ import { ADJ, hops } from './geo.js';
 import { orderMen, orderMenOf } from './holywar.js';
 import { manpower } from './realm.js';
 import { marshalMar } from './council.js';
+import { provFx, realmFx } from './tech.js';
 import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth, regimentsOf } from './army.js';
 import { streamFor } from './rng.js';
 import { addAuth, adult, alive, crisis, note, provsOf } from './world.js';
@@ -58,6 +59,16 @@ export function armyMen(s, a) {
 }
 const pairs = (s, list) => list.map((a) => [s.realms[a.owner], a]);
 
+/** A realm that has lost the land to keep its armies folds the last raised into the others
+ *  (their men are the realm's; muster shares them out again). After every campaign and peace. */
+export function foldArmies(s) {
+  if (!s.armies) return;
+  for (const r of alive(s)) {
+    const mine = armiesOf(s, r.id), n = armyCap(s, r);
+    if (mine.length > n) { const drop = new Set(mine.slice(n).map((a) => a.id)); s.armies = s.armies.filter((a) => !drop.has(a.id)); }
+  }
+  s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive);
+}
 /** Raise armies for realms at war that have none; send home those of realms at peace; share the
  *  men out again (losses, refills and mercenaries move the realm's men, and its armies with
  *  them). Muster: the capital first, then the provinces nearest the enemy. */
@@ -96,7 +107,8 @@ export function odds(s, mine, theirs, pid, plans = {}) {
       + knightsFor(s, list, other);
     const gen = Math.max(0, ...list.map((a) => general(s, a)));
     const last = home && list.some((a) => s.realms[a.owner].capital === pid && s.prov[pid].owner === a.owner);
-    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1);
+    const firm = (plan || 'pitched') === 'hold' ? 1 + realmFx(s, s.realms[list[0].owner], 'hold') : 1;   // Greek fire (tech.js)
+    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * firm;
   };
   const owner = s.prov[pid].owner;
   const homeMine = mine.some((a) => friendly(s, a.owner, owner)), homeTheirs = theirs.some((a) => friendly(s, a.owner, owner));
@@ -310,14 +322,21 @@ function siege(s, pid, list) {
     const g = o ? Math.min(o.gold, D.raidLoot * p.dev * (1 + D.army.lightPlunder * lightHorse(s.realms[a0.owner]))) : 0;
     if (o) { o.gold -= g; s.realms[a0.owner].gold += g; }
     p.loy = Math.max(0, p.loy - D.raidLoy); w.score[side] += D.raidScore;
+    // Weavers carried off from a silk workshop set up the raider's own (Roger II's fleet took the
+    // silk workers of Thebes and Corinth to Palermo in 1147: docs/HISTORY.md §6).
+    if ((p.bld || []).includes('silk')) { const cap = s.realms[a0.owner].capital; (s.silk ||= {})[cap] = true; }
     tell(s, w, a0, { at: pid, by: a0.owner, won: true, plunder: Math.round(g), plans: null });
     return;
   }
   const capital = s.realms[p.owner]?.capital === pid;
   const winter = s.t % 2 === 0;
   const eng = engineers(pairs(s, list).filter(([, a]) => a.maa > 0).map(([r, a]) => [r, a.maa]));
-  p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * men * (plan === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * eng)
-    / (D.siegeWalls * (p.walls + (capital ? D.capitalWalls : 0)) + p.dev + 1);
+  // Advances and buildings (tech.js): the besieger's engines (the trebuchet), the defender's
+  // walls (keeps, the crossbow, Greek fire, a keep) and stores (a granary).
+  const o = s.realms[p.owner];
+  const walls = p.walls + realmFx(s, o, 'walls') + provFx(s, p, o, 'walls');
+  p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * men * (plan === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * eng) * (1 + realmFx(s, s.realms[a0.owner], 'siege'))
+    / (D.siegeWalls * (walls + (capital ? D.capitalWalls : 0)) + p.dev + 1) / (1 + provFx(s, p, o, 'hold'));
   w.idle = 0;
   const done = p.siege >= 1, at = Math.min(1, Math.round(p.siege * 100) / 100);
   if (done) {

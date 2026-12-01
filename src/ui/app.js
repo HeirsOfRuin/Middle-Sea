@@ -15,7 +15,7 @@ import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
-import { say, titleOf, lineOf, effects, MATTER } from './text.js';
+import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, fxWords } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { registerSW, installPrompt } from './sw-register.js';
@@ -468,7 +468,25 @@ function provinceCard(v, pid) {
   const armiesHere = here.length ? `<p class="facts">${here.map((a) => `${a.mine ? 'Your' : `${esc(a.name)}'s`} ${a.rank} army, ${a.men} thousand${a.foe ? ' (the enemy)' : ''}`).join('. ')}.</p>
     ${here.filter((a) => a.mine).map((a) => `<button class="primary" data-act="army" data-id="${esc(a.id)}">Command your ${a.rank} army</button>`).join(' ')}` : '';
   return `<div class="card"><div class="cardhead"><h2>${esc(pv.name)}</h2><button class="chip" data-act="unsel" aria-label="close">✕</button></div>
-    <p class="facts">${facts.join('. ')}.</p>${armiesHere}${acts}${endButton(v)}</div>`;
+    <p class="facts">${facts.join('. ')}.</p>${armiesHere}${acts}${slotsBox(pv)}${endButton(v)}</div>`;
+}
+/** A province's building slots: what stands, what is rising, and (in your own) what could be
+ *  raised, each with its price, its time and what it does. One building a turn, realm-wide. */
+const fxLine = (b) => [...(b.fx || []), ...(b.realm || [])].map(fxWords).join('; ');
+function slotsBox(pv) {
+  const sl = pv.slots;
+  if (!sl) return '';
+  const used = sl.built.length + (sl.raising ? 1 : 0);
+  const head = `<h4>Buildings <small>${used} of ${sl.slots} slots${sl.grow !== undefined && sl.grow !== null ? ` · grows on its own: ${sl.grow}% a half-year` : ''}</small></h4>`;
+  const built = sl.built.map((b) => `<li><span><b>${BLD[b.id]}</b><small>${esc(fxLine(b))}</small></span></li>`).join('')
+    + (sl.raising ? `<li><span><b>${BLD[sl.raising.id]}</b><small>rising; stands by ${sl.raising.season} ${sl.raising.year}</small></span></li>` : '');
+  const list = built ? `<ul class="regs">${built}</ul>` : '<p class="empty">No buildings yet.</p>';
+  if (!sl.options) return `<div class="slots">${head}${list}</div>`;
+  const open = sl.options.filter((o) => o.ok), shut = sl.options.filter((o) => !o.ok && o.why && !/slots are full|already rising|occupied/.test(o.why));
+  const cur = plan.raise;
+  const btn = (o) => `<button data-act="raise" data-at="${pv.id}" data-id="${o.id}" class="${cur?.at === pv.id && cur.id === o.id ? 'on' : ''}" ${o.ok ? '' : 'disabled'}>${cur?.at === pv.id && cur.id === o.id ? '✓ ' : ''}${BLD[o.id]} <b>${icon('gold')}${o.cost}</b><small>${esc(fxLine(o))} · ${o.turns} ${o.turns === 1 ? 'turn' : 'turns'}${o.ok ? '' : ` · ${esc(o.why)}`}</small></button>`;
+  const full = sl.options.find((o) => /slots are full|already rising|occupied/.test(o.why || ''));
+  return `<div class="slots">${head}${list}${full && !open.length ? `<p class="hint">${esc(full.why[0].toUpperCase() + full.why.slice(1))}.</p>` : `<details class="raise" ${cur?.at === pv.id ? 'open' : ''}><summary>Raise a building${cur && cur.at !== pv.id ? ` <small>replaces the one planned at ${esc(placeName(cur.at))}</small>` : ''}</summary><div class="acts">${open.map(btn).join('')}${shut.map(btn).join('')}</div></details>`}</div>`;
 }
 function actionButton(a) {
   const field = ACTION_FIELD[a.kind];
@@ -483,7 +501,7 @@ function actionButton(a) {
 function seg(field, items, cur, fmt, attr = 'data-set') {
   return `<div class="seg">${items.map((x) => `<button ${attr}="${field}" data-val="${esc(x.id ?? x)}" class="${String(cur) === String(x.id ?? x) ? 'on' : ''}">${fmt(x)}</button>`).join('')}</div>`;
 }
-const LABEL = { recruit: 'Recruit', refill: 'Refill', venture: 'Venture on', charter: 'Charter at', build: 'Build', walls: 'Walls', piety: 'Gifts and piety', post: 'Trading post', patron: 'Patron', war: 'War on', marry: 'Marriage with', vassalize: 'Vassalage offered to', integrate: 'Fold in', release: 'Release', peace: 'Peace with' };
+const LABEL = { raise: 'Raise', recruit: 'Recruit', refill: 'Refill', venture: 'Venture on', charter: 'Charter at', build: 'Build', walls: 'Walls', piety: 'Gifts and piety', post: 'Trading post', patron: 'Patron', war: 'War on', marry: 'Marriage with', vassalize: 'Vassalage offered to', integrate: 'Fold in', release: 'Release', peace: 'Peace with' };
 function courtTab(v, p) {
   const r = v.realm;
   if (!r) return '<h2>Your house holds nothing now.</h2>';
@@ -491,7 +509,7 @@ function courtTab(v, p) {
   if (!plan.tax) plan.tax = state.realms[state.player].tax || 'normal';
   const d = decisions();
   const lines = [];
-  for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
+  for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : it.kind === 'raise' ? `a ${BLD[plan.raise?.id]?.toLowerCase() || 'building'} at ${placeName(it.id)}` : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
   for (const k of ['marry', 'vassalize', 'integrate', 'war']) if (d[k]) lines.push(`<li class="${k === 'war' && p.war && !p.war.ok ? 'bad' : ''}"><span>${LABEL[k]} ${esc(name(d[k]))}${k === 'war' && p.war && !p.war.ok ? ` <small>will not happen: ${esc(p.war.why)}</small>` : ''}</span><button class="chip" data-act="unplan" data-kind="${k}" aria-label="remove">✕</button></li>`);
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
@@ -502,6 +520,7 @@ function courtTab(v, p) {
       <button data-act="rebel" class="${plan.rebel ? 'on' : ''}" ${v.liege.rise ? 'disabled' : ''}>${plan.rebel ? '✓ ' : ''}Rise against him<small>${v.liege.rise ? esc(v.liege.rise) : 'the bond is broken and war declared; his friends may stand with him'}</small></button></section>` : ''}
     ${mattersBox(v)}
     ${councilBox(v)}
+    ${learningBox(v)}
     <section class="box"><h3>This turn's plan</h3>
       ${lines.length ? `<ul class="plan">${lines.join('')}</ul>` : '<p class="empty">Nothing planned yet. Tap a province on the map to build, raise walls, open a trading post, marry, or make war.</p>'}
       <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
@@ -514,6 +533,20 @@ function courtTab(v, p) {
     </section>
     <section class="box"><h3>The military orders</h3>${patronCard(v, o)}</section>
     ${endButton(v)}`;
+}
+/** Research: what the scholars study, how far along, and every advance by branch. Tap one to
+ *  study it; with none chosen the scholars take the cheapest open advance themselves. */
+function learningBox(v) {
+  const R = v.research;
+  if (!R) return '';
+  const cur = plan.study || R.study;
+  const now = R.all.find((x) => x.id === cur);
+  const head = now && !now.known ? `<p>Studying <b>${ADV[now.id]}</b>: ${R.study === now.id ? `${R.rp} of ${now.cost}` : `0 of ${now.cost}`} points; ${R.points} a half-year${R.study === now.id && R.turns ? `, about ${R.turns} ${R.turns === 1 ? 'turn' : 'turns'} more` : ''}.${plan.study && plan.study !== R.study && R.rp ? ' <small>Points gathered so far carry over.</small>' : ''}</p>` : `<p>${R.points} research points a half-year. ${R.study ? '' : 'Nothing chosen: the scholars take the cheapest open advance themselves.'}</p>`;
+  const item = (x) => x.known ? `<li class="known"><span>✓ ${ADV[x.id]}<small>since ${x.since} · ${esc(x.fx.map(fxWords).join('; '))}</small></span></li>`
+    : `<li><button data-act="study" data-id="${x.id}" class="${cur === x.id ? 'on' : ''}" ${x.why ? 'disabled' : ''}>${cur === x.id ? '✓ ' : ''}${ADV[x.id]} ${x.cost ? `<b>${x.cost}</b>` : ''}<small>${esc(x.fx.map(fxWords).join('; '))}${x.why ? ` · ${esc(x.why)}` : ''}</small></button></li>`;
+  return `<section class="box learning"><h3>Learning <small>${R.known} known</small></h3>${head}
+    ${R.branches.map((b) => `<details ${R.all.some((x) => x.branch === b && x.id === cur) ? 'open' : ''}><summary>${BRANCH[b]} <small>${R.all.filter((x) => x.branch === b && x.known).length} of ${R.all.filter((x) => x.branch === b).length}</small></summary><ul class="advs">${R.all.filter((x) => x.branch === b).map(item).join('')}</ul></details>`).join('')}
+    <p class="hint">An advance costs less when your neighbours, your married houses or your trading partners know it.</p></section>`;
 }
 function patronCard(v, o) {
   const mine = v.orders.find((x) => x.mine);
@@ -789,6 +822,8 @@ app.addEventListener('click', (e) => {
       else if (act === 'venture') { const g = Number(ds.gold); plan.venture = plan.venture?.route === ds.route && plan.venture?.gold === g ? undefined : { route: ds.route, gold: g }; }
       else if (act === 'rebel') { plan.rebel = !plan.rebel; }
       else if (act === 'recruit') { plan.recruit = plan.recruit === ds.id ? undefined : ds.id; }
+      else if (act === 'raise') { plan.raise = plan.raise?.at === ds.at && plan.raise.id === ds.id ? undefined : { at: ds.at, id: ds.id }; }
+      else if (act === 'study') { plan.study = plan.study === ds.id ? undefined : ds.id; }
       else if (act === 'refill') { const l = plan.refill || []; plan.refill = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'disband') { const l = plan.disband || []; plan.disband = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'guide-ok') { guideSeen = state.t; }

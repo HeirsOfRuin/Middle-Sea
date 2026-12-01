@@ -10,6 +10,7 @@
 import { armyOf, TYPES } from '../data/army.js';
 import { D } from '../data/tuning.js';
 import { note, provsOf } from './world.js';
+import { cheapFor, realmFx } from './tech.js';
 
 const A = () => D.army;
 export const regimentsOf = (r) => r.maa || [];
@@ -18,11 +19,11 @@ export const maaMen = (r) => regimentsOf(r).reduce((a, m) => a + m.men, 0);
 /** How many regiments a realm may keep: a base, one for every two provinces, one more for a
  *  marshal of skill 6 or better (council.js). */
 export function slots(s, r) {
-  return A().slots + Math.floor(provsOf(s, r.id).length / 2) + ((r.council?.marshal?.skill || 0) >= 6 ? 1 : 0);
+  return A().slots + Math.floor(provsOf(s, r.id).length / 2) + ((r.council?.marshal?.skill || 0) >= 6 ? 1 : 0) + realmFx(s, r, 'slots');
 }
 /** A type's price for a realm: its own culture's type is cheaper. */
-export function priceOf(r, type) {
-  return Math.round(TYPES[type].cost * (armyOf(r.culture).own === type ? A().ownCost : 1));
+export function priceOf(r, type, s) {
+  return Math.round(TYPES[type].cost * (armyOf(r.culture).own === type ? A().ownCost : 1) * (1 - (s ? cheapFor(s, r, type) : 0)));
 }
 /** Upkeep a half-year: each regiment's, in proportion to its strength, doubled at war. */
 export function upkeep(s, r) {
@@ -55,6 +56,7 @@ export function maaWorth(s, realms, plan, enemies) {
     const t = TYPES[m.type];
     // A type's edge over a levyman (its worth above 1) is scaled by one tuned number.
     let worth = 1 + ((t.worth[plan] ?? 1) - 1) * (t.worth[plan] > 1 ? A().edge : 1);
+    if (worth > 1 && r.tech) worth = 1 + (worth - 1) * (1 + realmFx(s, r, m.type));   // the couched lance, the crossbow (tech.js)
     if (armyOf(r.culture).own === m.type) worth *= A().ownWorth;
     if (t.beatenBy && worth > 1) worth = 1 + (worth - 1) * (1 - A().counterCut * Math.min(1, A().counterScale * enemyOf(t.beatenBy) / enemyMen));
     total += m.men * f * worth;

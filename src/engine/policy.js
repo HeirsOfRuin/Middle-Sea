@@ -16,6 +16,9 @@ import { armyOf } from '../data/army.js';
 import { judgement } from './council.js';
 import { streamFor } from './rng.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from './tech.js';
+import { ADVANCES } from '../data/advances.js';
+import { BUILDINGS } from '../data/buildings.js';
 
 export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
@@ -39,6 +42,17 @@ export const DEFAULT = {
   marryEvery: 8,         // turns between matches sought: 4 is a house busy with diplomacy
   matters: 'judge',      // judge | ignore | spend: how the winter's matters are answered (matters.js)
   recruit: 'judge',      // judge | war | none | a type: men-at-arms recruited (army.js)
+  study: 'judge',        // judge | none: research (tech.js); judge leans to the temperament's branch
+  erect: 'judge',        // judge | none: buildings in a province's slots (tech.js); none also when build is none
+};
+
+// What each temperament leans to in research (a branch) and in building (a kind of effect).
+const LEAN = { opportunist: 'war', always: 'war', never: 'land', careful: 'land', strategic: 'learning' };
+const KIND = {
+  market: 'income', silk: 'income', mill: 'growth', irrigation: 'growth', grange: 'growth', granary: 'growth',
+  muster: 'levy', pronoia: 'levy', pastures: 'levy', stables: 'levy',
+  school: 'research', monastery: 'research', cathedral: 'research', madrasa: 'research',
+  harbour: 'trade', caravanserai: 'trade', church: 'loy', keep: 'walls',
 };
 
 export const TEMPERS = {
@@ -92,7 +106,7 @@ export function policy(parts = {}) {
       const warlike = !lean && (o.war === 'always' || o.war === 'opportunist' || (o.war === 'strategic' && mine.length < 1));
       if (free > 0 && (atWar || (threat && !lean) || warlike)) {
         const type = o.recruit === 'judge' || o.recruit === 'war' ? pickType(o, r, mine, atWar) : o.recruit;
-        if (type && r.gold >= priceOf(r, type) + (o.war === 'never' || o.war === 'careful' ? 60 : 30)) d.recruit = type;
+        if (type && r.gold >= priceOf(r, type, s) + (o.war === 'never' || o.war === 'careful' ? 60 : 30)) d.recruit = type;
       }
       if (lean && !atWar && !threat && mine.length) d.disband = mine.map((m) => m.id);
       const hurt = mine.filter((m) => m.men < 0.7 * D.army.size).map((m) => m.id).slice(0, 2);
@@ -196,6 +210,25 @@ export function policy(parts = {}) {
     if (r.id === s.player && r.over && s.realms[r.over]?.alive && o.war !== 'never') {
       const liege = s.realms[r.over];
       if (margin(s, liege) < 0 && power(s, r) > 0.8 * power(s, liege) && !s.wars.some((w) => w.a[0] === r.id)) d.rebel = true;
+    }
+    // Research: the cheapest open advance, its own branch counted at LEAN_CUT of its cost.
+    if (o.study === 'none') d.study = 'none';
+    else if (!r.study) {
+      const lean = o.trade === 'heavy' ? 'trade' : LEAN[o.war] || 'land';
+      const pick = studyable(s, r).map((id) => [id, techCost(s, r, id) * (ADVANCES[id].branch === lean ? 0.6 : 1)])
+        .sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : 1))[0];
+      if (pick) d.study = pick[0];
+    }
+    // A building in a free slot: the realm's best province with room, the building its temperament
+    // and the province most want (buildFor), when the gold is there after the winter's building.
+    if (o.erect !== 'none' && o.build !== 'none') {
+      const reserve = (o.war === 'never' || o.war === 'careful' ? 40 : 25) + (d.build ? D.buildCost * (s.prov[d.build].dev + 1) : 0);
+      const where = provsOf(s, r.id).filter((p) => !s.prov[p].occ && !s.prov[p].raising && slotsLeft(s, s.prov[p]) > 0)
+        .sort((a, b) => (b === r.capital) - (a === r.capital) || s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
+      if (where) {
+        const b = buildFor(o, s, r, where);
+        if (b && r.gold >= raiseCost(b) + reserve && !cannotRaise(s, r, where, b)) d.raise = { at: where, id: b };
+      }
     }
     // The council: appointments and tasks.
     if (r.council) d.council = councilChoice(o, s, r);
@@ -315,6 +348,20 @@ export function matterAnswer(o, s, r, mt) {
     case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
     default: return last;
   }
+}
+/** The building a realm raises in a province: each open one scored by what it does and what the
+ *  realm and the province need (an unruly province a church, a threatened border a keep, a poor
+ *  province growth, a warlike realm levy, a trader trade). */
+export function buildFor(o, s, r, pid) {
+  const p = s.prov[pid];
+  const warlike = o.war === 'always' || o.war === 'opportunist' || o.war === 'strategic';
+  const threat = neighbours(s, r).some((x) => power(s, x) > power(s, r));
+  const want = {
+    income: 1, growth: p.dev <= 2 ? 1.1 : 0.6, levy: warlike ? 0.9 : 0.3, research: o.war === 'strategic' ? 0.8 : 0.5,
+    trade: o.trade === 'none' ? 0.4 : 1.1, loy: p.loy < 60 && p.faith === r.faith ? 1.3 : 0.2, walls: threat && o.fortify ? 1 : 0.2,
+  };
+  const score = (id) => want[KIND[id]] * (id === 'silk' ? 2 : 1) / (BUILDINGS[id].cost / 30);
+  return raisable(s, r, pid).map((id) => [id, score(id)]).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0]?.[0] || null;
 }
 export const named = (k) => policy(TEMPERS[k]);
 export const policyFor = (temper) => named(temper);

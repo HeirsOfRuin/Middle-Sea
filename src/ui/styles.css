@@ -176,3 +176,13 @@ img.portrait.pixel { image-rendering: pixelated; image-rendering: crisp-edges; f
 .look .chip { min-width: 40px; width: 40px; padding: 0; flex: none; }
 .declare .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .declare .acts button { margin: 0; padding: 6px 8px; min-height: var(--tap); }
+
+/* Building slots on the province card; research at court (step 3). */
+.slots { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.slots h4 small, .learning h3 small { font-weight: normal; color: var(--ink-2); font-size: .85rem; }
+.slots details.raise summary, .learning summary { cursor: pointer; min-height: var(--tap); display: flex; align-items: center; gap: 6px; color: var(--ink); font-weight: bold; }
+.slots details.raise summary small, .learning summary small { font-weight: normal; color: var(--ink-2); }
+.advs { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-direction: column; gap: 6px; }
+.advs button { width: 100%; text-align: left; margin: 0; }
+.advs button small, .advs li.known small { display: block; color: var(--ink-2); font-weight: normal; }
+.advs li.known { padding: 4px 2px; color: var(--ink-2); }

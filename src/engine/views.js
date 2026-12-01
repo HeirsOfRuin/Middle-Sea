@@ -22,6 +22,9 @@ import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
 import { armyMen, judge, reachOf, road } from './armies.js';
+import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
+import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
+import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const year = (t) => 1100 + Math.floor(t / 2);
@@ -182,6 +185,7 @@ export function province(s, pid, options = null) {
     sway: shares.slice(0, 4),
     atWar: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(p.owner)) || (w.d.includes(me.id) && w.a.includes(p.owner))),
     actions: [],
+    slots: owner ? slotsView(s, pid) : null,
   };
   if (!options || !owner) return out;
   // What the winter's choices offer here, read from the same options the court shows.
@@ -337,7 +341,7 @@ export function army(s) {
     regiments: regimentsOf(me).map((m) => ({ id: m.id, type: m.type, name: names[m.type], men: Math.round(m.men * 1000), full: Math.round(A.size * 1000),
       upkeep: r1(TYPES[m.type].upkeep * (m.men / A.size) * (atWar ? A.warUpkeep : 1)), refill: m.men < A.size ? refillCost(me, m) : 0, own: own === m.type })),
     slots: slots(s, me), upkeep: r1(upkeep(s, me)),
-    types: Object.keys(TYPES).map((t) => ({ id: t, name: names[t], cost: priceOf(me, t), upkeep: TYPES[t].upkeep, best: best(t), beatenBy: TYPES[t].beatenBy ? names[TYPES[t].beatenBy] : null,
+    types: Object.keys(TYPES).map((t) => ({ id: t, name: names[t], cost: priceOf(me, t, s), upkeep: TYPES[t].upkeep, best: best(t), beatenBy: TYPES[t].beatenBy ? names[TYPES[t].beatenBy] : null,
       worth: TYPES[t].worth, own: own === t, siege: t === 'engineers' ? Math.round(A.engineer * 100) : 0, plunder: t === 'light' ? Math.round(A.lightPlunder * 100) : 0 })),
     size: Math.round(A.size * 1000), warUpkeep: A.warUpkeep,
   };
@@ -362,4 +366,45 @@ export function armiesView(s) {
     }
     return out;
   });
+}
+
+// ---------------------------------------------------------------------------------------
+// Research and buildings (tech.js): what the realm studies, what it knows, what it could study
+// and why not; a province's slots, its buildings and what could be raised there.
+
+const fxList = (fx) => Object.entries(fx || {}).filter(([, v]) => typeof v === 'number').map(([k, v]) => ({ k, v }));
+
+export function research(s) {
+  const me = s.realms[s.player];
+  if (!me?.tech) return null;
+  const pts = researchPoints(s, me);
+  const all = ADVANCE_IDS.map((id) => {
+    const a = ADVANCES[id], known = has(me, id);
+    const why = known ? null : cannotStudy(s, me, id);
+    return { id, branch: a.branch, from: a.from, fx: fxList(a.fx), known, at: known ? me.tech[id] : null, since: known ? year(me.tech[id]) : null,
+      cost: known || (why && a.only && !a.only(me)) ? null : techCost(s, me, id), why, hidden: !!(a.only && !a.only(me)) || !!(a.needs && !a.needs(me)) };
+  }).filter((x) => !x.hidden);
+  const study = me.study ? all.find((x) => x.id === me.study) : null;
+  return {
+    branches: BRANCHES, points: r1(pts), rp: r1(me.rp || 0), study: me.study || null,
+    turns: study?.cost ? Math.max(1, Math.ceil((study.cost - (me.rp || 0)) / Math.max(0.01, pts))) : null,
+    known: all.filter((x) => x.known).length, all,
+  };
+}
+/** A province's slots, for the province card (its own when it is the player's). */
+export function slotsView(s, pid) {
+  const p = s.prov[pid], me = s.realms[s.player];
+  if (!p) return null;
+  const out = { slots: slotsOf(s, p), built: (p.bld || []).map((id) => ({ id, fx: fxList(BUILDINGS[id].fx), realm: fxList(BUILDINGS[id].realm) })),
+    raising: p.raising ? { id: p.raising.id, year: year(p.raising.done), season: p.raising.done % 2 === 0 ? 'winter' : 'summer' } : null };
+  if (p.owner === me.id) {
+    out.options = BUILDING_IDS.map((id) => {
+      const b = BUILDINGS[id], why = cannotRaise(s, me, pid, id);
+      // A building this realm could never raise here (another faith's, another land's) is not listed.
+      const never = why && ((b.may && !b.may(me, p, s)) || why === 'it has one already');
+      return never ? null : { id, cost: b.cost, turns: b.turns, needs: b.needs || null, fx: fxList(b.fx), realm: fxList(b.realm), ok: !why, why };
+    }).filter(Boolean);
+    out.grow = p.dev >= D.devMax ? null : r1(100 * D.grow.rate * (1 + realmFx(s, me, 'growth') + provFx(s, p, me, 'growth')) / (1 + D.grow.perDev * (p.dev - 1)));
+  }
+  return out;
 }
