@@ -1,6 +1,12 @@
 # Frame: one kind of turn, armies on the map, research, a council that runs itself
 
-For the author's approval. Nothing here is built.
+**Approved 2026-12-01, with three changes.** The author: "Go with defaults, except armies move
+up to 2 provinces a turn and 3 of just cavalry. Also 5 techs per branch, and an average of 7
+[techs] learned over a century." So: A1, B1, C1, D1 and E as recommended; an army moves up to
+**two** provinces a turn, an army of cavalry alone up to **three**; research has **five
+advances in each of the four branches** (20 in all), and a realm learns **about seven** in a
+century on average. Question 5 (one army per ten provinces held, at most three) taken at its
+default. The same message asked for more kinds of building: `docs/FRAME-buildings.md`.
 
 The author, 2026-12-01: "I want to change the turn structure. I don't like the 2 turns where
 you can't do anything but the specified actions. I like a more CK3 or Knights of Honour feel,
@@ -46,7 +52,7 @@ attention goes where you choose to spend it.
 
 | Option | What it does | Cost | Recommendation |
 |---|---|---|---|
-| **B1. Armies are pieces** | Each realm has one to three armies, each led by someone (the ruler, the marshal, a grown son, an order's master). An army stands in a province and moves one province a turn (two for an army of light horse). Moving into an enemy province with no army starts a siege. Two hostile armies in one province fight a battle. Before you commit, the odds are shown as Civ shows them ("you are favoured, about 2 to 1"), and the four battle plans stay as the order you give. A big army in a poor province, or anywhere in winter, loses men to supply. | **Large.** The summer engagement in `war.js` is replaced. The bots need to move armies. The gate is rebuilt and every war number is measured again. | **Recommended**: it is the change that makes war a game |
+| **B1. Armies are pieces** | Each realm has one to three armies, each led by someone (the ruler, the marshal, a grown son, an order's master). An army stands in a province and moves up to two provinces a turn, three for an army of cavalry alone (the author's numbers). Moving into an enemy province with no army starts a siege. Two hostile armies in one province fight a battle. Before you commit, the odds are shown as Civ shows them ("you are favoured, about 2 to 1"), and the four battle plans stay as the order you give. A big army in a poor province, or anywhere in winter, loses men to supply. | **Large.** The summer engagement in `war.js` is replaced. The bots need to move armies. The gate is rebuilt and every war number is measured again. | **Recommended**: it is the change that makes war a game |
 | B2. Fronts, not pieces | Keep the abstract war, but let the player pick the target and split men between fronts. | Medium. | Only if B1 is too much for now |
 
 War declaration, allies, holy war, terms and the white-peace rule (as fixed today) carry over.
@@ -57,7 +63,7 @@ take a turn to gather, so a surprise attack is real.
 
 | Option | What it does | Cost | Recommendation |
 |---|---|---|---|
-| **C1. A small tree, spread by contact** | About 16 advances in four branches (war, land, trade, learning), three to five a century for a typical realm. Research points come from wealth, the steward's and the chaplain's skill, and hubs held. An advance a neighbour or a trading partner already has costs less, as in CK3: ideas move along borders and trade routes. Each advance changes numbers in the engine, and every advance is measured like a policy part. | Medium. A new system with its own data table and its own gate table. | **Recommended** |
+| **C1. A small tree, spread by contact** | Twenty advances, five in each of four branches (war, land, trade, learning); a realm learns about seven in a century on average (the author's numbers). Research points come from wealth, the steward's and the chaplain's skill, and hubs held. An advance a neighbour or a trading partner already has costs less, as in CK3: ideas move along borders and trade routes. Each advance changes numbers in the engine, and every advance is measured like a policy part. | Medium. A new system with its own data table and its own gate table. | **Recommended** |
 | C2. Civ-style tree | Larger, with free choice and no spread. | It ignores how ideas moved in the period, and it is easy to make one line best. | No |
 
 Candidate advances, **all from memory and unchecked**, to go into `docs/HISTORY.md` before
@@ -144,4 +150,4 @@ Each step ends with a playable build, its measurements, and a commit.
 
 ## Status
 
-Proposed 2026-12-01. Not approved.
+Approved 2026-12-01 with the changes above. Step 1 under way.
