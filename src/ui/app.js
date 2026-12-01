@@ -669,7 +669,7 @@ function aimsBox(v) {
 function menuTab() {
   const v = V;
   return `<h2>Menu</h2>${aimsBox(v)}
-    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs 1.1 and the top third); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
+    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
     <div class="stack">
     <button data-act="export">Copy a save code</button>
     <button data-act="load-code">Load a save code</button>

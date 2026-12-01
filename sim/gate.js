@@ -56,7 +56,7 @@ const pad = (x, k) => String(x).padEnd(k);
 const line = (label, rs) => console.log(`${pad(label, 22)} | survive ${pad(rate(rs, surv), 9)} | win ${pad(rate(rs, (r) => r.won), 9)} | top 3 ${pad(rate(rs, (r) => r.great), 9)} | Legacy ${pad(med(rs, (r) => r.legacy), 18)} | held/bound/sway ${rs.length ? [0, 1, 2].map((i) => mean(rs.map((r) => r.parts[i])).toFixed(2)).join('/') : ''} | ${ends(rs)}`);
 
 console.log(`\n${runs} seeds per arm, the same seeds in every arm; ${arms.length} arms, ${rows.length} runs, ${((Date.now() - t0) / 1000).toFixed(0)} s on ${n} cores.`);
-console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200, has grown (Legacy ${D.winFloor} or more), and stands in the top ${D.ladderTop < 0.4 ? 'third' : 'half'} of the ladder`);
+console.log(`A run is 1100-1200 in ${D.turns} half-year turns. "win" = the house survives to 1200, has grown (Legacy ${D.winFloor} or more), and stands in the top ${({ 0.5: 'half', [1 / 3]: 'third', 0.25: 'quarter' })[D.ladderTop] || D.ladderTop} of the ladder`);
 console.log('(every house that started with 4 or more of value, scored by the same function); "top 3" = on the top three rungs.');
 console.log(`Legacy = median (quartiles) of the century's holdings (held 1, bound 1/3, swayed 1/4 shared by contest, each at its 1100 wealth) over the house's holdings in 1100 or ${D.legacyBase}, whichever is larger.\n`);
 

@@ -91,6 +91,7 @@ export function view(s) {
     standing: { ...s.standing },
     zeal: { ...s.zeal },
     legacy: lad.mine, rung: lad.rank, of: lad.of,
+    winNeeds: { legacy: D.winFloor, rung: Math.ceil(lad.of * D.ladderTop) },
     won: s.ended ? won(s) : null, great: s.ended ? great(s) : null,
   };
   if (!me.alive) return out;

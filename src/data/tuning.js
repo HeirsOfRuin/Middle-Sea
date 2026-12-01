@@ -45,7 +45,7 @@ export const D = {
   // tradeTie in a married house's land.
   swayPow: 2, swayFloor: 0.1, tradeNet: 0.15, tradeSkill: 0.06, tradeTie: 1.5,
   winFloor: 1.1,                    // a win needs the house to have grown by a tenth
-  ladderTop: 1 / 3,                 // ...and to stand in the top third of the ladder
+  ladderTop: 1 / 4,                 // ...and to stand in the top quarter of the ladder (the author, 2026-12-01)
   legacyBase: 6, legacyBaseFounded: 2,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
   // A harder start (the author, 2026-11-30: "include a difficulty increase setting" for Sicily
   // outside the tutorial; "a 'hard' mode would be a good feature", for every house; and, told one

@@ -48,7 +48,8 @@
 - Legacy counts land at its 1100 wealth, against the house's 1100 holdings or
   6, whichever is larger. Influence is contested in proportion: influence
   squared over the sum; under a tenth of the leader's, nothing. A win needs
-  Legacy of 1.1 or more and the top third of the ladder.
+  Legacy of 1.1 or more and the top quarter of the ladder (the top third
+  until 2026-12-01, when strategic play won 41%).
 - Crusade and jihad are the era's major mechanic (`docs/FRAME-holywar.md`,
   approved and built). Its open faults (DESIGN, Phase 1 exit) are tuned in the
   engine, measured with the gate.

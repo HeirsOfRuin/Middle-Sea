@@ -43,7 +43,7 @@ in a line each, and where on the map.
 
 **Recommendation: Legacy, not a second way to win.** Each objective met adds a fixed
 amount to Legacy at the end (proposed 0.1 each, so all three is worth about a third of
-what a winning century earns). The win stays as it is (Legacy 1.1 and the top third), so
+what a winning century earns). The win stays as it is (Legacy 1.1 and the top third; the top quarter since 2026-12-01), so
 objectives steer play without becoming a checklist that wins by itself. The author's
 own rule from another game holds here too: "I don't think winning should be reliant on
 fitting a list of traits."
