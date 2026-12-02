@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -64,7 +64,8 @@ function title() {
         ${saved ? '<button class="primary" data-act="continue">Continue</button>' : ''}
         <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
         <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>
-        <button data-act="load-code">Load a save code</button>
+        <button data-act="load-file">Load a save file</button>
+        <button data-act="load-code">Paste a save code</button>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
       </div>
     </main>
@@ -756,11 +757,14 @@ function menuTab() {
   return `<h2>Menu</h2>${aimsBox(v)}
     <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
     <div class="stack">
+    <button data-act="save-file">Save to a file</button>
+    ${canShareFiles() ? '<button data-act="share-file">Share the save <small>send it to another app</small></button>' : ''}
     <button data-act="export">Copy a save code</button>
-    <button data-act="load-code">Load a save code</button>
+    <button data-act="load-file">Load a save file</button>
+    <button data-act="load-code">Paste a save code</button>
     <button data-act="quit">Back to the title</button>
   </div>
-  <p class="hint">Saves live in this browser on this device. A save code moves a game anywhere.</p>`;
+  <p class="hint">Saves live in this browser on this device. A save file moves a game anywhere and cannot be cut short; a save code is the same text, for pasting.</p>`;
 }
 function reportList(rec) {
   const evs = rec.events;
@@ -773,10 +777,36 @@ function report(rec) {
 function fail(err) {
   console.error(err);
   modal = `<h2>Something went wrong</h2><p>${esc(err?.message || err)}</p>
-    <p>Your game was saved before this turn. Copy this code somewhere safe, then reload:</p>
-    <textarea readonly rows="4">${state ? esc(toCode(state)) : ''}</textarea>
-    <button class="primary" data-act="close">Close</button>`;
+    <p>Your game was saved before this turn. Save it to a file, then reload:</p>
+    ${state ? '<button class="primary" data-act="save-file">Save to a file</button>' : ''}
+    <button data-act="close">Close</button>`;
   render();
+}
+
+// ---------------------------------------------------------------------------------------
+// Saves as files and codes (the author, 2026-12-02: "We need to make copying a save easier to
+// handle"): a file cannot be cut short the way a pasted code can.
+const saveName = () => `middle-sea-${(V?.realm?.name || 'game').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${V?.year || ''}${V?.season === 'summer' ? 's' : 'w'}.txt`;
+function download(name, text) {
+  const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+const canShareFiles = () => { try { return !!navigator.canShare?.({ files: [new File(['x'], 'x.txt', { type: 'text/plain' })] }); } catch { return false; } };
+function pickFile() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.txt,text/plain';
+  input.addEventListener('change', () => { const f = input.files?.[0]; if (f) later(async () => loadSave(await f.text())); });
+  input.click();
+}
+async function loadSave(text) {
+  state = await readCode(text); save(); tab = 'map'; modal = null; mapView = null; plan = {}; standing = {}; sel = null;
+}
+/** Work that waits on the browser (compression, files, the clipboard): done, then drawn; a
+ *  failure is shown, not thrown. */
+function later(fn) {
+  Promise.resolve().then(fn).catch((err) => { banner = err?.message || String(err); }).finally(() => render());
 }
 
 // ---------------------------------------------------------------------------------------
@@ -887,10 +917,14 @@ app.addEventListener('click', (e) => {
       else if (act === 'peace') { plan.peace = plan.peace === ds.war ? undefined : ds.war; }
       else if (act === 'quit') { state = null; modal = null; mapView = null; }
       else if (act === 'install') { install?.(); }
-      else if (act === 'export') { modal = `<h2>Save code</h2><textarea readonly rows="5">${esc(toCode(state))}</textarea><button class="primary" data-act="close">Done</button>`; }
+      else if (act === 'export') { later(async () => { const code = await toCodeZ(state); modal = `<h2>Save code</h2><p class="hint">${code.length.toLocaleString()} characters. A chat may cut a long code short; a save file cannot be.</p><textarea readonly rows="5">${esc(code)}</textarea><div class="stack"><button class="primary" data-act="copy-code">Copy it</button><button data-act="close">Done</button></div>`; }); }
+      else if (act === 'copy-code') { const t = app.querySelector('.sheet textarea'); later(async () => { try { await navigator.clipboard.writeText(t.value); banner = 'The save code is copied.'; } catch { t.select(); banner = 'Select the code and copy it: this browser would not copy it for you.'; } }); }
+      else if (act === 'save-file') { later(async () => { download(saveName(), await toCodeZ(state)); banner = `Saved as ${saveName()} in your downloads.`; }); }
+      else if (act === 'share-file') { later(async () => { const f = new File([await toCodeZ(state)], saveName(), { type: 'text/plain' }); try { await navigator.share({ files: [f], title: 'Middle Sea save' }); } catch (err) { if (err?.name !== 'AbortError') banner = 'This device would not share the file; save it to a file instead.'; } }); }
+      else if (act === 'load-file') { pickFile(); }
       else if (act === 'load-code') {
         const code = prompt('Paste a save code');
-        if (code) { try { state = fromCode(code); save(); tab = 'map'; modal = null; mapView = null; } catch (err) { banner = err.message; } }
+        if (code) later(() => loadSave(code));
       }
     }
     render();

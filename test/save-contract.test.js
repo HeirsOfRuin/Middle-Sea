@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { SAVE_VERSION, MIGRATIONS, deserialize, serialize, toCode, fromCode, newGame, advance } from '../src/engine/game.js';
+import { SAVE_VERSION, MIGRATIONS, deserialize, serialize, toCode, fromCode, toCodeZ, readCode, newGame, advance } from '../src/engine/game.js';
 import { decide } from '../sim/bot.js';
 
 const dir = new URL('./fixtures/', import.meta.url);
@@ -30,6 +30,16 @@ test('a save code round-trips, mid-century', () => {
   for (let i = 0; i < 30; i++) s = advance(s, decide(s, 'strategic')).state;
   assert.deepEqual(fromCode(toCode(s)), s);
   assert.deepEqual(deserialize(serialize(s)), s);
+});
+test('a compressed save code round-trips, reads the old kind, and is several times shorter', async () => {
+  let s = newGame({ seed: 99, start: 'castile' });
+  for (let i = 0; i < 30; i++) s = advance(s, decide(s, 'strategic')).state;
+  const z = await toCodeZ(s);
+  assert.deepEqual(await readCode(z), s);
+  assert.deepEqual(await readCode(toCode(s)), s);
+  assert.deepEqual(await readCode(z.slice(0, 40) + '\n  ' + z.slice(40)), s);   // line breaks from a chat or a file are ignored
+  assert.ok(z.length * 3 < toCode(s).length, `compressed ${z.length}, plain ${toCode(s).length}`);
+  await assert.rejects(readCode(z.slice(0, z.length - 200)), /cut short/);
 });
 test('a save from a newer build is refused with a reason, not loaded wrongly', () => {
   assert.throws(() => deserialize(JSON.stringify({ ...newGame(), v: SAVE_VERSION + 1 })), /newer version/);

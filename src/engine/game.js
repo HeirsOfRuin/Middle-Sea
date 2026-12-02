@@ -31,7 +31,8 @@ import { pactWith } from './pacts.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 6;
-export const CODE_PREFIX = 'MSEA1.';
+export const CODE_PREFIX = 'MSEA1.';    // a save as plain base64 (still read)
+export const ZCODE_PREFIX = 'MSEA2.';   // a save compressed, then base64 (2026-12-02)
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
@@ -281,6 +282,25 @@ export function fromCode(code) {
   if (!text.startsWith(CODE_PREFIX.slice(0, -2))) throw new Error('That is not a save code for this game.');
   const body = text.slice(text.indexOf('.') + 1).replace(/-/g, '+').replace(/_/g, '/');
   return deserialize(decodeURIComponent(escape(atob(body))));
+}
+// The compressed save code (the author, 2026-12-02: "We need to make copying a save easier to
+// handle"). A save late in a century was 350,000 characters as a plain code and was cut short in
+// a chat; compressed it is about 60,000. The same text is what a save file holds.
+const toB64u = (bytes) => { let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const fromB64u = (text) => { const bin = atob(text.replace(/-/g, '+').replace(/_/g, '/')); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+/** A save as a compressed code (MSEA2). */
+export async function toCodeZ(state) {
+  return ZCODE_PREFIX + toB64u(await pipe(new TextEncoder().encode(serialize(state)), new CompressionStream('deflate-raw')));
+}
+/** A save code of either kind, or a save file's text, back into a game. */
+export async function readCode(code) {
+  const text = String(code).replace(/\s+/g, '');
+  if (!text.startsWith(ZCODE_PREFIX)) return fromCode(text);
+  let bytes;
+  try { bytes = await pipe(fromB64u(text.slice(ZCODE_PREFIX.length)), new DecompressionStream('deflate-raw')); }
+  catch { throw new Error('That save code is damaged or cut short. A save file is safer than a pasted code.'); }
+  return deserialize(new TextDecoder().decode(bytes));
 }
 
 export { legacy, alive, plan, province, placeName, realmName, grip };
