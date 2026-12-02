@@ -283,7 +283,7 @@ export function tidy(s) {
   s.wars = s.wars.filter((w) => w.a.length && w.d.length);
   // Land held by a realm no longer at war with its holder goes back (an ally that left, a war
   // ended), except what a won peace's terms still wait on (cards.js).
-  const pending = new Set((s.cards || []).filter((c) => c.kind === 'terms').flatMap((c) => c.occ));
+  const pending = new Set((s.cards || []).filter((c) => c.kind === 'terms').flatMap((c) => (c.land || []).map((l) => l.id)));
   for (const p of Object.values(s.prov)) if (p.occ && !pending.has(p.id) && !warBetween(s, p.occ, p.owner)) { p.occ = null; p.siege = 0; }
   // Armies go home when their realm's last war ends.
   if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
@@ -338,7 +338,8 @@ export function play(seed, opts) {
     return cache.get(r.temper);
   };
   s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
+  s.fightOnOf = (W, L, offer, w) => !!policies(W).fightOn?.(s, W, L, offer, w);
   while (!s.ended) step(s, policies);
-  delete s.termsOf;
+  delete s.termsOf; delete s.fightOnOf;
   return s;
 }

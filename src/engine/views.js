@@ -248,13 +248,17 @@ export function cards(s) {
   const atWarNow = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
   return (s.cards || []).map((c) => {
     if (c.kind === 'terms') {
+      // The war's score buys the terms (war.js peaceOffer): each province's price, and what they
+      // would give for any demand (counter) is asked of the engine by the screen (game.js counter).
       const L = s.realms[c.foe];
-      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max,
-        land: c.occ.map((p) => ({ id: p, name: placeName(p), wealth: s.prov[p].dev, chosen: c.taken.includes(p), cost: r1(cost(s, me, p)) })),
+      const pct = (x) => Math.round(100 * x);
+      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max, score: pct(c.lead),
+        land: c.land.map((l) => ({ id: l.id, name: placeName(l.id), wealth: s.prov[l.id].dev, state: l.state, siege: l.siege, price: pct(l.price), chosen: c.best.includes(l.id), cost: r1(cost(s, me, l.id)) })),
         answers: [
-          { id: 'annex', ok: c.occ.length > 0, why: c.occ.length ? '' : 'you hold none of their land', auth: D.annexAuth * c.taken.length, warier: true },
-          { id: 'bind', ok: c.bind && !!L?.alive, why: c.bind ? '' : 'only a small, much weaker realm can be bound', warier: true },
+          { id: 'annex', ok: c.land.length > 0, why: c.land.length ? '' : 'none of their land is within reach', auth: D.annexAuth, warier: true },
+          { id: 'bind', ok: c.bind !== null && c.bind <= c.lead + 1e-9, why: c.bind === null ? 'only a small, much weaker realm can be bound' : `the war's score is ${pct(c.lead)}; binding them costs ${pct(c.bind)}`, warier: true },
           { id: 'tribute', ok: c.tribute > 0, why: c.tribute > 0 ? '' : 'their treasury is empty', gold: c.tribute },
+          { id: 'fight', ok: !!c.fight, why: c.fight ? '' : 'the war cannot go on: its time is up, or a capital has fallen', note: c.fight ? `they will sue again when you lead by ${pct(D.peace.again)} more` : '' },
         ] };
     }
     if (c.kind === 'call') {

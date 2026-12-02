@@ -125,6 +125,11 @@ export const D = {
   warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 20, takeMax: 2, rest: 8,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
+  // A peace's terms priced in the war's score (war.js peaceOffer; the author, 2026-12-02: "Score
+  // buys terms"). A province costs its share of the loser's wealth times `held` if held, `open`
+  // if untouched, between them by the siege left if besieged; binding costs `bind`. A winner
+  // that fights on is offered peace again only when it leads by `again` more. Tuned.
+  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5 },
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
   // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
   // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.

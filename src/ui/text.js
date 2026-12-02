@@ -123,6 +123,8 @@ export function say(e, name) {
       return [`The war with ${name(e.foe)} is over: a side no longer stands.`, ''];
     }
     case 'sued': return [`You made peace with ${name(e.foe)} as the war stood.`, ''];
+    case 'fight on': return [`You refuse ${name(e.foe)}'s peace. The war goes on.`, 'war'];
+    case 'countered': return [`${name(e.foe)} would not give all you asked: ${e.given ? `${e.given} of ${e.asked} ${e.asked === 1 ? 'province' : 'provinces'}` : 'tribute instead'}.`, ''];
     case 'withdrew': return [`You left the war against ${name(e.foe)}.`, ''];
     case 'refused': return [`${WHAT[e.what] || e.what}${e.at ? ` (${e.what === 'build' || e.what === 'walls' || e.what === 'post' ? at(e.at) : name(e.at)})` : ''} did not happen: ${e.why}.`, 'bad'];
     case 'marriage': return [`A marriage ties your house to ${name(e.with)}.`, 'good'];

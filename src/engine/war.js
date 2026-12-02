@@ -137,25 +137,25 @@ export function occupiedValue(s, w, side) {
   return theirs.filter((p) => w[side].includes(s.prov[p].occ)).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
 }
 export function peaceCheck(s, w, sue = false) {
+  if (w.talks) return;   // the player is naming terms (cards.js); the war waits on them
   const len = s.t - w.t0;
   const live = w.a.length && w.d.length && s.realms[w.a[0]]?.alive && s.realms[w.d[0]]?.alive;
   const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
   const sa = oa + w.score.a, sd = od + w.score.d;
   const capFell = live && (w.a.includes(s.prov[s.realms[w.d[0]].capital].occ) || w.d.includes(s.prov[s.realms[w.a[0]].capital].occ));
-  const done = sue || !live || len >= D.warMax || Math.max(sa, sd) - Math.min(sa, sd) >= D.warScore || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0);
-  if (!done) return;
-  s.wars.splice(s.wars.indexOf(w), 1);
+  // A winner that chose to fight on is offered peace again only when it leads by more.
+  const bar = Math.max(D.warScore, (w.fightOn ?? 0) + D.peace.again);
+  const byScore = Math.max(sa, sd) - Math.min(sa, sd) >= bar;
+  const forced = sue || !live || len >= D.warMax || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0);
+  if (!forced && !byScore) return;
+  const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
   const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], outcome, ...extra }); };
-  // A holy war that ends without taking its target has failed, and its faith's zeal sours.
-  const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
-  if (!live) { told('ended'); return holyFailed(); }
+  if (!live) { endWar(s, w); told('ended'); return holyFailed(); }
   const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
-  for (const pid of [...provsOf(s, A.id), ...provsOf(s, Dd.id)]) if (!s.prov[pid].occ) s.prov[pid].siege = 0;   // a peace ends every siege
-  s.truce[[A.id, Dd.id].sort().join('|')] = s.t + D.truce;
-  A.rest = s.t + D.rest; Dd.rest = s.t + D.rest;
   const winnerSide = oa > od ? 'a' : od > oa ? 'd' : (sa > sd + 0.15 ? 'a' : sd > sa + 0.15 ? 'd' : null);
   if (!winnerSide) {
+    endWar(s, w);
     told('white');
     holyFailed();
     addAuth(A, D.warNothing);
@@ -163,37 +163,108 @@ export function peaceCheck(s, w, sue = false) {
     return;
   }
   const W = winnerSide === 'a' ? A : Dd, L = winnerSide === 'a' ? Dd : A;
-  told(w[winnerSide].includes(s.player) ? 'won' : 'lost', { winner: W.id });
-  addAuth(W, D.warWon); addAuth(L, D.warLost);
-  for (const id of w[winnerSide].slice(1)) if (s.realms[id]?.alive) addAuth(s.realms[id], 2);
-  if (W.id === s.player) s.stats.warsWon++;
-  if (L.id === s.player) { s.stats.warsLost++; crisis(s, L, 'war lost'); }
-  // The winner's terms, by its policy: take what it holds, or bind the loser.
-  const held = provsOf(s, L.id);
-  const occ = held.filter((p) => s.prov[p].occ === W.id && (p !== L.capital || held.length <= D.takeMax));
-  const crushing = Math.abs(sa - sd) >= D.crushing;
-  const taken = [...occ].sort((x, y) => s.prov[y].dev - s.prov[x].dev || (x < y ? -1 : 1)).slice(0, crushing ? D.takeMax : 1);
-  for (const p of occ) if (!taken.includes(p)) { s.prov[p].occ = null; s.prov[p].siege = 0; }
-  for (const p of held) if (s.prov[p].occ === W.id && !occ.includes(p)) { s.prov[p].occ = null; s.prov[p].siege = 0; }
-  // A holy war's outcome: zeal, Outremer, and the binding of the reluctant.
+  const lead = Math.abs(sa - sd);
+  // A holy war's outcome: zeal, Outremer, and the binding of the reluctant. Its spoils are the
+  // land it holds, as before: a holy war is not haggled over.
   if (w.holy) {
+    const held = provsOf(s, L.id);
+    const occ = held.filter((p) => s.prov[p].occ === W.id && (p !== L.capital || held.length <= D.takeMax));
+    const taken = [...occ].sort((x, y) => s.prov[y].dev - s.prov[x].dev || (x < y ? -1 : 1)).slice(0, lead >= D.crushing ? D.takeMax : 1);
     const ok = W.id === A.id && taken.includes(w.target);
     if (s.stats.holy[w.holyIdx]) s.stats.holy[w.holyIdx].ok = ok;
     news(s, 'holy war ended', { faith: w.holy, on: w.target, ok });
     const other = w.holy === 'latin' ? 'sunni' : 'latin';
     if (ok) s.zeal[other] = Math.min(100, s.zeal[other] + D.zealWin); else s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail);
-    if (ok) { for (const id of w.a) (s.holyWon ||= {})[id] = true; return holySpoils(s, w, A, Dd, taken); }
+    if (ok) {
+      endWar(s, w); crown(s, w, W, L, winnerSide, told);
+      for (const p of held) if (s.prov[p].occ === W.id && !taken.includes(p)) { s.prov[p].occ = null; s.prov[p].siege = 0; }
+      for (const id of w.a) (s.holyWon ||= {})[id] = true;
+      return holySpoils(s, w, A, Dd, taken);
+    }
   }
-  // The player's own terms are a card: the year stops for them (cards.js). The land the player
-  // holds stays held until the terms are given, at the start of the next half-year.
+  // The beaten side sues, and the war's score buys the terms (the author, 2026-12-02: "Score buys
+  // terms"). Decided by the score alone, the winner may refuse and fight on.
+  const offer = peaceOffer(s, w, W, L, lead);
+  const canFight = !forced && !w.holy && len < D.warMax - 1;
   if (W.id === s.player) {
-    for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
-    for (const p of occ) if (!taken.includes(p)) { s.prov[p].occ = W.id; }
-    addCard(s, { kind: 'terms', foe: L.id, taken, occ: [...occ], max: crushing ? D.takeMax : 1,
-      bind: !L.over && canBind(s, W, L), tribute: Math.round(Math.min(L.gold, D.tributePer * Math.max(1, taken.length))) });
+    w.talks = s.t;
+    addCard(s, { kind: 'terms', foe: L.id, war: warKey(w), side: winnerSide, fight: canFight, ...offer });
     return;
   }
-  settle(s, W, L, taken, s.termsOf(W, L, taken));
+  if (canFight && s.fightOnOf?.(W, L, offer, w)) { w.fightOn = lead; return; }
+  endWar(s, w); crown(s, w, W, L, winnerSide, told);
+  let terms = s.termsOf(W, L, offer.best);
+  if (terms === 'bind' && (offer.bind === null || offer.bind > lead)) terms = 'annex';
+  if (terms === 'annex' && !offer.best.length) terms = 'tribute';
+  freeHeld(s, W, L, terms === 'annex' ? offer.best : []);
+  settle(s, W, L, terms === 'bind' ? [] : offer.best, terms);
+}
+/** A war taken off the board: its sieges end, a truce and a rest begin. */
+function endWar(s, w) {
+  const i = s.wars.indexOf(w);
+  if (i >= 0) s.wars.splice(i, 1);
+  delete w.talks;
+  const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
+  if (!A || !Dd) return;
+  for (const pid of [...provsOf(s, A.id), ...provsOf(s, Dd.id)]) if (!s.prov[pid].occ) s.prov[pid].siege = 0;   // a peace ends every siege
+  s.truce[[A.id, Dd.id].sort().join('|')] = s.t + D.truce;
+  A.rest = s.t + D.rest; Dd.rest = s.t + D.rest;
+}
+/** The winner's and the loser's authority, and the record of it. */
+function crown(s, w, W, L, winnerSide, told) {
+  told?.(w[winnerSide].includes(s.player) ? 'won' : 'lost', { winner: W.id });
+  addAuth(W, D.warWon); addAuth(L, D.warLost);
+  for (const id of w[winnerSide].slice(1)) if (s.realms[id]?.alive) addAuth(s.realms[id], 2);
+  if (W.id === s.player) s.stats.warsWon++;
+  if (L.id === s.player) { s.stats.warsLost++; crisis(s, L, 'war lost'); }
+}
+/** The loser's land the winner holds goes back, except what is taken. */
+function freeHeld(s, W, L, taken) {
+  for (const p of Object.values(s.prov)) if (p.owner === L.id && p.occ && !taken.includes(p.id)) { p.occ = null; p.siege = 0; }
+  for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
+}
+
+/** What a winner can ask at a peace, priced in the war's score (the author, 2026-12-02: "Score
+ *  buys terms"). A province is priced by its share of the loser's wealth: held, at D.peace.held of
+ *  it; under siege, between that and D.peace.open by how much of the siege is left; untouched, at
+ *  D.peace.open. Only land held, besieged or on the winner's border can be asked for, and the
+ *  capital only when it is held and little else is left. Binding costs D.peace.bind; tribute is
+ *  always given. `best` is the richest land the score buys, at most D.takeMax provinces. */
+export function peaceOffer(s, w, W, L, lead) {
+  const theirs = provsOf(s, L.id);
+  const tot = theirs.reduce((a, p) => a + s.prov[p].dev, 0) || 1;
+  const side = w.a.includes(W.id) ? w.a : w.d;
+  const ours = (pid) => side.includes(s.prov[pid].owner) && !s.prov[pid].occ || side.includes(s.prov[pid].occ);
+  const land = [];
+  for (const pid of theirs) {
+    const p = s.prov[pid];
+    const held = side.includes(p.occ), sieged = !held && p.siege > 0;
+    if (pid === L.capital && !(held && theirs.length <= D.takeMax)) continue;
+    if (!held && !sieged && !ADJ[pid].some(ours)) continue;
+    const f = held ? D.peace.held : sieged ? D.peace.held + (1 - Math.min(1, p.siege)) * (D.peace.open - D.peace.held) : D.peace.open;
+    land.push({ id: pid, state: held ? 'held' : sieged ? 'besieged' : 'open', siege: Math.round(Math.min(1, p.siege) * 100), price: Math.round(1000 * f * p.dev / tot) / 1000 });
+  }
+  land.sort((x, y) => s.prov[y.id].dev - s.prov[x.id].dev || x.price - y.price || (x.id < y.id ? -1 : 1));
+  const r3 = Math.round(lead * 1000) / 1000;
+  const best = within(s, land, r3);
+  return { lead: r3, land, best, max: D.takeMax,
+    bind: !L.over && L.id !== s.player && canBind(s, W, L) ? D.peace.bind : null,
+    tribute: Math.round(Math.min(L.gold, D.tributePer * Math.max(1, best.length))) };
+}
+/** The richest set of provinces from `land` whose price the score covers, at most D.takeMax:
+ *  what a loser gives when asked for more than the score buys. */
+export function within(s, land, lead) {
+  let best = [], bestDev = 0, bestPrice = 0;
+  const walk = (from, pick, price, dev) => {
+    if (pick.length && (dev > bestDev || (dev === bestDev && price < bestPrice))) { best = pick; bestDev = dev; bestPrice = price; }
+    if (pick.length >= D.takeMax) return;
+    for (let i = from; i < land.length; i++) {
+      const l = land[i];
+      if (price + l.price <= lead + 1e-9) walk(i + 1, [...pick, l.id], price + l.price, dev + s.prov[l.id].dev);
+    }
+  };
+  walk(0, [], 0, 0);
+  return best;
 }
 /** A won peace's terms carried out: bind the loser, take the land, or take tribute. */
 export function settle(s, W, L, taken, terms) {
@@ -235,22 +306,34 @@ export function settle(s, W, L, taken, terms) {
   if (taken.length) note(s, W, 'annex', { n: taken.length, from: L.id });
 }
 
-/** The player's answer to the terms card. `annex` takes the provinces the engine chose (the
- *  richest), `annex:a,b` the ones named (from those held, up to the most allowed), `bind` binds
- *  the loser if it can be bound, `tribute` takes gold and gives the land back. */
+/** The player's answer to the terms card (cards.js). `annex:a,b` asks for those provinces: within
+ *  the war's score they are given; past it the loser gives the most it would (`within`), or
+ *  tribute when the score buys none of them. `annex` takes the richest the score buys, `bind`
+ *  binds the loser if the score covers it, `tribute` takes gold, `fight` refuses the peace and
+ *  the war goes on (only when it was decided by the score). */
 export function resolveTerms(s, W, c, ans) {
   const L = s.realms[c.foe];
-  const free = (pids) => { for (const p of pids) if (s.prov[p].occ === W.id && s.prov[p].owner === c.foe) { s.prov[p].occ = null; s.prov[p].siege = 0; } };
-  if (!L?.alive) return free(c.occ);
-  let terms = String(ans || 'annex'), taken = c.taken;
+  // The war waits in talks; a card carried from a save of version 3 has none (its war is over).
+  const w = c.war ? s.wars.find((v) => v.talks !== undefined && warKey(v) === c.war) : null;
+  if ((c.war && !w) || !L?.alive) { if (w) endWar(s, w); for (const p of Object.values(s.prov)) if (p.owner === c.foe && p.occ === W.id) { p.occ = null; p.siege = 0; } return; }
+  let terms = String(ans || 'annex');
+  if (terms === 'fight' && c.fight && w) { delete w.talks; w.fightOn = c.lead; note(s, W, 'fight on', { foe: L.id }); return; }
+  let taken = c.best;
   if (terms.startsWith('annex:')) {
-    const pick = terms.slice(6).split(',').filter((p) => c.occ.includes(p)).slice(0, c.max);
-    if (pick.length) taken = pick;
+    const ids = terms.slice(6).split(',');
+    const asked = c.land.filter((l) => ids.includes(l.id)).slice(0, c.max);
+    const price = asked.reduce((a, l) => a + l.price, 0);
+    taken = price <= c.lead + 1e-9 ? asked.map((l) => l.id) : within(s, asked, c.lead);
+    if (asked.length && price > c.lead + 1e-9) note(s, W, 'countered', { foe: L.id, asked: asked.length, given: taken.length });
     terms = 'annex';
   }
-  taken = taken.filter((p) => s.prov[p].owner === L.id && s.prov[p].occ === W.id);
-  free(c.occ.filter((p) => !taken.includes(p)));
-  settle(s, W, L, taken, terms);
+  if (terms === 'fight' || (terms === 'bind' && (c.bind === null || c.bind > c.lead + 1e-9))) { terms = 'annex'; taken = c.best; }
+  if (terms === 'annex' && !taken.length) terms = 'tribute';
+  taken = taken.filter((p) => s.prov[p].owner === L.id);
+  const tell = (outcome, extra = {}) => note(s, W, 'peace', { foe: L.id, outcome, ...extra });
+  if (w) { endWar(s, w); crown(s, w, W, L, c.side, tell); }
+  freeHeld(s, W, L, terms === 'annex' ? taken : []);
+  settle(s, W, L, terms === 'annex' ? taken : terms === 'tribute' ? c.best : [], terms);
 }
 /** The player's answer to a friend's call to arms: join the war, or refuse at a cost. */
 export function resolveAlly(s, r, c, ans) {

@@ -16,7 +16,7 @@ import { newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops } from './geo.js';
-import { canAttack } from './war.js';
+import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
 import { marchPreview } from './armies.js';
 import { canPost } from './trade.js';
@@ -29,7 +29,7 @@ import { aimView, armiesView, army, research, cards, council, dynasty, grip, mat
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 export const CODE_PREFIX = 'MSEA1.';
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
@@ -52,7 +52,7 @@ export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = n
 function playerPolicy(s, decisions, cards = {}) {
   const base = policy({ ...s.standing });
   const decide = () => ({ ...(decisions || {}) });
-  for (const k of ['terms', 'answer', 'hire', 'hireKeep', 'holyCall', 'parts']) decide[k] = base[k];
+  for (const k of ['terms', 'fightOn', 'answer', 'hire', 'hireKeep', 'holyCall', 'parts']) decide[k] = base[k];
   // A card the player answered is theirs; the screen asks for every one before the turn ends,
   // so the standing order answers only for a caller that gave none (a test, a bot).
   decide.card = (st, r, c) => cards[c.key] ?? base.card(st, r, c);
@@ -73,9 +73,10 @@ export function advance(prev, input = {}) {
     return cache.get(r.temper);
   };
   s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
+  s.fightOnOf = (W, L, offer, w) => !!policies(W).fightOn?.(s, W, L, offer, w);
   const from = s.log.length;
   step(s, policies);
-  delete s.termsOf;
+  delete s.termsOf; delete s.fightOnOf;
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
 }
 
@@ -223,6 +224,21 @@ export const MIGRATIONS = {
     s.v = 3;
     return s;
   },
+  // v3 to v4 (2026-12-02, peace talks: the war's score buys the terms). A terms card waiting
+  // from before named the land held and the land chosen; its war had already ended. It becomes
+  // a card of the new kind whose war is over: the land held at no price, the land chosen as the
+  // best, no fighting on.
+  3: (save) => {
+    const s = structuredClone(save);
+    for (const c of s.cards || []) if (c.kind === 'terms' && !c.land) {
+      c.land = (c.occ || []).map((id) => ({ id, state: 'held', siege: 0, price: 0 }));
+      c.best = (c.taken || []).slice(0, c.max ?? 1);
+      c.lead = 0; c.war = null; c.side = null; c.fight = false;
+      delete c.occ; delete c.taken;
+    }
+    s.v = 4;
+    return s;
+  },
 };
 
 export function migrate(save) {
@@ -253,5 +269,16 @@ export function fromCode(code) {
 export { legacy, alive, plan, province, placeName, realmName, grip };
 /** What a march would be (armies.js marchPreview): the road, the turns, and the odds. */
 export const march = (s, id, to) => marchPreview(s, id, to);
+/** What the loser of a war would give for a demand on a terms card: the provinces asked for, if
+ *  the war's score covers them, else the richest of them it does (war.js within). The screen
+ *  asks as the player picks. */
+export function counterOffer(s, key, ids) {
+  const c = (s.cards || []).find((x) => x.key === key && x.kind === 'terms');
+  if (!c) return null;
+  const asked = c.land.filter((l) => ids.includes(l.id)).slice(0, c.max);
+  const price = asked.reduce((a, l) => a + l.price, 0);
+  const ok = price <= c.lead + 1e-9;
+  return { price: Math.round(100 * price), score: Math.round(100 * c.lead), ok, given: ok ? asked.map((l) => l.id) : within(s, asked, c.lead) };
+}
 /** One province for the map's popup, with the actions this turn offers there. */
 export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

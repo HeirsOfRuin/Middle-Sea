@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
+import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, fromCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -190,8 +190,8 @@ PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid
 // Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
 // until each is answered (the author: "Make sure no decisions are made without the player").
 const CARD = {
-  terms: { title: (c) => `Victory over ${c.foe}`, lede: () => 'They sue for peace. Name your terms.',
-    answers: { annex: 'Take land', bind: 'Make them your vassal', tribute: 'Take tribute' } },
+  terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys.`,
+    answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
   call: { title: (c) => `A holy war on ${c.on}`, lede: (c) => `${c.caller} has called the faithful against ${c.foe}. Your court waits for your answer.`,
     answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
   summons: { title: (c) => `${c.liege} summons you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
@@ -205,7 +205,14 @@ function cardSheet(v) {
   if (!c) return null;
   const K = CARD[c.kind];
   const pick = plan.land?.[c.key] || c.land?.filter((l) => l.chosen).map((l) => l.id) || [];
-  const land = c.kind === 'terms' && c.land.length ? `<h4>Which land (up to ${c.max})</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.max}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>${icon('gold')} wealth ${l.wealth} · ${icon('crown')} weighs ${l.cost} on your grip</small></button>`).join('')}</div>` : '';
+  // Peace talks (the author, 2026-12-02): each province's price in the war's score, and what they
+  // would give for the land chosen, asked of the engine as the player picks.
+  const STATE = { held: () => 'you hold it', besieged: (l) => `besieged, ${l.siege}% done`, open: () => 'untouched' };
+  const offer = c.kind === 'terms' && c.land.length ? counterOffer(state, c.key, pick) : null;
+  const named = (ids) => ids.map((id) => c.land.find((l) => l.id === id)?.name).filter(Boolean).join(' and ');
+  const verdict = !offer || !pick.length ? '' : offer.ok ? `<p class="hint">Your demand costs ${offer.price} of the ${offer.score} the war has won: they will give it.</p>`
+    : `<p class="hint">Your demand costs ${offer.price}, more than the ${offer.score} the war has won. They would give ${offer.given.length ? named(offer.given) : 'tribute instead'}.</p>`;
+  const land = c.kind === 'terms' && c.land.length ? `<h4>Which land (up to ${c.max})</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.max}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>costs ${l.price} of the score · ${esc(STATE[l.state](l))} · ${icon('gold')} wealth ${l.wealth} · ${icon('crown')} weighs ${l.cost} on your grip</small></button>`).join('')}</div>${verdict}` : '';
   return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}
     <div class="acts">${c.answers.map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
@@ -221,6 +228,7 @@ function cardEffects(a, c) {
   if (a.warier) out.push('your neighbours grow warier');
   if (a.note) out.push(esc(a.note));
   if (c.kind === 'terms' && a.id === 'annex') out.push('per province');
+  if (c.kind === 'terms' && a.id === 'fight') out.push('the siege goes on');
   return out.join(' · ');
 }
 

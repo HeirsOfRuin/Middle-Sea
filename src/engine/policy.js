@@ -23,6 +23,7 @@ import { BUILDINGS } from '../data/buildings.js';
 export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
   terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
+  fightOn: 'judge',      // judge | never: refuse a peace to finish a siege the score cannot yet buy (war.js peaceOffer)
   build: 'some',         // none | some | max
   tax: 'adaptive',       // low | normal | high | adaptive
   piety: true,           // gold into authority: true = whenever under 70; 'need' = only when load presses on it; false = never
@@ -269,9 +270,22 @@ export function policy(parts = {}) {
     if (role === 'adv' && s.t % 2 === 0 && ratio < D.winterNerve) p = 'hold';
     return p;
   };
+  // Refuse a peace and fight on (the author, 2026-12-02): when a siege half done or more is of land
+  // richer than anything the score buys now, and the war has time left to finish it.
+  decide.fightOn = (s, W, L, offer, w) => {
+    if (o.fightOn === 'never') return false;
+    if (s.t - w.t0 > D.warMax - 3) return false;
+    const got = Math.max(0, ...offer.best.map((p) => s.prov[p].dev));
+    return offer.land.some((l) => l.state === 'besieged' && l.siege >= 100 * D.peace.fightSiege && !offer.best.includes(l.id) && s.prov[l.id].dev > got);
+  };
   // A card (cards.js): the decision the year stops for, answered as this policy would.
   decide.card = (s, r, c) => {
-    if (c.kind === 'terms') { const L = s.realms[c.foe]; return L?.alive ? decide.terms(s, r, L, c.taken) : 'annex'; }
+    if (c.kind === 'terms') {
+      const L = s.realms[c.foe], w = s.wars.find((v) => warKey(v) === c.war);
+      if (!L?.alive) return 'annex';
+      if (c.fight && w && decide.fightOn(s, r, L, c, w)) return 'fight';
+      return decide.terms(s, r, L, c.best);
+    }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     return null;
