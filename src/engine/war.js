@@ -268,7 +268,11 @@ export function peaceOffer(s, w, W, L, lead) {
   for (const pid of theirs) {
     const p = s.prov[pid];
     const held = side.includes(p.occ), sieged = !held && p.siege > 0;
-    if (pid === L.capital && !(held && theirs.length <= D.takeMax)) continue;
+    // A small realm's capital can be asked for once held, or besieged (priced by the siege left), so
+    // a winner can see it and fight on to finish the siege rather than settle for tribute (until
+    // 2026-12-02 only once held: Jerusalem won three wars a century against one-town emirates and
+    // took nothing).
+    if (pid === L.capital && !((held || sieged) && theirs.length <= D.takeMax)) continue;
     if (!held && !sieged && !ADJ[pid].some(ours)) continue;
     const f = held ? D.peace.held : sieged ? D.peace.held + (1 - Math.min(1, p.siege)) * (D.peace.open - D.peace.held) : D.peace.open;
     land.push({ id: pid, state: held ? 'held' : sieged ? 'besieged' : 'open', siege: Math.round(Math.min(1, p.siege) * 100), price: Math.round(1000 * f * p.dev / tot) / 1000 });

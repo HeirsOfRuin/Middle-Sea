@@ -183,7 +183,12 @@ export const D = {
   // orderPatron a patron (thousands of men), by orderDrift a winter.
   orders: ['temple', 'hospital'], orderFrom: 0,
   orderBase: 1, orderZeal: 0.02, orderPatron: 1.3, orderDrift: 0.25,
-  pilgrims: 1, pilgrimCap: 5,                          // armed pilgrims to a latin Jerusalem: thousands a summer, the most above its levy
+  // Armed pilgrims to a latin Jerusalem: thousands a summer, and the most above its levy. 1 and 5
+  // until 2026-12-02, when Jerusalem won 7.0 ±2.6% (100 seeds) and lost its capital in most
+  // centuries, nearly always to Egypt; the author: "10 should be our minimum". At 3 and 8 it won
+  // 15.0 ±3.6 (the same seeds). The pilgrim fleets of 1101-1110 kept the early kingdom alive.
+  // Tuned, not sourced.
+  pilgrims: 3, pilgrimCap: 8,
   chapterMen: 1, patronCost: 40, patronUpkeep: 1,      // a patron's chapter at home (each patron funds more than its chapter: the rest goes East); its gift; gold a turn
 
   // A house of your own (docs/FRAME-newhouse.md B): points over martial, stewardship and diplomacy
