@@ -4,10 +4,10 @@
 // Re-run after any change to the rules or their numbers.
 export const HARD_N = 200;
 export const HARD = {
-  byz: {"cut":[0,0.1,0.18],"win":[20.5,10.5,2.5]},
-  castile: {"cut":[0,0.13,0.22],"win":[14.5,10,2.5]},
-  sicily: {"cut":[0.23,0.29,0.39],"win":[33,16.5,4]},
-  rum: {"cut":[0,0.18,0.27],"win":[21.5,12.5,7]},
-  jerusalem: {"cut":[0,0.15,0.2],"win":[2,0.5,0.5]},
-  hungary: {"cut":[0,0.08,0.16],"win":[24.5,13.5,9]},
+  byz: {"cut":[0,0.08,0.14],"win":[14,6.5,4]},
+  castile: {"cut":[0,0.13,0.2],"win":[46.5,25,11.5]},
+  sicily: {"cut":[0.24,0.32,0.42],"win":[33.5,21.5,3.5]},
+  rum: {"cut":[0,0.18,0.28],"win":[24.5,14,4]},
+  jerusalem: {"cut":[0,0.09,0.34],"win":[13,6,5]},
+  hungary: {"cut":[0,0.08,0.2],"win":[34,16.5,8.5]},
 };
