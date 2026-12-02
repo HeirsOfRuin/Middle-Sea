@@ -58,5 +58,9 @@ test('refusing a peace decided by the score keeps the war going', () => {
   const after = answer(s, c.key, 'fight');
   const w = after.wars.find((x) => `${x.t0}:${x.a[0]}:${x.d[0]}` === c.war);
   assert.ok(w, 'the war goes on');
-  assert.equal(w.talks, undefined);
+  assert.ok(after.log.some((e) => e.kind === 'refused terms'), 'the refusal is told');
+  assert.ok(!(after.cards || []).some((x) => x.key === c.key), 'the refused card is answered');
+  // The winner may name terms again in the same turn, if it pulled further ahead (D.peace.again)
+  // or the war was forced to end: then on a new card, never the old one held open.
+  if (w.talks !== undefined) assert.ok(after.cards.some((x) => x.kind === 'demand' && x.war === c.war), 'new terms come on a new card');
 });

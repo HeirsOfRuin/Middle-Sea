@@ -65,6 +65,10 @@ export const D = {
   // 2026-12-02: "10 should be our minimum"). sim/hard.js helps a house under it with a boost (a
   // negative cut: more income and levy) sized to win floorAim, a little above, against the noise.
   houseFloor: 10, floorAim: 12,
+  // And at most houseCeil %: a house above it at standard is cut (more income and levy taken)
+  // to win ceilAim, a little under, against the noise (the author, 2026-12-02, on Castile at
+  // 46.5%: a ceiling near 35%, "Yes"). Sicily's own standardWin, lower, stands.
+  houseCeil: 35, ceilAim: 33,
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,
@@ -157,8 +161,9 @@ export const D = {
   // years? Wars feel far too prolonged").
   // rest: turns after a peace before a realm may declare another war. 8 (four years) until
   // 2026-12-02; the author: "waiting years between wars is unrealistic and boring. 1 or 2 turns
-  // max". The truce with the realm just fought (truce) stays.
-  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 20, takeMax: 2, rest: 2,
+  // max". truce: turns of truce with the realm just fought; 20 (ten years) until 2026-12-02,
+  // then 10 at the author's word, to match the shorter rest.
+  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 10, takeMax: 2, rest: 2,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
   // A peace's terms priced in the war's score (war.js peaceOffer; the author, 2026-12-02: "Score
