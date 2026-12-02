@@ -309,6 +309,22 @@ export function ledger(s) {
   return { rows, of: legacies.length, winRung: Math.ceil(legacies.length * D.ladderTop), winLegacy: D.winFloor, every: D.ledgerEvery / 2, since: 1100 };
 }
 
+/** The chronicle (DESIGN §5): each reign of the player's house, dated, with the land it held and
+ *  bound as the ruler died (the present reign: as it stands), and the events of the reign that
+ *  shaped the realm. The words are the report's own (ui/text.js say). */
+const CHRONICLE = new Set(['war', 'peace', 'annex', 'bound', 'unites', 'outremer', 'granted', 'marriage', 'holy elected', 'succession', 'rebelled', 'inherits', 'broke free', 'ransomed', 'tribute', 'integrate', 'release', 'converted', 'betrayed', 'attacked', 'joined', 'pact', 'pact ended']);
+export function chronicle(s) {
+  const me = s.realms[s.player];
+  const reigns = (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: d.from, to: d.to, age: d.age, fell: d.fell, held: d.held || null, bound: d.bound || [] }));
+  if (me.alive) reigns.push({ name: me.ruler.name || 'the ruler', from: me.ruler.from ?? (reigns.at(-1)?.to ?? 0), to: null, age: Math.floor(me.ruler.age), now: true, held: provsOf(s, me.id), bound: boundTo(s, me.id).flatMap((b) => provsOf(s, b.id)) });
+  const events = s.log.filter((e) => CHRONICLE.has(e.kind) && (!e.news || e.mine));
+  return reigns.map((r, i) => {
+    const end = r.to ?? s.t + 1, start = i === 0 ? 0 : r.from;
+    return { name: r.name, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, now: !!r.now, held: r.held, bound: r.bound,
+      land: r.held ? r.held.length : null, events: events.filter((e) => e.t >= start && e.t < end).map((e) => ({ ...e, year: year(e.t) })) };
+  }).reverse();
+}
+
 /** The cards waiting on the player (cards.js), with what each answer costs and gives. */
 export function cards(s) {
   const me = s.realms[s.player];

@@ -30,6 +30,24 @@ for (const [id, ts] of Object.entries(TILES)) {
 }
 export const middleOf = (pid) => MID[pid];
 
+/** A small map of the whole world for the chronicle: a tile a pixel, the realm's land in its
+ *  colour, its vassals' in the same colour lighter, everyone else's land plain, the sea blue. The
+ *  canvas carries the province ids in data-held and data-bound. */
+export function drawThumb(canvas, colour) {
+  const held = new Set((canvas.dataset.held || '').split(',').filter(Boolean)), bound = new Set((canvas.dataset.bound || '').split(',').filter(Boolean));
+  canvas.width = MAP.W; canvas.height = MAP.H;
+  const g = canvas.getContext('2d');
+  const sea = css('--sea') || '#C9D3CF', land = css('--card') || '#F6F0E2', wild = css('--wild') || '#ECE6D8';
+  g.fillStyle = sea; g.fillRect(0, 0, MAP.W, MAP.H);
+  for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
+    const ch = MAP_ROWS[r][c];
+    if (ch === '.') continue;
+    const id = provinceAt(c, r);
+    g.fillStyle = id && held.has(id) ? colour : id && bound.has(id) ? colour + '88' : ch === '#' ? wild : land;
+    g.fillRect(c, r, 1, 1);
+  }
+}
+
 export class MapView {
   constructor(canvas, onTap) {
     this.canvas = canvas; this.onTap = onTap;

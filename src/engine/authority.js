@@ -133,7 +133,9 @@ export function heirOf(ru) {
 }
 export function succeed(s, r, rng, policies) {
   const old = r.ruler, heir = heirOf(old);
-  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying });
+  // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
+  // died, for its map. Recorded only; no rule reads it.
+  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
   const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
   let base;
   if (heir) {

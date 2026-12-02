@@ -220,3 +220,13 @@ svg.spark circle { fill: var(--ink); }
 ul.kv { list-style: none; margin: 0; padding: 0; }
 ul.kv li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dotted var(--line); font-variant-numeric: tabular-nums; }
 ul.kv li span { color: var(--ink-2); }
+
+/* The chronicle: a reign a card, its map pixel for pixel. */
+.chronicle { display: grid; gap: 12px; }
+.reign { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.reign header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.reign header h3 { margin: 0; }
+.reign header small { color: var(--ink-2); }
+.reign figure { margin: 8px 0; }
+.reign canvas.thumb { width: 100%; max-width: 446px; height: auto; aspect-ratio: 223 / 191; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; display: block; }
+.reign figcaption { font-size: 0.85em; color: var(--ink-2); margin-top: 4px; }

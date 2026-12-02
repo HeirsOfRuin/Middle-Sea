@@ -10,7 +10,7 @@
 //    offers the save.
 
 import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
-import { MapView, middleOf } from './map.js';
+import { MapView, drawThumb, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
@@ -185,6 +185,7 @@ function render() {
     <nav class="tabs">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
+  for (const c of app.querySelectorAll('canvas.thumb')) drawThumb(c, colourOf(state.player));
 }
 function plannedCount() {
   const d = decisions();
@@ -663,7 +664,24 @@ function warCard(v, w) {
 
 // ---------------------------------------------------------------------------------------
 // The family.
+// The chronicle (DESIGN §5): each reign, newest first, with the realm as the ruler died and the
+// events that shaped it, in the report's own words.
+let familyPage = 'family';
+function chronicleTab(v) {
+  const reigns = v.chronicle || [];
+  const NOTED = { 'holy elected': 'war', war: 'war', peace: '', annex: 'good', bound: 'good' };
+  return `<section class="chronicle">${reigns.map((r) => `<article class="reign">
+    <header><h3>${esc(r.name)}</h3><small>${r.now ? `since ${r.from}, now ${r.age}` : `${r.from} to ${r.to}, died at ${r.age}${r.fell ? ', in battle' : ''}`}</small></header>
+    ${r.held ? `<figure><canvas class="thumb" data-held="${r.held.join(',')}" data-bound="${r.bound.join(',')}" role="img" aria-label="The realm ${r.now ? 'now' : `in ${r.to}`}: ${r.land} provinces"></canvas><figcaption>${r.now ? 'The realm now' : `The realm in ${r.to}`}: ${r.land} ${r.land === 1 ? 'province' : 'provinces'}${r.bound.length ? `, and ${r.bound.length} bound to it` : ''}</figcaption></figure>` : ''}
+    ${r.events.length ? `<ul class="report">${r.events.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone || NOTED[e.kind] || ''}">${e.year}: ${esc(t)}</li>`; }).join('')}</ul>` : '<p class="empty">A quiet reign: no war, no land gained or lost.</p>'}
+  </article>`).join('')}</section>`;
+}
 function familyTab(v) {
+  const pages = `<div class="seg ledger-pages"><button data-act="fpage" data-id="family" class="${familyPage === 'family' ? 'on' : ''}">The family</button><button data-act="fpage" data-id="chronicle" class="${familyPage === 'chronicle' ? 'on' : ''}">The chronicle</button></div>`;
+  if (familyPage === 'chronicle') return `<h2>The chronicle</h2>${pages}${chronicleTab(v)}`;
+  return familyPage1(v).replace('</h2>', `</h2>${pages}`);
+}
+function familyPage1(v) {
   const d = v.dynasty;
   if (!d) return '<h2>Your house is gone.</h2>';
   const ru = d.ruler;
@@ -1006,6 +1024,7 @@ app.addEventListener('click', (e) => {
         modal = cardSheet(view(state));
       }
       else if (act === 'lpage') { ledgerPage = ds.id; }
+      else if (act === 'fpage') { familyPage = ds.id; }
       else if (act === 'lfilter') { ledgerFilter = ds.id; }
       else if (act === 'lsort') { const P = LEDGER[ledgerPage]; const cur = ledgerSort?.page === ledgerPage ? ledgerSort : { key: P.sort, asc: !!P.cols.find((c) => c[0] === P.sort)?.[4] }; ledgerSort = { page: ledgerPage, key: ds.id, asc: cur.key === ds.id ? !cur.asc : !!P.cols.find((c) => c[0] === ds.id)?.[4] }; }
       else if (act === 'lhouse') { ledgerOpen = ds.id; modal = houseSheet(V, ds.id); }
