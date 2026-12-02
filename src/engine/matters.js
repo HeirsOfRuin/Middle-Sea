@@ -23,7 +23,12 @@ import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
 
 const M = () => D.matters;
-export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy', 'rumours'];
+// New kinds are added at the end: each kind's roll is drawn in this order, so the old kinds'
+// rolls do not move.
+export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy', 'rumours',
+  'see', 'famine', 'pilgrims', 'relic', 'heresy', 'refugee', 'loan', 'feud', 'feast', 'bastard', 'fire', 'scholars'];
+/** The matters that follow from an earlier answer (r.chains): the kind, when, and on whom. */
+export const CHAINED = ['sect', 'claimant', 'creditors', 'pretender'];
 const atWar = (s, id) => s.wars.some((w) => w.a.includes(id) || w.d.includes(id));
 const atWarWith = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 const truce = (s, a, b) => (s.truce[[a, b].sort().join('|')] ?? -1) > s.t;
@@ -40,7 +45,7 @@ export function drawMatters(s) {
   for (const r of alive(s)) {
     const waiting = prev[r.id] || [];
     const fresh = mattersOf(s, r, new Set(waiting.map((x) => x.kind))).slice(0, Math.max(0, m.max - waiting.length));
-    for (const x of fresh) (r.mattersAt ||= {})[x.kind] = s.t;
+    for (const x of fresh) { (r.mattersAt ||= {})[x.kind] = s.t; (r.mattersN ||= {})[x.kind] = (r.mattersN[x.kind] || 0) + 1; if (x.chained) r.chains = (r.chains || []).filter((c) => c !== x.chained); }
     const list = [...waiting, ...fresh];
     if (list.length) s.matters[r.id] = list;
   }
@@ -67,11 +72,16 @@ export function mattersOf(s, r, skip = new Set()) {
   const roll = Object.fromEntries(KINDS.map((k) => [k, rng.next()]));
   // The chances were tuned a year apart; a matter can now arise in either half of it, so each
   // half-year's chance is the one that gives the same chance in a year (two tries).
-  const ch = Object.fromEntries([['threat', m.threatChance], ['offer', m.offerChance], ['merchants', m.merchantChance], ['order', m.orderChance], ['raid', m.raidChance], ['call', m.callChance], ['clergy', m.clergyChance]]
+  const ch = Object.fromEntries([['threat', m.threatChance], ['offer', m.offerChance], ['merchants', m.merchantChance], ['order', m.orderChance], ['raid', m.raidChance], ['call', m.callChance], ['clergy', m.clergyChance],
+    ['see', m.seeChance], ['famine', m.famineChance], ['pilgrims', m.pilgrimChance], ['relic', m.relicChance], ['heresy', m.heresyChance], ['refugee', m.refugeeChance],
+    ['loan', m.loanChance], ['feud', m.feudChance], ['feast', m.feastChance], ['bastard', m.bastardChance], ['fire', m.fireChance], ['scholars', m.scholarChance]]
     .map(([k, c]) => [k, 1 - Math.sqrt(1 - c)]));
-  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - m.every);
+  // A kind arises at most so many times a century, and the quieter kinds not again for years
+  // (the author, 2026-12-02: the court "was just a co start repeat of the same ones").
+  const pressing = (kind) => m.pressing.includes(kind) || CHAINED.includes(kind);
+  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - (pressing(kind) ? m.every : m.gap)) && (r.mattersN?.[kind] || 0) < (m.cap[kind] ?? m.capAll);
   const out = [];
-  const add = (kind, at, facts, answers) => { if (may(kind)) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => ({ ok: true, why: '', ...a })) }); };
+  const add = (kind, at, facts, answers, chained = null) => { if (may(kind) || chained) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => ({ ok: true, why: '', ...a })), ...(chained ? { chained } : {}) }); };
   const gold = r.gold;
   const pay = (a, cost) => (gold >= cost ? a : { ...a, ok: false, why: `needs ${cost} gold` });
   const own = provsOf(s, r.id);
@@ -182,7 +192,112 @@ export function mattersOf(s, r, skip = new Set()) {
     { id: 'ignore', auth: -m.snubAuth },
   ]);
 
-  return out.slice(0, m.max);
+  // ---- The deeper court (2026-12-02). Each kind from the realm's state; four follow from an
+  // earlier answer, when their turn comes (r.chains).
+  const christian = FAMILY[r.faith] === 'christian';
+  const notCap = own.filter((p) => p !== r.capital && !s.prov[p].occ);
+  const pickBy = (list, k) => (list.length ? list[Math.min(list.length - 1, Math.floor(roll[k] / Math.max(ch[k], 1e-9) * list.length))] : null);
+  for (const c of r.chains || []) {
+    if (c.due > s.t) continue;
+    if (c.kind === 'sect' && s.prov[c.at]?.owner === r.id) add('sect', c.at, {}, [
+      { id: 'root', men: -Math.round(m.rootMen * 100), loy: m.rootLoy, auth: m.rootAuth },
+      { id: 'accommodate', loy: m.accommodateLoy, auth: -m.accommodateAuth },
+    ], c);
+    else if (c.kind === 'claimant' && s.realms[c.at]?.alive && c.at !== r.id && neighbours(s, r).some((x) => x.id === c.at)) add('claimant', c.at, {}, [
+      { id: 'back', auth: m.claimAuth, note: `war on them costs no authority for ${m.claimTurns / 2} years` },
+      { id: 'refuse', auth: -m.claimRefuse },
+    ], c);
+    else if (c.kind === 'creditors' && r.loan && r.loan.until > s.t) add('creditors', null, { gold: Math.floor(gold) }, [
+      pay({ id: 'pay', gold: -m.creditorsPay, note: 'the loan is paid off' }, m.creditorsPay),
+      { id: 'concession', auth: -m.concessionAuth, note: 'the loan is forgiven for a share of your tolls' },
+      { id: 'default', auth: -m.defaultAuth, infamy: m.defaultInfamy, note: 'the loan is gone, and so is your credit' },
+    ], c);
+    else if (c.kind === 'pretender' && notCap.length) add('pretender', notCap[0], {}, [
+      { id: 'crush', men: -Math.round(m.crushMen * 100), loy: m.crushLoy },
+      pay({ id: 'buy', gold: -m.buyGold }, m.buyGold),
+      { id: 'ignore', loy: -m.pretenderLoy },
+    ], c);
+    else r.chains = (r.chains || []).filter((x) => x !== c);   // its moment has passed
+  }
+  // A see falls vacant: your man, the church's, or the highest bidder's.
+  if (christian && own.length >= 3 && roll.see < ch.see) add('see', r.capital, {}, [
+    { id: 'appoint', auth: m.seeAuth, note: 'the church resents it' },
+    { id: 'defer', auth: -m.seeDeferAuth, loy: m.seeLoy, note: 'every province of your faith' },
+    { id: 'sell', gold: m.seeGold, auth: -m.seeSellAuth },
+  ]);
+  // A failed harvest in a province.
+  const lean = own.filter((p) => !s.prov[p].occ && s.prov[p].dev >= 2);
+  if (lean.length && roll.famine < ch.famine) add('famine', pickBy(lean, 'famine'), {}, [
+    pay({ id: 'grain', gold: -m.famineGold, loy: m.famineLoy }, m.famineGold),
+    { id: 'remit', gold: -m.remitGold, loy: m.remitLoy, auth: m.remitAuth, note: 'their taxes are forgiven' },
+    { id: 'ignore', loy: -m.starveLoy, note: 'it may lose a level of wealth' },
+  ]);
+  // Pilgrims on the road through your land.
+  if (roll.pilgrims < ch.pilgrims) add('pilgrims', null, {}, [
+    pay({ id: 'escort', gold: -m.escortGold, auth: m.escortAuth }, m.escortGold),
+    { id: 'toll', gold: m.tollGold, auth: -m.tollAuth },
+    { id: 'ignore' },
+  ]);
+  // A relic for sale.
+  if (christian && roll.relic < ch.relic) add('relic', null, {}, [
+    pay({ id: 'buy', gold: -m.relicGold, auth: m.relicAuth }, m.relicGold),
+    { id: 'decline' },
+  ]);
+  // A preacher in a restless province of your own faith.
+  const stirred = notCap.filter((p) => s.prov[p].faith === r.faith && s.prov[p].loy < m.heresyLoy);
+  if (stirred.length && roll.heresy < ch.heresy) add('heresy', pickBy(stirred, 'heresy'), { skill: r.council?.chaplain?.skill ?? 3 }, [
+    pay({ id: 'suppress', gold: -m.suppressGold, loy: -m.suppressLoy, auth: m.suppressAuth }, m.suppressGold),
+    { id: 'debate', note: `your chaplain argues it out: ${Math.round(10 * (r.council?.chaplain?.skill ?? 3))}% to win authority, else lose a little` },
+    { id: 'tolerate', loy: m.tolerateLoy, auth: -m.tolerateAuth, note: 'the sect may grow' },
+  ]);
+  // An exile from a neighbouring house asks for shelter.
+  const kin = neighbours(s, r).filter((x) => FAMILY[x.faith] === FAMILY[r.faith] && !atWarWith(s, r.id, x.id));
+  if (kin.length && roll.refugee < ch.refugee) { const x = pickBy(kin, 'refugee'); add('refugee', x.id, {}, [
+    pay({ id: 'shelter', gold: -m.shelterGold, note: 'one day he may ask for more' }, m.shelterGold),
+    { id: 'hand', gold: Math.min(m.handGold, Math.floor(x.gold)), infamy: m.handInfamy, note: 'his house pays for him' },
+    { id: 'away' },
+  ]); }
+  // Merchants offer a loan to a thin treasury.
+  if (gold < m.loanBelow && !(r.loan && r.loan.until > s.t) && roll.loan < ch.loan) add('loan', null, {}, [
+    { id: 'take', gold: m.loanGold, pay: m.loanPay, turns: m.loanTurns, note: 'the lenders may come to collect early' },
+    { id: 'decline' },
+  ]);
+  // A feud between two vassals, or two provinces' lords.
+  const vs = boundTo(s, r.id);
+  const pair = vs.length >= 2 ? [vs[0].id, vs[1].id] : notCap.length >= 3 ? [...notCap].sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1)).slice(0, 2) : null;
+  if (pair && roll.feud < ch.feud) add('feud', pair[0], { other: pair[1] }, [
+    { id: 'judge', auth: -m.judgeAuth, loy: m.judgeLoy, note: 'both sides' },
+    { id: 'side', loy: m.sideLoy, note: `and −${m.sideLoy} to the other side` },
+    { id: 'ignore', loy: -m.feudLoy, note: 'both sides' },
+  ]);
+  // A great feast and games.
+  if (roll.feast < ch.feast) add('feast', null, {}, [
+    pay({ id: 'host', gold: -m.feastGold, auth: m.feastAuth, note: `matches come easier for ${m.feastTurns / 2} years` }, m.feastGold),
+    { id: 'decline' },
+  ]);
+  // A bastard claims the ruler's blood.
+  if (r.ruler.age >= 28 && roll.bastard < ch.bastard) add('bastard', null, {}, [
+    { id: 'acknowledge', auth: -m.ackAuth, note: 'one more of the blood' },
+    pay({ id: 'pension', gold: -m.pensionGold }, m.pensionGold),
+    { id: 'deny', note: 'he may not take it quietly' },
+  ]);
+  // A fire in the capital or a great town.
+  const town = [r.capital, ...own.filter((p) => s.prov[p].hub)].find((p) => s.prov[p]?.owner === r.id && !s.prov[p].occ && s.prov[p].dev >= 3);
+  if (town && roll.fire < ch.fire) add('fire', town, {}, [
+    pay({ id: 'rebuild', gold: -m.rebuildGold }, m.rebuildGold),
+    { id: 'corvee', loy: -m.corveeLoy, note: 'the townsmen rebuild it themselves' },
+    { id: 'let', note: 'it loses a level of wealth' },
+  ]);
+  // Scholars seek a patron.
+  if (roll.scholars < ch.scholars) add('scholars', null, {}, [
+    pay({ id: 'patron', gold: -m.scholarGold, note: `+${m.scholarRp} research` }, m.scholarGold),
+    { id: 'decline' },
+  ]);
+
+  // The pressing kinds and those that follow from an earlier answer come first; the rest in the
+  // order their rolls fell, so the quieter kinds take turns.
+  const first = out.filter((x) => pressing(x.kind)), rest = out.filter((x) => !pressing(x.kind)).sort((a, b) => (roll[a.kind] ?? 0) / (ch[a.kind] || 1) - (roll[b.kind] ?? 0) / (ch[b.kind] || 1));
+  return [...first, ...rest].slice(0, m.max);
 }
 
 /** Carry out a realm's answers to its matters. A matter not answered waits in the tray until its
@@ -205,6 +320,9 @@ export function answerMatters(s, r, answers = {}) {
   }
   if (waiting.length) s.matters[r.id] = waiting; else delete s.matters[r.id];
 }
+
+/** A matter that will follow from this answer, on its turn (mattersOf reads r.chains). */
+function chain(r, kind, at, due) { (r.chains ||= []).push({ kind, at, due }); }
 
 function apply(s, r, mt, a, rng, m) {
   if (a.auth) addAuth(r, a.auth);
@@ -240,6 +358,67 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id === 'allow') { const x = s.realms[mt.at]; if (x?.alive) x.gold = Math.max(0, x.gold - a.gold); r.infamy = (r.infamy || 0) + a.infamy; }
       break;
     case 'call': s.zeal[mt.at] = clamp(s.zeal[mt.at] + a.zeal, 0, 100); break;
+    case 'see': if (a.id === 'defer') for (const pid of provsOf(s, r.id)) if (s.prov[pid].faith === r.faith) s.prov[pid].loy = clamp(s.prov[pid].loy + a.loy, 0, 100); break;
+    case 'famine': {
+      const p = s.prov[mt.at];
+      if (!p) break;
+      p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      if (a.id === 'ignore' && p.dev > 1 && rng.chance(m.starveDev)) p.dev--;
+      break;
+    }
+    case 'heresy': {
+      const p = s.prov[mt.at];
+      if (p) p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      if (a.id === 'debate') addAuth(r, rng.chance((mt.facts.skill || 3) / 10) ? m.debateWin : -m.debateLose);
+      if (a.id === 'tolerate' && rng.chance(m.sectChance)) chain(r, 'sect', mt.at, s.t + rng.range(...m.sectAfter));
+      break;
+    }
+    case 'sect': {
+      if (a.id === 'root') r.men *= 1 + a.men / 100;
+      const p = s.prov[mt.at];
+      if (p) p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      break;
+    }
+    case 'refugee': {
+      const x = s.realms[mt.at];
+      if (a.id === 'shelter' && x?.alive) chain(r, 'claimant', x.id, s.t + rng.range(...m.claimAfter));
+      if (a.id === 'hand') { if (x?.alive) x.gold = Math.max(0, x.gold - a.gold); r.infamy = (r.infamy || 0) + a.infamy; }
+      break;
+    }
+    case 'claimant': if (a.id === 'back') (r.claims ||= {})[mt.at] = s.t + m.claimTurns; break;
+    case 'loan':
+      if (a.id === 'take') { r.loan = { pay: a.pay, until: s.t + a.turns }; chain(r, 'creditors', null, s.t + rng.range(4, 10)); }
+      break;
+    case 'creditors':
+      if (a.id !== 'pay' || r.gold >= 0) r.loan = null;
+      if (a.id === 'default') r.infamy = (r.infamy || 0) + a.infamy;
+      break;
+    case 'feud': {
+      const bump = (id, k) => { if (s.prov[id]) s.prov[id].loy = clamp(s.prov[id].loy + k, 0, 100); else if (s.realms[id]?.alive) s.realms[id].loy = clamp(s.realms[id].loy + k, 0, 100); };
+      if (a.id === 'judge') { bump(mt.at, a.loy); bump(mt.facts.other, a.loy); }
+      if (a.id === 'side') { bump(mt.at, m.sideLoy); bump(mt.facts.other, -m.sideLoy); }
+      if (a.id === 'ignore') { bump(mt.at, a.loy); bump(mt.facts.other, a.loy); }
+      break;
+    }
+    case 'feast': if (a.id === 'host') r.feast = s.t + m.feastTurns; break;
+    case 'bastard':
+      if (a.id === 'acknowledge') r.kin = (r.kin || 0) + 1;
+      if (a.id === 'deny' && rng.chance(m.pretenderChance)) chain(r, 'pretender', null, s.t + rng.range(...m.pretenderAfter));
+      break;
+    case 'pretender': {
+      if (a.id === 'crush') r.men *= 1 + a.men / 100;
+      const p = s.prov[mt.at];
+      if (p) p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      break;
+    }
+    case 'fire': {
+      const p = s.prov[mt.at];
+      if (!p) break;
+      if (a.id === 'corvee') p.loy = clamp(p.loy + a.loy, 0, 100);
+      if (a.id === 'let' && p.dev > 1) p.dev--;
+      break;
+    }
+    case 'scholars': if (a.id === 'patron') r.rp = (r.rp || 0) + m.scholarRp; break;
     case 'rumours': {
       const p = r.council?.[mt.at];
       if (!p) break;

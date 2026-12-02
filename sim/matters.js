@@ -15,6 +15,11 @@ const ANSWERS = {
   debt: ['borrow', 'plate', 'disband'], unrest: ['garrison', 'grant', 'ignore'], threat: ['levy', 'bribe', 'ignore'],
   vassal: ['gift', 'demand', 'ignore'], offer: ['accept', 'dowry', 'decline'], merchants: ['charter', 'tax', 'refuse'],
   order: ['patron', 'decline'], raid: ['allow', 'forbid'], call: ['preach', 'quiet'], clergy: ['endow', 'tithe', 'ignore'],
+  // The deeper court (2026-12-02), and the matters that follow from an earlier answer.
+  see: ['appoint', 'defer', 'sell'], famine: ['grain', 'remit', 'ignore'], pilgrims: ['escort', 'toll', 'ignore'], relic: ['buy', 'decline'],
+  heresy: ['suppress', 'debate', 'tolerate'], sect: ['root', 'accommodate'], refugee: ['shelter', 'hand', 'away'], claimant: ['back', 'refuse'],
+  loan: ['take', 'decline'], creditors: ['pay', 'concession', 'default'], feud: ['judge', 'side', 'ignore'], feast: ['host', 'decline'],
+  bastard: ['acknowledge', 'pension', 'deny'], pretender: ['crush', 'buy', 'ignore'], fire: ['rebuild', 'corvee', 'let'], scholars: ['patron', 'decline'],
 };
 const arms = [];
 for (const start of PLAYABLE) {

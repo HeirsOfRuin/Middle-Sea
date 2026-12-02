@@ -262,6 +262,24 @@ export const D = {
     raidChance: 0.45, raidGold: 4, raidInfamy: 0.5, forbidAuth: 1,
     threatRatio: 1.3, threatChance: 0.6, levyGold: 20, levyMen: 0.15, bribeGold: 15, bribeTruce: 6,
     callBand: 20, callChance: 0.4, preachZeal: 7, preachAuth: 1, quietZeal: 4, quietAuth: 1,
+    // The deeper court (the author, 2026-12-02: "Double them, and chains"). A kind arises at most
+    // capAll times a century (cap: the pressing kinds), and not again within gap turns (the
+    // pressing kinds: `every`). Twelve new kinds and four that follow from an earlier answer
+    // (sect, claimant, creditors, pretender), each `After` a range of turns. Tuned.
+    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2 }, gap: 8, pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal'],
+    seeChance: 0.15, seeAuth: 3, seeLoy: 3, seeDeferAuth: 1, seeGold: 25, seeSellAuth: 2,
+    famineChance: 0.2, famineGold: 20, famineLoy: 10, remitGold: 10, remitLoy: 6, remitAuth: 1, starveLoy: 12, starveDev: 0.3,
+    pilgrimChance: 0.15, escortGold: 10, escortAuth: 2, tollGold: 12, tollAuth: 1,
+    relicChance: 0.08, relicGold: 35, relicAuth: 4,
+    heresyChance: 0.12, heresyLoy: 60, suppressGold: 10, suppressLoy: 8, suppressAuth: 2, tolerateLoy: 6, tolerateAuth: 2, debateWin: 4, debateLose: 2,
+    sectChance: 0.6, sectAfter: [8, 14], rootMen: 0.1, rootLoy: 10, rootAuth: 2, accommodateLoy: 12, accommodateAuth: 3,
+    refugeeChance: 0.1, shelterGold: 10, handGold: 15, handInfamy: 0.3, claimAfter: [10, 20], claimTurns: 10, claimAuth: 1, claimRefuse: 1,
+    loanChance: 0.25, loanGold: 60, loanPay: 6, loanTurns: 12, loanBelow: 60, creditorsGold: 15, creditorsPay: 30, concessionAuth: 2, defaultAuth: 5, defaultInfamy: 0.5,
+    feudChance: 0.15, judgeAuth: 1, judgeLoy: 8, sideLoy: 15, feudLoy: 8,
+    feastChance: 0.12, feastGold: 25, feastAuth: 3, feastMarry: 0.15, feastTurns: 4,
+    bastardChance: 0.06, ackAuth: 2, pensionGold: 15, pretenderChance: 0.5, pretenderAfter: [10, 20], crushMen: 0.15, crushLoy: 10, buyGold: 30, pretenderLoy: 25,
+    fireChance: 0.06, rebuildGold: 30, corveeLoy: 10,
+    scholarChance: 0.12, scholarGold: 20, scholarRp: 8,
     clergyChance: 0.4, endowGold: 20, endowAuth: 3, titheGold: 20, titheAuth: 3, snubAuth: 1,
     debtGold: 25, borrowGold: 40, borrowPay: 5, borrowTurns: 10, plateGold: 25, plateAuth: 4, disband: 0.25,
   },

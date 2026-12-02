@@ -406,6 +406,23 @@ export function matterAnswer(o, s, r, mt) {
     case 'call': return o.holyCall ? 'preach' : 'quiet';
     case 'rumours': return ok('bribe') && r.gold >= 50 ? 'bribe' : mt.facts.loy < 20 ? 'dismiss' : 'trust';
     case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
+    // The deeper court (2026-12-02).
+    case 'see': return m < 8 ? 'appoint' : r.gold < 40 ? 'sell' : 'defer';
+    case 'famine': return ok('grain') && r.gold >= 50 ? 'grain' : m > 5 ? 'remit' : 'ignore';
+    case 'pilgrims': return ok('escort') && r.gold >= 60 && m < 15 ? 'escort' : r.gold < 30 ? 'toll' : 'ignore';
+    case 'relic': return ok('buy') && r.gold >= 90 && m < 10 ? 'buy' : 'decline';
+    case 'heresy': return (mt.facts.skill || 3) >= 6 ? 'debate' : ok('suppress') && r.gold >= 40 ? 'suppress' : 'tolerate';
+    case 'sect': return r.men >= 4 && !s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) ? 'root' : 'accommodate';
+    case 'refugee': return o.war === 'strategic' || o.war === 'opportunist' ? (ok('shelter') && r.gold >= 40 ? 'shelter' : 'away') : r.gold < 30 ? 'hand' : 'away';
+    case 'claimant': return o.war === 'never' || o.war === 'careful' ? 'refuse' : 'back';
+    case 'loan': return r.gold < 25 ? 'take' : 'decline';
+    case 'creditors': return ok('pay') && r.gold >= 50 ? 'pay' : m > 10 ? 'concession' : 'default';
+    case 'feud': return m > 6 ? 'judge' : 'side';
+    case 'feast': return ok('host') && r.gold >= 80 && (o.marry !== 'none' || m < 10) ? 'host' : 'decline';
+    case 'bastard': return ok('pension') && r.gold >= 50 ? 'pension' : r.kin < 1 ? 'acknowledge' : 'deny';
+    case 'pretender': return r.men >= 5 ? 'crush' : ok('buy') && r.gold >= 50 ? 'buy' : 'ignore';
+    case 'fire': return ok('rebuild') && r.gold >= 60 ? 'rebuild' : 'corvee';
+    case 'scholars': return ok('patron') && r.gold >= 60 && (o.war === 'strategic' || o.trade === 'heavy') ? 'patron' : 'decline';
     default: return last;
   }
 }

@@ -17,6 +17,22 @@ export const MATTER = {
   call: { title: 'A holy war is being preached', answers: { preach: 'Preach it at court', quiet: 'Keep the court quiet' } },
   rumours: { title: 'Rumours about your {name}', answers: { dismiss: 'Dismiss them', bribe: 'Buy their loyalty', trust: 'Trust them' } },
   clergy: { title: 'The men of religion', answers: { endow: 'Endow them', tithe: 'Tax their estates', ignore: 'Keep out of it' } },
+  see: { title: 'A see falls vacant', answers: { appoint: 'Name your own man', defer: 'Leave it to the church', sell: 'Let the richest candidate have it' } },
+  famine: { title: 'The harvest fails in {name}', answers: { grain: 'Send grain', remit: 'Forgive their taxes', ignore: 'Let them manage' } },
+  pilgrims: { title: 'Pilgrims on the road', answers: { escort: 'Give them an escort', toll: 'Make them pay the toll', ignore: 'Let them pass' } },
+  relic: { title: 'A relic for sale', answers: { buy: 'Buy it for the cathedral', decline: 'Send the seller away' } },
+  heresy: { title: 'A preacher in {name}', answers: { suppress: 'Arrest him', debate: 'Let the chaplain answer him', tolerate: 'Let him preach' } },
+  sect: { title: 'The sect in {name} has grown', answers: { root: 'Root it out', accommodate: 'Come to terms with it' } },
+  refugee: { title: 'An exile from {name}', answers: { shelter: 'Give him shelter', hand: 'Hand him back', away: 'Send him on his way' } },
+  claimant: { title: 'The exile from {name} asks for an army', answers: { back: 'Back his claim', refuse: 'Refuse him' } },
+  loan: { title: 'Bankers offer a loan', answers: { take: 'Take the loan', decline: 'Decline' } },
+  creditors: { title: 'The bankers want their money', answers: { pay: 'Pay them off', concession: 'Grant them tolls instead', default: 'Refuse to pay' } },
+  feud: { title: 'A feud: {name}', answers: { judge: 'Judge between them', side: 'Take the first side', ignore: 'Let them fight it out' } },
+  feast: { title: 'A great feast and games', answers: { host: 'Hold them', decline: 'Not this year' } },
+  bastard: { title: 'A claim of royal blood', answers: { acknowledge: 'Acknowledge him', pension: 'Pay him to go quietly', deny: 'Deny him' } },
+  pretender: { title: 'A pretender in {name}', answers: { crush: 'Crush him', buy: 'Buy his men away', ignore: 'Ignore him' } },
+  fire: { title: 'Fire in {name}', answers: { rebuild: 'Rebuild from the treasury', corvee: 'Make the townsmen rebuild it', let: 'Let it stand ruined' } },
+  scholars: { title: 'Scholars seek a patron', answers: { patron: 'Take them in', decline: 'Decline' } },
 };
 // Research and buildings (src/data/advances.js, buildings.js): names, and the words for what they do.
 export const ADV = {

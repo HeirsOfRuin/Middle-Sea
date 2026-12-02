@@ -75,6 +75,98 @@ export const LINES = {
     ['rumours3', 'Your {place} has been talking, in company, about who would make a better ruler.'],
     ['rumours4', 'Letters in a hand very like your {place}\u2019s were found on a courier bound abroad.'],
   ],
+  // The deeper court (2026-12-02).
+  see: [
+    ['see1', 'The bishop is buried, and three candidates for his chair are already in the city.'],
+    ['see2', 'The canons have sent a name, a letter from Rome supports another, and your chancellor has a third.'],
+    ['see3', 'A cathedral chapter writes to ask whom you would like them to elect, so that they may elect him.'],
+    ['see4', 'The vacant see has rich lands, and several families have remembered how devout they are.'],
+  ],
+  famine: [
+    ['famine1', 'The reeve of {place} brings a sheaf of blackened wheat and lays it on the table.'],
+    ['famine2', 'In {place} the seed corn is being eaten, and the granaries are open to the rats.'],
+    ['famine3', 'Carts from {place} come to the capital empty, and the drivers ask for bread.'],
+    ['famine4', 'The rains came in harvest week in {place}, and did not stop.'],
+    ['famine5', 'Bread in {place} costs three times what it did at midsummer.'],
+  ],
+  pilgrims: [
+    ['pilgrims1', 'A company of pilgrims has camped outside the walls, and more are on the road behind them.'],
+    ['pilgrims2', 'The innkeepers on the pilgrim road ask whether this year they may charge what they like.'],
+    ['pilgrims3', 'Pilgrims were robbed at the ford last month; their abbot has written to say so, at length.'],
+    ['pilgrims4', 'Barefoot travellers with staffs and shells are asking the way to the coast.'],
+  ],
+  relic: [
+    ['relic1', 'A merchant from the East unwraps a silver box and says what is inside it.'],
+    ['relic2', 'A monk offers a fragment of the True Cross, with a letter from a patriarch to vouch for it.'],
+    ['relic3', 'The bones of a saint are for sale; the abbey that holds them needs a new roof.'],
+    ['relic4', 'A knight home from the East has brought a relic, and debts, and would part with the first to settle the second.'],
+  ],
+  heresy: [
+    ['heresy1', 'A preacher in {place} says the priests are thieves and the sacraments are empty.'],
+    ['heresy2', 'In {place} they have stopped paying the tithe, and a wandering teacher tells them they are right.'],
+    ['heresy3', 'The priest of {place} writes that his church is empty on feast days and full on others.'],
+    ['heresy4', 'Men in {place} are meeting at night to read a book the bishop has not seen.'],
+  ],
+  sect: [
+    ['sect1', 'The preacher of {place} has followers in three towns now, and a treasurer.'],
+    ['sect2', 'In {place} the new teaching has its own priests, and they are well liked.'],
+    ['sect3', 'Your officers in {place} report that half the town will not swear on the gospels.'],
+  ],
+  refugee: [
+    ['refugee1', 'A cousin of the house of {realm} arrives at the gate with six men and no baggage.'],
+    ['refugee2', 'A prince of {realm}, fallen out with his kin, asks for a roof and a seat at your table.'],
+    ['refugee3', 'An exile from {realm} kneels in the hall; his pursuers have written ahead of him.'],
+    ['refugee4', 'A young lord of {realm} has crossed the border at night, and his family wants him back.'],
+  ],
+  claimant: [
+    ['claimant1', 'The exile from {realm} has grown a beard and a following, and asks for an army.'],
+    ['claimant2', 'Your guest from {realm} has letters from lords at home who would rise for him.'],
+    ['claimant3', 'The prince of {realm} you sheltered says his time has come, and yours with it.'],
+  ],
+  loan: [
+    ['loan1', 'A banker’s factor has come up from the coast with a ledger and a smile.'],
+    ['loan2', 'The money-changers offer gold now, against your tolls for six years.'],
+    ['loan3', 'A merchant house that has never lent to a prince before would like to start with you.'],
+    ['loan4', 'The steward reports that the bankers have heard the treasury is low, and are ready to help.'],
+  ],
+  creditors: [
+    ['creditors1', 'The bankers write, politely, that they would like their money sooner.'],
+    ['creditors2', 'The factor is back, without the smile, and with a lawyer.'],
+    ['creditors3', 'Your lenders have stopped lending to anyone who trades with your court.'],
+  ],
+  feud: [
+    ['feud1', 'The lord of {realm} and his neighbour have burned each other’s mills, and both want justice.'],
+    ['feud2', 'A boundary stone has been moved in the night, and two of your lords have each sworn the other moved it.'],
+    ['feud3', 'Men of {place} and their neighbours fought at the fair; two are dead, and both sides ask for your judgement.'],
+    ['feud4', 'A quarrel over a marriage portion has become a quarrel over a castle.'],
+  ],
+  feast: [
+    ['feast1', 'The marshal proposes games at midsummer, with prizes, and every house of note invited.'],
+    ['feast2', 'The court has not feasted since the old ruler died, and the old ruler’s friends have noticed.'],
+    ['feast3', 'Envoys from three courts will be in the city at Easter; the steward asks whether to feed them well.'],
+    ['feast4', 'The young men of the court want a contest of arms, and their fathers want to watch.'],
+  ],
+  bastard: [
+    ['bastard1', 'A young man in a borrowed coat says his mother knew the ruler well, twenty years ago.'],
+    ['bastard2', 'A widow from the country has come to court with a son, a ring, and a story.'],
+    ['bastard3', 'The garrison of a border castle salutes its captain as the ruler’s son, and he does not stop them.'],
+  ],
+  pretender: [
+    ['pretender1', 'The man who claimed your blood has raised a banner in {place}.'],
+    ['pretender2', 'In {place} they are calling the pretender by a name that is yours.'],
+    ['pretender3', 'The pretender holds a castle in {place}, and the country around it feeds his men.'],
+  ],
+  fire: [
+    ['fire1', 'Half the lower town of {place} burned in the night; the cathedral stands, the market does not.'],
+    ['fire2', 'A fire in the wool sheds of {place} spread to the quays before it was stopped.'],
+    ['fire3', 'The smoke from {place} could be seen from the next valley; the townsmen are counting what is left.'],
+  ],
+  scholars: [
+    ['scholars1', 'Two masters and their students are looking for a city that will let them teach.'],
+    ['scholars2', 'A translator with a cart of books asks for a room, a lamp and a stipend.'],
+    ['scholars3', 'An astronomer offers to dedicate his tables to you, in return for his keep.'],
+    ['scholars4', 'Scholars driven out of a rival’s city ask whether yours is more patient.'],
+  ],
   call: [
     ['call1', 'Preachers on the roads speak of nothing but the holy war.'],
     ['call2', 'A letter goes round the courts of the faith, copied many times, asking who will march.'],
