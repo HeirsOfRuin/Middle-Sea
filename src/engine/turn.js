@@ -20,7 +20,7 @@ import { councilAuth, councilTurn, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
-import { economy, manpower, newRealm, frozen } from './realm.js';
+import { buildPrice, economy, manpower, newRealm, frozen } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
 import { campaign, foldArmies, orderArmies, warBetween } from './armies.js';
@@ -133,7 +133,7 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'raise', 'walls', 're
     if (kind === 'piety' && d.piety) take('piety', null, D.pietyGold, null);
     if (kind === 'build' && d.build) {
       const p = s.prov[d.build];
-      take('build', d.build, Math.round(D.buildCost * (p.dev + 1) * (r.overseen?.at === d.build && r.overseen.until > s.t ? D.council.overseen : 1)), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
+      take('build', d.build, Math.round(buildPrice(p.dev) * (r.overseen?.at === d.build && r.overseen.until > s.t ? D.council.overseen : 1)), p.owner !== r.id ? 'it is not your province' : p.dev >= D.devMax ? 'its wealth is already at the most' : null);
     }
     // A building in a slot (tech.js), paid now, standing when its turns are done.
     if (kind === 'raise' && d.raise?.at) take('raise', d.raise.at, raiseCost(d.raise.id) || 0, cannotRaise(s, r, d.raise.at, d.raise.id));

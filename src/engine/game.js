@@ -22,7 +22,7 @@ import { marchPreview } from './armies.js';
 import { canPost } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
 import { load, authOf, margin } from './authority.js';
-import { manpower, income, power } from './realm.js';
+import { buildPrice, manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
 import { diplomacy, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
@@ -145,7 +145,7 @@ function options(s, me) {
   const priced = (cost, extra = {}) => ({ cost, ok: me.gold >= cost, why: me.gold >= cost ? '' : `needs ${cost} gold`, ...extra });
   return {
     tax: ['low', 'normal', 'high'].map((k) => ({ id: k, auth: D.taxAuth[k], income: D.tax[k] })),
-    build: own.filter((p) => s.prov[p].dev < D.devMax).map((p) => ({ id: p, dev: s.prov[p].dev, ...priced(D.buildCost * (s.prov[p].dev + 1)) })),
+    build: own.filter((p) => s.prov[p].dev < D.devMax).map((p) => ({ id: p, dev: s.prov[p].dev, ...priced(Math.round(buildPrice(s.prov[p].dev))) })),
     walls: own.filter((p) => s.prov[p].walls < D.wallMax).map((p) => ({ id: p, walls: s.prov[p].walls, ...priced(D.wallCost * (s.prov[p].walls + 1)) })),
     piety: { cost: D.pietyGold, auth: D.pietyAuth, ok: me.gold >= D.pietyGold },
     marry: s.t - (me.wed ?? -99) < 8 ? { why: 'a match was sought in the last four years' } : alive(s)

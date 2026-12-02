@@ -82,7 +82,10 @@ export const D = {
 
   // Money and men.
   tax: { low: 0.75, normal: 1, high: 1.35 },
-  hubGold: 3, buildCost: 6, devMax: 6, wallCost: 20, wallMax: 4,
+  // Raising a province a level costs buildCost a level reached, and buildSteep more for each
+  // level past 2 (realm.js buildPrice). With none, 44% of provinces were at the cap by 1150 and
+  // 67% by 1200 (6 centuries); with 0.5, 14% and 47% (the author, 2026-12-02: "A little steeper").
+  hubGold: 3, buildCost: 6, buildSteep: 0.5, devMax: 6, wallCost: 20, wallMax: 4,
   raiseSpare: 80,   // gold every realm keeps after raising a building in a slot (policy.js; KILLGATE round 11)
   // Pacts (src/engine/pacts.js; the author, 2026-12-02: "Alliances and pacts"). An alliance lasts
   // allianceTurns, a pact of peace napTurns (half-years); a realm keeps at most maxAlliances and

@@ -29,6 +29,9 @@ export function income(s, r) {
   g += s.tradeIncome?.[r.id] || 0;
   return g * councilIncome(r) * kept(s, r.id);
 }
+/** The price of raising a province from wealth `dev` a level: buildCost a level reached, and
+ *  buildSteep more for each level past 2 (turn.js budget, the screens and the bots ask it). */
+export const buildPrice = (dev) => D.buildCost * (dev + 1) * (1 + D.buildSteep * Math.max(0, dev - 2));
 /** What a realm can bring to a fight: its army, and half its allies' (bound realms and its overlord). */
 export function power(s, r) {
   if (FROZEN?.s === s && FROZEN.pw.has(r)) return FROZEN.pw.get(r);

@@ -7,7 +7,7 @@ import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
-import { power, byPower } from './realm.js';
+import { buildPrice, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, PLANS, prize, warKey } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
@@ -97,7 +97,7 @@ export function policy(parts = {}) {
     if (o.build !== 'none') {
       const mine = provsOf(s, r.id).filter((p) => !s.prov[p].occ && s.prov[p].dev < D.devMax).sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1));
       if (mine.length) {
-        const c = D.buildCost * (s.prov[mine[0]].dev + 1);
+        const c = buildPrice(s.prov[mine[0]].dev);
         if (r.gold >= (o.build === 'max' ? c + 10 : 2 * c + 20)) d.build = mine[0];
       }
     }
@@ -267,7 +267,7 @@ export function policy(parts = {}) {
     // price over 10 to 20 years; raised from a war chest of 25 it cost good play 11.6 +/-1.5 points
     // (KILLGATE round 11), so every realm keeps D.raiseSpare after the winter's other building.
     if (o.erect !== 'none' && o.build !== 'none') {
-      const reserve = D.raiseSpare + (o.war === 'never' || o.war === 'careful' ? 20 : 0) + (d.build ? D.buildCost * (s.prov[d.build].dev + 1) : 0);
+      const reserve = D.raiseSpare + (o.war === 'never' || o.war === 'careful' ? 20 : 0) + (d.build ? buildPrice(s.prov[d.build].dev) : 0);
       const where = provsOf(s, r.id).filter((p) => !s.prov[p].occ && !s.prov[p].raising && slotsLeft(s, s.prov[p]) > 0)
         .sort((a, b) => (b === r.capital) - (a === r.capital) || s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
       if (where) {
