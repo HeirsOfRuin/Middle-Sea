@@ -118,7 +118,8 @@ function creatorSheet() {
   const genes = founderGenes(c), counts = lookCounts(realm.culture);
   const face = pixelFace({ name: c.name || 'founder', sex: c.sex, age: F.ages[c.age].age, culture: realm.culture, faith: realm.faith, rank: 'ruler', colour: colourOfId(realm.id), genes }, 1);
   const LOOK = { skin: 'Skin', hair: 'Hair', style: 'Hair cut', eye: 'Eyes', beard: 'Beard' };
-  const looks = Object.keys(LOOK).filter((k) => k !== 'beard' || c.sex === 'm').map((k) => `<span class="look"><button class="chip" data-look="${k}" data-d="-1" aria-label="${LOOK[k]}, the one before">‹</button><small>${LOOK[k]} ${(genes[k] % counts[k]) + 1}/${counts[k]}</small><button class="chip" data-look="${k}" data-d="1" aria-label="${LOOK[k]}, the next">›</button></span>`).join('');
+  // A look steps from the first to the last and stops there (the author's playtest: it cycled).
+  const looks = Object.keys(LOOK).filter((k) => k !== 'beard' || c.sex === 'm').map((k) => { const i = genes[k] % counts[k]; return `<span class="look"><button class="chip" data-look="${k}" data-d="-1" data-n="${counts[k]}" ${i <= 0 ? 'disabled' : ''} aria-label="${LOOK[k]}, the one before">‹</button><small>${LOOK[k]} ${i + 1}/${counts[k]}</small><button class="chip" data-look="${k}" data-d="1" data-n="${counts[k]}" ${i >= counts[k] - 1 ? 'disabled' : ''} aria-label="${LOOK[k]}, the next">›</button></span>`; }).join('');
   const stat = (k, label, what) => `<div class="stat"><span><b>${label}</b> <small>${what}</small></span><span class="stepper"><button class="chip" data-cstep="${k}" data-d="-1" ${c[k] <= F.min ? 'disabled' : ''} aria-label="less">−</button><b>${c[k]}</b><button class="chip" data-cstep="${k}" data-d="1" ${c[k] >= F.max || left <= 0 ? 'disabled' : ''} aria-label="more">+</button></span></div>`;
   return `<h2>Found your house</h2>
     <div class="founder"><div>${face}<button class="chip" data-act="reface">Another face</button></div>
@@ -745,7 +746,7 @@ app.addEventListener('click', (e) => {
     const ds = t.dataset;
     if (ds.cset) { creator[ds.cset] = ds.val; modal = creatorSheet(); }
     else if (ds.hard) { pending.hard = Number(ds.val); modal = aimsSheet(); }
-    if (ds.look) { const g = founderGenes(creator); creator.look = { ...(creator.look || {}), [ds.look]: (g[ds.look] + Number(ds.d) + 12) % 12 }; modal = creatorSheet(); }
+    if (ds.look) { const g = founderGenes(creator), n = Number(ds.n), i = g[ds.look] % n; creator.look = { ...(creator.look || {}), [ds.look]: Math.max(0, Math.min(n - 1, i + Number(ds.d))) }; modal = creatorSheet(); }
     else if (ds.cstep) { creator[ds.cstep] += Number(ds.d); modal = creatorSheet(); }
     else if (ds.tab) { tab = ds.tab; sel = null; }
     else if (ds.mode) { mode = ds.mode; }
