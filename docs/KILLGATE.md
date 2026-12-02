@@ -3,11 +3,68 @@
 **Where the build is (2026-12-01):** Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
 court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
-step 3 (research and building slots, DESIGN §21) are built. Round 11 (below) is the current
+step 3 (research and building slots, DESIGN §21) are built. Round 12 (below) is the current
 measurement. The model was moved into the engine (`src/engine/`) in Phase 1 and the prototype
 retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
-`npm run gate` reproduces round 11: 31,200 runs, about 2 h 50 min on four cores.
+`npm run gate` reproduces round 12: 31,200 runs, about 2 h 50 min on four cores.
+
+## R12 Round 12: advances twice as strong (2026-12-02)
+
+Full gate on 0f26538: 200 seeds per arm, **156 arms, 31,200 runs** (10,083 s on four cores).
+±1 SE, ~ inside 2 SE. One change since round 11: every advance's effect is doubled, except
+research speed and the walls' height cap (round 11 found that learning did not pay).
+
+| | Round 12 | Round 11 |
+|---|---|---|
+| Strategic wins, top three | **32.5 ±1.4%, 21.6 ±1.2%** | 33.8, 22.4 |
+| Strategic ahead of careful, wide, blob (houses) | 5, 5, 5 of 6 | 5, 5, 5 |
+| Crusades, jihads a century | 5.78, 3.22 | 5.57, 2.80 |
+| Strategic minus blob, with and without authority | +31.5, +31.1 | +32.9, +31.3 |
+| Careful minus blob, with and without authority | +7.0, +15.8 | +9.8, +17.7 |
+| Building, research, slots taken away | −17.5, **−4.9 ±1.0**, −1.1 ±0.7 ~ | −17.8, −0.9 ~, −1.3 ~ |
+| Trade, war, marriage taken away | −4.8, −14.4, −7.3 | −5.6, −15.3, −7.8 |
+| Objectives' cost to strategic play | −0.8 ±1.0 ~ | −0.9 ~ |
+
+Strategic wins by house: Sicily **83.5**, Rum 29.5, Byzantium 28.5, Hungary 26.5, Castile 25.5,
+Jerusalem 1.5.
+
+**Learning pays now.** A realm that learns nothing all century wins 4.9 ±1.0 fewer. Byzantium,
+Castile and Sicily each lose 8 and Hungary 5 (each past the noise); Rum and Jerusalem do not
+move. Good play's own wins did not rise (32.5 against 33.8, inside the noise), because the rivals
+learn too.
+
+**The rest held:**
+- The author's rule: strategic play is ahead past the noise on five houses against each of
+  careful, wide and blob. Jerusalem is inside it (+1.5 ±0.9 each).
+- Building pays and does not win alone: building taken away −17.5; tall play wins 3.8%; wide play
+  with no building wins 0.9%.
+- Slots still pay a little (−1.1 ±0.7 ~). Which building the bot judges against the first
+  that can be raised is +1.0 ±0.7 ~ (Castile +3).
+- Merchant play is still the best single style on 89% of Byzantium's seeds; strategic play is
+  best there on 59% against merchant's 38% (the author's word of 2026-11-30 covers it).
+
+**The core.** Authority is worth 0.4 points of good play's lead over the blob (+31.5 with,
++31.1 without). It adds survival:
+
+| Style | Survival with authority, minus without |
+|---|---|
+| Strategic | +9.3 |
+| Wide | +7.9 |
+| Blob | +7.0 |
+| Careful | +3.3 |
+
+It is still what lets wide play win (12.5% with, 6.3% without). Careful play still wins more
+without it: 16.5% against 8.0% on the same seeds. Without authority the careful bot holds 8.0
+provinces at most against 6.6 with: it waits for authority to spare before a war, and nothing
+pays it for the room it keeps. Put to the author.
+
+**Carried:**
+- Sicily 83.5%, 69% in the top three. It is the tutorial start, and far too easy for that.
+- The top three is 21.6% against the author's 10%.
+- The holy war's automatic answer is the worst on Castile: 25.5% against 31.0 sending a tenth.
+- Patronage of an order costs Castile 8.5 ±2.9.
+- Jerusalem: strategic play wins 1.5%.
 
 ## R11 Round 11: research and building slots (2026-12-01)
 
@@ -134,7 +191,7 @@ learning taken away against the same seeds:
 These runs scaled research speed too; the change taken does not. Good play wins no more, because
 the rivals learn too; what moves is how much learning is worth. At the as-built strength these
 seeds put it higher (5.3) than the full gate did (0.9 ±1.0): two samples about two SE apart.
-Round 12 measures the change on the full gate.
+Round 12 measures the change on the full gate: learning nothing then costs 4.9 ±1.0.
 
 ### Byzantium and Sicily
 
