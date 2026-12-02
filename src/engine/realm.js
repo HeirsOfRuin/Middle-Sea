@@ -7,7 +7,7 @@ import { councilIncome } from './council.js';
 import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
-import { provFx, realmFx, seedTech } from './tech.js';
+import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
@@ -23,6 +23,7 @@ export function income(s, r) {
   let g = 0;
   for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] * (1 + provFx(s, p, r, 'income')); }
   g *= 1 + realmFx(s, r, 'income');   // mills, paper, reckoning, credit (tech.js)
+  g *= 1 + (D.spareIncome || 0) * spare(s, r);   // spare authority: the land's dues are gathered in full
   // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
   g += s.tradeIncome?.[r.id] || 0;
   return g * councilIncome(r) * kept(s, r.id);
