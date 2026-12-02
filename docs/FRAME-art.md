@@ -131,3 +131,24 @@ looks near comical." The lower face is now fuller than an ellipse (a superellips
 cheekbones, narrowing to a broad rounded chin). `src/ui/pixel.js` is the icon style, on an 80 x 100
 grid; the turned and profile samples stay in `prototypes/portraits/` as the record. What comes
 next, per §5.2: more hair, headwear and dress for each culture, then card scenes and icons.
+
+**Dress by culture (2026-12-02, built).** `dressOf()` in `src/ui/pixel.js` sorts every sitter
+into one of seven dresses of 1100, and rank chooses within it:
+
+- **Latin:** men's hair from a crop to the collar (a gene); ladies' long plaits under the veil;
+  knights in a conical helmet with a nasal over mail, the order's cross only on Latin knights.
+- **Greek:** courtiers wear the chlamys with its tablion and a brooch on the right shoulder; the
+  emperor keeps the loros and stemma.
+- **Rus:** princes and boyars wear a fur-brimmed cloth cap (pearled seams for the prince) and a
+  fur collar.
+- **Turkish (Rum, the Cumans):** a peaked cap of red felt with a fur brim (a gem and a plume for
+  the sultan), long plaits, a kaftan closed across the chest.
+- **Arab:** the turban; a churchman's dark taylasan over it; a knight's turban wound round the
+  foot of a pointed helmet.
+- **Almoravid:** the men's face veil, the litham; the women unveiled.
+- **Other eastern churches:** as Greek, without the court dress.
+
+On the council, the marshal is drawn as a knight. All of it is from memory, unchecked, like the
+rest of the history until `docs/HISTORY.md` holds it. Contact sheet: 8 cultures by 7 ranks,
+checked at phone scale; three faults were found that way and fixed (a cross on Muslim knights,
+plaits under a scholar's shawl, a Turkish cap that read as a helmet). Next: card scenes and icons.
