@@ -147,6 +147,13 @@ export function occupiedValue(s, w, side) {
   // Land held by any realm of the side counts (armies on the map: an ally's army takes towns too).
   return theirs.filter((p) => w[side].includes(s.prov[p].occ)).reduce((a, p) => a + s.prov[p].dev, 0) / tot;
 }
+/** Which side a peace now would favour: whoever holds more of the other's land, else whoever
+ *  leads the score clearly; null for a white peace. */
+const ahead = (oa, od, sa, sd) => (oa > od ? 'a' : od > oa ? 'd' : (sa > sd + 0.15 ? 'a' : sd > sa + 0.15 ? 'd' : null));
+export function aheadIn(s, w) {
+  const oa = occupiedValue(s, w, 'a'), od = occupiedValue(s, w, 'd');
+  return ahead(oa, od, oa + w.score.a, od + w.score.d);
+}
 export function peaceCheck(s, w, sue = false) {
   if (w.talks) return;   // the player is naming terms (cards.js); the war waits on them
   const len = s.t - w.t0;
@@ -164,7 +171,7 @@ export function peaceCheck(s, w, sue = false) {
   const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], outcome, ...extra }); };
   if (!live) { endWar(s, w); told('ended'); return holyFailed(); }
   const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
-  const winnerSide = oa > od ? 'a' : od > oa ? 'd' : (sa > sd + 0.15 ? 'a' : sd > sa + 0.15 ? 'd' : null);
+  const winnerSide = ahead(oa, od, sa, sd);
   if (!winnerSide) {
     endWar(s, w);
     told('white');
@@ -203,6 +210,17 @@ export function peaceCheck(s, w, sue = false) {
     return;
   }
   if (canFight && s.fightOnOf?.(W, L, offer, w)) { w.fightOn = lead; return; }
+  // The player beaten: the winner names its terms and the player answers them (the author,
+  // 2026-12-02: "the peace talk is still the old system"). Land asked for can be bought back
+  // with gold, and a peace decided by the score alone can be refused.
+  if (L.id === s.player) {
+    let terms = s.termsOf(W, L, offer.best);
+    if (terms === 'bind' || (terms === 'annex' && !offer.best.length)) terms = offer.best.length ? 'annex' : 'tribute';
+    w.talks = s.t;
+    addCard(s, { kind: 'demand', foe: W.id, war: warKey(w), side: winnerSide, fight: canFight, lead: offer.lead, terms, best: offer.best,
+      tribute: offer.tribute, ransom: terms === 'annex' ? offer.best.map((id) => ({ id, gold: ransomOf(s, id) })) : [] });
+    return;
+  }
   endWar(s, w); crown(s, w, W, L, winnerSide, told);
   let terms = s.termsOf(W, L, offer.best);
   if (terms === 'bind' && (offer.bind === null || offer.bind > lead)) terms = 'annex';
@@ -345,6 +363,31 @@ export function resolveTerms(s, W, c, ans) {
   if (w) { endWar(s, w); crown(s, w, W, L, c.side, tell); }
   freeHeld(s, W, L, terms === 'annex' ? taken : []);
   settle(s, W, L, terms === 'annex' ? taken : terms === 'tribute' ? c.best : [], terms);
+}
+/** What it costs the loser to keep a province the winner asks for: its wealth in gold. */
+export const ransomOf = (s, pid) => Math.round(D.peace.ransom * s.prov[pid].dev);
+/** The player's answer to a winner's demand (a 'demand' card): `accept` gives what was asked;
+ *  `ransom:a,b` keeps those provinces for their gold, as far as the treasury goes; `fight` refuses
+ *  the peace and the war goes on (only when it was decided by the score alone). */
+export function resolveDemand(s, L, c, ans) {
+  const W = s.realms[c.foe];
+  const w = s.wars.find((v) => v.talks !== undefined && warKey(v) === c.war);
+  if (!w || !W?.alive) { if (w) endWar(s, w); for (const p of Object.values(s.prov)) if (p.owner === L.id && p.occ === c.foe) { p.occ = null; p.siege = 0; } return; }
+  const a = String(ans || 'accept');
+  if (a === 'fight' && c.fight) { delete w.talks; w.fightOn = c.lead; note(s, L, 'refused terms', { foe: W.id }); return; }
+  let take = c.terms === 'annex' ? c.best.filter((p) => s.prov[p].owner === L.id) : [];
+  if (a.startsWith('ransom:') && take.length) {
+    const ids = a.slice(7).split(','), kept = [];
+    let paid = 0;
+    for (const x of c.ransom) if (ids.includes(x.id) && take.includes(x.id) && L.gold >= paid + x.gold) { paid += x.gold; kept.push(x.id); }
+    take = take.filter((p) => !kept.includes(p));
+    L.gold -= paid; W.gold += paid;
+    if (kept.length) note(s, L, 'ransomed', { foe: W.id, n: kept.length, gold: paid });
+  }
+  const tell = (outcome, extra = {}) => note(s, L, 'peace', { foe: W.id, outcome, ...extra });
+  endWar(s, w); crown(s, w, W, L, c.side, tell);
+  freeHeld(s, W, L, c.terms === 'annex' ? take : []);
+  settle(s, W, L, c.terms === 'annex' ? take : c.best, c.terms);
 }
 /** The player's answer to a friend's call to arms: join the war, or refuse at a cost. */
 export function resolveAlly(s, r, c, ans) {

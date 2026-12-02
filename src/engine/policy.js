@@ -328,6 +328,9 @@ export function policy(parts = {}) {
       if (c.fight && w && decide.fightOn(s, r, L, c, w)) return 'fight';
       return decide.terms(s, r, L, c.best);
     }
+    // A lost war's terms: given (rivals give them too; buying land back and refusing are the
+    // player's, not yet measured as a policy).
+    if (c.kind === 'demand') return 'accept';
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).

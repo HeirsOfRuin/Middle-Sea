@@ -9,11 +9,12 @@
 //   terms  a won peace: take land (and which), bind the loser, or take tribute
 //   call   a holy war's call: send half, a tenth, fight your own frontier, or refuse
 //   ally   a friend, ally or vassal attacked asks for help: join, or stand aside at a cost
+//   demand a lost war: the winner's terms; give them, buy land back with gold, or fight on
 //   pact   a house offers an alliance or a pact of peace: accept or decline
 
 import { answerCall } from './holywar.js';
 import { resolvePact } from './pacts.js';
-import { resolveAlly, resolveSummons, resolveTerms, warKey } from './war.js';
+import { resolveAlly, resolveDemand, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
   const list = s.cards || [];
@@ -24,6 +25,7 @@ export function resolveCards(s, policies) {
   for (const c of list) {
     const ans = policies(r).card ? policies(r).card(s, r, c) : null;
     if (c.kind === 'terms') resolveTerms(s, r, c, ans);
+    else if (c.kind === 'demand') resolveDemand(s, r, c, ans);
     else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
     else if (c.kind === 'summons') resolveSummons(s, r, c, ans);
     else if (c.kind === 'pact') resolvePact(s, r, c, ans);

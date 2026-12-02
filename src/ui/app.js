@@ -194,6 +194,9 @@ PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid
 const CARD = {
   terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys.`,
     answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
+  demand: { title: (c) => `Defeat by ${c.foe}`,
+    lede: (c) => (c.terms === 'annex' ? `They demand ${c.land.map((l) => l.name).join(' and ')} as the price of peace. Each can be kept for gold; your treasury holds ${c.gold}.` : `They demand ${c.tribute} gold in tribute as the price of peace.`),
+    answers: { accept: 'Give what they ask', ransom: 'Buy back the land chosen', fight: 'Refuse, and fight on' } },
   call: { title: (c) => `A holy war on ${c.on}`, lede: (c) => `${c.caller} has called the faithful against ${c.foe}. Your court waits for your answer.`,
     answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
   summons: { title: (c) => `${c.liege} summons you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
@@ -217,8 +220,13 @@ function cardSheet(v) {
   const verdict = !offer || !pick.length ? '' : offer.ok ? `<p class="hint">Your demand costs ${offer.price} of the ${offer.score} the war has won: they will give it.</p>`
     : `<p class="hint">Your demand costs ${offer.price}, more than the ${offer.score} the war has won. They would give ${offer.given.length ? named(offer.given) : 'tribute instead'}.</p>`;
   const land = c.kind === 'terms' && c.land.length ? `<h4>Which land (up to ${c.max})</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.max}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>costs ${l.price} of the score · ${esc(STATE[l.state](l))} · ${icon('gold')} wealth ${l.wealth} · ${icon('crown')} weighs ${l.cost} on your grip</small></button>`).join('')}</div>${verdict}` : '';
-  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}
-    <div class="acts">${c.answers.map((a) => a.ok
+  // A lost war (the author, 2026-12-02): the land they ask for, each with its price to keep.
+  const spend = c.kind === 'demand' ? c.land.filter((l) => pick.includes(l.id)).reduce((a, l) => a + l.gold, 0) : 0;
+  const keep = c.kind === 'demand' && c.land.length ? `<h4>Land to buy back</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.land.length}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>${icon('gold')} ${l.gold} to keep · wealth ${l.wealth}</small></button>`).join('')}</div>
+    ${pick.length ? `<p class="hint">Keeping it costs ${spend} of your ${c.gold} gold${spend > c.gold ? ': more than you have, so you keep what the treasury covers, in the order listed' : ''}.</p>` : ''}` : '';
+  const gate = (a) => (c.kind === 'demand' && a.id === 'ransom' && a.ok && !pick.length ? { ...a, ok: false, why: 'choose the land to keep, above' } : a);
+  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}${keep}
+    <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
     ${openCards(v).length > 1 ? `<p class="hint">${openCards(v).length - 1} more after this.</p>` : ''}`;
@@ -232,7 +240,7 @@ function cardEffects(a, c) {
   if (a.warier) out.push('your neighbours grow warier');
   if (a.note) out.push(esc(a.note));
   if (c.kind === 'terms' && a.id === 'annex') out.push('per province');
-  if (c.kind === 'terms' && a.id === 'fight') out.push('the siege goes on');
+  if ((c.kind === 'terms' || c.kind === 'demand') && a.id === 'fight') out.push('the war goes on');
   return out.join(' · ');
 }
 
@@ -874,7 +882,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'card') {
         plan.cards ||= {};
         const land = plan.land?.[ds.key];
-        plan.cards[ds.key] = ds.id === 'annex' && land?.length ? `annex:${land.join(',')}` : ds.id;
+        plan.cards[ds.key] = ds.id === 'annex' && land?.length ? `annex:${land.join(',')}` : ds.id === 'ransom' && land?.length ? `ransom:${land.join(',')}` : ds.id;
         modal = cardSheet(view(state));
       }
       else if (act === 'pact') { plan.pact = plan.pact?.with === ds.id && plan.pact?.kind === ds.kind ? undefined : { kind: ds.kind, with: ds.id }; }

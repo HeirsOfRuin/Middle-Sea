@@ -14,7 +14,7 @@ import { ROUTES as ROUTE_DATA } from '../data/trade.js';
 const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
-import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
+import { aheadIn, BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
@@ -91,7 +91,12 @@ export function wars(s) {
       // Scouted by the marshal (council.js): the plan the enemy favours.
       theirPlan: me.scouted?.[w[foe][0]] > s.t ? (w.orders?.[w[foe][0]]?.plan || 'pitched') : null,
       ruler: { name: me.ruler.name || null, martial: me.ruler.mar, age: Math.floor(me.ruler.age) }, captain: D.captainMar, edge: Math.round((D.planEdge - 1) * 100),
-      peace: lead ? 'Make peace as the war stands: who holds the most land takes it.' : 'Leave the war: your army comes home, and authority falls a little.',
+      // What the peace button would bring (war.js peaceCheck with sue): talks on the war's score.
+      peace: !lead ? 'Leave the war: your army comes home, and authority falls a little.'
+        : w.holy ? 'Make peace: a holy war is not haggled over; the land each side holds decides it.'
+        : aheadIn(s, w) === side ? 'Open peace talks: you name the terms, and the war\'s score buys them.'
+        : aheadIn(s, w) === foe ? 'Sue for peace: they name their terms, and you can buy land back with gold.'
+        : 'Offer a white peace: neither side is ahead, and nobody gains.',
     };
   });
 }
@@ -288,6 +293,17 @@ export function cards(s) {
           { id: 'bind', ok: c.bind !== null && c.bind <= c.lead + 1e-9, why: c.bind === null ? 'only a small, much weaker realm can be bound' : `the war's score is ${pct(c.lead)}; binding them costs ${pct(c.bind)}`, warier: true },
           { id: 'tribute', ok: c.tribute > 0, why: c.tribute > 0 ? '' : 'their treasury is empty', gold: c.tribute },
           { id: 'fight', ok: !!c.fight, why: c.fight ? '' : 'the war cannot go on: its time is up, or a capital has fallen', note: c.fight ? `they will sue again when you lead by ${pct(D.peace.again)} more` : '' },
+        ] };
+    }
+    if (c.kind === 'demand') {
+      // A lost war (war.js resolveDemand): what the winner asks, and what each province costs to keep.
+      const pct = (x) => Math.round(100 * x);
+      return { key: c.key, kind: 'demand', foe: realmName(s, c.foe), terms: c.terms, score: pct(c.lead), gold: Math.floor(me.gold), tribute: Math.round(Math.min(me.gold, c.tribute)),
+        land: c.ransom.map((x) => ({ id: x.id, name: placeName(x.id), wealth: s.prov[x.id].dev, gold: x.gold, afford: me.gold >= x.gold })),
+        answers: [
+          { id: 'accept', ok: true, note: c.terms === 'annex' ? 'you give them the land they ask for' : 'you pay them the tribute' },
+          { id: 'ransom', ok: c.ransom.some((x) => me.gold >= x.gold), why: c.ransom.length ? 'your treasury cannot keep any of it' : 'they ask gold, not land', note: 'you keep what you pay for; the rest is given' },
+          { id: 'fight', ok: !!c.fight, why: c.fight ? '' : 'the war cannot go on: its time is up, a capital has fallen, or you sued', note: c.fight ? `they will ask again when they lead by ${pct(D.peace.again)} more` : '' },
         ] };
     }
     if (c.kind === 'call') {

@@ -1,0 +1,62 @@
+// Peace talks when the player loses (the author, 2026-12-02: "the peace talk is still the old
+// system"). The winner names its terms on a 'demand' card; the player gives them, buys land back
+// with gold, or refuses and fights on.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { newGame, advance, view } from '../src/engine/game.js';
+import { decide } from '../sim/bot.js';
+
+/** The first lost war that asks for land, in a few strategic centuries: the state with the card. */
+function firstDemand() {
+  for (const start of ['castile', 'byz', 'hungary', 'rum', 'sicily']) for (let seed = 1; seed <= 4; seed++) {
+    let s = newGame({ seed, start });
+    for (let t = 0; t < 200 && !s.ended; t++) {
+      const c = (s.cards || []).find((x) => x.kind === 'demand' && x.terms === 'annex');
+      if (c) return { s, c };
+      s = advance(s, decide(s, 'strategic')).state;
+    }
+  }
+  throw new Error('no lost war asked for land in 20 centuries');
+}
+const answer = (s, key, ans) => { const d = decide(s, 'strategic'); (d.decisions ||= {}).cards = { ...(d.decisions.cards || {}), [key]: ans }; return advance(s, d).state; };
+
+test('a lost war asks for land; giving it hands the land over', () => {
+  const { s, c } = firstDemand();
+  const v = view(s).cards.find((x) => x.key === c.key);
+  assert.equal(v.kind, 'demand');
+  assert.ok(v.land.length >= 1 && v.land.every((l) => l.gold > 0));
+  const after = answer(s, c.key, 'accept');
+  for (const l of v.land) assert.equal(after.prov[l.id].owner, c.foe, `${l.id} given`);
+  assert.ok(!after.wars.some((w) => `${w.t0}:${w.a[0]}:${w.d[0]}` === c.war), 'the war is over');
+});
+
+test('land bought back stays, for its gold; the rest is given', () => {
+  const { s, c } = firstDemand();
+  const v = view(s).cards.find((x) => x.key === c.key);
+  const rich = structuredClone(s);
+  rich.realms[rich.player].gold = 10000;
+  const keep = v.land[0];
+  const after = answer(rich, c.key, `ransom:${keep.id}`);
+  assert.equal(after.prov[keep.id].owner, s.player);
+  for (const l of v.land.slice(1)) assert.equal(after.prov[l.id].owner, c.foe);
+  assert.ok(after.log.some((e) => e.kind === 'ransomed' && e.gold === keep.gold));
+});
+
+test('a treasury that cannot pay keeps nothing', () => {
+  const { s, c } = firstDemand();
+  const poor = structuredClone(s);
+  poor.realms[poor.player].gold = 0;
+  const v = view(poor).cards.find((x) => x.key === c.key);
+  assert.equal(v.answers.find((a) => a.id === 'ransom').ok, false);
+  const after = answer(poor, c.key, `ransom:${v.land.map((l) => l.id).join(',')}`);
+  for (const l of v.land) assert.equal(after.prov[l.id].owner, c.foe);
+});
+
+test('refusing a peace decided by the score keeps the war going', () => {
+  const { s, c } = firstDemand();
+  if (!c.fight) return;   // this war was forced to end (time, a capital, a sue): nothing to refuse
+  const after = answer(s, c.key, 'fight');
+  const w = after.wars.find((x) => `${x.t0}:${x.a[0]}:${x.d[0]}` === c.war);
+  assert.ok(w, 'the war goes on');
+  assert.equal(w.talks, undefined);
+});

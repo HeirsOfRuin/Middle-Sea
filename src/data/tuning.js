@@ -158,7 +158,7 @@ export const D = {
   // buys terms"). A province costs its share of the loser's wealth times `held` if held, `open`
   // if untouched, between them by the siege left if besieged; binding costs `bind`. A winner
   // that fights on is offered peace again only when it leads by `again` more. Tuned.
-  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5 },
+  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5, ransom: 15 },   // ransom: gold a level of wealth, to keep a province a winner asks for
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
   // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
   // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.
