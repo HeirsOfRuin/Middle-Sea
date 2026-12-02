@@ -10,9 +10,10 @@ import { orderMen, zealOnLoss } from './holywar.js';
 import { provFx, realmFx, seedTech } from './tech.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
-/** What a harder start leaves the player's realm of its income and levy (D.hard; the cut is the
- *  save's own, s.opts.cut, set when the game began; level 0 takes nothing). */
-const kept = (s, id) => (s.opts.hard && id === s.player ? 1 - (s.opts.cut ?? D.hard[s.opts.hard].cut) : 1);
+/** What the player's realm keeps of its income and levy: all of it, less the save's own cut
+ *  (s.opts.cut, set when the game began) at a harder level, or at the standard level of a house
+ *  whose game outside the tutorial is cut (Sicily; turn.js newGame). */
+const kept = (s, id) => (id === s.player ? 1 - (s.opts.cut ?? (s.opts.hard ? D.hard[s.opts.hard].cut : 0)) : 1);
 export function manpower(s, id) {
   const r = s.realms[id];
   // Advances and buildings (tech.js): the three fields, clearing, a muster field, a pronoia grant.

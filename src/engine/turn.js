@@ -5,6 +5,7 @@
 import { PROVINCES, REALMS, HOLY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { FAMILIES } from '../data/names.js';
+import { HARD } from '../data/hard.js';
 import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
@@ -28,7 +29,13 @@ import { beginRaise, cannotRaise, demolish, growth, raiseCost, realmFx, startTec
 
 // ---------------------------------------------------------------------------------------
 // The start.
+/** The cut a house's standard game takes outside the tutorial: Sicily's, sized by sim/hard.js to
+ *  D.standardWin (the author, 2026-12-02: "Standard = today's Hard"). None in the tutorial, for a
+ *  founded house or a lord, or where a cut is given. */
+const standardCut = (o) => (o.cut !== undefined || o.tutorial || o.founder || o.lord ? 0 : HARD[o.start || 'byz']?.cut?.[0] || 0);
+
 export function newGame(seed, opts = {}) {
+  if (standardCut(opts)) opts = { ...opts, cut: standardCut(opts) };
   const rng = streamFor(seed, 0, 'start');
   const s = { seed, t: 0, ver: 0, opts, player: opts.start || 'byz', next: 1, prov: {}, order: PROVINCES.map((p) => p[0]),
     realms: {}, wars: [], truce: {}, houses: {}, log: [], ended: null,

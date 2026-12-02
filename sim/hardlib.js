@@ -33,16 +33,20 @@ export function pickCut(cuts, wins, target) {
 /** Arms for one house over the grid (cut 0 is the standard), and, given chosen cuts, the arms
  *  that confirm each level. `base` carries start, world and a name stem. */
 export const GRID = [0, ...D.hardGrid];
-export const gridArms = (base) => GRID.map((c) => ({ ...base, name: `${base.name}@${c}`, world: { ...(base.world || {}), ...(c ? { hard: 1, cut: c } : {}) } }));
-export const levelArms = (base, cuts) => cuts.map((c, lv) => lv && { ...base, name: `${base.name}#${lv}`, world: { ...(base.world || {}), hard: lv, cut: c } }).filter(Boolean);
+// Every arm names its cut, 0 included, so a house's standard cut (turn.js) never adds to it.
+export const gridArms = (base) => GRID.map((c) => ({ ...base, name: `${base.name}@${c}`, world: { ...(base.world || {}), cut: c, ...(c ? { hard: 1 } : {}) } }));
+export const levelArms = (base, cuts) => cuts.map((c, lv) => (lv || c) && { ...base, name: `${base.name}#${lv}`, world: { ...(base.world || {}), cut: c, ...(lv ? { hard: lv } : {}) } }).filter(Boolean);
 
-/** From a house's grid rows: the chosen cut for each level (level 0 cuts nothing). */
-export function chooseCuts(rows, name) {
+/** From a house's grid rows: the chosen cut for each level. Level 0 cuts nothing, unless
+ *  `standard` is given (D.standardWin, houses of 1100 only): then level 0 is cut to win that,
+ *  and the harder levels are sized from it. */
+export function chooseCuts(rows, name, standard = null) {
   const wins = GRID.map((c) => winPct(rows.filter((r) => r.arm === `${name}@${c}`)));
   // A house never won at standard has nothing to size against: it keeps D.hard's flat cuts.
   if (!wins[0]) return { gridWins: wins, cuts: D.hard.map((h) => h.cut) };
-  const cuts = D.hard.map((h, lv) => (lv ? pickCut(GRID, wins, h.share * wins[0]) : 0));
+  const top = standard !== null && wins[0] > standard ? standard : wins[0];
+  const cuts = D.hard.map((h, lv) => (lv || top !== wins[0] ? pickCut(GRID, wins, h.share * top) : 0));
   // Each harder level cuts at least five points more than the one before it.
-  for (let lv = 2; lv < cuts.length; lv++) cuts[lv] = Math.max(cuts[lv], Math.round((cuts[lv - 1] + 0.05) * 100) / 100);
+  for (let lv = cuts[0] ? 1 : 2; lv < cuts.length; lv++) cuts[lv] = Math.max(cuts[lv], Math.round((cuts[lv - 1] + 0.05) * 100) / 100);
   return { gridWins: wins, cuts };
 }

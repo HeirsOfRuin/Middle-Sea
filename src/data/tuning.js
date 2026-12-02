@@ -57,6 +57,10 @@ export const D = {
   // the cuts in hardGrid; `cut` is used for a house not measured. A game keeps its cut in its save.
   hard: [{ share: 1, cut: 0 }, { share: 0.5, cut: 0.25 }, { share: 0.25, cut: 0.35 }],
   hardGrid: [0.1, 0.2, 0.3, 0.4, 0.5],
+  // A house too easy for its standard game outside the tutorial: that game is cut so strategic
+  // play wins about this share, and the harder levels step down from it (the author, 2026-12-02,
+  // on Sicily at 83.5% in round 12: "Standard = today's Hard"). The tutorial is not cut.
+  standardWin: { sicily: 30 },
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,
@@ -179,7 +183,7 @@ export const D = {
   slots: { base: 2, at: [3, 5], max: 5 },
   // A quiet, loyal province's wealth rises a level with chance rate x (1 + its growth) /
   // (1 + perDev x (wealth - 1)) a half-year: about one level a century in a quiet realm's land.
-  grow: { rate: 0.007, perDev: 0.15, loy: 50 },
+  grow: { rate: 0.007, perDev: 0.15, loy: 50, spare: 1 },
 
   army: { edge: 2, size: 1, slots: 2, ownCost: 0.8, ownWorth: 1.15, warUpkeep: 1.5, refillPrice: 0.5, counterCut: 0.5, counterScale: 3, maaPower: 1.5, engineer: 0.35, lightPlunder: 0.25 },
 

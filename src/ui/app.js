@@ -94,7 +94,7 @@ const HARD = ['Standard', 'Hard', 'Very hard'];
 function hardSeg() {
   if (pending.lord) return '';
   const levels = hardLevels(pending.start, !!pending.founder), measured = levels.some((h) => h.win !== null);
-  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy.${measured ? ` Measured with good play over ${levels[0].n} centuries.` : ''}</p>
+  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy.${levels[0].cut ? ' This house is the easiest: outside the tutorial even its standard game is cut.' : ''}${measured ? ` Measured with good play over ${levels[0].n} centuries.` : ''}</p>
     ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${[h.cut ? `−${h.cut}% income and levy` : '', h.win !== null ? `won ${Math.round(h.win)}%` : ''].filter(Boolean).join('; ')}</small>`, 'data-hard')}`;
 }
 function newGameSheet() {

@@ -40,7 +40,7 @@ export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = n
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
   if (hard && (tutorial || lord || !D.hard[hard])) throw new Error(`no harder start here: ${start}${tutorial ? ', the tutorial' : lord ? ', a lord' : ''}`);
-  const s = newWorld(seed >>> 0, { start, ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard, cut: hardCut(start, !!founder, hard) } : {}) });
+  const s = newWorld(seed >>> 0, { start, ...(tutorial ? { tutorial } : {}), ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard, cut: hardCut(start, !!founder, hard) } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)

@@ -13,6 +13,7 @@ import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { D } from '../data/tuning.js';
 import { alive, neighbours, note, provsOf, tied } from './world.js';
 import { streamFor } from './rng.js';
+import { authOf, load } from './authority.js';
 
 const T = () => D.tech;
 export const calYear = (t) => 1100 + Math.floor(t / 2);
@@ -185,6 +186,15 @@ export function demolish(s, r, pid, id) {
 // level ... to increase income, pop growth, levy growth"), faster with mills, granges and the
 // advances of the land. Not while occupied, at war, under a siege, or unruly.
 
+/** The share of a realm's authority its land leaves unused, 0 to 1 (0 with authority switched
+ *  off). Spare authority pays in growth (the author, 2026-12-02: "Spare authority pays"): a
+ *  realm that keeps within its means gains from the room, and over-reach does not. */
+export function spare(s, r) {
+  if (s.opts.noAuthority) return 0;
+  const a = authOf(s, r);
+  return a > 0 ? Math.max(0, Math.min(1, 1 - load(s, r) / a)) : 0;
+}
+
 export function growth(s) {
   if (s.opts.noGrowth) return;
   const rng = streamFor(s.seed, s.t, 'growth');
@@ -193,7 +203,7 @@ export function growth(s) {
     const p = s.prov[pid], r = s.realms[p.owner];
     const roll = rng.next();
     if (!r?.alive || p.occ || p.siege > 0 || p.dev >= D.devMax || atWar.has(r.id) || p.loy < D.grow.loy) continue;
-    const rate = D.grow.rate * (1 + realmFx(s, r, 'growth') + provFx(s, p, r, 'growth')) / (1 + D.grow.perDev * (p.dev - 1));
+    const rate = D.grow.rate * (1 + realmFx(s, r, 'growth') + provFx(s, p, r, 'growth') + D.grow.spare * spare(s, r)) / (1 + D.grow.perDev * (p.dev - 1));
     if (roll < rate) { p.dev++; if (r.id === s.player) { s.stats.grew = (s.stats.grew || 0) + 1; note(s, r, 'grew', { at: pid, dev: p.dev }); } }
   }
 }
