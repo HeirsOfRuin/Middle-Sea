@@ -16,6 +16,7 @@ import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
 import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
 import { worth } from './legacy.js';
@@ -248,6 +249,28 @@ export function matters(s) {
   }));
 }
 
+/** The diplomacy screen (the author, 2026-12-02: "Alliances and pacts"): every house within an
+ *  alliance's reach, what it thinks of you and why, the ties, truces, wars and pacts between you,
+ *  and what each pact would cost to ask for and how likely it is. */
+export function diplomacy(s) {
+  const me = s.realms[s.player];
+  const yr = (t) => year(t);
+  const odds = (c) => (c >= 0.75 ? 'likely' : c >= 0.5 ? 'an even chance' : c >= 0.25 ? 'unlikely' : 'a slim chance');
+  const offer = (x, kind) => { const why = cannotPact(s, me, x, kind); const c = chanceOf(s, me, x, kind); return { ok: !why && c > 0, why: why || (c <= 0 ? 'they think too little of you' : ''), odds: odds(c) }; };
+  const list = pactable(s, me).map((x) => {
+    const a = attitude(s, x, me);
+    const pacts = pactsOf(s, me.id).filter((p) => p.a === x.id || p.b === x.id).map((p) => ({ kind: p.kind, until: yr(p.until) }));
+    const truce = (s.truce[[me.id, x.id].sort().join('|')] ?? -1) > s.t ? yr(s.truce[[me.id, x.id].sort().join('|')]) : null;
+    return { id: x.id, name: realmName(s, x.id), power: Math.round(power(s, x) * 10) / 10, faith: x.faith, neighbour: neighbours(s, me).some((y) => y.id === x.id),
+      attitude: a.score, why: a.parts, tied: tied(me, x), truce, war: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(x.id)) || (w.d.includes(me.id) && w.a.includes(x.id))),
+      vassal: x.over === me.id, pacts, alliance: offer(x, 'alliance'), nap: offer(x, 'nap') };
+  }).filter((x) => x.neighbour || x.pacts.length || x.tied || x.war || x.vassal || x.attitude >= 20)
+    .sort((a, b) => b.pacts.length - a.pacts.length || Number(b.neighbour) - Number(a.neighbour) || b.attitude - a.attitude || (a.id < b.id ? -1 : 1)).slice(0, 20);
+  const n = (k) => pactsOf(s, me.id).filter((p) => p.kind === k).length;
+  return { list, alliances: n('alliance'), naps: n('nap'), maxAlliances: D.pact.maxAlliances, maxNaps: D.pact.maxNaps,
+    allianceYears: D.pact.allianceTurns / 2, napYears: D.pact.napTurns / 2, breakAuth: D.pact.breakAuth, refuseAuth: D.pact.refuseAuth, broke: me.broke !== undefined && s.t - me.broke < D.pact.brokenTurns ? yr(me.broke + D.pact.brokenTurns) : null };
+}
+
 /** The cards waiting on the player (cards.js), with what each answer costs and gives. */
 export function cards(s) {
   const me = s.realms[s.player];
@@ -281,7 +304,15 @@ export function cards(s) {
       return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
-          { id: 'refuse', ok: true, auth: -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.liege ? '' : 'the marriage tie between your houses ends' },
+          { id: 'refuse', ok: true, auth: c.alliance ? -D.pact.refuseAuth : -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.alliance ? 'your alliance ends' : c.liege ? '' : 'the marriage tie between your houses ends' },
+        ], alliance: !!c.alliance };
+    }
+    if (c.kind === 'pact') {
+      const x = s.realms[c.from];
+      return { key: c.key, kind: 'pact', from: realmName(s, c.from), pact: c.pact, years: (c.pact === 'alliance' ? D.pact.allianceTurns : D.pact.napTurns) / 2,
+        answers: [
+          { id: 'accept', ok: !!x?.alive, why: x?.alive ? '' : 'that house is gone', note: c.pact === 'alliance' ? 'each of you joins when the other is attacked' : 'no war between you while it lasts' },
+          { id: 'decline', ok: true },
         ] };
     }
     if (c.kind === 'summons') {

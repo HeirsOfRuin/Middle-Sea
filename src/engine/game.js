@@ -25,11 +25,12 @@ import { load, authOf, margin } from './authority.js';
 import { manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { diplomacy, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
+import { pactWith } from './pacts.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 export const CODE_PREFIX = 'MSEA1.';
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
@@ -120,6 +121,7 @@ export function view(s) {
   out.wars = wars(s);
   out.dynasty = dynasty(s);
   out.trade = trade(s);
+  out.diplomacy = diplomacy(s);
   out.matters = matters(s);
   out.cards = cards(s);
   out.council = council(s);
@@ -152,7 +154,7 @@ function options(s, me) {
     post: (me.posts || []).length >= maxPosts(s, me) ? { why: `you keep ${maxPosts(s, me)} posts already` }
       : s.order.filter((p) => s.prov[p].hub && canPost(s, me, p)).map((p) => ({ id: p, holder: s.prov[p].owner, ...priced(D.postCost) })),
     war: offensive ? { why: 'you are already waging a war' } : (me.rest ?? -1) > s.t ? { why: `your realm is worn from its last war until ${year(me.rest)}` }
-      : neighbours(s, me).filter((x) => canAttack(s, me, x)).map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare })),
+      : neighbours(s, me).filter((x) => canAttack(s, me, x)).map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare, pact: pactWith(s, me.id, x.id)?.kind || null })),
     patron: me.faith !== 'latin' ? { why: 'the military orders are latin' } : me.patronOf ? { why: `you are already a patron of the ${me.patronOf}` }
       : s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.length, upkeep: D.patronUpkeep, chapter: D.chapterMen, ...priced(D.patronCost) })),
     atWar,
@@ -245,6 +247,13 @@ export const MIGRATIONS = {
     const s = structuredClone(save);
     for (const r of Object.values(s.realms || {})) if (r.posts?.length) { r.postLv ||= {}; for (const pid of r.posts) r.postLv[pid] ??= 2; }
     s.v = 5;
+    return s;
+  },
+  // v5 to v6 (2026-12-02, alliances and pacts of peace): no house has a pact yet.
+  5: (save) => {
+    const s = structuredClone(save);
+    s.pacts ||= [];
+    s.v = 6;
     return s;
   },
 };

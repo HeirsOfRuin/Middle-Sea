@@ -84,6 +84,22 @@ export const D = {
   tax: { low: 0.75, normal: 1, high: 1.35 },
   hubGold: 3, buildCost: 6, devMax: 6, wallCost: 20, wallMax: 4,
   raiseSpare: 80,   // gold every realm keeps after raising a building in a slot (policy.js; KILLGATE round 11)
+  // Pacts (src/engine/pacts.js; the author, 2026-12-02: "Alliances and pacts"). An alliance lasts
+  // allianceTurns, a pact of peace napTurns (half-years); a realm keeps at most maxAlliances and
+  // maxNaps; an alliance reaches reach hops between capitals; a refused offer may be made again
+  // after cooldown turns. The other side takes it with chance 0.5 + (attitude - need) /
+  // chanceSpread, at most chanceMax; a pact of peace needs napStronger less from a weaker realm.
+  // Breaking a pact costs breakAuth authority and breakInfamy infamy, and every house thinks
+  // brokenAtt worse of the breaker for brokenTurns; refusing an ally's call costs refuseAuth and
+  // ends the alliance. An ally joins a war on its partner with chance join. att: the parts of one
+  // house's attitude to another (pacts.js attitude). A rival seeks a pact only against a
+  // neighbour `threat` times its strength (policy.js). Tuned: with an alliance needing 25 and any
+  // stronger neighbour a threat, 27 to 30 alliances stood at the end of a century (8 centuries,
+  // Castile), nearly every realm in one; with these, 15 to 24.
+  pact: { allianceTurns: 40, napTurns: 20, maxAlliances: 2, maxNaps: 3, reach: 8, cooldown: 8,
+    need: { alliance: 40, nap: 10 }, napStronger: 10, chanceSpread: 40, chanceMax: 0.95, threat: 1.3,
+    breakAuth: 10, breakInfamy: 1.5, brokenAtt: 30, brokenTurns: 40, refuseAuth: 6, join: 0.85,
+    att: { tie: 25, family: 10, otherFaith: -20, ally: 30, nap: 10, war: -100, truce: -15, infamy: -6, threat: 20, stronger: 10, fear: -10, dip: 3 } },
   // Trade as an investment (the author, 2026-12-02: "Both, but have the ships or caravans be
   // upgrades for the routes, not units you assign. Maybe 2 levels there? Maybe the second upgrade
   // improves the protection of your caravans/ships as well."). A trading post grows through three

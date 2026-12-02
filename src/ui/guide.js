@@ -12,5 +12,5 @@ export const GUIDE = [
   { title: 'Trade', tab: 'trade', text: 'Routes run between the great hubs. Hold a hub, or sway one with a trading post or a marriage, and you take a share of its routes\' gold. Stake ventures on a route for a year; war along it cuts it.' },
   { title: 'Your family', tab: 'family', text: 'Your house must outlive its ruler. The Family tab shows your heir and what a succession would cost you now. Marry for alliances and children; a grown heir seated on the council learns the seat\'s skill.' },
   { title: 'Holy war', tab: 'court', text: 'When zeal runs high, a holy war is called. The call comes to your court as a choice: send half your army, a tenth, fight your own frontier, or refuse at a cost to your authority. The military orders seek patrons.' },
-  { title: 'Your aims', tab: 'menu', text: 'The Menu shows your three aims for the century. Each met adds to your Legacy. You win if your house is still standing in 1200, has grown (Legacy 1.1 or more) and stands in the top quarter of the great houses.' },
+  { title: 'Your aims', tab: 'menu', text: 'The menu (☰) shows your three aims for the century. Each met adds to your Legacy. You win if your house is still standing in 1200, has grown (Legacy 1.1 or more) and stands in the top quarter of the great houses.' },
 ];

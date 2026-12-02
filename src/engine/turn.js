@@ -9,6 +9,7 @@ import { HARD } from '../data/hard.js';
 import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
+import { offerPact, tidyPacts } from './pacts.js';
 import { holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
@@ -237,6 +238,8 @@ export function court(s, policies) {
     }
     // Asking a smaller tied house to bend the knee.
     if (d.vassalize) offerBond(s, r, s.realms[d.vassalize], rng);
+    // A pact offered (pacts.js): an alliance or a pact of peace.
+    if (d.pact?.with) offerPact(s, r, s.realms[d.pact.with], d.pact.kind);
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
     // A trading post abroad, and patronage of a military order: paid from what is left.
@@ -291,6 +294,7 @@ export function tidy(s) {
     if (r.over && !s.realms[r.over]?.alive) { r.over = null; bump(s); }
   }
   s.wars = s.wars.filter((w) => w.a.length && w.d.length);
+  tidyPacts(s);
   // Land held by a realm no longer at war with its holder goes back (an ally that left, a war
   // ended), except what a won peace's terms still wait on (cards.js).
   const pending = new Set((s.cards || []).filter((c) => c.kind === 'terms').flatMap((c) => (c.land || []).map((l) => l.id)));

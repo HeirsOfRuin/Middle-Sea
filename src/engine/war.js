@@ -10,6 +10,7 @@ import { holySpoils } from './holywar.js';
 import { power, transfer } from './realm.js';
 import { marshalMar } from './council.js';
 import { streamFor } from './rng.js';
+import { alliesOf, endPact, pactsOf, pactWith } from './pacts.js';
 import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
 
 
@@ -39,9 +40,18 @@ export function declare(s, r, x, holy = false) {
   if (s.wars.some((w) => w.a[0] === r.id)) return null;            // one offensive war at a time
   if (!holy && (r.rest ?? -1) > s.t) return null;                   // the realm is still worn from its last war
   const w = { a: [r.id], d: [x.id], t0: s.t, score: { a: 0, d: 0 }, sanctioned: holy, quiet: 0 };
+  // A war on a partner breaks the pact (pacts.js): authority, infamy and a name for it.
+  for (const p of pactsOf(s, r.id)) if (p.a === x.id || p.b === x.id) endPact(s, p, r.id, 'broken');
   // The defender's friends: its overlord, its bound realms, and tied houses near enough to care.
   const rng = streamFor(s.seed, s.t, 'allies:' + x.id);
   const friends = [];
+  // The defender's allies are called first (pacts.js); one that will not come ends the alliance.
+  for (const id of alliesOf(s, x.id)) {
+    const f = s.realms[id];
+    if (id === r.id || !canAttack(s, f, r)) continue;
+    if (f.id === s.player) { addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: false, alliance: true }); continue; }
+    if (rng.chance(D.pact.join)) friends.push(f); else endPact(s, pactWith(s, f.id, x.id, 'alliance'), f.id, 'refused');
+  }
   if (x.over && s.realms[x.over]?.alive && x.over !== r.id) friends.push(s.realms[x.over]);
   for (const b of boundTo(s, x.id)) if (b.id !== r.id && b.loy >= D.boundDefend && rng.chance(b.loy / 100)) friends.push(b);
   for (const [id, u] of Object.entries(x.ties)) {
@@ -53,7 +63,8 @@ export function declare(s, r, x, holy = false) {
     if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
     if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
   }
-  for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r)) {
+  // A house at peace with the attacker by a pact stays out (unless it is the victim's ally).
+  for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r) && (!pactWith(s, f.id, r.id) || pactWith(s, f.id, x.id, 'alliance'))) {
     // A call to the player is a card: the player chooses, as the summer begins (cards.js).
     if (f.id === s.player) { if (!(s.cards || []).some((c) => c.kind === 'ally' && c.war === warKey(w))) addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: x.over === f.id }); continue; }
     w.d.push(f.id);
@@ -341,6 +352,8 @@ export function resolveAlly(s, r, c, ans) {
   const foe = s.realms[c.foe], asks = s.realms[c.asks];
   if (ans === 'join' && w && foe?.alive && !w.d.includes(r.id) && !w.a.includes(r.id) && canAttack(s, r, foe)) { w.d.push(r.id); note(s, r, 'joined', { asks: c.asks, foe: c.foe }); return; }
   if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
+  // An ally that will not come: the alliance ends, at its own cost (pacts.js).
+  if (c.alliance) { const p = pactWith(s, r.id, c.asks, 'alliance'); if (p) endPact(s, p, r.id, 'refused'); note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
   addAuth(r, -D.refuseAlly);
   if (asks?.alive && asks.over === r.id) asks.loy = Math.max(0, asks.loy - D.refuseLiegeLoy);
   else if (asks?.alive && tied(r, asks)) { delete r.ties[asks.id]; delete asks.ties[r.id]; }

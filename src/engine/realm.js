@@ -8,6 +8,7 @@ import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
+import { alliesOf } from './pacts.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
@@ -34,6 +35,7 @@ export function power(s, r) {
   let m = r.men + orderMen(s, r) + D.army.maaPower * maaMen(r);   // the orders' knights and the men-at-arms deter too
   for (const b of boundTo(s, r.id)) m += D.allyCommit * b.men;
   if (r.over && s.realms[r.over]?.alive) m += D.allyCommit * s.realms[r.over].men;
+  for (const id of alliesOf(s, r.id)) m += D.allyCommit * s.realms[id].men;   // allies deter too (pacts.js)
   if (FROZEN?.s === s) FROZEN.pw.set(r, m);
   return m;
 }

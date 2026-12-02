@@ -8,9 +8,11 @@
 // paths equal).
 //   terms  a won peace: take land (and which), bind the loser, or take tribute
 //   call   a holy war's call: send half, a tenth, fight your own frontier, or refuse
-//   ally   a friend or vassal attacked asks for help: join, or stand aside at a cost
+//   ally   a friend, ally or vassal attacked asks for help: join, or stand aside at a cost
+//   pact   a house offers an alliance or a pact of peace: accept or decline
 
 import { answerCall } from './holywar.js';
+import { resolvePact } from './pacts.js';
 import { resolveAlly, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
@@ -24,6 +26,7 @@ export function resolveCards(s, policies) {
     if (c.kind === 'terms') resolveTerms(s, r, c, ans);
     else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
     else if (c.kind === 'summons') resolveSummons(s, r, c, ans);
+    else if (c.kind === 'pact') resolvePact(s, r, c, ans);
     else if (c.kind === 'call') {
       const w = s.wars.find((v) => warKey(v) === c.war), foe = s.realms[c.foe];
       if (w && foe?.alive && !w.a.includes(r.id) && !w.d.includes(r.id)) answerCall(s, r, w, foe, ans || 'refuse', c.zeal);

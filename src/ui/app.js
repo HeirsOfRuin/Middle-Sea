@@ -154,7 +154,8 @@ function render() {
   const live = !v.ended;
   const p = live && r ? planOf(state, decisions()) : null;
   const n = live ? plannedCount() : 0;
-  const tabs = [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['family', 'Family'], ['trade', 'Trade'], ['menu', 'Menu']];
+  // Seven tabs at a phone's width: the diplomacy screen is 'Envoys', the menu a mark (2026-12-02).
+  const tabs = [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['diplo', 'Envoys'], ['family', 'Family'], ['trade', 'Trade'], ['menu', '☰']];
   app.innerHTML = `
     <header class="hud">
       <span class="turn">${v.year} ${v.season}</span>
@@ -163,14 +164,14 @@ function render() {
       <button class="chip grip ${r.margin < 0 ? 'bad' : r.margin < 10 ? 'warn' : ''}" data-act="grip" aria-label="authority against load">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
-    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : menuTab()}</main>
-    <nav class="tabs">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}">${label}</button>`).join('')}</nav>
+    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? diploTab(v) : menuTab()}</main>
+    <nav class="tabs">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
 }
 function plannedCount() {
   const d = decisions();
-  return ['build', 'walls', 'marry', 'post', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety'].filter((k) => d[k]).length + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
+  return ['build', 'walls', 'marry', 'post', 'lane', 'pact', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety'].filter((k) => d[k]).length + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
 }
 const unanswered = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key]).length;
 const dueNow = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key] && m.dueNow).length;
@@ -196,7 +197,9 @@ const CARD = {
     answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
   summons: { title: (c) => `${c.liege} summons you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
     answers: { join: 'Answer the summons', refuse: 'Refuse' } },
-  ally: { title: (c) => `${c.asks} asks for help`, lede: (c) => `${c.foe} has attacked them.${c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
+  pact: { title: (c) => `${c.from} offers ${c.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}`, lede: (c) => `For ${c.years} years, if you accept.`,
+    answers: { accept: 'Accept', decline: 'Decline' } },
+  ally: { title: (c) => `${c.asks} asks for help`, lede: (c) => `${c.foe} has attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
 };
 const openCards = (v) => (v.cards || []).filter((c) => !plan.cards?.[c.key]);
@@ -519,6 +522,7 @@ function courtTab(v, p) {
   const d = decisions();
   const lines = [];
   for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' || it.kind === 'lane' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : it.kind === 'raise' ? `a ${BLD[plan.raise?.id]?.toLowerCase() || 'building'} at ${placeName(it.id)}` : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
+  if (d.pact?.with) lines.push(`<li><span>${d.pact.kind === 'alliance' ? 'An alliance offered to' : 'A pact of peace offered to'} ${esc(name(d.pact.with))}</span><button class="chip" data-act="unplan" data-kind="pact" aria-label="remove">✕</button></li>`);
   for (const k of ['marry', 'vassalize', 'integrate', 'war']) if (d[k]) lines.push(`<li class="${k === 'war' && p.war && !p.war.ok ? 'bad' : ''}"><span>${LABEL[k]} ${esc(name(d[k]))}${k === 'war' && p.war && !p.war.ok ? ` <small>will not happen: ${esc(p.war.why)}</small>` : ''}</span><button class="chip" data-act="unplan" data-kind="${k}" aria-label="remove">✕</button></li>`);
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
@@ -587,7 +591,7 @@ function armyBox(v) {
 function warTab(v) {
   const o = v.options;
   const declare = Array.isArray(o?.war) && o.war.length ? `<section class="box declare"><h3>Declare war</h3><p class="hint">Authority falls by ${o.war[0].cost} on declaring. Or tap the realm on the map.</p>
-    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.tied ? '; married into your house' : ''}</small></button>`).join('')}</div></section>`
+    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.tied ? '; married into your house' : ''}${x.pact ? `; <span class="bad">breaks your ${x.pact === 'alliance' ? 'alliance' : 'pact of peace'}</span>` : ''}</small></button>`).join('')}</div></section>`
     : o?.war?.why ? `<p class="hint">No new war now: ${esc(o.war.why)}.</p>` : '';
   const st = { ...v.standing, ...standing };
   const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep ${st.hireKeep} back</small>` : 'Hire none'), 'data-stand')}</section>`;
@@ -668,6 +672,26 @@ function laneLine(r, t) {
   if (l.cost === null) return now;
   const next = l.level ? `More ${what}${l.level + 1 === l.max ? ', with guards' : ''}` : `Put ${what} on it`;
   return `${now}${l.why ? `<button disabled>${next}<small>${esc(l.why)}</small></button>` : `<button data-act="plan" data-kind="lane" data-id="${r.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${next} <b>${l.cost} gold</b></button>`}`;
+}
+// Diplomacy (the author, 2026-12-02: "Alliances and pacts"): what each house thinks of yours and
+// why, the ties and pacts between you, and an alliance or a pact of peace to offer.
+const MOOD = (a) => (a >= 40 ? 'friendly' : a >= 15 ? 'warm' : a > -15 ? 'cool' : a > -60 ? 'hostile' : 'at enmity');
+function diploTab(v) {
+  const d = v.diplomacy;
+  if (!d) return '<h2>Diplomacy</h2>';
+  const on = (id, kind) => plan.pact?.with === id && plan.pact?.kind === kind;
+  const btn = (x, kind, label) => (x[kind].ok
+    ? `<button data-act="pact" data-id="${x.id}" data-kind="${kind}" class="${on(x.id, kind) ? 'on' : ''}">${on(x.id, kind) ? '✓ ' : ''}${label}<small>${esc(x[kind].odds)}</small></button>`
+    : `<button disabled>${label}<small>${esc(x[kind].why)}</small></button>`);
+  const status = (x) => [x.war && '<span class="bad">at war</span>', x.vassal && 'your vassal', x.tied && 'married into your house', x.truce && `truce until ${x.truce}`,
+    ...x.pacts.map((p) => `${p.kind === 'alliance' ? 'your ally' : 'a pact of peace'} until ${p.until}`)].filter(Boolean).join(' · ');
+  return `<h2>Diplomacy</h2>
+    <section class="box"><p>Alliances ${d.alliances} of ${d.maxAlliances}; pacts of peace ${d.naps} of ${d.maxNaps}.${d.broke ? ` <span class="bad">Every house remembers the pact you broke, until ${d.broke}.</span>` : ''}</p>
+      <p class="hint">An ally joins when you are attacked, and you when it is; refusing its call costs ${icon('crown')} ${d.refuseAuth} and ends it. A pact of peace holds ${d.napYears} years; breaking it with a war costs ${icon('crown')} ${d.breakAuth}, and every house trusts you less. An alliance holds ${d.allianceYears} years. A house takes a pact by what it thinks of yours.</p></section>
+    ${d.list.map((x) => `<section class="box"><h3>${esc(x.name)} <small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}</small></h3>
+      ${status(x) ? `<p>${status(x)}</p>` : ''}
+      <p>They are <b>${MOOD(x.attitude)}</b> (${x.attitude > 0 ? '+' : ''}${x.attitude}) <small>${x.why.map((w) => `${esc(w.why)} ${w.v > 0 ? '+' : ''}${w.v}`).join(' · ')}</small></p>
+      <div class="acts">${x.pacts.some((p) => p.kind === 'alliance') ? '' : btn(x, 'alliance', 'Offer an alliance')}${x.pacts.some((p) => p.kind === 'nap') ? '' : btn(x, 'nap', 'Offer a pact of peace')}</div></section>`).join('')}`;
 }
 function tradeTab(v) {
   const t = v.trade;
@@ -823,6 +847,7 @@ app.addEventListener('click', (e) => {
         plan.cards[ds.key] = ds.id === 'annex' && land?.length ? `annex:${land.join(',')}` : ds.id;
         modal = cardSheet(view(state));
       }
+      else if (act === 'pact') { plan.pact = plan.pact?.with === ds.id && plan.pact?.kind === ds.kind ? undefined : { kind: ds.kind, with: ds.id }; }
       else if (act === 'cardland') {
         plan.land ||= {};
         const c = view(state).cards.find((x) => x.key === ds.key);

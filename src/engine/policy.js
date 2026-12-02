@@ -10,6 +10,7 @@ import { ADJ, hops } from './geo.js';
 import { power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, PLANS, prize, warKey } from './war.js';
+import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
 import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
@@ -20,9 +21,17 @@ import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from
 import { ADVANCES } from '../data/advances.js';
 import { BUILDINGS } from '../data/buildings.js';
 
+/** A realm id's fixed small number, to stagger what realms weigh only now and then. */
+const idHash = (id) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
+/** The routes' state this half-year, worked out once for every realm deciding (a speed-up: the
+ *  court decides from the half-year as it stands, so nothing it reads changes). */
+const TI = new WeakMap();
+const tradeOnce = (s) => { const c = TI.get(s); if (c?.t === s.t) return c.v; const v = tradeIncome(s); TI.set(s, { t: s.t, v }); return v; };
+
 export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
   terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
+  pacts: 'seek',         // seek | none: alliances and pacts of peace (pacts.js)
   fightOn: 'judge',      // judge | never: refuse a peace to finish a siege the score cannot yet buy (war.js peaceOffer)
   build: 'some',         // none | some | max
   tax: 'adaptive',       // low | normal | high | adaptive
@@ -146,6 +155,21 @@ export function policy(parts = {}) {
       }
     }
 
+    // Pacts (pacts.js): a realm with a stronger neighbour seeks an ally against it among the
+    // houses that think best of it, and else a pact of peace with the neighbour itself. A blob
+    // seeks none; nobody asks the same house again within the cooldown.
+    // Weighed in its own winter every two years (a speed-up: one realm in four each winter).
+    if (o.pacts !== 'none' && o.war !== 'always' && !d.pact && !s.opts.noPacts && (s.t / 2 + idHash(r.id)) % 2 === 0 && s.t % 2 === 0) {
+      const pr = power(s, r);
+      const threat = neighbours(s, r).filter((y) => power(s, y) > D.pact.threat * pr && !pactWith(s, r.id, y.id)).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
+      if (threat) {
+        const friend = pactable(s, r).filter((x) => x.id !== threat.id && !cannotPact(s, r, x, 'alliance') && chanceOf(s, r, x, 'alliance') >= 0.5)
+          .sort((a, b) => attitude(s, b, r).score - attitude(s, a, r).score || (a.id < b.id ? -1 : 1))[0];
+        if (friend) d.pact = { kind: 'alliance', with: friend.id };
+        else if (!cannotPact(s, r, threat, 'nap') && chanceOf(s, r, threat, 'nap') >= 0.4) d.pact = { kind: 'nap', with: threat.id };
+      }
+    }
+
     // Trade as an investment (trade.js postLevel, routes.js laneOf): with no new post this winter,
     // a trading house raises the post at its richest hub a level, or else puts ships or caravans
     // on the route that pays it most. A trader 'some' goes to a fondaco and one level of ships.
@@ -155,7 +179,7 @@ export function policy(parts = {}) {
         .sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
       if (grow && r.gold >= D.postLv.cost[postLevel(r, grow)] + spare) d.post = grow;
       else if (r.gold >= D.lane.cost[0] + spare) {
-        const ti = tradeIncome(s);
+        const ti = tradeOnce(s);
         const lane = ROUTES.filter((rt) => laneOf(r, rt.id) < cap - 1 && !cannotLane(s, r, rt.id))
           .map((rt) => [rt.id, (ti.routes.find((x) => x.id === rt.id)?.shares[r.id] || 0) * routeValue(s, rt)])
           .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
@@ -209,7 +233,8 @@ export function policy(parts = {}) {
         const aim = { pids: new Set(aims.filter((a) => a.kind === 'take').flatMap((a) => a.pids)), realms: new Set(aims.filter((a) => a.kind === 'bind').flatMap((a) => a.realms)) };
         let best = null, bestV = 0;
         for (const x of neighbours(s, r)) {
-          if (!canAttack(s, r, x) || (o.respectTies && tied(r, x))) continue;
+          // A house keeps its pacts, unless it is a blob (pacts.js).
+          if (!canAttack(s, r, x) || (o.respectTies && tied(r, x)) || (o.war !== 'always' && pactWith(s, r.id, x.id))) continue;
           if (power(s, r) / Math.max(1, power(s, x)) < RATIO[o.war]) continue;
           const v = prize(s, r, x, aim);
           if (v > bestV || (v === bestV && best && x.id < best.id)) { best = x; bestV = v; }
@@ -305,6 +330,8 @@ export function policy(parts = {}) {
     }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
+    // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).
+    if (c.kind === 'pact') { const x = s.realms[c.from]; return x?.alive && o.pacts !== 'none' && chanceOf(s, x, r, c.pact) >= 0.5 ? 'accept' : 'decline'; }
     return null;
   };
   // The answer to a holy war. auto: under threat at home, send a tenth (or fight the frontier at
