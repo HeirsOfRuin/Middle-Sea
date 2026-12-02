@@ -9,6 +9,9 @@ import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
 import { streamFor } from './rng.js';
 import { canAttack, declare, warKey } from './war.js';
+import { attitude } from './pacts.js';
+import { parts } from './legacy.js';
+import { influence } from './trade.js';
 import { addAuth, addCard, alive, bindTo, boundTo, neighbours, news, note, provsOf, tied } from './world.js';
 
 /** A faith that loses land, or sees a holy place pass to another faith, burns hotter. */
@@ -67,27 +70,100 @@ export function holyTarget(s, caller, faith) {
   const score = (pid) => s.prov[pid].dev0 + (mineAdj(pid) ? 3 : 0) + (hops(pid, 'jerusalem') <= 3 ? D.holyLandFirst : 0) - 0.2 * hops(caller.capital, pid);
   return s.order.filter((pid) => muslim(owner(pid)) && latinAdj(pid)).sort((a, b) => score(b) - score(a) || (a < b ? -1 : 1))[0] || null;
 }
+/** Who may call, lead or answer a holy war of this faith: a latin realm, or an orthodox one
+ *  facing Islam, for a crusade; a Sunni realm facing Christians, for a jihad. */
+const canCall = (s, r, faith) => (faith === 'sunni' ? r.faith === 'sunni' && neighbours(s, r).some(christian) : (r.faith === 'latin' || (r.faith === 'orthodox' && neighbours(s, r).some(muslim))));
+const E = () => D.elect;
+/** A house's influence in the world: what it holds, binds and sways, weighted as Legacy weighs it. */
+const weight = (s, r, inf) => { const v = parts(s, r, true, inf); return v[0] + v[1] + v[2]; };
+
+/** The call (the author, 2026-12-02: "the top 4 influential houses of the religion should be
+ *  offered a vote between them and 2 other leaders to be the war leader"). When zeal is high and
+ *  a house of the faith has the authority to preach it (and, for a crusade, Rome grants it), the
+ *  faith's four greatest houses by influence vote among themselves and the two best soldiers of
+ *  the faith beyond them. A rival votes at once; the player, if one of the four, on a card. The
+ *  votes are counted, weighed by each voter's influence, as the next half-year begins
+ *  (holyElect), and the house chosen leads the war. */
 export function holyCall(s, policies, faith) {
-  if (s.zeal[faith] < D.zealCall || s.wars.some((w) => w.holy === faith)) return;
+  if (s.zeal[faith] < D.zealCall || s.wars.some((w) => w.holy === faith) || s.elections?.[faith]) return;
   const rng = streamFor(s.seed, s.t, 'holy:' + faith);
-  const can = (r) => faith === 'sunni' ? r.faith === 'sunni' && neighbours(s, r).some(christian) : (r.faith === 'latin' || (r.faith === 'orthodox' && neighbours(s, r).some(muslim)));
-  const callers = alive(s).filter((r) => can(r) && authOf(s, r) >= D.callAuth && !s.wars.some((w) => w.a[0] === r.id) && policies(r).holyCall !== false)
-    .sort((a, b) => authOf(s, b) - authOf(s, a) || (a.id < b.id ? -1 : 1));
-  const caller = callers[0];
-  if (!caller) return;
-  const target = holyTarget(s, caller, faith);
-  if (!target) return;
+  const can = (r) => canCall(s, r, faith);
+  const preacher = alive(s).filter((r) => can(r) && authOf(s, r) >= D.callAuth && policies(r).holyCall !== false)
+    .sort((a, b) => authOf(s, b) - authOf(s, a) || (a.id < b.id ? -1 : 1))[0];
+  if (!preacher) return;
   if (faith === 'latin') {
     // A latin call goes through Rome, and Rome must be latin to grant it.
     const rome = s.realms[s.prov.rome.owner];
     if (!rome || rome.faith !== 'latin') return;
-    if (!rng.chance(D.romeGrant + (rome.id === caller.id || tied(rome, caller) ? D.romeTie : 0))) return;
+    if (!rng.chance(D.romeGrant + (rome.id === preacher.id || tied(rome, preacher) ? D.romeTie : 0))) return;
   }
-  const foe = s.realms[s.prov[target].owner];
-  const z = s.zeal[faith];
+  const inf = influence(s);
+  // The vote is the faith's own: Byzantium may ask for a crusade, but the latin houses choose
+  // who leads it.
+  const ofFaith = (r) => r.faith === faith && can(r);
+  const ok = (r) => ofFaith(r) && !s.wars.some((w) => w.a[0] === r.id) && holyTarget(s, r, faith);
+  const pool = alive(s).filter(ofFaith);
+  const voters = [...pool].sort((a, b) => weight(s, b, inf) - weight(s, a, inf) || (a.id < b.id ? -1 : 1)).slice(0, E().voters);
+  const others = pool.filter((r) => !voters.includes(r) && ok(r)).sort((a, b) => b.ruler.mar - a.ruler.mar || weight(s, b, inf) - weight(s, a, inf) || (a.id < b.id ? -1 : 1)).slice(0, E().others);
+  const cands = [...voters.filter(ok), ...others];
+  if (!cands.length) return;
+  const el = { faith, t: s.t, zeal: s.zeal[faith], preacher: preacher.id,
+    voters: voters.map((v) => ({ id: v.id, weight: Math.round(100 * weight(s, v, inf)) / 100 })),
+    cands: cands.map((c) => ({ id: c.id, weight: Math.round(100 * weight(s, c, inf)) / 100, mar: c.ruler.mar, target: holyTarget(s, c, faith) })), votes: {} };
+  (s.elections ||= {})[faith] = el;
+  for (const v of voters) {
+    if (v.id === s.player) { addCard(s, { kind: 'vote', faith }); continue; }
+    el.votes[v.id] = (policies(v).vote || voteFor)(s, v, el);
+  }
+  news(s, 'holy election', { faith, preacher: preacher.id, cands: el.cands.map((c) => c.id), voter: voters.some((v) => v.id === s.player) });
+}
+/** How a house votes: for the candidate it scores highest, itself counting for more; by its
+ *  relations with each (pacts.js attitude), each one's influence, and its ruler's skill at war. */
+export function voteFor(s, v, el) {
+  const most = Math.max(...el.cands.map((c) => c.weight), 0.01);
+  const score = (c) => {
+    const r = s.realms[c.id];
+    if (!r?.alive) return -Infinity;
+    return (c.id === v.id ? E().self : E().att * attitude(s, v, r).score / 50) + E().infl * c.weight / most + E().mar * (r.ruler.mar - 5) / 5;
+  };
+  return [...el.cands].sort((a, b) => score(b) - score(a) || (a.id < b.id ? -1 : 1))[0]?.id ?? null;
+}
+/** The player's vote (a 'vote' card); an answer that names no candidate is not counted. */
+export function resolveVote(s, r, c, ans) {
+  const el = s.elections?.[c.faith];
+  if (el && el.cands.some((x) => x.id === ans)) { el.votes[r.id] = ans; note(s, r, 'voted', { faith: c.faith, for: ans }); }
+}
+/** The count, as the half-year after the call begins: the votes weighed by each voter's
+ *  influence; the house chosen declares the war on its target, and the faith is called to it. A
+ *  house that can no longer lead it (gone, at war on its own account, no target) gives way to the
+ *  next. */
+export function holyElect(s, policies) {
+  for (const faith of Object.keys(s.elections || {})) {
+    const el = s.elections[faith];
+    if (el.t >= s.t) continue;
+    delete s.elections[faith];
+    const tally = {};
+    for (const v of el.voters) { const to = el.votes[v.id]; if (to) tally[to] = (tally[to] || 0) + v.weight; }
+    const order = [...el.cands].sort((a, b) => (tally[b.id] || 0) - (tally[a.id] || 0) || b.weight - a.weight || (a.id < b.id ? -1 : 1));
+    for (const c of order) {
+      const leader = s.realms[c.id];
+      if (!leader?.alive || s.wars.some((w) => w.a[0] === leader.id) || s.wars.some((w) => w.holy === faith)) continue;
+      const target = holyTarget(s, leader, faith);
+      if (!target) continue;
+      const foe = s.realms[s.prov[target].owner];
+      if (!foe || !canAttack(s, leader, foe)) continue;
+      const total = el.voters.reduce((a, v) => a + v.weight, 0);
+      news(s, 'holy elected', { faith, leader: leader.id, on: target, share: Math.round(100 * (tally[c.id] || 0) / Math.max(0.01, total)), mine: leader.id === s.player });
+      launch(s, policies, faith, leader, target, foe, el.zeal);
+      break;
+    }
+  }
+}
+/** The war begins: its leader declares it, and every realm of the faith within reach is called. */
+function launch(s, policies, faith, caller, target, foe, z) {
   const w = declare(s, caller, foe, true);
   if (!w) return;
-  s.zeal[faith] = Math.max(0, z - D.zealSpend);
+  s.zeal[faith] = Math.max(0, s.zeal[faith] - D.zealSpend);
   w.holy = faith; w.target = target; w.zeal = z; w.shares = { [caller.id]: D.commit }; w.reluctant = [];
   w.holyIdx = s.stats.holy.length;
   s.stats.holy.push({ t: s.t, faith, caller: caller.id, by: caller.faith, target, ok: null, answered: 0 });
@@ -99,7 +175,7 @@ export function holyCall(s, policies, faith) {
     && canAttack(s, f, foe));
   for (const f of pool) {
     // The player's answer is a card: the year stops for it (cards.js), and it is carried out
-    // as the summer begins, before any army marches.
+    // as the next half-year begins, before any army marches.
     if (f.id === s.player) { addCard(s, { kind: 'call', war: warKey(w), faith, on: target, caller: caller.id, foe: foe.id, zeal: z }); continue; }
     answerCall(s, f, w, foe, policies(f).answer ? policies(f).answer(s, f, w) : 'tenth', z);
   }

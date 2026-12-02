@@ -60,5 +60,8 @@ export function score(s) {
     const h = s.houses[r.house], v = parts(s, r, true, inf);
     h.sum += v[0] + v[1] + v[2];
     h.parts = (h.parts || [0, 0, 0]).map((x, i) => x + v[i]);
+    // The ledger's history (views.js ledger): each house's weight in the world every
+    // D.ledgerEvery turns, for the trend beside its name. Recorded only; no rule reads it.
+    if (s.t % D.ledgerEvery === 0) (h.hist ||= []).push(Math.round(10 * (v[0] + v[1] + v[2])) / 10);
   }
 }

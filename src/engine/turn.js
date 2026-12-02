@@ -10,7 +10,7 @@ import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
 import { offerPact, tidyPacts } from './pacts.js';
-import { holyWinter } from './holywar.js';
+import { holyElect, holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
 import { disband, priceOf, recruit, refill, refillCost, regimentsOf, slots } from './army.js';
@@ -23,7 +23,7 @@ import { score, value } from './legacy.js';
 import { buildPrice, economy, manpower, newRealm, frozen } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
-import { campaign, foldArmies, orderArmies, warBetween } from './armies.js';
+import { campaign, foldArmies, orderArmies, sendHome, warBetween } from './armies.js';
 import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
 import { beginRaise, cannotRaise, demolish, growth, raiseCost, realmFx, startTech, techTurn } from './tech.js';
 
@@ -200,6 +200,8 @@ export function court(s, policies) {
   const plans = {};
   frozen(s, () => { for (const r of alive(s)) plans[r.id] = policies(r)(s, r); });
   resolveCards(s, policies);
+  // A holy war's leader, elected the half-year before, takes up the war (holywar.js).
+  holyElect(s, policies);
   const order = alive(s).map((r) => r.id);
   const rng = streamFor(s.seed, s.t, 'court');
   rng.shuffle(order);
@@ -300,7 +302,7 @@ export function tidy(s) {
   const pending = new Set((s.cards || []).filter((c) => c.kind === 'terms').flatMap((c) => (c.land || []).map((l) => l.id)));
   for (const p of Object.values(s.prov)) if (p.occ && !pending.has(p.id) && !warBetween(s, p.occ, p.owner)) { p.occ = null; p.siege = 0; }
   // Armies go home when their realm's last war ends.
-  if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
+  sendHome(s, (a) => s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
 }
 export function judge(s) {
   const me = s.realms[s.player];
@@ -336,7 +338,7 @@ export function step(s, policies) {
   // Peace is made between turns, so every realm (the player too) decides with the wars settled.
   if (!s.ended) for (const w of [...s.wars]) peaceCheck(s, w);
   // Armies go home with the peace; a realm that lost land folds the armies it can no longer keep.
-  if (s.armies) s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
+  sendHome(s, (a) => s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)));
   foldArmies(s);
   // New matters join the ones still waiting (matters.js), drawn from the realm as it stands.
   if (!s.ended) drawMatters(s);

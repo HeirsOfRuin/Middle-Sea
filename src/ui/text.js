@@ -192,6 +192,9 @@ export function say(e, name) {
     case 'broke away': return [`${e.n} ${e.n === 1 ? 'province' : 'provinces'} broke away in ${e.cause === 'succession' ? 'the succession' : 'revolt'}.`, 'bad'];
     case 'holy war': return [e.mine ? `You called a holy war on ${at(e.on)}.` : `A holy war is called by ${FAITH[e.faith] || e.faith}, through ${name(e.caller)}: on ${at(e.on)}.`, 'war'];
     case 'answered': return [`The call came to your court, and by your standing order you ${ANSWER[e.answer] || e.answer}.`, ''];
+    case 'holy election': return [`${name(e.preacher)} preaches a ${e.faith === 'sunni' ? 'jihad' : 'crusade'}. The faith's greatest houses choose its leader${e.voter ? ', and yours has a vote' : ''}.`, 'war'];
+    case 'holy elected': return [e.mine ? `You are chosen to lead the ${e.faith === 'sunni' ? 'jihad' : 'crusade'} on ${at(e.on)}, with ${e.share}% of the votes. The host is yours to command.` : `${name(e.leader)} is chosen to lead the ${e.faith === 'sunni' ? 'jihad' : 'crusade'} on ${at(e.on)}, with ${e.share}% of the votes.`, 'war'];
+    case 'voted': return [`You cast your vote for ${e.for === undefined ? 'no one' : name(e.for)}.`, ''];
     case 'holy war ended': return [`The holy war of ${FAITH[e.faith] || e.faith} on ${at(e.on)} has ${e.ok ? 'taken it' : 'failed'}.`, ''];
     case 'outremer': return [`New lordships in the East: ${e.at.split('+').map(at).join(', ')}.`, ''];
     case 'unites': return [`${name(e.who)} is bound to you by the holy war.`, 'good'];

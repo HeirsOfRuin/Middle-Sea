@@ -19,11 +19,11 @@ import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
-import { worth } from './legacy.js';
-import { priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
+import { legacy, parts, worth } from './legacy.js';
+import { maaMen, priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
-import { armyMen, judge, reachOf, road } from './armies.js';
+import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -65,7 +65,8 @@ export function wars(s) {
     // What each realm sends: its army times its share (the rule in war.js summer), before the
     // thinning with distance to the province fought over.
     const strength = (k) => w[k].map((id, i) => ({ id, name: realmName(s, id), men: r1(s.realms[id]?.men || 0),
-      sends: r1((s.realms[id]?.men || 0) * commitOf(w, id, w.shares?.[id] ?? (i > 0 ? D.allyCommit : k === 'a' ? D.commit : D.defCommit))),
+      // A holy war's contingent counts the men who marched (armies.js), not a share of those at home.
+      sends: r1((s.armies || []).find((x) => x.owner === id && x.holy === warKey(w))?.own ?? (s.realms[id]?.men || 0) * commitOf(w, id, w.shares?.[id] ?? (i > 0 ? D.allyCommit : k === 'a' ? D.commit : D.defCommit))),
       knights: r1(FAMILY[s.realms[w[k === 'a' ? 'd' : 'a'][0]]?.faith] !== 'christian' ? orderMen(s, s.realms[id]) : 0) }));
     const tgt = lead ? targets(s, w, side) : [];
     const myOrders = { target: null, commit: 'normal', stance: 'press', plan: null, lead: 'ruler', ...(w.orders?.[me.id] || {}) };
@@ -276,6 +277,38 @@ export function diplomacy(s) {
     allianceYears: D.pact.allianceTurns / 2, napYears: D.pact.napTurns / 2, breakAuth: D.pact.breakAuth, refuseAuth: D.pact.refuseAuth, broke: me.broke !== undefined && s.t - me.broke < D.pact.brokenTurns ? yr(me.broke + D.pact.brokenTurns) : null };
 }
 
+/** The ledger (the author, 2026-12-02: "I almost see a screen similar to HOI4 working better"):
+ *  every living house side by side, on its standing, strength, wealth and court, with what it
+ *  thinks of the player and its weight in the world every five years. Every number is the
+ *  engine's: the screen sorts and filters, and computes nothing. */
+export function ledger(s) {
+  const me = s.realms[s.player];
+  const inf = influence(s);
+  const onLadder = new Set(Object.values(s.houses).filter((h) => h.start >= 4).map((h) => h.id));
+  onLadder.add(me.house);
+  const legacies = [...onLadder].map((h) => [h, legacy(s, h)]).sort((a, b) => b[1] - a[1]);
+  const rung = Object.fromEntries(legacies.map(([h], i) => [h, i + 1]));
+  const nb = new Set(neighbours(s, me).map((x) => x.id));
+  const atWar = (id) => s.wars.filter((w) => w.a.includes(id) || w.d.includes(id)).map((w) => realmName(s, (w.a.includes(id) ? w.d : w.a)[0]));
+  const known = (r) => ADVANCE_IDS.filter((id) => has(r, id)).length;
+  const r1v = (x) => Math.round(x * 10) / 10;
+  const rows = alive(s).map((r) => {
+    const v = parts(s, r, true, inf), held = provsOf(s, r.id);
+    const h = s.houses[r.house];
+    const heir = heirOf(r.ruler);
+    return {
+      id: r.id, name: realmName(s, r.id), you: r.id === me.id, faith: r.faith, neighbour: nb.has(r.id), ladder: onLadder.has(r.house),
+      over: r.over ? realmName(s, r.over) : null, bound: boundTo(s, r.id).length,
+      standing: { rung: rung[r.house] ?? null, legacy: onLadder.has(r.house) ? Math.round(100 * legacy(s, r.house)) / 100 : null, weight: r1v(v[0] + v[1] + v[2]), held: r1v(v[0]), boundW: r1v(v[1]), sway: r1v(v[2]), provinces: held.length, trend: [...(h?.hist || []), r1v(v[0] + v[1] + v[2])] },
+      strength: { men: r1v(r.men || 0), maa: r1v(maaMen(r)), power: r1v(power(s, r)), wars: atWar(r.id), armies: (s.armies || []).filter((a) => a.owner === r.id).length },
+      wealth: { wealth: held.reduce((a, p) => a + s.prov[p].dev, 0), income: Math.round(income(s, r)), gold: Math.round(r.gold), posts: (r.posts || []).length, advances: known(r), buildings: held.reduce((a, p) => a + (s.prov[p].bld || []).length, 0) },
+      court: { ruler: r.ruler.name || null, age: Math.floor(r.ruler.age), mar: r.ruler.mar, stw: r.ruler.stw, dip: r.ruler.dip, authority: Math.round(authOf(s, r)), heir: heir ? Math.floor(heir.age) : null,
+        thinks: r.id === me.id ? null : Math.round(attitude(s, r, me).score) },
+    };
+  });
+  return { rows, of: legacies.length, winRung: Math.ceil(legacies.length * D.ladderTop), winLegacy: D.winFloor, every: D.ledgerEvery / 2, since: 1100 };
+}
+
 /** The cards waiting on the player (cards.js), with what each answer costs and gives. */
 export function cards(s) {
   const me = s.realms[s.player];
@@ -294,6 +327,19 @@ export function cards(s) {
           { id: 'tribute', ok: c.tribute > 0, why: c.tribute > 0 ? '' : 'their treasury is empty', gold: c.tribute },
           { id: 'fight', ok: !!c.fight, why: c.fight ? '' : 'the war cannot go on: its time is up, or a capital has fallen', note: c.fight ? `they will sue again when you lead by ${pct(D.peace.again)} more` : '' },
         ] };
+    }
+    if (c.kind === 'vote') {
+      // A holy war's election (holywar.js holyCall): each candidate, what it would strike, and the
+      // votes already cast, weighed by each voter's influence.
+      const el = s.elections?.[c.faith];
+      if (!el) return { key: c.key, kind: 'vote', faith: c.faith, cands: [], answers: [{ id: 'none', ok: false, why: 'the election is over' }] };
+      const cast = {};
+      for (const v of el.voters) { const to = el.votes[v.id]; if (to) cast[to] = (cast[to] || 0) + v.weight; }
+      const total = el.voters.reduce((a, v) => a + v.weight, 0) || 1;
+      const cands = el.cands.map((x) => ({ id: x.id, name: realmName(s, x.id), you: x.id === me.id, influence: Math.round(x.weight), martial: s.realms[x.id]?.ruler.mar ?? 0,
+        relations: x.id === me.id ? null : Math.round(attitude(s, me, s.realms[x.id]).score), on: placeName(x.target), votes: Math.round(100 * (cast[x.id] || 0) / total) }));
+      return { key: c.key, kind: 'vote', faith: c.faith, preacher: realmName(s, el.preacher), mine: Math.round(100 * (el.voters.find((v) => v.id === me.id)?.weight || 0) / total), voters: el.voters.map((v) => realmName(s, v.id)), cands,
+        answers: cands.map((x) => ({ id: x.id, ok: !!s.realms[x.id]?.alive, why: 'that house is gone', cand: x })) };
     }
     if (c.kind === 'demand') {
       // A lost war (war.js resolveDemand): what the winner asks, and what each province costs to keep.
@@ -415,8 +461,13 @@ export function armiesView(s) {
   const LEAD = ['first', 'second', 'third'];
   return (s.armies || []).map((a) => {
     const r = s.realms[a.owner], mine = a.owner === me;
-    const out = { id: a.id, owner: a.owner, name: realmName(s, a.owner), at: a.at, atName: placeName(a.at), men: r1(armyMen(s, a)), mine, ally: !mine && side(a.owner), foe: foe(a.owner), n: a.n ?? 0, rank: LEAD[a.n ?? 0] };
-    if (mine) {
+    const out = { id: a.id, owner: a.owner, name: realmName(s, a.owner), at: a.at, atName: placeName(a.at), men: r1(armyMen(s, a)), mine, ally: !mine && side(a.owner), foe: foe(a.owner), n: a.n ?? 0, rank: a.own !== undefined ? 'contingent' : LEAD[a.n ?? 0] };
+    if (a.own !== undefined) {
+      // A holy war's contingent (armies.js): it marches with the host and takes no orders.
+      const w = s.wars.find((x) => x.holy && warKey(x) === a.holy), host = w && hostOf(s, w);
+      out.contingent = { host: w ? realmName(s, w.a[0]) : '', joined: !!host && host.at === a.at, hostAt: host ? placeName(host.at) : null, on: w?.target ? placeName(w.target) : null };
+    }
+    if (mine && a.own === undefined) {
       const dest = a.order?.to || (a.order?.hold ? a.at : judge(s, a));
       out.order = a.order?.to ? 'march' : a.order?.hold ? 'hold' : 'judgement';
       out.dest = dest; out.destName = placeName(dest); out.road = road(a.at, dest); out.reach = reachOf(s, a);

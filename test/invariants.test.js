@@ -85,7 +85,9 @@ test('armies stand only in war, number by the land, and march no further than th
         seen++;
         const r = s.realms[a.owner];
         assert.ok(s.wars.some((w) => w.a.includes(a.owner) || w.d.includes(a.owner)), `${a.id} stands at peace`);
-        assert.ok(s.armies.filter((x) => x.owner === a.owner).length <= Math.max(armyCap(s, r), 1), `${a.owner} fields too many armies`);
+        // Its own armies by its land; beside them, one contingent for each holy war it serves (FRAME-holywar, the host).
+        assert.ok(s.armies.filter((x) => x.owner === a.owner && x.own === undefined).length <= Math.max(armyCap(s, r), 1), `${a.owner} fields too many armies`);
+        assert.ok(s.armies.filter((x) => x.owner === a.owner && x.own !== undefined).length <= s.wars.filter((w) => w.holy && w.a.includes(a.owner) && w.a[0] !== a.owner).length, `${a.owner} sends a contingent to no holy war`);
         // A beaten army falls back one province after its march: the reach plus that one.
         if (before.has(a.id)) assert.ok(hops(before.get(a.id), a.at) <= reachOf(s, a) + 1, `${a.id} went ${hops(before.get(a.id), a.at)} provinces`);
       }

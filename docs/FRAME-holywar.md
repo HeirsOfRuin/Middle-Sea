@@ -145,3 +145,39 @@ small force of them stationed in your realm."
   sent.
 
 Measured: `docs/KILLGATE.md`, round 4.
+
+## The election and the host (2026-12-02, built)
+
+The author, on the answer to a call barely mattering (round 12: every answer within the noise on
+four houses): "I think the top 4 influential houses of the religion should be offered a vote
+between them and 2 other leaders to be the war leader. Then if the player is voted in, based on
+relations, influence, and martial, they lead the combined army. Otherwise their forces actually
+leave for it."
+
+As built (`src/engine/holywar.js`, `src/engine/armies.js`; numbers `D.elect`, tuned):
+
+- **The call.** As before, a holy war is preached when the faith's zeal reaches `D.zealCall`, by
+  the house of the faith with the most authority (at least `D.callAuth`); a crusade needs Rome's
+  grant. Byzantium may still be the one who asks.
+- **The vote.** The faith's four greatest houses by influence (what they hold, bind and sway,
+  weighed as Legacy weighs it) vote among themselves and the two best soldiers of the faith
+  beyond them (by the ruler's martial). Only houses of the faith vote or stand: the latin houses
+  choose who leads a crusade. A house that already leads a war of its own, or has nothing to
+  strike, does not stand.
+- **How a house votes.** For itself, or for another by what it thinks of it (`pacts.js
+  attitude`), that house's influence and its ruler's skill at war. Votes are weighed by the
+  voter's influence. A rival votes at once; the player, if one of the four, on a card that shows
+  each candidate's influence, martial, what it thinks of the player, what it would strike, and the
+  votes cast so far. The bot votes by the rivals' rule.
+- **The count** comes as the next half-year begins. The house chosen declares the war on its own
+  target and leads it; the faith is called to it as before (half, a tenth, the frontier, refusal).
+- **The host.** The leader's first army is the host. When the player leads, it is the player's
+  to command, and every contingent marches to it and goes where it goes.
+- **Forces that leave.** A contingent's men are taken from its realm's levy and march as an army
+  of their own, from the capital to the host. They are not at home to defend it or to deter, and
+  the levy does not refill in their place. They take no orders from home. When the war ends, or
+  the realm leaves it, the survivors come home.
+
+What is measured: the gate's answer arms (half, a tenth, the frontier, refusal), now that sending
+men costs the realm them at home; how often the player is elected; whether contingents reach the
+host.

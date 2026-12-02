@@ -50,7 +50,7 @@ button small { display: block; color: var(--ink-2); }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
 
 .panel { flex: 1; padding: 14px; }
-.tabs { position: sticky; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px calc(6px + var(--sa-bottom)); background: var(--card); border-top: 1px solid var(--line); }
+.tabs { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px calc(6px + var(--sa-bottom)); background: var(--card); border-top: 1px solid var(--line); }
 .tabs button { text-align: center; padding: 6px 4px; }
 .tabs button.on { border-color: var(--vermilion); color: var(--vermilion); font-weight: bold; }
 
@@ -192,3 +192,31 @@ ul.saves { list-style: none; padding: 0; margin: 0 0 12px; }
 ul.saves li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #d8cfc0); }
 ul.saves li .slot-acts { margin-left: auto; display: flex; flex-direction: row; gap: 6px; }
 ul.saves li .slot-acts button { width: auto; padding: 6px 12px; }
+
+/* The ledger (Houses tab): every house side by side. The table scrolls sideways inside its own
+   box; the house column stays put. */
+.ledger-pages, .ledger-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.ledger-pages button, .ledger-filter button { width: auto; flex: 1 1 auto; min-height: 36px; padding: 6px 10px; }
+.ledger-filter button { min-height: 32px; font-size: 0.85em; }
+.ledger-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
+table.ledger { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9em; }
+table.ledger th, table.ledger td { padding: 7px 8px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.ledger th.house { text-align: left; position: sticky; left: 0; background: var(--card); z-index: 1; font-weight: 600; max-width: 9.5em; white-space: normal; }
+table.ledger th.house small { display: block; font-weight: normal; color: var(--ink-2); }
+table.ledger thead th { background: var(--vellum); font-weight: normal; font-size: 0.85em; }
+table.ledger thead th button { all: unset; cursor: pointer; color: var(--ink-2); }
+table.ledger thead th button.on { color: var(--ink); font-weight: 600; }
+table.ledger thead th button:focus-visible { outline: 2px solid var(--lapis); }
+table.ledger tbody tr { cursor: pointer; }
+table.ledger tbody tr.you th, table.ledger tbody tr.you td { background: color-mix(in srgb, var(--gold) 18%, var(--card)); }
+table.ledger td:last-child { text-align: left; white-space: normal; min-width: 6em; }
+svg.spark { vertical-align: middle; }
+svg.spark polyline { fill: none; stroke-width: 1.5; stroke: var(--ink-2); }
+svg.spark.up polyline { stroke: var(--malachite); }
+svg.spark.down polyline { stroke: var(--vermilion); }
+svg.spark circle { fill: var(--ink); }
+.house-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.house-grid h4 { margin: 4px 0; }
+ul.kv { list-style: none; margin: 0; padding: 0; }
+ul.kv li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dotted var(--line); font-variant-numeric: tabular-nums; }
+ul.kv li span { color: var(--ink-2); }

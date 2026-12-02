@@ -171,7 +171,15 @@ export const D = {
   holyLandFirst: 4,                                    // a latin call's preference for targets near Jerusalem
   zealProv: 3, zealHoly: 15, zealJerusalem: 30,        // land lost to another faith; a holy place; Jerusalem
   zealWin: 10, zealFail: 15,                           // the other faith's zeal after a win; the caller's after a failure
-  callAuth: 60, romeGrant: 0.7, romeTie: 0.2,          // authority to call; Rome grants, more readily to a tied house
+  callAuth: 60, romeGrant: 0.7, romeTie: 0.2,          // authority to preach a call; Rome grants, more readily to a tied house
+  // The election of a holy war's leader (holywar.js holyCall; the author, 2026-12-02): the
+  // faith's `voters` greatest houses by influence vote among themselves and the `others` best
+  // soldiers of the faith beyond them. A voter scores each candidate: itself `self`; another by
+  // `att` x its attitude toward it / 50, plus `infl` x its influence over the most influential
+  // candidate's, plus `mar` x (its ruler's martial - 5) / 5. Votes are weighed by the voter's
+  // influence. Tuned.
+  ledgerEvery: 10,   // the ledger records each house's weight every ten turns (five years), for its trend
+  elect: { voters: 4, others: 2, self: 1, att: 1, infl: 1, mar: 0.6 },
   jihadReach: 4,                                       // hops from the target within which Sunni realms are called
   answerHalf: 10, answerTenth: 3, answerHome: 5,       // authority for sending half the army, a tenth, fighting at home
   refuseShame: 0.2,                                    // authority lost refusing: this share of the zeal at the call

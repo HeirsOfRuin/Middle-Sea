@@ -16,6 +16,7 @@ import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
 import { judgement } from './council.js';
 import { streamFor } from './rng.js';
+import { voteFor } from './holywar.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from './tech.js';
 import { ADVANCES } from '../data/advances.js';
@@ -331,6 +332,8 @@ export function policy(parts = {}) {
     // A lost war's terms: given (rivals give them too; buying land back and refusing are the
     // player's, not yet measured as a policy).
     if (c.kind === 'demand') return 'accept';
+    // A holy war's election: the vote every rival casts by the same rule (holywar.js voteFor).
+    if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).

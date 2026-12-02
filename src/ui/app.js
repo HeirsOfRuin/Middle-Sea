@@ -171,8 +171,8 @@ function render() {
   const live = !v.ended;
   const p = live && r ? planOf(state, decisions()) : null;
   const n = live ? plannedCount() : 0;
-  // Seven tabs at a phone's width: the diplomacy screen is 'Envoys', the menu a mark (2026-12-02).
-  const tabs = [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['diplo', 'Envoys'], ['family', 'Family'], ['trade', 'Trade'], ['menu', '☰']];
+  // Seven tabs at a phone's width: every house and the envoys are 'Houses', the menu a mark (2026-12-02).
+  const tabs = [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['diplo', 'Houses'], ['family', 'Family'], ['trade', 'Trade'], ['menu', '☰']];
   app.innerHTML = `
     <header class="hud">
       <span class="turn">${v.year} ${v.season}</span>
@@ -181,7 +181,7 @@ function render() {
       <button class="chip grip ${r.margin < 0 ? 'bad' : r.margin < 10 ? 'warn' : ''}" data-act="grip" aria-label="authority against load">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
-    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? diploTab(v) : menuTab()}</main>
+    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? housesTab(v) : menuTab()}</main>
     <nav class="tabs">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
@@ -213,6 +213,9 @@ const CARD = {
   demand: { title: (c) => `Defeat by ${c.foe}`,
     lede: (c) => (c.terms === 'annex' ? `They demand ${c.land.map((l) => l.name).join(' and ')} as the price of peace. Each can be kept for gold; your treasury holds ${c.gold}.` : `They demand ${c.tribute} gold in tribute as the price of peace.`),
     answers: { accept: 'Give what they ask', ransom: 'Buy back the land chosen', fight: 'Refuse, and fight on' } },
+  vote: { title: (c) => `Who leads the ${c.faith === 'sunni' ? 'jihad' : 'crusade'}?`,
+    lede: (c) => `${c.preacher} has preached it. The faith's four greatest houses (${c.voters.join(', ')}) choose its leader, each vote weighed by the house's influence; yours is ${c.mine}% of the whole. The leader commands the combined host; the rest send their men to it.`,
+    answers: (a) => `${a.cand.you ? 'Yourselves' : a.cand.name}` },
   call: { title: (c) => `A holy war on ${c.on}`, lede: (c) => `${c.caller} has called the faithful against ${c.foe}. Your court waits for your answer.`,
     answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
   summons: { title: (c) => `${c.liege} summons you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
@@ -243,8 +246,8 @@ function cardSheet(v) {
   const gate = (a) => (c.kind === 'demand' && a.id === 'ransom' && a.ok && !pick.length ? { ...a, ok: false, why: 'choose the land to keep, above' } : a);
   return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
-      ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
-      : `<button disabled>${esc(K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
+      ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
+      : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
     ${openCards(v).length > 1 ? `<p class="hint">${openCards(v).length - 1} more after this.</p>` : ''}`;
 }
 function cardEffects(a, c) {
@@ -255,6 +258,7 @@ function cardEffects(a, c) {
   if (a.share) out.push(`${icon('men')} ${a.share}% of your army goes`);
   if (a.warier) out.push('your neighbours grow warier');
   if (a.note) out.push(esc(a.note));
+  if (a.cand) out.push(`influence ${a.cand.influence}`, `martial ${a.cand.martial}`, a.cand.relations === null ? 'your own house' : `thinks of you ${a.cand.relations > 0 ? '+' : ''}${a.cand.relations}`, `would strike ${esc(a.cand.on)}`, a.cand.votes ? `${a.cand.votes}% of the votes so far` : 'no votes yet');
   if (c.kind === 'terms' && a.id === 'annex') out.push('per province');
   if ((c.kind === 'terms' || c.kind === 'demand') && a.id === 'fight') out.push('the war goes on');
   return out.join(' · ');
@@ -399,7 +403,7 @@ function paintMap(v) {
     // A tap with an army in command marches it there (its own province: hold); else it opens
     // the province.
     mapView = new MapView(c, (pid) => {
-      if (armySel && pid) { const a = V.armies.find((x) => x.id === armySel); (plan.armies ||= {})[armySel] = a && pid === a.at ? 'hold' : { to: pid }; }
+      if (armySel && pid) { const a = V.armies.find((x) => x.id === armySel); if (a && !a.contingent) (plan.armies ||= {})[armySel] = pid === a.at ? 'hold' : { to: pid }; }
       else sel = pid;
       render();
     });
@@ -450,7 +454,7 @@ function paintMap(v) {
   const routes = mode === 'trade' ? (v.trade?.routes || []).map((r) => ({ path: r.path, cut: !!r.cut, mine: r.share > 0 })) : [];
   // Armies and, for yours, the road each will take (a planned order's, else as it stands).
   const armies = (v.armies || []).map((a) => ({ pid: a.at, colour: colourOf(a.owner), mine: a.mine, foe: a.foe, selected: a.id === armySel, label: r0(a.men) }));
-  const roads = (v.armies || []).filter((a) => a.mine).map((a) => {
+  const roads = (v.armies || []).filter((a) => a.mine && !a.contingent).map((a) => {
     const o = plan.armies?.[a.id];
     const path = o === undefined ? a.road : o === 'hold' ? [] : o === null ? a.road : march(state, a.id, o.to)?.path || [];
     return { path: [a.at, ...path], selected: a.id === armySel };
@@ -462,6 +466,10 @@ function paintMap(v) {
 const LEAN = { mine: (b) => `you are favoured, about ${b} to 1`, even: () => 'an even fight', theirs: (b) => `they are favoured, about ${b} to 1` };
 function armyCard(v, id) {
   const a = v.armies.find((x) => x.id === id);
+  if (a.contingent) return `<div class="card"><div class="cardhead"><h2>Your men with the ${esc(a.contingent.host)} host</h2><button class="chip" data-act="army-done" aria-label="close">✕</button></div>
+    <p class="facts">${a.men} thousand at ${esc(a.atName)}. They left your levy for the holy war${a.contingent.on ? ` on ${esc(a.contingent.on)}` : ''} and come home when it ends.</p>
+    <p class="hint">${a.contingent.joined ? 'They march with the host, under its leader.' : a.contingent.hostAt ? `They march to join the host at ${esc(a.contingent.hostAt)}.` : 'The host has no army in the field: they march on the goal.'} They take no orders from you.</p>
+    ${endButton(v)}</div>`;
   const o = plan.armies?.[id];
   const to = o === undefined ? (a.order === 'march' ? a.dest : null) : o?.to || null;
   const pv = to ? march(state, id, to) : null;
@@ -621,8 +629,8 @@ function warTab(v) {
   const st = { ...v.standing, ...standing };
   const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep ${st.hireKeep} back</small>` : 'Hire none'), 'data-stand')}</section>`;
   const mine = (v.armies || []).filter((a) => a.mine);
-  const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
-    <p class="hint">Armies are raised when war comes and go home with peace. Each moves up to ${mine[0].reach} provinces a turn; hostile armies in one province fight.</p></section>` : '';
+  const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => a.contingent ? `<li><span><b>With the ${esc(a.contingent.host)} host</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.contingent.joined ? 'marching with the host' : 'marching to join it'}; it takes no orders from you</small></span></li>` : `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
+    <p class="hint">Armies are raised when war comes and go home with peace. Each moves up to ${mine.find((a) => a.reach)?.reach ?? 2} provinces a turn; hostile armies in one province fight.</p></section>` : '';
   if (!v.wars?.length) return `<h2>War</h2>${armyBox(v)}<p class="empty">You are at peace. Your strength: ${v.realm?.power ?? 0} thousand, with a levy of ${v.realm?.levy ?? 0}.</p>${declare}${endButton(v)}`;
   return `<h2>War</h2>${field}${armyBox(v)}${v.wars.map((w) => warCard(v, w)).join('')}${mercs}${declare}${endButton(v)}`;
 }
@@ -701,6 +709,89 @@ function laneLine(r, t) {
 // Diplomacy (the author, 2026-12-02: "Alliances and pacts"): what each house thinks of yours and
 // why, the ties and pacts between you, and an alliance or a pact of peace to offer.
 const MOOD = (a) => (a >= 40 ? 'friendly' : a >= 15 ? 'warm' : a > -15 ? 'cool' : a > -60 ? 'hostile' : 'at enmity');
+// ---------------------------------------------------------------------------------------
+// The ledger (the author, 2026-12-02: "I almost see a screen similar to HOI4 working better than
+// this"): every house side by side, on four pages, sorted by any column and filtered; a house
+// opens to all it is. The fifth page is the envoys. Numbers are the engine's (views.js ledger).
+let ledgerPage = 'standing', ledgerSort = null, ledgerFilter = 'ladder', ledgerOpen = null;
+const LEDGER = {
+  standing: { name: 'Standing', sort: 'rung', cols: [
+    ['rung', 'Rung', (r) => r.standing.rung ?? '', (r) => r.standing.rung ?? 999, true],
+    ['legacy', 'Legacy', (r) => r.standing.legacy?.toFixed(2) ?? '–', (r) => r.standing.legacy ?? -1],
+    ['weight', 'Weight', (r) => r.standing.weight, (r) => r.standing.weight],
+    ['trend', 'Since 1100', (r) => spark(r.standing.trend), (r) => r.standing.trend.at(-1) - r.standing.trend[0]],
+    ['provinces', 'Land', (r) => r.standing.provinces, (r) => r.standing.provinces],
+    ['sway', 'Sway', (r) => r.standing.sway, (r) => r.standing.sway]] },
+  strength: { name: 'Strength', sort: 'power', cols: [
+    ['power', 'Strength', (r) => r.strength.power, (r) => r.strength.power],
+    ['men', 'Levy', (r) => r.strength.men, (r) => r.strength.men],
+    ['maa', 'Men-at-arms', (r) => r.strength.maa, (r) => r.strength.maa],
+    ['armies', 'Armies out', (r) => r.strength.armies || '', (r) => r.strength.armies],
+    ['wars', 'At war with', (r) => esc(r.strength.wars.join(', ')), (r) => r.strength.wars.length]] },
+  wealth: { name: 'Wealth', sort: 'wealth', cols: [
+    ['wealth', 'Wealth', (r) => r.wealth.wealth, (r) => r.wealth.wealth],
+    ['income', 'Income', (r) => r.wealth.income, (r) => r.wealth.income],
+    ['gold', 'Treasury', (r) => r.wealth.gold, (r) => r.wealth.gold],
+    ['posts', 'Posts', (r) => r.wealth.posts || '', (r) => r.wealth.posts],
+    ['advances', 'Advances', (r) => r.wealth.advances, (r) => r.wealth.advances],
+    ['buildings', 'Buildings', (r) => r.wealth.buildings || '', (r) => r.wealth.buildings]] },
+  court: { name: 'Court', sort: 'authority', cols: [
+    ['authority', 'Authority', (r) => r.court.authority, (r) => r.court.authority],
+    ['age', 'Ruler, age', (r) => `${esc(r.court.ruler || '')} ${r.court.age}`, (r) => r.court.age],
+    ['mar', 'Martial', (r) => r.court.mar, (r) => r.court.mar],
+    ['stw', 'Stewardship', (r) => r.court.stw, (r) => r.court.stw],
+    ['dip', 'Diplomacy', (r) => r.court.dip, (r) => r.court.dip],
+    ['heir', 'Heir', (r) => r.court.heir ?? '–', (r) => r.court.heir ?? -1],
+    ['thinks', 'Of you', (r) => (r.court.thinks === null ? '' : `${r.court.thinks > 0 ? '+' : ''}${r.court.thinks}`), (r) => r.court.thinks ?? 999]] },
+};
+const FILTERS = [['ladder', 'Ladder'], ['near', 'Neighbours'], ['faith', 'Your faith'], ['all', 'All']];
+/** A house's weight every five years, as a line; the last point now. */
+function spark(trend) {
+  if (!trend || trend.length < 2) return '';
+  const w = 64, h = 18, lo = Math.min(...trend), hi = Math.max(...trend), k = hi > lo ? (h - 4) / (hi - lo) : 0;
+  const pts = trend.map((x, i) => `${(i * (w - 4) / (trend.length - 1) + 2).toFixed(1)},${(h - 2 - (x - lo) * k).toFixed(1)}`);
+  const up = trend.at(-1) >= trend[0];
+  return `<svg class="spark ${up ? 'up' : 'down'}" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><polyline points="${pts.join(' ')}"/><circle cx="${pts.at(-1).split(',')[0]}" cy="${pts.at(-1).split(',')[1]}" r="2"/></svg>`;
+}
+function housesTab(v) {
+  const L = v.ledger;
+  const pages = [...Object.entries(LEDGER).map(([k, p]) => [k, p.name]), ['envoys', 'Envoys']];
+  const head = `<h2>Houses</h2><div class="seg ledger-pages">${pages.map(([k, n]) => `<button data-act="lpage" data-id="${k}" class="${ledgerPage === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (ledgerPage === 'envoys' || !L) return head + diploTab(v);
+  const P = LEDGER[ledgerPage];
+  const me = L.rows.find((r) => r.you);
+  const rows = L.rows.filter((r) => r.you || (ledgerFilter === 'ladder' ? r.ladder : ledgerFilter === 'near' ? r.neighbour : ledgerFilter === 'faith' ? r.faith === me?.faith : true));
+  const key = ledgerSort?.page === ledgerPage ? ledgerSort.key : P.sort;
+  const col = P.cols.find((c) => c[0] === key) || P.cols[0];
+  const asc = ledgerSort?.page === ledgerPage ? ledgerSort.asc : !!col[4];
+  rows.sort((a, b) => (asc ? 1 : -1) * (col[3](a) - col[3](b)) || a.name.localeCompare(b.name));
+  return `${head}
+    <div class="seg ledger-filter">${FILTERS.map(([k, n]) => `<button data-act="lfilter" data-id="${k}" class="${ledgerFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${ledgerPage === 'standing' ? `<p class="hint">A win needs Legacy ${L.winLegacy} or more at 1200 and a rung in the top ${L.winRung} of ${L.of}. Weight is what a house holds, binds and sways now; the line is its weight every ${L.every} years since 1100.</p>` : ''}
+    <div class="ledger-wrap"><table class="ledger">
+      <thead><tr><th class="house">House</th>${P.cols.map((c) => `<th><button data-act="lsort" data-id="${c[0]}" class="${c[0] === key ? 'on' : ''}">${c[1]}${c[0] === key ? (asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => `<tr class="${r.you ? 'you' : ''}" data-act="lhouse" data-id="${r.id}"><th class="house">${esc(r.name)}${r.over ? `<small>bound to ${esc(r.over)}</small>` : ''}</th>${P.cols.map((c) => `<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    <p class="hint">${rows.length} ${rows.length === 1 ? 'house' : 'houses'}. Tap a column to sort by it, a house to open it.</p>`;
+}
+/** One house, all of it: the four pages' numbers, what it thinks of you and why, and the pacts
+ *  you could offer it (from the envoys). */
+function houseSheet(v, id) {
+  const r = v.ledger.rows.find((x) => x.id === id);
+  if (!r) return null;
+  const d = v.diplomacy.list.find((x) => x.id === id);
+  const line = (P) => LEDGER[P].cols.filter((c) => c[0] !== 'trend').map((c) => `<li><span>${c[1]}</span><b>${c[2](r) === '' ? '–' : c[2](r)}</b></li>`).join('');
+  return `<h2>${esc(r.name)}${r.you ? ' <small>your house</small>' : ''}</h2>
+    <p class="hint">${[r.faith, r.over && `bound to ${esc(r.over)}`, r.bound && `${r.bound} ${r.bound === 1 ? 'house' : 'houses'} bound to it`, r.neighbour && 'your neighbour'].filter(Boolean).join(' · ')}</p>
+    ${r.standing.trend.length > 1 ? `<p>${spark(r.standing.trend)} <small>its weight every ${v.ledger.every} years: ${r.standing.trend[0]} in 1100, ${r.standing.weight} now</small></p>` : ''}
+    <div class="house-grid">${Object.keys(LEDGER).map((P) => `<section><h4>${LEDGER[P].name}</h4><ul class="kv">${line(P)}</ul></section>`).join('')}</div>
+    ${d ? `<h4>Toward you</h4><p>They are <b>${MOOD(d.attitude)}</b> (${d.attitude > 0 ? '+' : ''}${d.attitude}) <small>${d.why.map((w) => `${esc(w.why)} ${w.v > 0 ? '+' : ''}${w.v}`).join(' · ')}</small></p>
+      <div class="acts">${d.pacts.some((p) => p.kind === 'alliance') ? '' : pactBtn(d, 'alliance', 'Offer an alliance')}${d.pacts.some((p) => p.kind === 'nap') ? '' : pactBtn(d, 'nap', 'Offer a pact of peace')}</div>` : ''}
+    <button data-act="close">Close</button>`;
+}
+const pactBtn = (x, kind, label) => { const on = plan.pact?.with === x.id && plan.pact?.kind === kind; return x[kind].ok
+  ? `<button data-act="pact" data-id="${x.id}" data-kind="${kind}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${label}<small>${esc(x[kind].odds)}</small></button>`
+  : `<button disabled>${label}<small>${esc(x[kind].why)}</small></button>`; };
 function diploTab(v) {
   const d = v.diplomacy;
   if (!d) return '<h2>Diplomacy</h2>';
@@ -710,8 +801,7 @@ function diploTab(v) {
     : `<button disabled>${label}<small>${esc(x[kind].why)}</small></button>`);
   const status = (x) => [x.war && '<span class="bad">at war</span>', x.vassal && 'your vassal', x.tied && 'married into your house', x.truce && `truce until ${x.truce}`,
     ...x.pacts.map((p) => `${p.kind === 'alliance' ? 'your ally' : 'a pact of peace'} until ${p.until}`)].filter(Boolean).join(' · ');
-  return `<h2>Diplomacy</h2>
-    <section class="box"><p>Alliances ${d.alliances} of ${d.maxAlliances}; pacts of peace ${d.naps} of ${d.maxNaps}.${d.broke ? ` <span class="bad">Every house remembers the pact you broke, until ${d.broke}.</span>` : ''}</p>
+  return `<section class="box"><p>Alliances ${d.alliances} of ${d.maxAlliances}; pacts of peace ${d.naps} of ${d.maxNaps}.${d.broke ? ` <span class="bad">Every house remembers the pact you broke, until ${d.broke}.</span>` : ''}</p>
       <p class="hint">An ally joins when you are attacked, and you when it is; refusing its call costs ${icon('crown')} ${d.refuseAuth} and ends it. A pact of peace holds ${d.napYears} years; breaking it with a war costs ${icon('crown')} ${d.breakAuth}, and every house trusts you less. An alliance holds ${d.allianceYears} years. A house takes a pact by what it thinks of yours.</p></section>
     ${d.list.map((x) => `<section class="box"><h3>${esc(x.name)} <small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}</small></h3>
       ${status(x) ? `<p>${status(x)}</p>` : ''}
@@ -915,7 +1005,11 @@ app.addEventListener('click', (e) => {
         plan.cards[ds.key] = ds.id === 'annex' && land?.length ? `annex:${land.join(',')}` : ds.id === 'ransom' && land?.length ? `ransom:${land.join(',')}` : ds.id;
         modal = cardSheet(view(state));
       }
-      else if (act === 'pact') { plan.pact = plan.pact?.with === ds.id && plan.pact?.kind === ds.kind ? undefined : { kind: ds.kind, with: ds.id }; }
+      else if (act === 'lpage') { ledgerPage = ds.id; }
+      else if (act === 'lfilter') { ledgerFilter = ds.id; }
+      else if (act === 'lsort') { const P = LEDGER[ledgerPage]; const cur = ledgerSort?.page === ledgerPage ? ledgerSort : { key: P.sort, asc: !!P.cols.find((c) => c[0] === P.sort)?.[4] }; ledgerSort = { page: ledgerPage, key: ds.id, asc: cur.key === ds.id ? !cur.asc : !!P.cols.find((c) => c[0] === ds.id)?.[4] }; }
+      else if (act === 'lhouse') { ledgerOpen = ds.id; modal = houseSheet(V, ds.id); }
+      else if (act === 'pact') { plan.pact = plan.pact?.with === ds.id && plan.pact?.kind === ds.kind ? undefined : { kind: ds.kind, with: ds.id }; if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
       else if (act === 'cardland') {
         plan.land ||= {};
         const c = view(state).cards.find((x) => x.key === ds.key);

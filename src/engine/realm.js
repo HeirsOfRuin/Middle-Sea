@@ -7,6 +7,7 @@ import { councilIncome } from './council.js';
 import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
+import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { alliesOf } from './pacts.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
@@ -115,7 +116,8 @@ export function economy(s) {
     if (r.gold < 0 && r.patronOf) { const o = s.orders.find((x) => x.id === r.patronOf); if (o) o.patrons = o.patrons.filter((id) => id !== r.id); r.patronOf = null; }
     if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
     const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
-    const cap = manpower(s, r.id);
+    // Men away with a holy war's contingent are not replaced at home while they are gone.
+    const cap = Math.max(0, manpower(s, r.id) - awayMen(s, r.id));
     if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1) * (r.drilled > s.t ? D.council.drill : 1));
     else r.men = Math.max(cap, r.men * 0.9);
   }

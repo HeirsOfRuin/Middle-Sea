@@ -39,7 +39,7 @@ export const armyCap = (s, r) => Math.max(1, Math.min(D.armies.max, Math.ceil(pr
  *  defender, ally, or a holy war's contingent), by the player's order on that war. */
 function commitTotal(s, r) {
   let c = 0;
-  for (const w of warsOf(s, r.id)) {
+  for (const w of warsOf(s, r.id).filter((v) => !contingentIn(v, r.id))) {
     const side = sideOf(w, r.id), lead = w[side][0] === r.id;
     const base = w.shares?.[r.id] ?? (lead ? (side === 'a' ? D.commit : D.defCommit) : D.allyCommit);
     c = Math.max(c, commitOf(w, r.id, base));
@@ -47,6 +47,9 @@ function commitTotal(s, r) {
   return Math.min(1, c);
 }
 export const armiesOf = (s, id) => (s.armies || []).filter((a) => a.owner === id);
+/** True when r serves war w as a holy war's contingent, not as its leader or a side's own. */
+const contingentIn = (w, id) => !!(w.holy && w.a.includes(id) && w.a[0] !== id && w.shares?.[id]);
+const homeArmies = (s, id) => armiesOf(s, id).filter((a) => a.own === undefined);
 /** An army of horse alone: a steppe people's levy rides, and its regiments are all horse. */
 const mounted = (s, r) => !!D.horse[r.culture] && regimentsOf(r).every((m) => HORSE.includes(m.type));
 export const reachOf = (s, a) => (mounted(s, s.realms[a.owner]) ? D.armies.moveHorse : D.armies.move);
@@ -55,7 +58,25 @@ export const reachOf = (s, a) => (mounted(s, s.realms[a.owner]) ? D.armies.moveH
  *  another faith) the military orders' knights, with the first army. */
 export function armyMen(s, a) {
   const r = s.realms[a.owner];
-  return (r.men || 0) * a.share + maaMen(r) * a.maa;
+  return levyOf(s, a) + maaMen(r) * a.maa;
+}
+/** An army's levy, in thousands: a holy war's contingent carries its own men, who have left the
+ *  realm (the author, 2026-12-02: "their forces actually leave for it"); every other army is a
+ *  share of the realm's men. */
+export const levyOf = (s, a) => (a.own !== undefined ? a.own : (s.realms[a.owner]?.men || 0) * a.share);
+/** The men away with holy wars' contingents, not at home to defend or to be counted. */
+export const awayMen = (s, id) => (s.armies || []).reduce((m, a) => m + (a.owner === id && a.own !== undefined ? a.own : 0), 0);
+/** The holy war a contingent serves, while its realm still marches in it. */
+const servedBy = (s, a) => (a.holy ? s.wars.find((w) => w.holy && warKey(w) === a.holy && w.a.includes(a.owner) && w.a[0] !== a.owner) : null);
+/** Armies whose war is over go home: a contingent's men rejoin its realm's levy. `keep(a)` says
+ *  which armies stay. */
+export function sendHome(s, keep) {
+  if (!s.armies) return;
+  s.armies = s.armies.filter((a) => {
+    const stay = s.realms[a.owner]?.alive && keep(a) && (a.own === undefined || !!servedBy(s, a));
+    if (!stay && a.own !== undefined && s.realms[a.owner]?.alive) s.realms[a.owner].men += a.own;
+    return stay;
+  });
 }
 const pairs = (s, list) => list.map((a) => [s.realms[a.owner], a]);
 
@@ -64,7 +85,7 @@ const pairs = (s, list) => list.map((a) => [s.realms[a.owner], a]);
 export function foldArmies(s) {
   if (!s.armies) return;
   for (const r of alive(s)) {
-    const mine = armiesOf(s, r.id), n = armyCap(s, r);
+    const mine = homeArmies(s, r.id), n = armyCap(s, r);
     if (mine.length > n) { const drop = new Set(mine.slice(n).map((a) => a.id)); s.armies = s.armies.filter((a) => !drop.has(a.id)); }
   }
   s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive);
@@ -74,14 +95,23 @@ export function foldArmies(s) {
  *  them). Muster: the capital first, then the provinces nearest the enemy. */
 export function muster(s) {
   s.armies ||= [];
-  s.armies = s.armies.filter((a) => s.realms[a.owner]?.alive && warsOf(s, a.owner).length);
+  sendHome(s, (a) => warsOf(s, a.owner).length > 0);
   for (const r of alive(s)) {
-    const wars = warsOf(s, r.id);
+    const all = warsOf(s, r.id);
+    if (!all.length) continue;
+    // A holy war's contingent leaves the realm: its men are taken from the levy and march as an
+    // army of their own to join the host, until the war ends (sendHome brings them home).
+    for (const w of all.filter((v) => contingentIn(v, r.id))) {
+      const key = warKey(w);
+      if (armiesOf(s, r.id).some((a) => a.holy === key)) continue;
+      const own = (r.men || 0) * Math.min(1, commitOf(w, r.id, w.shares[r.id]));
+      r.men -= own;
+      s.armies.push({ id: `${r.id}#${s.nextArmy = (s.nextArmy || 0) + 1}`, owner: r.id, at: r.capital, share: 0, own, maa: Math.min(1, w.shares[r.id]), holy: key, order: null, moved: false, n: 9 });
+    }
+    const wars = all.filter((v) => !contingentIn(v, r.id));
     if (!wars.length) continue;
-    const mine = armiesOf(s, r.id);
-    // A holy war's contingent from a realm in no war of its own sends one army.
-    const onlyHoly = wars.every((w) => w.holy && w.a[0] !== r.id && w.d[0] !== r.id && w.shares?.[r.id]);
-    const n = onlyHoly ? 1 : armyCap(s, r);
+    const mine = homeArmies(s, r.id);
+    const n = armyCap(s, r);
     if (mine.length < n) {
       const own = provsOf(s, r.id).filter((p) => !s.prov[p].occ);
       const foes = wars.flatMap((w) => w[sideOf(w, r.id) === 'a' ? 'd' : 'a']);
@@ -92,8 +122,9 @@ export function muster(s) {
         s.armies.push({ id: `${r.id}#${s.nextArmy = (s.nextArmy || 0) + 1}`, owner: r.id, at, share: 0, maa: 0, order: null, moved: false });
       }
     }
-    const list = armiesOf(s, r.id), c = commitTotal(s, r);
-    list.forEach((a, i) => { a.share = c / list.length; a.maa = i === 0 ? c : 0; a.n = i; });
+    const list = homeArmies(s, r.id), c = commitTotal(s, r);
+    const awayMaa = armiesOf(s, r.id).reduce((m, a) => m + (a.own !== undefined ? a.maa : 0), 0);
+    list.forEach((a, i) => { a.share = c / list.length; a.maa = i === 0 ? Math.max(0, Math.min(c, 1 - awayMaa)) : 0; a.n = i; });
   }
 }
 
@@ -102,7 +133,7 @@ export function muster(s) {
  *  army's general decides by it. */
 export function odds(s, mine, theirs, pid, plans = {}) {
   const side = (list, other, plan, home) => {
-    const men = list.reduce((m, a) => m + (s.realms[a.owner].men || 0) * a.share, 0)
+    const men = list.reduce((m, a) => m + levyOf(s, a), 0)
       + maaWorth(s, pairs(s, list).map(([r, a]) => [r, a.maa]), plan || 'pitched', pairs(s, other).map(([r, a]) => [r, a.maa]))
       + knightsFor(s, list, other);
     const gen = Math.max(0, ...list.map((a) => general(s, a)));
@@ -128,6 +159,9 @@ function general(s, a) {
   if (a.n === 0) return w ? generalOf(w, r) : r.ruler.mar;
   return a.n === 1 ? marshalMar(r) : D.captainMar;
 }
+
+/** A holy war's host: its leader's first army in the field. */
+export const hostOf = (s, w) => (s.armies || []).find((a) => a.owner === w.a[0] && a.own === undefined && (a.n ?? 0) === 0) || null;
 
 /** The next province on the shortest road from `from` to `to` (sea lanes included). */
 export function stepToward(from, to) {
@@ -159,7 +193,14 @@ export function judge(s, a, policies) {
     if (o.mine >= D.armies.meet * o.theirs) return at;
     return r.capital;
   }
-  // A holy war's contingent marches on its goal.
+  // A holy war's contingent marches to join the host (its leader's first army) and goes where
+  // the host goes; with no host in the field it marches on the goal.
+  if (a.own !== undefined) {
+    const hw = servedBy(s, a);
+    const host = hw && hostOf(s, hw);
+    if (host) return host.at;
+    return hw?.target && s.prov[hw.target].owner !== r.id ? hw.target : a.at;
+  }
   if (w.holy && w.target && side === 'a' && s.prov[w.target].owner !== r.id) return w.target;
   // Winter: quarters, unless far the stronger.
   const enemyMen = w[foeSide].reduce((m, id) => m + (s.realms[id]?.men || 0), 0);
@@ -197,6 +238,12 @@ export function campaign(s, policies) {
     if (fresh(a)) { a.dest = a.at; continue; }
     const o = a.order;
     a.dest = o?.to && s.prov[o.to] ? o.to : o?.hold ? a.at : judge(s, a, policies);
+  }
+  // A contingent that has joined the host marches with it.
+  for (const a of s.armies) {
+    if (a.own === undefined || fresh(a)) continue;
+    const hw = servedBy(s, a), host = hw && hostOf(s, hw);
+    if (host && host.at === a.at) a.dest = host.dest;
   }
   // The march: one province at a time, every army together; contact stops both.
   const steps = Math.max(D.armies.move, D.armies.moveHorse);
@@ -240,12 +287,12 @@ export function campaign(s, policies) {
     if (!besieged) { if (!p.occ) p.siege = 0; continue; }
     siege(s, pid, here.filter((a) => hostile(s, a.owner, p.owner)));
   }
-  s.armies = s.armies.filter((a) => armyMen(s, a) > 0.02 || s.realms[a.owner]?.men > 0.05);
+  s.armies = s.armies.filter((a) => (a.own !== undefined ? armyMen(s, a) > 0.02 : armyMen(s, a) > 0.02 || s.realms[a.owner]?.men > 0.05));
 }
 
 function loseMen(s, a, f) {
   const r = s.realms[a.owner];
-  r.men *= 1 - f * a.share;
+  if (a.own !== undefined) a.own *= 1 - f; else r.men *= 1 - f * a.share;
   bleed(r, f * a.maa);
 }
 
@@ -361,7 +408,7 @@ function tell(s, w, a, extra) {
 export function orderArmies(s, r, orders) {
   for (const [id, o] of Object.entries(orders || {})) {
     const a = (s.armies || []).find((x) => x.id === id && x.owner === r.id);
-    if (!a) continue;
+    if (!a || a.own !== undefined) continue;   // a contingent takes its orders from the host
     a.order = o === 'hold' ? { hold: true } : o?.to && s.prov[o.to] ? { to: o.to } : null;
   }
 }
