@@ -206,7 +206,11 @@ export const D = {
   // plus loyAuth a point of authority over 50 and loyDip a point of diplomacy over 5, moving
   // loyDrift of the way each winter. Under treachery, after a rumour, a councillor betrays with
   // chance betray a winter.
-  council: { empty: 2, pool: 4, loy0: 60, kinLoy: 15, foreignLoy: 15, loyAuth: 0.3, loyDip: 3, loyDrift: 0.2,
+  // A candidate is ageMin to ageMax years old; a councillor past dieFrom dies with chance dieRate
+  // a year for each year past it. With candidates of 22 to 55 and death from 50, the player's
+  // realm lost 12.9 councillors a century (24 centuries), "too frequently" (the author's playtest,
+  // 2026-12-02); with these, 6.5, at a median age of 72.
+  council: { dieFrom: 60, dieRate: 0.01, ageMin: 25, ageMax: 45, empty: 2, pool: 4, loy0: 60, kinLoy: 15, foreignLoy: 15, loyAuth: 0.3, loyDip: 3, loyDrift: 0.2,
     stewardIncome: 0.03, chaplainAuth: 0.15, chancellorMarry: 0.03, courtMarry: 0.2,
     treachery: 30, betray: 0.35, embezzle: 6, factionLoy: 20, factionAuth: 4, dismissLoy: 10, dismissAuth: 2, bribeGold: 20, bribeLoy: 25,
     // A task is done every half-year turn since 2026-12-01 (FRAME-turn), so the rates a task

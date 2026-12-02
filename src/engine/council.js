@@ -48,7 +48,7 @@ function candidate(s, r, rng, seat) {
   const skill = clamp(Math.round(rng.range(2, 6) + (origin === 'foreign' ? 1.5 : 0) + rng.next() * 2), 1, 8);
   const loy = clamp(C().loy0 + (origin === 'kin' ? C().kinLoy : origin === 'foreign' ? -C().foreignLoy : 0) + rng.range(-10, 10), 0, 100);
   const sex = origin === 'church' ? 'm' : rng.chance(0.85) ? 'm' : 'f';
-  const p = { id: `c${s.t}${r.id}${rng.range(0, 99999)}`, seat, origin, from, skill, loy, age: rng.range(22, 55), sex };
+  const p = { id: `c${s.t}${r.id}${rng.range(0, 99999)}`, seat, origin, from, skill, loy, age: rng.range(C().ageMin, C().ageMax), sex };
   if (r.id === s.player) p.name = rng.pick(namesFor(fx.culture, fx.faith)[sex === 'f' ? 'f' : 'm']);
   return p;
 }
@@ -121,7 +121,7 @@ function yearOf(s, r, rng) {
       const p = r.council[seat];
       if (!p) continue;
       p.age += 1;
-      if (p.age > 50 && rng.chance((p.age - 50) * 0.01)) { note(s, r, 'councillor died', { seat, name: p.name }); r.council[seat] = null; continue; }
+      if (p.age > C().dieFrom && rng.chance((p.age - C().dieFrom) * C().dieRate)) { note(s, r, 'councillor died', { seat, name: p.name, who: r.id, age: p.age }); r.council[seat] = null; continue; }
       const want = C().loy0 + (p.origin === 'kin' ? C().kinLoy : p.origin === 'foreign' ? -C().foreignLoy : 0) + C().loyAuth * (authOf(s, r) - 50) + C().loyDip * (r.ruler.dip - 5);
       p.loy = clamp(p.loy + C().loyDrift * (want - p.loy), 0, 100);
       // A grown heir on the council learns its skill.
