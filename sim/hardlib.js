@@ -1,17 +1,11 @@
 // Sizing the harder starts to each house (D.hard; the author, 2026-11-30: "size it per house").
 // Used by sim/hard.js (houses of 1100) and sim/difficulty.js (founded thrones).
-import { Worker } from 'node:worker_threads';
-import { availableParallelism } from 'node:os';
+import { playResumable } from './resume.js';
 import { D } from '../src/data/tuning.js';
 
-/** Plays every task on the workers and returns their rows. */
-export async function playAll(tasks) {
-  const n = Math.min(availableParallelism(), 8);
-  return (await Promise.all(Array.from({ length: n }, (_, k) => new Promise((ok, fail) => {
-    const w = new Worker(new URL('./worker.js', import.meta.url), { workerData: { tasks: tasks.filter((_, i) => i % n === k) } });
-    w.on('message', ok); w.on('error', fail);
-  })))).flat();
-}
+/** Plays every task on the workers and returns their rows, each kept on disk as it lands so a
+ *  fit cut off by a restart resumes (sim/resume.js). */
+export const playAll = (tasks) => playResumable(tasks, 'hard');
 
 export const winPct = (rs) => (100 * rs.filter((r) => r.won).length) / rs.length;
 
