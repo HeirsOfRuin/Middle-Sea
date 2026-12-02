@@ -7,6 +7,10 @@
 
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PLAYABLE } from '../src/data/era1100.js';
 import { D } from '../src/data/tuning.js';
 import { seRate, paired, summarize, quantile } from './stats.js';
@@ -29,14 +33,35 @@ for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no patron`, 
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
 
 // ---------------------------------------------------------------------------------------
-const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
+// Each finished run is kept in out/gate-cache-<code>-<runs>.jsonl, keyed by a hash of the rules,
+// the data and the instruments: a gate cut off by a restart (it takes about three hours, and the
+// cloud container restarted under it four times on 2026-12-02) picks up where it stopped. Any
+// change to that code starts a fresh file.
+const codeHash = (() => {
+  const h = createHash('sha256');
+  const walk = (dir, root) => { for (const f of readdirSync(dir, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+    const p = join(dir, f.name);
+    if (f.isDirectory()) walk(p, root); else if (f.name.endsWith('.js')) { h.update(relative(root, p)); h.update(readFileSync(p)); }
+  } };
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  for (const d of ['src/engine', 'src/data', 'sim']) walk(join(root, d), root);
+  return h.digest('hex').slice(0, 12);
+})();
+const cachePath = fileURLToPath(new URL(`../out/gate-cache-${codeHash}-${runs}.jsonl`, import.meta.url));
+mkdirSync(dirname(cachePath), { recursive: true });
+const kept = existsSync(cachePath) ? readFileSync(cachePath, 'utf8').split('\n').filter(Boolean).flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } }) : [];
+const done = new Set(kept.map((r) => `${r.arm}|${r.seed}`));
+const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed }))).filter((t) => !done.has(`${t.arm.name}|${t.seed}`));
+if (kept.length) console.error(`resuming: ${kept.length} runs kept in ${cachePath}, ${tasks.length} to play`);
 const n = Math.min(availableParallelism(), 8);
 const t0 = Date.now();
-const parts = await Promise.all(Array.from({ length: n }, (_, k) => new Promise((ok, fail) => {
-  const w = new Worker(new URL('./worker.js', import.meta.url), { workerData: { tasks: tasks.filter((_, i) => i % n === k) } });
-  w.on('message', ok); w.on('error', fail);
+const fresh = [];
+await Promise.all(Array.from({ length: n }, (_, k) => new Promise((ok, fail) => {
+  const w = new Worker(new URL('./worker.js', import.meta.url), { workerData: { tasks: tasks.filter((_, i) => i % n === k), stream: true } });
+  w.on('message', (m) => { if (m.row) { fresh.push(m.row); appendFileSync(cachePath, JSON.stringify(m.row) + '\n'); } else ok(); });
+  w.on('error', fail);
 })));
-const rows = parts.flat();
+const rows = [...kept, ...fresh];
 const by = {};
 for (const r of rows) (by[r.arm] ||= []).push(r);
 for (const k of Object.keys(by)) by[k].sort((a, b) => a.seed - b.seed);
