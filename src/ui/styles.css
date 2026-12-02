@@ -186,3 +186,9 @@ img.portrait.pixel { image-rendering: pixelated; image-rendering: crisp-edges; f
 .advs button { width: 100%; text-align: left; margin: 0; }
 .advs button small, .advs li.known small { display: block; color: var(--ink-2); font-weight: normal; }
 .advs li.known { padding: 4px 2px; color: var(--ink-2); }
+
+/* Saves in the player's account (cloud.js). */
+ul.saves { list-style: none; padding: 0; margin: 0 0 12px; }
+ul.saves li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 0; border-bottom: 1px solid var(--line, #d8cfc0); }
+ul.saves li .slot-acts { margin-left: auto; display: flex; flex-direction: row; gap: 6px; }
+ul.saves li .slot-acts button { width: auto; padding: 6px 12px; }

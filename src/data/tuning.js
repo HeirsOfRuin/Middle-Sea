@@ -151,7 +151,10 @@ export const D = {
   // after two years with no land taken, sieges or not: 83% of wars ended at exactly two years,
   // and the author's Aleppo siege, 60% done, was called off ("war forced to be a truce after 2
   // years? Wars feel far too prolonged").
-  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 20, takeMax: 2, rest: 8,
+  // rest: turns after a peace before a realm may declare another war. 8 (four years) until
+  // 2026-12-02; the author: "waiting years between wars is unrealistic and boring. 1 or 2 turns
+  // max". The truce with the realm just fought (truce) stays.
+  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 20, takeMax: 2, rest: 2,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
   // A peace's terms priced in the war's score (war.js peaceOffer; the author, 2026-12-02: "Score

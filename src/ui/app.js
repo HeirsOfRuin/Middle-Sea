@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
+import { aimsFor, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { MapView, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -18,6 +18,7 @@ import { MAP } from '../data/map.js';
 import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, fxWords } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
+import { cloudReady, cloudOn, cloudPut, cloudList, cloudError, hostSave, SLOTS } from './cloud.js';
 import { registerSW, installPrompt } from './sw-register.js';
 
 const app = document.getElementById('app');
@@ -42,7 +43,21 @@ const ICONS = {
 };
 const icon = (k) => ICONS[k] || '';
 
-function save() { if (state) lsSet(SAVE_KEY, serialize(state)); }
+// Saves: in this browser (SAVE_KEY, a contract), and on claude.ai also in the player's account
+// (cloud.js): the autosave every turn and three slots by hand.
+const SAVED_AT = 'middlesea.savedAt';
+let cloudSaves = [];
+const entryOf = (s, code) => ({ code, house: realmName(s, s.player) || '', when: `${1100 + Math.floor(s.t / 2)} ${s.t % 2 === 0 ? 'winter' : 'summer'}`, at: Date.now(), v: s.v });
+function save() {
+  if (!state) return;
+  lsSet(SAVE_KEY, serialize(state)); lsSet(SAVED_AT, String(Date.now()));
+  if (cloudOn()) { const s = state; toCodeZ(s).then((code) => { const e = entryOf(s, code); cloudSaves = [{ name: 'auto', ...e }, ...cloudSaves.filter((x) => x.name !== 'auto')].sort((a, b) => b.at - a.at); return cloudPut('auto', e); }).then((ok) => { if (ok === false) { banner = `This turn could not be saved to your account (${cloudError()}). It is saved in this browser.`; render(); } }).catch(() => {}); }
+}
+/** The newest save there is: this browser's, or the account's when that is newer. */
+function newest() {
+  const localAt = Number(lsGet(SAVED_AT) || 0), c = cloudSaves[0];
+  return c && (!lsGet(SAVE_KEY) || c.at > localAt) ? { cloud: c } : lsGet(SAVE_KEY) ? { local: true } : null;
+}
 function load() {
   const raw = lsGet(SAVE_KEY);
   if (!raw) return null;
@@ -52,7 +67,7 @@ function load() {
 // ---------------------------------------------------------------------------------------
 // The title.
 function title() {
-  const saved = load();
+  const saved = newest();
   app.innerHTML = `
     <main class="title">
       <h1>Middle Sea</h1>
@@ -61,9 +76,10 @@ function title() {
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}
       <div class="stack">
-        ${saved ? '<button class="primary" data-act="continue">Continue</button>' : ''}
+        ${saved ? `<button class="primary" data-act="continue">Continue${saved.cloud ? ` <small>${esc(saved.cloud.house)}, ${esc(saved.cloud.when)}: saved in your account</small>` : ''}</button>` : ''}
         <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
         <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>
+        ${cloudSaves.length ? '<button data-act="saves">Saved games <small>in your account</small></button>' : ''}
         <button data-act="load-file">Load a save file</button>
         <button data-act="load-code">Paste a save code</button>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
@@ -765,6 +781,7 @@ function menuTab() {
   return `<h2>Menu</h2>${aimsBox(v)}
     <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
     <div class="stack">
+    ${cloudOn() ? '<button data-act="saves">Saves in your account <small>every turn is saved there; three slots by hand</small></button>' : ''}
     <button data-act="save-file">Save to a file</button>
     ${canShareFiles() ? '<button data-act="share-file">Share the save <small>send it to another app</small></button>' : ''}
     <button data-act="export">Copy a save code</button>
@@ -807,6 +824,16 @@ function pickFile() {
   input.type = 'file'; input.accept = '.txt,text/plain';
   input.addEventListener('change', () => { const f = input.files?.[0]; if (f) later(async () => loadSave(await f.text())); });
   input.click();
+}
+/** The saves in the player's account: the autosave and three slots, each to load or save over. */
+function savesSheet() {
+  const by = Object.fromEntries(cloudSaves.map((c) => [c.name, c]));
+  const label = { auto: 'Autosave', one: 'Slot one', two: 'Slot two', three: 'Slot three' };
+  const ago = (at) => { const m = Math.round((Date.now() - at) / 60000); return m < 2 ? 'just now' : m < 90 ? `${m} minutes ago` : m < 48 * 60 ? `${Math.round(m / 60)} hours ago` : `${Math.round(m / 1440)} days ago`; };
+  return `<h2>Saves in your account</h2><p class="hint">Kept with your Claude account, so a game started on one device continues on another. Nobody else can see them.</p>
+    <ul class="saves">${SLOTS.map((n) => { const c = by[n]; return `<li><b>${label[n]}</b> ${c ? `${esc(c.house)}, ${esc(c.when)} <small>${ago(c.at)}</small>` : '<small>empty</small>'}
+      <span class="slot-acts">${c ? `<button data-act="slot-load" data-slot="${n}">Load</button>` : ''}${state && n !== 'auto' ? `<button data-act="slot-save" data-slot="${n}">Save here</button>` : ''}</span></li>`; }).join('')}</ul>
+    <button data-act="close">Close</button>`;
 }
 async function loadSave(text) {
   state = await readCode(text); save(); tab = 'map'; modal = null; mapView = null; plan = {}; standing = {}; sel = null;
@@ -877,7 +904,10 @@ app.addEventListener('click', (e) => {
         state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims, lord: pending.lord || null, hard: pending.hard || 0 });
         pending = null; tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
       }
-      else if (act === 'continue') { state = load(); tab = 'map'; mapView = null; }
+      else if (act === 'continue') { const n = newest(); if (n?.cloud) later(() => loadSave(n.cloud.code)); else { state = load(); tab = 'map'; mapView = null; } }
+      else if (act === 'saves') { modal = savesSheet(); }
+      else if (act === 'slot-save') { const s = state, name = ds.slot; later(async () => { const ok = await cloudPut(name, entryOf(s, await toCodeZ(s))); cloudSaves = await cloudList(); banner = ok ? 'Saved to your account.' : `Not saved to your account (${cloudError()}).`; modal = savesSheet(); }); }
+      else if (act === 'slot-load') { const c = cloudSaves.find((x) => x.name === ds.slot); if (c) later(() => loadSave(c.code)); }
       else if (act === 'close' || act === 'scrim') { modal = null; if (state && openCards(view(state)).length) modal = cardSheet(view(state)); }
       else if (act === 'card') {
         plan.cards ||= {};
@@ -927,13 +957,12 @@ app.addEventListener('click', (e) => {
       else if (act === 'install') { install?.(); }
       else if (act === 'export') { later(async () => { const code = await toCodeZ(state); modal = `<h2>Save code</h2><p class="hint">${code.length.toLocaleString()} characters. A chat may cut a long code short; a save file cannot be.</p><textarea readonly rows="5">${esc(code)}</textarea><div class="stack"><button class="primary" data-act="copy-code">Copy it</button><button data-act="close">Done</button></div>`; }); }
       else if (act === 'copy-code') { const t = app.querySelector('.sheet textarea'); later(async () => { try { await navigator.clipboard.writeText(t.value); banner = 'The save code is copied.'; } catch { t.select(); banner = 'Select the code and copy it: this browser would not copy it for you.'; } }); }
-      else if (act === 'save-file') { later(async () => { download(saveName(), await toCodeZ(state)); banner = `Saved as ${saveName()} in your downloads.`; }); }
+      else if (act === 'save-file') { const name = saveName(); later(async () => { const code = await toCodeZ(state); let viaHost = false; try { viaHost = await hostSave(name, code); } catch (err) { if (err?.code === 'declined') { banner = 'Not saved.'; return; } } if (!viaHost) download(name, code); banner = `Saved as ${name}.`; }); }
       else if (act === 'share-file') { later(async () => { const f = new File([await toCodeZ(state)], saveName(), { type: 'text/plain' }); try { await navigator.share({ files: [f], title: 'Middle Sea save' }); } catch (err) { if (err?.name !== 'AbortError') banner = 'This device would not share the file; save it to a file instead.'; } }); }
       else if (act === 'load-file') { pickFile(); }
-      else if (act === 'load-code') {
-        const code = prompt('Paste a save code');
-        if (code) later(() => loadSave(code));
-      }
+      // No prompt(): a page on claude.ai cannot show one (it returns null at once).
+      else if (act === 'load-code') { modal = '<h2>Paste a save code</h2><p class="hint">A code starts with MSEA. Line breaks from a chat do no harm.</p><textarea id="paste-code" rows="6" placeholder="MSEA2."></textarea><div class="stack"><button class="primary" data-act="load-pasted">Load it</button><button data-act="close">Cancel</button></div>'; }
+      else if (act === 'load-pasted') { const code = app.querySelector('#paste-code')?.value?.trim(); if (code) later(() => loadSave(code)); }
     }
     render();
   } catch (err) { fail(err); } finally { busy = false; }
@@ -944,6 +973,8 @@ addEventListener('unhandledrejection', (e) => fail(e.reason));
 
 installPrompt((go) => { install = go; if (!state) title(); });
 render();
+// On claude.ai, the saves in the player's account (cloud.js), shown once they are read.
+cloudReady().then(async (ok) => { if (!ok) return; cloudSaves = await cloudList(); render(); });
 registerSW({ onUpdate: (reload) => { banner = 'A new version is ready.'; modal = null; render(); app.querySelector('.banner')?.insertAdjacentHTML('beforeend', ' <button data-act="reload-now">Reload</button>'); app.querySelector('[data-act="reload-now"]')?.addEventListener('click', reload); } });
 
 // For tools/smoke.mjs and tools/check-bundle.mjs: read-only access to the game.
