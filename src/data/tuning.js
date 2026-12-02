@@ -61,6 +61,10 @@ export const D = {
   // play wins about this share, and the harder levels step down from it (the author, 2026-12-02,
   // on Sicily at 83.5% in round 12: "Standard = today's Hard"). The tutorial is not cut.
   standardWin: { sicily: 30 },
+  // Every house's standard start wins at least houseFloor % with strategic play (the author,
+  // 2026-12-02: "10 should be our minimum"). sim/hard.js helps a house under it with a boost (a
+  // negative cut: more income and levy) sized to win floorAim, a little above, against the noise.
+  houseFloor: 10, floorAim: 12,
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,

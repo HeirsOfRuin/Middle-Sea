@@ -30,7 +30,7 @@ import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 export const CODE_PREFIX = 'MSEA1.';    // a save as plain base64 (still read)
 export const ZCODE_PREFIX = 'MSEA2.';   // a save compressed, then base64 (2026-12-02)
 
@@ -256,6 +256,16 @@ export const MIGRATIONS = {
     const s = structuredClone(save);
     s.pacts ||= [];
     s.v = 6;
+    return s;
+  },
+  // v6 to v7 (2026-12-02, the holy war's host). A contingent was a share of its realm's men, an
+  // army like any other; now its men leave the realm (armies.js). An army of a realm whose only
+  // wars are holy wars it serves is dropped: the next muster sends a contingent in its place.
+  6: (save) => {
+    const s = structuredClone(save);
+    const serves = (w, id) => w.holy && w.a.includes(id) && w.a[0] !== id && w.shares?.[id];
+    s.armies = (s.armies || []).filter((a) => { const ws = (s.wars || []).filter((w) => w.a.includes(a.owner) || w.d.includes(a.owner)); return !ws.length || ws.some((w) => !serves(w, a.owner)); });
+    s.v = 7;
     return s;
   },
 };
