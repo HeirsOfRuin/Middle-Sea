@@ -14,13 +14,13 @@ import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
 import { disband, priceOf, recruit, refill, refillCost, regimentsOf, slots } from './army.js';
 import { TYPES } from '../data/army.js';
-import { canCharter, charter, ROUTES, stake, tradeIncome } from './routes.js';
+import { canCharter, cannotLane, charter, laneOf, ROUTES, stake, tradeIncome } from './routes.js';
 import { councilAuth, councilTurn, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
 import { economy, manpower, newRealm, frozen } from './realm.js';
-import { canPost, maxPosts } from './trade.js';
+import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
 import { campaign, foldArmies, orderArmies, warBetween } from './armies.js';
 import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
@@ -120,7 +120,7 @@ function nameFamily(s) {
 /** What a winter's purchases cost and which can be paid, in the order the engine pays them,
  *  from the gold the realm has now. The engine carries out the ok items; the screen shows the
  *  same list as the player chooses, so a choice never fails without saying why (rule 6). */
-export function budget(s, r, d, kinds = ['piety', 'build', 'raise', 'walls', 'recruit', 'refill', 'post', 'patron', 'venture', 'charter'], gold0 = r.gold) {
+export function budget(s, r, d, kinds = ['piety', 'build', 'raise', 'walls', 'recruit', 'refill', 'post', 'lane', 'patron', 'venture', 'charter'], gold0 = r.gold) {
   let gold = gold0;
   const items = [];
   const take = (kind, id, cost, why) => {
@@ -140,9 +140,13 @@ export function budget(s, r, d, kinds = ['piety', 'build', 'raise', 'walls', 're
       const p = s.prov[d.walls];
       take('walls', d.walls, D.wallCost * (p.walls + 1), p.owner !== r.id ? 'it is not your province' : p.walls >= D.wallMax + realmFx(s, r, 'wallMax') ? 'its walls are already at the most' : null);
     }
+    // A post opened, or one already kept raised a level (trade.js postLevel).
     if (kind === 'post' && d.post) {
-      take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
+      if ((r.posts || []).includes(d.post)) take('post', d.post, D.postLv.cost[postLevel(r, d.post)] ?? 0, cannotGrowPost(s, r, d.post));
+      else take('post', d.post, D.postCost, (r.posts || []).length >= maxPosts(s, r) ? `you keep ${maxPosts(s, r)} posts already` : !canPost(s, r, d.post) ? 'its holder is at war with you, or it is beyond your reach' : null);
     }
+    // Ships or caravans on a route (routes.js laneOf), a level at a time.
+    if (kind === 'lane' && d.lane) take('lane', d.lane, D.lane.cost[laneOf(r, d.lane)] ?? 0, cannotLane(s, r, d.lane));
     // Men-at-arms (army.js): one regiment recruited a winter, regiments brought back to strength.
     if (kind === 'recruit' && d.recruit) {
       const left = slots(s, r) - regimentsOf(r).filter((m) => !(d.disband || []).includes(m.id)).length;
@@ -236,10 +240,12 @@ export function court(s, policies) {
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
     // A trading post abroad, and patronage of a military order: paid from what is left.
-    for (const it of budget(s, r, d, ['post', 'patron', 'venture', 'charter']).items) {
+    for (const it of budget(s, r, d, ['post', 'lane', 'patron', 'venture', 'charter']).items) {
       if (!it.ok) { note(s, r, 'refused', { what: it.kind, at: it.id, why: it.why }); continue; }
       r.gold -= it.cost;
-      if (it.kind === 'post') { (r.posts ||= []).push(it.id); if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1; note(s, r, 'post', { at: it.id }); }
+      if (it.kind === 'post' && (r.posts || []).includes(it.id)) { (r.postLv ||= {})[it.id] = postLevel(r, it.id) + 1; note(s, r, 'post grew', { at: it.id, level: r.postLv[it.id] }); }
+      else if (it.kind === 'post') { (r.posts ||= []).push(it.id); (r.postLv ||= {})[it.id] = 1; if (r.id === s.player) s.stats.posts = (s.stats.posts || 0) + 1; note(s, r, 'post', { at: it.id }); }
+      if (it.kind === 'lane') { (r.lanes ||= {})[it.id] = laneOf(r, it.id) + 1; note(s, r, 'lane', { route: it.id, level: r.lanes[it.id] }); }
       if (it.kind === 'venture') stake(s, r, it.id, it.cost);
       if (it.kind === 'charter') charter(s, r, it.id);
       if (it.kind === 'patron') { const o = s.orders.find((x) => x.id === it.id); r.patronOf = o.id; o.patrons.push(r.id); if (r.id === s.player) s.stats.patronOf = o.id; note(s, r, 'patron', { of: o.id }); }
@@ -273,9 +279,13 @@ export function court(s, policies) {
 
 export function tidy(s) {
   for (const r of alive(s)) {
+    // A post is lost to war with its hub's holder, or when the hub becomes the realm's own; its
+    // level goes with it.
     if (r.posts?.length) r.posts = r.posts.filter((pid) => {
       const o = s.prov[pid].owner;
-      return o !== r.id && !s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o)) || (w.d.includes(r.id) && w.a.includes(o)));
+      const keep = o !== r.id && !s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o)) || (w.d.includes(r.id) && w.a.includes(o)));
+      if (!keep && r.postLv) delete r.postLv[pid];
+      return keep;
     });
     for (const [id, u] of Object.entries(r.ties)) if (u <= s.t || !s.realms[id]?.alive) delete r.ties[id];
     if (r.over && !s.realms[r.over]?.alive) { r.over = null; bump(s); }

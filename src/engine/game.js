@@ -29,7 +29,7 @@ import { aimView, armiesView, army, research, cards, council, dynasty, grip, mat
 import { objectiveList } from './objectives.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 export const CODE_PREFIX = 'MSEA1.';
 
 /** The player's standing orders: how the engine answers for the player between decisions. */
@@ -237,6 +237,14 @@ export const MIGRATIONS = {
       delete c.occ; delete c.taken;
     }
     s.v = 4;
+    return s;
+  },
+  // v4 to v5 (2026-12-02, trade as an investment). A post kept from before is as strong as a
+  // fondaco (level 2), which sways what a post did; no realm has ships or caravans yet.
+  4: (save) => {
+    const s = structuredClone(save);
+    for (const r of Object.values(s.realms || {})) if (r.posts?.length) { r.postLv ||= {}; for (const pid of r.posts) r.postLv[pid] ??= 2; }
+    s.v = 5;
     return s;
   },
 };

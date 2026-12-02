@@ -7,6 +7,18 @@ import { authOf } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { alive, boundTo, provsOf, tied } from './world.js';
 
+/** A trading post's level, 1 (post) to 3 (quarter); its sway against a post of before 2026-12-02. */
+export const postLevel = (r, pid) => r.postLv?.[pid] ?? 1;
+export const postSway = (r, pid) => D.postLv.sway[postLevel(r, pid) - 1];
+/** Why r cannot raise its post at pid a level now, or null (the price is D.postLv.cost[level]). */
+export function cannotGrowPost(s, r, pid) {
+  if (!(r.posts || []).includes(pid)) return 'you keep no post there';
+  const lv = postLevel(r, pid), o = s.prov[pid].owner;
+  if (lv >= D.postLv.cost.length) return 'it is a quarter already, the most a post can be';
+  if (s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o)) || (w.d.includes(r.id) && w.a.includes(o)))) return 'its holder is at war with you';
+  if (lv + 1 === D.postLv.cost.length && !D.postLv.needs.some((id) => r.tech?.[id] !== undefined)) return 'a quarter needs a trade advance: fairs, the commenda, credit or the compass';
+  return null;
+}
 /** How many trading posts abroad a realm can keep: its envoys and its standing. */
 export const maxPosts = (s, r) => (s.opts.noTrade ? 0 : 1 + Math.floor(r.ruler.dip / D.postDip) + Math.floor(authOf(s, r) / D.postAuth));
 /** Can r open a post at hub pid: someone else's hub, at peace with r, within reach of r's land. */
@@ -26,7 +38,7 @@ export function swayed(s, r) {
   if (s.opts.noSway) return out;
   const mine = new Set([r.id, ...boundTo(s, r.id).map((b) => b.id)]);
   const hubs = provsOf(s, r.id).filter((p) => s.prov[p].hub).length;
-  const mult = (1 + D.tradeNet * (hubs + (r.posts || []).length)) * (1 + D.tradeSkill * ((r.ruler.stw + r.ruler.dip) / 2 - 5));
+  const mult = (1 + D.tradeNet * (hubs + (r.posts || []).reduce((a, pid) => a + postSway(r, pid), 0))) * (1 + D.tradeSkill * ((r.ruler.stw + r.ruler.dip) / 2 - 5));
   const add = (pid, k) => {
     const o = s.prov[pid].owner;
     if (!mine.has(o)) out.set(pid, (out.get(pid) || 0) + k * mult * (s.realms[o] && tied(r, s.realms[o]) ? D.tradeTie : 1));
@@ -35,7 +47,8 @@ export function swayed(s, r) {
   // owning a port is not trading (the author: sitting idle is not a winning strategy).
   if ((r.posts || []).length) for (const pid of provsOf(s, r.id)) if (s.prov[pid].hub && !s.opts.noHubs) for (const n of ADJ[pid]) add(n, 2);
   // A trading post abroad sways its hub and the land around it.
-  for (const pid of r.posts || []) { add(pid, 2); for (const n of ADJ[pid]) add(n, 1); }
+  // A post sways by its level (post, fondaco, quarter).
+  for (const pid of r.posts || []) { const k = postSway(r, pid); add(pid, 2 * k); for (const n of ADJ[pid]) add(n, k); }
   // A marriage sways the tied house's land along your border, not its whole realm.
   for (const [id, until] of Object.entries(r.ties)) if (until > 0 && s.realms[id]?.alive && !mine.has(id)) for (const pid of provsOf(s, id)) if (ADJ[pid].some((n) => s.prov[n].owner === r.id)) add(pid, 1);
   return out;

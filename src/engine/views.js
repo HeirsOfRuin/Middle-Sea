@@ -8,8 +8,8 @@ import { D } from '../data/tuning.js';
 import { authOf, cost, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
-import { canPost, influence, maxPosts, swayed } from './trade.js';
-import { canCharter, goodOf, hubsOf, ROUTES, tradeIncome } from './routes.js';
+import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
+import { canCharter, cannotLane, goodOf, hubsOf, laneOf, ROUTES, tradeIncome } from './routes.js';
 import { ROUTES as ROUTE_DATA } from '../data/trade.js';
 const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
@@ -147,14 +147,20 @@ export function trade(s) {
     return { id: rt.id, name: ROUTE_NAMES[rt.id], value: r1(st.value), pays: r1(st.pays), mine: r1(take), share: Math.round(100 * (st.shares[me.id] || 0)),
       cut: st.cut ? { at: placeName(st.cut.at), why: st.cut.why === 'war' ? `${realmName(s, st.cut.a)} and ${realmName(s, st.cut.b)} are at war` : `${placeName(st.cut.at)} is occupied` } : null,
       path: rt.path, hubs: hubsOf(s, rt).map((h) => ({ id: h, name: placeName(h), holder: realmName(s, s.prov[h].owner) })),
-      goods: [...new Set(rt.path.map(goodOf))] };
+      goods: [...new Set(rt.path.map(goodOf))],
+      // Ships or caravans on it (routes.js laneOf): the level, and the next level's price or why not.
+      lane: { by: rt.by, level: laneOf(me, rt.id), max: D.lane.cost.length, cost: D.lane.cost[laneOf(me, rt.id)] ?? null, why: cannotLane(s, me, rt.id),
+        share: laneOf(me, rt.id) ? Math.round(100 * (D.lane.share[laneOf(me, rt.id) - 1] - 1)) : 0, guarded: laneOf(me, rt.id) >= 2 } };
   }).sort((a, b) => b.mine - a.mine || b.pays - a.pays);
   return {
     income: { routes: r1(s.tradeIncome?.[me.id] || 0), total: r1(income(s, me)) },
     routes,
     hubs: hubs.map((pid) => ({ id: pid, name: placeName(pid), sways: (me.posts || []).length > 0 })),
-    posts: (me.posts || []).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), share: Math.round((mine.get(pid) || 0) * 100), rivals: rivalsAt(pid), charter: me.charters?.[pid] > s.t ? year(me.charters[pid]) : null })),
-    maxPosts: maxPosts(s, me), postCost: D.postCost,
+    posts: (me.posts || []).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), share: Math.round((mine.get(pid) || 0) * 100), rivals: rivalsAt(pid), charter: me.charters?.[pid] > s.t ? year(me.charters[pid]) : null,
+      // A post grows: post, fondaco, quarter (trade.js postLevel).
+      level: postLevel(me, pid), max: D.postLv.cost.length, sway: Math.round(100 * D.postLv.sway[postLevel(me, pid) - 1]),
+      grow: { cost: D.postLv.cost[postLevel(me, pid)] ?? null, why: cannotGrowPost(s, me, pid), sway: D.postLv.sway[postLevel(me, pid)] ? Math.round(100 * D.postLv.sway[postLevel(me, pid)]) : null } })),
+    maxPosts: maxPosts(s, me), postCost: D.postCost, laneGuard: Math.round(100 * D.lane.guard),
     open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid) })),
     ventures: (me.ventures || []).map((v) => ({ route: ROUTE_NAMES[v.route], gold: v.gold, back: year(v.back) + (v.back % 2 ? ' summer' : ' winter') })),
     stakes: D.stakes, maxVentures: D.maxVentures, ventureYears: D.ventureTurns / 2, piracy: Math.round(D.piracy * 100), ventureCut: Math.round(D.ventureCut * 100),

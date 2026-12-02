@@ -510,7 +510,7 @@ function actionButton(a) {
 function seg(field, items, cur, fmt, attr = 'data-set') {
   return `<div class="seg">${items.map((x) => `<button ${attr}="${field}" data-val="${esc(x.id ?? x)}" class="${String(cur) === String(x.id ?? x) ? 'on' : ''}">${fmt(x)}</button>`).join('')}</div>`;
 }
-const LABEL = { raise: 'Raise', recruit: 'Recruit', refill: 'Refill', venture: 'Venture on', charter: 'Charter at', build: 'Build', walls: 'Walls', piety: 'Gifts and piety', post: 'Trading post', patron: 'Patron', war: 'War on', marry: 'Marriage with', vassalize: 'Vassalage offered to', integrate: 'Fold in', release: 'Release', peace: 'Peace with' };
+const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit', refill: 'Refill', venture: 'Venture on', charter: 'Charter at', build: 'Build', walls: 'Walls', piety: 'Gifts and piety', post: 'Trading post', patron: 'Patron', war: 'War on', marry: 'Marriage with', vassalize: 'Vassalage offered to', integrate: 'Fold in', release: 'Release', peace: 'Peace with' };
 function courtTab(v, p) {
   const r = v.realm;
   if (!r) return '<h2>Your house holds nothing now.</h2>';
@@ -518,7 +518,7 @@ function courtTab(v, p) {
   if (!plan.tax) plan.tax = state.realms[state.player].tax || 'normal';
   const d = decisions();
   const lines = [];
-  for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : it.kind === 'raise' ? `a ${BLD[plan.raise?.id]?.toLowerCase() || 'building'} at ${placeName(it.id)}` : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
+  for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' || it.kind === 'lane' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : it.kind === 'raise' ? `a ${BLD[plan.raise?.id]?.toLowerCase() || 'building'} at ${placeName(it.id)}` : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
   for (const k of ['marry', 'vassalize', 'integrate', 'war']) if (d[k]) lines.push(`<li class="${k === 'war' && p.war && !p.war.ok ? 'bad' : ''}"><span>${LABEL[k]} ${esc(name(d[k]))}${k === 'war' && p.war && !p.war.ok ? ` <small>will not happen: ${esc(p.war.why)}</small>` : ''}</span><button class="chip" data-act="unplan" data-kind="${k}" aria-label="remove">✕</button></li>`);
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
@@ -652,6 +652,23 @@ function familyTab(v) {
 
 // ---------------------------------------------------------------------------------------
 // Trade.
+// Trade as an investment (the author, 2026-12-02): a post grows through three levels, and a route
+// takes ships or caravans at two.
+const POST_LV = ['a trading post', 'a fondaco', 'a quarter'];
+function postLine(p, v, rivals) {
+  const g = p.grow, on = plan.post === p.id;
+  const head = `${esc(p.name)}, held by ${esc(p.holder)}: ${POST_LV[p.level - 1]} (${p.level} of ${p.max}); your share of its sway ${p.share}%${p.charter ? `, chartered until ${p.charter}` : ''}`;
+  if (g.cost === null) return `<div class="row"><span>${head}${rivals(p.rivals.filter((x) => x.name !== v.realm.name))}</span></div>`;
+  return g.why ? `<button disabled>${head}<small>to make it ${POST_LV[p.level]}: ${esc(g.why)}</small></button>`
+    : `<button data-act="plan" data-kind="post" data-id="${p.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${head}<small>make it ${POST_LV[p.level]}: sway ×${g.sway / 100} of a fondaco</small> <b>${g.cost} gold</b></button>`;
+}
+function laneLine(r, t) {
+  const l = r.lane, what = l.by === 'sea' ? 'ships' : 'caravans', on = plan.lane === r.id;
+  const now = l.level ? `<small>your ${what}: level ${l.level} of ${l.max}, your share +${l.share}%${l.guarded ? `; guarded: ${t.laneGuard}% of it still comes when the route is cut, and your ventures here are safer` : ''}</small>` : '';
+  if (l.cost === null) return now;
+  const next = l.level ? `More ${what}${l.level + 1 === l.max ? ', with guards' : ''}` : `Put ${what} on it`;
+  return `${now}${l.why ? `<button disabled>${next}<small>${esc(l.why)}</small></button>` : `<button data-act="plan" data-kind="lane" data-id="${r.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${next} <b>${l.cost} gold</b></button>`}`;
+}
 function tradeTab(v) {
   const t = v.trade;
   if (!t) return '<h2>Trade</h2>';
@@ -664,6 +681,7 @@ function tradeTab(v) {
       ${t.routes.map((r) => `<div class="route ${r.cut ? 'cut' : ''}"><div class="rhead"><b>${esc(r.name)}</b><span>${r.cut ? '<span class="bad">cut</span>' : `${icon('gold')} ${r.pays}`}</span></div>
         <small>${r.goods.map((g) => GOOD[g]).join(', ')} · hubs ${r.hubs.map((h) => `${esc(h.name)} (${esc(h.holder)})`).join(', ')}</small>
         ${r.cut ? `<small class="bad">${esc(r.cut.why)}</small>` : `<div class="share"><span style="width:${Math.min(100, r.share)}%"></span></div><small>${r.share ? `your share ${r.share}%: ${r.mine} gold a half-year` : 'no share yet: hold a hub on it, or sway one with a post or a marriage'}</small>`}
+        ${laneLine(r, t)}
         ${!r.cut ? `<div class="seg stakes">${t.stakes.map((g) => `<button data-act="venture" data-route="${r.id}" data-gold="${g}" class="${ventureOn(r.id, g) ? 'on' : ''}" ${t.ventures.length >= t.maxVentures ? 'disabled' : ''}>${ventureOn(r.id, g) ? '✓ ' : ''}Stake ${g}</button>`).join('')}</div>` : ''}
       </div>`).join('')}
       <p class="hint">A venture comes home in ${t.ventureYears} year with the route's profit; if the route is cut by then, ${t.ventureCut}% of the stake; pirates take a share one time in ${Math.round(100 / t.piracy)}. At most ${t.maxVentures} at sea.</p>
@@ -675,7 +693,8 @@ function tradeTab(v) {
     </section>
     <section class="box"><h3>Your hubs</h3>${t.hubs.length ? `<ul>${t.hubs.map((h) => `<li>${esc(h.name)}${h.sways ? ' <small>sways its neighbours</small>' : ' <small>sways its neighbours only while you keep a post abroad</small>'}</li>`).join('')}</ul>` : '<p class="empty">You hold no trade hub.</p>'}</section>
     <section class="box"><h3>Trading posts (${t.posts.length} of ${t.maxPosts})</h3>
-      ${t.posts.length ? `<ul>${t.posts.map((p) => `<li>${esc(p.name)}, held by ${esc(p.holder)}: your share of its sway ${p.share}%${p.charter ? `, chartered until ${p.charter}` : ''}${rivals(p.rivals.filter((x) => x.name !== v.realm.name))}</li>`).join('')}</ul>` : '<p class="empty">No posts abroad yet.</p>'}
+      ${t.posts.length ? `<div class="acts">${t.posts.map((p) => postLine(p, v, rivals)).join('')}</div>` : '<p class="empty">No posts abroad yet.</p>'}
+      <p class="hint">A post grows: a fondaco, then a quarter. Each level sways its hub and the land around it more; a new post sways half what a fondaco does.</p>
       ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>held by ${esc(o.holder)}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
         : t.posts.length >= t.maxPosts ? `<p class="hint">You keep as many posts as your ruler's diplomacy and authority allow.</p>` : '<p class="empty">No hub within reach is open to you.</p>'}
     </section>

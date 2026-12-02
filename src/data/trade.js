@@ -35,15 +35,17 @@ export const GOOD_OF = {
   transylvania: 'salt', alfold: 'horses',
 };
 
-/** The great routes: hubs at each end (and any between), the provinces they pass through. */
+/** The great routes: hubs at each end (and any between), the provinces they pass through, and
+ *  whether its goods go by ship (sea and river) or by caravan (land): what a realm's upgrade on
+ *  the route is called (routes.js lanes). */
 export const ROUTES = [
-  { id: 'adriatic', name: 'The Adriatic run', path: ['venice', 'dalmatia', 'dyrrachium', 'thebes', 'constantinople'] },
-  { id: 'levant', name: 'The Levant run', path: ['genoa', 'pisa', 'naples', 'palermo', 'crete', 'cyprus', 'acre'] },
-  { id: 'nile', name: 'The Nile and the Red Sea', path: ['alexandria', 'cairo', 'qus'] },
-  { id: 'silk', name: "The Silk Road's end", path: ['baghdad', 'mosul', 'edessa', 'aleppo', 'antioch'] },
-  { id: 'gulf', name: 'The Gulf and Persia', path: ['basra', 'baghdad', 'hamadan', 'rayy', 'isfahan'] },
-  { id: 'varangian', name: 'The Varangian road', path: ['novgorod', 'smolensk', 'kiev', 'crimea', 'constantinople'] },
-  { id: 'champagne', name: 'The road to the fairs', path: ['genoa', 'lombardy', 'burgundy', 'champagne', 'flanders'] },
-  { id: 'north', name: 'The northern seas', path: ['flanders', 'london', 'denmark', 'sweden', 'novgorod'] },
-  { id: 'africa', name: 'The African coast', path: ['palermo', 'mahdia', 'tripolitania', 'barqa', 'alexandria'] },
+  { id: 'adriatic', name: 'The Adriatic run', by: 'sea', path: ['venice', 'dalmatia', 'dyrrachium', 'thebes', 'constantinople'] },
+  { id: 'levant', name: 'The Levant run', by: 'sea', path: ['genoa', 'pisa', 'naples', 'palermo', 'crete', 'cyprus', 'acre'] },
+  { id: 'nile', name: 'The Nile and the Red Sea', by: 'sea', path: ['alexandria', 'cairo', 'qus'] },
+  { id: 'silk', name: "The Silk Road's end", by: 'land', path: ['baghdad', 'mosul', 'edessa', 'aleppo', 'antioch'] },
+  { id: 'gulf', name: 'The Gulf and Persia', by: 'land', path: ['basra', 'baghdad', 'hamadan', 'rayy', 'isfahan'] },
+  { id: 'varangian', name: 'The Varangian road', by: 'sea', path: ['novgorod', 'smolensk', 'kiev', 'crimea', 'constantinople'] },
+  { id: 'champagne', name: 'The road to the fairs', by: 'land', path: ['genoa', 'lombardy', 'burgundy', 'champagne', 'flanders'] },
+  { id: 'north', name: 'The northern seas', by: 'sea', path: ['flanders', 'london', 'denmark', 'sweden', 'novgorod'] },
+  { id: 'africa', name: 'The African coast', by: 'sea', path: ['palermo', 'mahdia', 'tripolitania', 'barqa', 'alexandria'] },
 ];

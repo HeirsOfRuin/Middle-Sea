@@ -36,6 +36,19 @@ export function routeCut(s, route) {
 }
 export const hubsOf = (s, route) => route.path.filter((p) => s.prov[p].hub);
 
+/** A realm's ships or caravans on a route (the author, 2026-12-02): level 0 to 2. */
+export const laneOf = (r, id) => r.lanes?.[id] || 0;
+/** Why r cannot raise its ships or caravans on a route a level now, or null: it must hold a hub
+ *  on the route or keep a post at one (the price is D.lane.cost[level]). */
+export function cannotLane(s, r, id) {
+  const route = ROUTES.find((x) => x.id === id);
+  if (!route) return 'no such route';
+  if (laneOf(r, id) >= D.lane.cost.length) return `your ${route.by === 'sea' ? 'fleet' : 'caravans'} there are at the most already`;
+  const hubs = hubsOf(s, route);
+  if (!hubs.some((h) => s.prov[h].owner === r.id || (r.posts || []).includes(h))) return 'you need a hub on the route, or a post at one';
+  return null;
+}
+
 /** Each realm's weight at a hub: its holder D.holdWeight, every realm swaying it its share of
  *  the sway there x D.swayWeightTrade, doubled by a charter not broken by war. */
 export function hubWeights(s, pid, inf) {
@@ -64,7 +77,13 @@ export function tradeIncome(s) {
       const sum = [...w.values()].reduce((a, x) => a + x, 0) || 1;
       for (const [id, x] of w) shares[id] = (shares[id] || 0) + (x / sum) / hubs.length;
     }
-    for (const [id, f] of Object.entries(shares)) gold[id] = (gold[id] || 0) + pays * f;
+    // Ships or caravans multiply a realm's share; the second level keeps part of it paid while
+    // the route is cut.
+    for (const [id, f] of Object.entries(shares)) {
+      const lv = laneOf(s.realms[id] || {}, route.id), k = lv ? D.lane.share[lv - 1] : 1;
+      const paid = cut ? (lv >= 2 ? D.routeGold * value * D.lane.guard : 0) : pays;
+      if (paid) gold[id] = (gold[id] || 0) + paid * f * k;
+    }
     routes.push({ id: route.id, value, cut, pays, shares });
   }
   return { gold, routes };
@@ -95,8 +114,9 @@ export function tradeHalfYear(s) {
       const route = ROUTES.find((x) => x.id === v.route);
       const cut = routeCut(s, route);
       let back = v.gold * (1 + D.ventureRate * routeValue(s, route) / D.ventureNorm * (1 + realmFx(s, r, 'venture')));
-      if (cut) back = v.gold * D.ventureCut;
-      const pirates = rng.chance(D.piracy);
+      const guarded = laneOf(r, v.route) >= 2;
+      if (cut) back = v.gold * (guarded ? D.lane.cut : D.ventureCut);
+      const pirates = rng.chance(D.piracy * (guarded ? D.lane.piracy : 1));
       if (pirates) back *= 1 - D.piracyTake;
       r.gold += back;
       note(s, r, 'venture', { route: v.route, gold: v.gold, back: Math.round(back), cut: !!cut, pirates });

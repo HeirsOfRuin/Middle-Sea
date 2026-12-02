@@ -8,9 +8,9 @@ import { D } from '../data/tuning.js';
 import { authOf, cost, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { power, byPower } from './realm.js';
-import { canPost, maxPosts } from './trade.js';
+import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, PLANS, prize, warKey } from './war.js';
-import { canCharter, ROUTES, routeCut, routeValue } from './routes.js';
+import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
 import { judgement } from './council.js';
@@ -143,6 +143,23 @@ export function policy(parts = {}) {
         const worth = (pid) => [pid, ...ADJ[pid]].filter((n) => s.prov[n].owner !== r.id).reduce((a, n) => a + s.prov[n].dev0, 0);
         const hub = s.order.filter((pid) => s.prov[pid].hub && canPost(s, r, pid)).sort((a, b) => worth(b) - worth(a) || (a < b ? -1 : 1))[0];
         if (hub) { d.post = hub; if (o.trade === 'heavy') d.build = undefined; }
+      }
+    }
+
+    // Trade as an investment (trade.js postLevel, routes.js laneOf): with no new post this winter,
+    // a trading house raises the post at its richest hub a level, or else puts ships or caravans
+    // on the route that pays it most. A trader 'some' goes to a fondaco and one level of ships.
+    if (o.trade !== 'none' && !d.post) {
+      const cap = o.trade === 'heavy' ? 3 : 2, spare = o.trade === 'heavy' ? 30 : 100;
+      const grow = (r.posts || []).filter((pid) => postLevel(r, pid) < cap && !cannotGrowPost(s, r, pid))
+        .sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1))[0];
+      if (grow && r.gold >= D.postLv.cost[postLevel(r, grow)] + spare) d.post = grow;
+      else if (r.gold >= D.lane.cost[0] + spare) {
+        const ti = tradeIncome(s);
+        const lane = ROUTES.filter((rt) => laneOf(r, rt.id) < cap - 1 && !cannotLane(s, r, rt.id))
+          .map((rt) => [rt.id, (ti.routes.find((x) => x.id === rt.id)?.shares[r.id] || 0) * routeValue(s, rt)])
+          .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
+        if (lane && lane[1] > 0 && r.gold >= D.lane.cost[laneOf(r, lane[0])] + spare) d.lane = lane[0];
       }
     }
 

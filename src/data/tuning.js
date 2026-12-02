@@ -84,6 +84,16 @@ export const D = {
   tax: { low: 0.75, normal: 1, high: 1.35 },
   hubGold: 3, buildCost: 6, devMax: 6, wallCost: 20, wallMax: 4,
   raiseSpare: 80,   // gold every realm keeps after raising a building in a slot (policy.js; KILLGATE round 11)
+  // Trade as an investment (the author, 2026-12-02: "Both, but have the ships or caravans be
+  // upgrades for the routes, not units you assign. Maybe 2 levels there? Maybe the second upgrade
+  // improves the protection of your caravans/ships as well."). A trading post grows through three
+  // levels (post, fondaco, quarter): cost to reach each, its sway against today's post, and the
+  // trade advances one of which the quarter needs. A route takes ships or caravans at two levels:
+  // cost, the realm's share of the route multiplied by `share`; the second level also keeps
+  // `guard` of that share paid while the route is cut, halves piracy on the realm's ventures
+  // there (`piracy`) and returns `cut` of a stake when the route is cut. Tuned.
+  postLv: { cost: [60, 120, 200], sway: [0.5, 1, 1.6], needs: ['fairs', 'commenda', 'credit', 'compass'] },
+  lane: { cost: [80, 160], share: [1.25, 1.5], guard: 0.3, piracy: 0.5, cut: 0.75 },
   postCost: 60, postGold: 2, postReach: 4,   // a trading post abroad: price, income a turn, hops from your land
   postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
