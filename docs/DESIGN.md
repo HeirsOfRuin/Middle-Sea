@@ -676,7 +676,7 @@ from an earlier section, this section wins.
 | Each answer to a call best on some seeds | yes | 21 to 31% each: **passes**; the bot's own answer trails sending half on Castile |
 | Patronage pays on the latin frontier | yes | inside the noise on all four latin houses |
 | Building pays inside good play | yes | −5.0 ±1.4 taken away: **passes** |
-| War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily; round 14 measures the crown read |
+| War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily. Round 14: −1.1 ±1.6 ~ pooled (Byzantium +25, Hungary −21); the bot still fights on Byzantium where trade wins (KILLGATE R14) |
 | The author installs it on a phone | yes | **passes**: "Phone install works." (the author, 2026-12-03) |
 
 ## 23. Phase 2 (from 2026-12-03), as built

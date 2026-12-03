@@ -4,11 +4,138 @@
 `docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
 court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
 step 3 (research and building slots, DESIGN §21) are built, with peace talks, deeper trade,
-diplomacy and the elected holy war. Round 13 (below) is the current measurement. The model was
+diplomacy and the elected holy war. Round 14 (below) is the current measurement; Phase 2 has
+begun (DESIGN §23: the map's modes and the crown's cards), and round 15 measures the crown's cards
+with the holy-war pacing and the bargaining card. The model was
 moved into the engine (`src/engine/`) in Phase 1 and the prototype retired; this file is the
 record. Rounds 1 to 4 were the numbers model.
 
-`npm run gate` reproduces round 13: 33,600 runs, about 3 h 40 min on four cores.
+`npm run gate` on 0334110 reproduces round 14: 34,800 runs, about 4 h 45 min on four cores. From
+eae6a57 the gate adds 36 arms for the crown's cards (42,000 runs).
+
+## R14 Round 14: the bot reads the crown, swayed land at 1/8, rivals bargain (2026-12-03)
+
+Full gate on 0334110 with the cuts refitted on the same commit (`sim/hard.js`, 200 seeds a house,
+**10,200 runs**): 200 seeds per arm, **174 arms, 34,800 runs**. The gate resumed once across a
+container restart; the last 8,734 runs took 4,285 s on four cores, so the whole is about 4 h 45 min.
+±1 SE, ~ inside 2 SE. It does not carry the holy-war pacing (4c01d8f) or the bargaining card
+(d4f359d), which came after; round 15 measures those.
+
+What changed since round 13, each on the author's word (SPEC, 2026-12-03):
+- good play reads the crown's succession warning before it declares a war (the new "crown read"
+  part, so the gate can take it away);
+- a child heir rules through a regent;
+- a rival that loses a war bargains as the player does: refuses, buys land back, or gives;
+- swayed land counts 1/8 in Legacy, not 1/4; trade gold is not capped (the cap tried in f6c5706
+  did not touch the fault and was dropped);
+- the cuts refitted (Byzantium 0, Castile 4%, Sicily 23%, Rum 0, Jerusalem 0, Hungary 2%).
+
+| | Round 14 | Round 13 |
+|---|---|---|
+| Strategic wins, top three | **24.6 ±1.2%, 15.9 ±1.1%** | 22.4, 13.8 |
+| Strategic ahead of careful, wide, blob (houses) | **5, 5**, 6 of 6 | 4, 4, 6 |
+| Merchant wins, pooled | **18.3 ±1.1%** | 23.9 |
+| Crusades, jihads a century | 4.98, 3.50 | 5.07, 3.59 |
+| Strategic minus blob, with and without authority | **+21.8 ±1.3, +6.9 ±1.3** | +20.8, +10.6 |
+| Careful minus blob, with and without authority | +12.2 ±1.1, +4.6 ±1.3 | +11.3, +7.8 |
+| Building, research, slots taken away | **−7.8 ±1.4**, −4.4 ±1.2, −0.6 ±0.6 ~ | −5.0, −2.9, −1.0 ~ |
+| Trade, war, marriage taken away | −0.8 ±0.6 ~, **−1.1 ±1.6 ~**, −5.3 ±1.4 | −1.9, +6.6, −3.9 |
+| Pacts, fighting on taken away | −2.5 ±1.4 ~, −7.3 ±1.2 | +1.1 ~, −6.3 |
+| The crown read taken away (new) | −0.9 ±0.7 ~ | |
+| Objectives' cost to strategic play | −1.8 ±1.1 ~ | −2.1 ~ |
+
+Strategic wins by house: Hungary 36.5, Castile 29.5, Sicily 29.0, Rum 22.0, Byzantium 16.5,
+Jerusalem 14.0.
+
+**The floor and the ceiling hold.** Every house is between 10% and 35% within the noise; Hungary
+reads 36.5 ±3.4. The fit and the gate agree to 2.5 points on every house this round (13.5 in
+round 13) on different seeds; that is luck as much as a better fit, and the carried note stands.
+
+**Merchant play is at the ceiling, not over it; on Byzantium it still beats good play.**
+
+| House | Strategic | Merchant | Merchant minus strategic | War taken from strategic play | Merchant best single style, % of seeds (round 13) |
+|---|---|---|---|---|---|
+| Byzantium | 16.5 | **37.0** | +20.5 | +25 | 77 (95) |
+| Sicily | 29.0 | **37.5** | +8.5 | +2 ~ | 42 (50) |
+| Castile | 29.5 | 14.0 | −15.5 | −4 ~ | 10 |
+| Rum | 22.0 | 4.0 | −18.0 | −6 ~ | 12 |
+| Jerusalem | 14.0 | 10.0 | −4.0 | −3 ~ | 17 |
+| Hungary | 36.5 | 7.0 | −29.5 | −21 | 6 |
+
+Counting swayed land at 1/8 did what the 40-seed test said: merchant Byzantium fell from 54.0 to
+37.0 and merchant Sicily from 48.5 to 37.5, each within the noise of the 35% ceiling. On Sicily
+good play is now inside the noise of the merchant road once war is taken away (+2 ~), so the road
+suits the realm and does not break it. On Byzantium the gap is still 20 points, and good play
+with its wars taken away gains 25: good play on Byzantium is still playing the wrong game.
+
+Reading the crown does not cure it. Taken away, the crown read costs 0.9 ±0.7 ~ pooled and moves
+no house past the noise (Byzantium −5 ~). The bot now declines a war when its heir would crack,
+but on Byzantium the cost of war is not mostly at succession: it is the frontier with Rum and
+the ships and posts that war does not build. The next step is the bot's, not the rules': good
+play on a house whose best road is trade should take it, as a player reading the ledger would.
+Recommended for round 15: the strategic bot weighs the merchant road on its own seed (it already
+weighs tall against wide), and the gate shows whether Byzantium's strategic win rises to meet
+merchant's. No rule changes until that is measured.
+
+**War pays nothing inside good play, pooled, and cuts both ways by house.** Taken away it moves
+wins by −1.1 ±1.6 ~ (from +6.6): Byzantium gains 25, Hungary loses 21, the rest are inside the
+noise. Fighting on in the talks still pays 7.3 ±1.2. Rivals that bargain did not make war pay
+less for the player: Castile, Rum and Jerusalem lose 4 to 7 points without fighting on.
+
+**The author's rule holds on five houses of six against each road.** Strategic play is ahead past
+the noise against careful on all but Jerusalem (+6.0 ±3.1 ~), against wide on all but Castile
+(+7.5 ±3.9 ~), and against the blob on all six. Sitting still loses: passive play wins 4.3%.
+
+**Building pays more; tall and wide-without-building stay above zero.** Taking building away costs
+good play 7.8 ±1.4 points (5.0 in round 13). Tall play wins 14.8% and wide with no building 11.2%;
+each is under two thirds of good play, and tall is never the best single style on more than 23% of
+a house's seeds (Rum). Neither wins alone in the author's sense.
+
+**The core.** Authority is worth 14.9 points of good play's lead over the blob (+21.8 with, +6.9
+without), from 10.2 in round 13.
+
+| Style | Survival with authority, minus without | Wins with, without |
+|---|---|---|
+| Strategic | +11.5 ±1.6 | 24.6, 26.8 |
+| Wide | +6.8 ±1.7 | 14.4, 20.3 |
+| Careful | +4.8 ±1.5 | 15.0, 24.5 |
+| Blob | **−8.6 ±1.7** | 2.8, 19.9 |
+
+The blob is deposed in 11% of runs and wins 2.8%. Every style still wins more when nobody
+has authority, for the reason given in round 13 (a bigger board for everyone).
+
+**Claims 2 to 4 hold.** A rival whose load is over 1.25 times its heir's authority loses land at
+47.3 ±0.4% of successions (2.53 provinces and vassals each); under 0.75 it is 0.5% or less.
+Strategic play cracks at 15.3% of its successions (16.4 in round 13; the regent and the crown read
+together), merchant at 2.3%. 93.4% of strategic runs alive in 1166 meet a crisis after it. With
+the player passive, 57% of other provinces change hands and 68% of the realms of 1100 are gone.
+
+**The holy war** (the pacing of 4c01d8f is not in this round). 4.98 crusades and 3.50 jihads a
+century; 41.7% of runs have 2 to 5 crusades, 63.8% 2 to 5 jihads; Jerusalem changes hands in
+64.3%. The automatic answer is within a point of "fight at home" on every house but Hungary (equal on
+Sicily and Jerusalem); on Castile sending a tenth wins 40.0 against 29.5 for it (not paired). Patronage is inside
+the noise on every Latin house but Hungary (+4.0 ±1.7).
+
+**The determinism check** (`sim/check.js`, 320 runs and 40 seeds a part): deterministic, every run
+ended and moved its clock, and every one of the 64 policy parts and world switches changes the end
+state. The weakest are folding a bound realm in (7 of 40 seeds, against dynastic play), building
+in slots at all (9) and the terms asked (carry 10, annex 11).
+
+**Founded houses** (`sim/difficulty.js`, a founder of 5/5/5 on each of the 50 thrones of 1100,
+40 seeds an arm, **16,000 runs**, 5,075 s; `src/data/difficulty.js`, which the creation screen
+reads). Strategic play wins 0 to 73% at the standard level: 8 thrones over 35% (Sicily 73,
+Pereyaslavl 70, the Almoravids 63, France 55, Kiev 53, Castile and the Seljuks 43, England 38),
+18 between 10 and 35, and 24 under 10 (9 never won in 40). Round 13 had 9, 14 and 27. The floor and
+the ceiling still bind only the six houses of 1100.
+
+**Carried:**
+- Good play on Byzantium does not take the merchant road that wins it 20 points more (above).
+  Round 15 teaches the bot to weigh it.
+- The automatic holy-war answer never sends men from a house with a frontier of another faith.
+- Pacts of peace do not pay inside good play (−2.5 ±1.4 ~, now the right sign).
+- The fit and the gate run on different seeds; they agreed this round, and may not next.
+- Founded thrones are not held to the floor and the ceiling.
+- Round 15 measures the holy-war pacing (4c01d8f) and the bargaining card (d4f359d).
 
 ## R13 Round 13: the deeper game, and every house between 10% and 35% (2026-12-03)
 
