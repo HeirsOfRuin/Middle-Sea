@@ -5,7 +5,7 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, heirOf, load, loyTarget, margin } from './authority.js';
+import { authOf, cost, heirBase, heirOf, load, loyTarget, margin, successionRisk } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
@@ -15,7 +15,7 @@ const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { aheadIn, BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
-import { adult, alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { adult, alive, annual, boundTo, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
@@ -106,9 +106,7 @@ export function wars(s) {
  *  and what a succession now would cost. */
 export function dynasty(s) {
   const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
-  const ratio = load(s, me) / Math.max(5, authOf(s, me));
-  const shock = D.shockBase + D.shockOver * Math.max(0, ratio - D.shockFrom);
-  const heirAuth = heir ? D.heirBase + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0) : me.kin > 0 ? D.heirBase + D.heirKin : null;
+  const succession = successionNow(s);
   return {
     house: s.founder?.house || HOUSES[me.id] || realmName(s, me.id),
     portrait: s.founder?.portrait ?? null,
@@ -122,12 +120,31 @@ export function dynasty(s) {
     heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex } : null,
     ties: Object.entries(me.ties).filter(([id, u]) => u > s.t && s.realms[id]?.alive).map(([id, u]) => ({ id, name: realmName(s, id), until: year(u) })),
     before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell })),
-    succession: {
-      ratio: Math.round(ratio * 100) / 100, shock: Math.round(shock),
-      heirAuthority: heirAuth === null ? null : Math.round(D.inherit * me.auth + heirAuth + (heir || me.kin > 0 ? 0 : 0)),
-      line: heir ? 'a child of the ruler' : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
-      words: `If the ruler died now, loyalty in every province but the capital would fall by ${Math.round(shock)}: ${D.shockBase} for any succession, and more because the realm's load is ${Math.round(ratio * 100)}% of the ruler's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).`,
-    },
+    succession,
+  };
+}
+
+/** What the ruler's death now would cost (the grip sheet, the crown's mark and the family
+ *  screen). The heir's authority is worked as succeed() works it, with the heir's diplomacy
+ *  taken at the middle of its roll (5, plus what they learnt on the council), and the shock from
+ *  that authority, not the dying ruler's. `lost` is about how many provinces would break away
+ *  after the army has put down what it can; the crown is marked when it is one or more. */
+export function successionNow(s) {
+  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
+  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
+  const base = heir || me.kin > 0 ? heirBase(heir, dip) : null;
+  const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * me.auth + base));
+  const risk = auth === null ? null : successionRisk(s, me, auth);
+  const lost = risk ? Math.round(risk.lost) : null;
+  return {
+    age: Math.floor(ru.age), dies: Math.round(100 * annual(ru.age)),
+    ratio: risk ? Math.round(risk.ratio * 100) / 100 : null, shock: risk ? Math.round(risk.shock) : null,
+    heirAuthority: auth === null ? null : Math.round(auth),
+    rise: risk ? Math.round(risk.rise) : null, lost,
+    at: risk ? risk.provinces.filter((p) => p.chance >= 0.5).map((p) => placeName(p.id)) : [],
+    line: heir ? (adult(heir.age) ? 'a child of the ruler' : 'a child of the ruler, not yet grown') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+    mark: auth !== null && lost >= 1,
+    words: risk ? `The heir would start with about ${Math.round(auth)} authority against a load of ${Math.round(load(s, me))}, and loyalty in every province but the capital would fall by ${Math.round(risk.shock)}: ${D.shockBase} for any succession, and more because the load would be ${Math.round(risk.ratio * 100)}% of the heir's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).${risk.rise >= 0.5 ? ` About ${Math.round(risk.rise)} ${Math.round(risk.rise) === 1 ? 'province' : 'provinces'} would rise; your army could put down ${lost ? `all but about ${lost}` : 'them'}.` : ' No province would rise.'}` : 'The house would end.',
   };
 }
 

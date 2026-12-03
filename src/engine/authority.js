@@ -131,6 +131,42 @@ export function heirOf(ru) {
   const grown = (sex) => ru.kids.filter((k) => k.sex === sex).sort((a, b) => b.age - a.age)[0];
   return grown('m') || grown('f') || null;
 }
+/** The authority a new ruler adds to the share they inherit: a child of the ruler (grown or not,
+ *  a daughter less), or, with heir null, a kinsman or a new house. One formula for the rule
+ *  (succeed) and for the screens' warning (views.js dynasty), so the two cannot drift: the first
+ *  warning worked the shock from the dying ruler's authority, not the heir's, and told the author
+ *  35 where the succession took 60 (Byzantium, 1146). */
+export function heirBase(heir, dip) {
+  if (!heir) return D.heirBase + D.heirDip * dip + D.heirKin;
+  return D.heirBase + D.heirDip * dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);
+}
+/** The loyalty every province but the capital loses when a ruler with authority `auth` takes the
+ *  throne: a fixed part, and more the further the load runs past that authority. */
+export function shockOf(s, r, auth) {
+  const ratio = load(s, r) / Math.max(5, s.opts.noAuthority ? D.authMax : auth);
+  return { ratio, shock: s.opts.noAuthority ? D.shockBase : D.shockBase + D.shockOver * Math.max(0, ratio - D.shockFrom) };
+}
+/** What a succession now would do to the realm, read from the rules above and revolts() below:
+ *  each province's chance to rise once loyalty has fallen, and about how many the army would
+ *  put down (an expectation, walked in the order revolts() walks them). */
+export function successionRisk(s, r, auth) {
+  const { ratio, shock } = shockOf(s, r, auth);
+  let hand = r.men * (s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) ? 0.4 : 0.8), rise = 0, lost = 0;
+  const provinces = [];
+  for (const pid of provsOf(s, r.id)) {
+    const p = s.prov[pid];
+    if (pid === r.capital || p.occ) continue;
+    const loy = p.loy - shock;
+    const c = loy >= D.revoltBelow ? 0 : Math.min(1, (D.revoltBelow - loy) / D.revoltScale);
+    if (!c) continue;
+    rise += c;
+    const rebels = D.rebelsPerDev * p.dev * (1 + (D.revoltBelow - loy) / D.revoltBelow);
+    if (hand >= rebels * D.suppressRatio) hand -= c * rebels;
+    else lost += c;
+    provinces.push({ id: pid, chance: c });
+  }
+  return { ratio, shock, rise, lost, provinces };
+}
 export function succeed(s, r, rng, policies) {
   const old = r.ruler, heir = heirOf(old);
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
@@ -145,12 +181,12 @@ export function succeed(s, r, rng, policies) {
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
     if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
-    base = D.heirBase + D.heirDip * ru.dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);
+    base = heirBase(heir, ru.dip);
   } else if (r.kin > 0) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
     if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; r.ruler.genes = newGenes(s, 'kin'); }
-    base = D.heirBase + D.heirDip * r.ruler.dip + D.heirKin;
+    base = heirBase(null, r.ruler.dip);
   } else {
     // The line is ended.
     if (r.id === s.player) { s.ended = { why: 'extinct', t: s.t }; return; }
@@ -169,12 +205,11 @@ export function succeed(s, r, rng, policies) {
     }
     r.house = 'r' + s.next++; s.houses[r.house] = { id: r.house, start: 0, sum: 0, end: null };
     r.ruler = newRuler(rng); r.kin = rng.range(0, 2); r.ties = {};
-    base = D.heirBase + D.heirDip * r.ruler.dip + D.heirKin;
+    base = heirBase(null, r.ruler.dip);
   }
   // The new ruler's authority, and the test of everything the old one held.
   if (!s.opts.noAuthority) r.auth = clamp(D.inherit * r.auth + base, 0, D.authMax);
-  const ratio = load(s, r) / Math.max(5, authOf(s, r));
-  const shock = s.opts.noAuthority ? D.shockBase : D.shockBase + D.shockOver * Math.max(0, ratio - D.shockFrom);
+  const { ratio, shock } = shockOf(s, r, r.auth);
   for (const pid of provsOf(s, r.id)) s.prov[pid].loy -= pid === r.capital ? 0 : shock;
   for (const b of boundTo(s, r.id)) b.loy -= shock;
   for (const [id, u] of Object.entries(r.ties)) if (u > 0 && s.realms[id]) { s.realms[id].ties[r.id] = Math.min(s.realms[id].ties[r.id] ?? 0, s.t + 10); r.ties[id] = Math.min(u, s.t + 10); }
