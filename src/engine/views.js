@@ -357,6 +357,15 @@ export function cards(s) {
       return { key: c.key, kind: 'vote', faith: c.faith, preacher: realmName(s, el.preacher), mine: Math.round(100 * (el.voters.find((v) => v.id === me.id)?.weight || 0) / total), voters: el.voters.map((v) => realmName(s, v.id)), cands,
         answers: cands.map((x) => ({ id: x.id, ok: !!s.realms[x.id]?.alive, why: 'that house is gone', cand: x })) };
     }
+    if (c.kind === 'counter') {
+      // A beaten rival's counter-offer (war.js resolveCounter): gold for some of the land asked.
+      return { key: c.key, kind: 'counter', foe: realmName(s, c.foe), gold: c.gold,
+        land: c.take.map((id) => ({ id, name: placeName(id), wealth: s.prov[id].dev, offered: c.offer.find((x) => x.id === id)?.gold ?? null })),
+        answers: [
+          { id: 'land', ok: true, note: 'you take all the land you asked for' },
+          { id: 'gold', ok: true, note: `you take ${c.gold} gold for ${c.offer.map((x) => placeName(x.id)).join(' and ')}${c.take.length > c.offer.length ? '; the rest of the land is yours' : ', and no land'}` },
+        ] };
+    }
     if (c.kind === 'demand') {
       // A lost war (war.js resolveDemand): what the winner asks, and what each province costs to keep.
       const pct = (x) => Math.round(100 * x);

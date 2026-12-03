@@ -11,11 +11,12 @@
 //   ally   a friend, ally or vassal attacked asks for help: join, or stand aside at a cost
 //   vote   a holy war's election: the player, one of the faith's four greatest houses, votes
 //   demand a lost war: the winner's terms; give them, buy land back with gold, or fight on
+//   counter a beaten rival offers gold for land the player asked: take the land or the gold
 //   pact   a house offers an alliance or a pact of peace: accept or decline
 
 import { answerCall, resolveVote } from './holywar.js';
 import { resolvePact } from './pacts.js';
-import { resolveAlly, resolveDemand, resolveSummons, resolveTerms, warKey } from './war.js';
+import { resolveAlly, resolveCounter, resolveDemand, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
   const list = s.cards || [];
@@ -27,6 +28,7 @@ export function resolveCards(s, policies) {
     const ans = policies(r).card ? policies(r).card(s, r, c) : null;
     if (c.kind === 'terms') resolveTerms(s, r, c, ans);
     else if (c.kind === 'demand') resolveDemand(s, r, c, ans);
+    else if (c.kind === 'counter') resolveCounter(s, r, c, ans);
     else if (c.kind === 'vote') resolveVote(s, r, c, ans);
     else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
     else if (c.kind === 'summons') resolveSummons(s, r, c, ans);

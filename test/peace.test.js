@@ -64,3 +64,38 @@ test('refusing a peace decided by the score keeps the war going', () => {
   // or the war was forced to end: then on a new card, never the old one held open.
   if (w.talks !== undefined) assert.ok(after.cards.some((x) => x.kind === 'demand' && x.war === c.war), 'new terms come on a new card');
 });
+
+// Rivals bargain as the player does (the author, 2026-12-03: "Yes, as a counter-offer"): a beaten
+// rival may offer gold for land the player asked, and the player takes the land or the gold.
+function firstCounter() {
+  for (const start of ['castile', 'byz', 'hungary', 'rum', 'sicily', 'jerusalem']) for (let seed = 1; seed <= 3; seed++) {
+    let s = newGame({ seed, start });
+    for (let t = 0; t < 200 && !s.ended; t++) {
+      const c = (s.cards || []).find((x) => x.kind === 'counter');
+      if (c) return { s, c };
+      s = advance(s, decide(s, 'strategic')).state;
+    }
+  }
+  throw new Error('no beaten rival bargained in 18 centuries');
+}
+
+test('a counter-offer taken as gold leaves the land offered and pays for it', () => {
+  const { s, c } = firstCounter();
+  const v = view(s).cards.find((x) => x.key === c.key);
+  assert.equal(v.kind, 'counter');
+  assert.deepEqual(v.answers.map((a) => a.id), ['land', 'gold']);
+  const gold0 = s.realms[s.player].gold;
+  const after = answer(s, c.key, 'gold');
+  for (const x of c.offer) assert.equal(after.prov[x.id].owner, c.foe, `${x.id} kept by the rival`);
+  for (const id of c.take.filter((p) => !c.offer.some((x) => x.id === p))) assert.equal(after.prov[id].owner, s.player, `${id} given`);
+  assert.ok(after.log.some((e) => e.kind === 'sold back' && e.gold === c.gold));
+  assert.ok(after.realms[s.player].gold >= gold0, 'the gold is the player\'s');
+  assert.ok(!after.wars.some((w) => `${w.t0}:${w.a[0]}:${w.d[0]}` === c.war), 'the war is over');
+});
+
+test('a counter-offer turned down takes all the land asked', () => {
+  const { s, c } = firstCounter();
+  const after = answer(s, c.key, 'land');
+  for (const id of c.take) assert.equal(after.prov[id].owner, s.player, `${id} given`);
+  assert.ok(!after.log.some((e) => e.kind === 'sold back'));
+});

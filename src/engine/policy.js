@@ -321,6 +321,21 @@ export function policy(parts = {}) {
     const got = Math.max(0, ...offer.best.map((p) => s.prov[p].dev));
     return offer.land.some((l) => l.state === 'besieged' && l.siege >= 100 * D.peace.fightSiege && !offer.best.includes(l.id) && s.prov[l.id].dev > got);
   };
+  // A beaten realm's answer to the winner's terms (the author, 2026-12-03: rivals bargain as the
+  // player does, "Yes, as a counter-offer"). It fights on when the peace was decided by the score
+  // alone, the war has time left and its own strength is no less than the winner's (D.peace.refuse);
+  // else it buys back the richest land asked for that its treasury covers above a reserve
+  // (D.peace.reserve); else it gives what is asked.
+  decide.yield = (s, L, W, c, w) => {
+    if (c.fight && o.fightOn !== 'never' && s.t - w.t0 <= D.warMax - 3 && power(s, L) >= D.peace.refuse * power(s, W)) return 'fight';
+    const buy = [...(c.ransom || [])].sort((x, y) => s.prov[y.id].dev - s.prov[x.id].dev || (x.id < y.id ? -1 : 1));
+    const kept = []; let paid = 0;
+    for (const x of buy) if (L.gold - paid - x.gold >= D.peace.reserve) { paid += x.gold; kept.push(x.id); }
+    return kept.length ? `ransom:${kept.join(',')}` : 'accept';
+  };
+  // A winner offered gold for land: it takes the gold when the land would carry it past its
+  // authority (what the provinces would cost it is more than its margin), else the land.
+  decide.counter = (s, W, L, ids) => (ids.reduce((a, pid) => a + cost(s, W, pid), 0) > margin(s, W) ? 'gold' : 'land');
   // A card (cards.js): the decision the year stops for, answered as this policy would.
   decide.card = (s, r, c) => {
     if (c.kind === 'terms') {
@@ -329,9 +344,10 @@ export function policy(parts = {}) {
       if (c.fight && w && decide.fightOn(s, r, L, c, w)) return 'fight';
       return decide.terms(s, r, L, c.best);
     }
-    // A lost war's terms: given (rivals give them too; buying land back and refusing are the
-    // player's, not yet measured as a policy).
-    if (c.kind === 'demand') return 'accept';
+    // A lost war's terms, answered as every beaten rival answers them (decide.yield).
+    if (c.kind === 'demand') { const W = s.realms[c.foe], w = s.wars.find((v) => warKey(v) === c.war); return W?.alive && w ? decide.yield(s, r, W, c, w) : 'accept'; }
+    // A beaten rival's offer of gold for land asked: taken as every winner takes it (decide.counter).
+    if (c.kind === 'counter') { const L = s.realms[c.foe]; return L?.alive ? decide.counter(s, r, L, c.offer.map((x) => x.id)) : 'land'; }
     // A holy war's election: the vote every rival casts by the same rule (holywar.js voteFor).
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
