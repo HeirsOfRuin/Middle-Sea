@@ -5,7 +5,7 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, crownNow, heirOf, load, loyTarget, margin } from './authority.js';
+import { authOf, cost, crownNow, handOf, heirOf, load, loyTarget, margin, riseChance, riskWith } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
@@ -400,6 +400,41 @@ export function cards(s) {
           { id: 'accept', ok: true, note: c.terms === 'annex' ? 'you give them the land they ask for' : 'you pay them the tribute' },
           { id: 'ransom', ok: c.ransom.some((x) => me.gold >= x.gold), why: c.ransom.length ? 'your treasury cannot keep any of it' : 'they ask gold, not land', note: 'you keep what you pay for; the rest is given' },
           { id: 'fight', ok: !!c.fight, why: c.fight ? '' : 'the war cannot go on: its time is up, a capital has fallen, or you sued', note: c.fight ? `they will ask again when they lead by ${pct(D.peace.again)} more` : '' },
+        ] };
+    }
+    if (c.kind === 'crown') {
+      // The ruler is dead (authority.js landShock): each road's price, from the same rules.
+      const shock = c.shock, open = (pid) => pid !== me.capital && !s.prov[pid].occ;
+      const risk = riskWith(s, me, () => shock);
+      const at = provsOf(s, me.id).filter((pid) => open(pid) && s.prov[pid].loy - shock < D.revoltBelow).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1));
+      let gold = me.gold, paid = 0, n = 0;
+      for (const pid of at) { const price = D.crown.oath * s.prov[pid].dev; if (gold >= price) { gold -= price; paid += price; n++; } }
+      const go = at.filter((pid) => riseChance(s.prov[pid].loy - shock) > D.crown.kinFrom);
+      const war = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
+      return { key: c.key, kind: 'crown', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent, kinsman: c.kin, usurp: !!c.usurp,
+        auth: Math.round(me.auth), load: Math.round(load(s, me)), shock: Math.round(shock), gold: Math.floor(me.gold), kin: me.kin,
+        rise: r1(risk.rise), lost: r1(risk.lost),
+        provinces: risk.provinces.sort((a, b) => b.chance - a.chance).map((p) => ({ name: placeName(p.id), chance: Math.round(100 * p.chance) })),
+        answers: [
+          { id: 'oaths', ok: n > 0, why: at.length ? 'the treasury cannot pay for one oath' : 'no province is near rising', gold: -paid,
+            note: `${D.crown.oath} gold a level of wealth: the shock is halved in ${n} of the ${at.length} ${at.length === 1 ? 'province' : 'provinces'} near rising` },
+          { id: 'kin', ok: me.kin > 0 && go.length > 0, why: !(me.kin > 0) ? 'no kinsman lives to take them' : 'no province is more likely than not to rise',
+            note: `${go.map(placeName).join(', ')} ${go.length === 1 ? 'goes' : 'go'} to a kinsman, bound to you at loyalty ${D.crown.kinLoy}` },
+          { id: 'ride', ok: true, note: `${r1(handOf(s, me, true))} thousand of your army, all of it, meet any rising (${r1(handOf(s, me))} otherwise); each put down gives ${D.crown.rideAuth} authority${war ? '; if any rise, your armies stand still this half-year' : ''}` },
+        ] };
+    }
+    if (c.kind === 'revolt') {
+      // Provinces in revolt (authority.js meet): the rebels, the army against them, the price of treating.
+      const list = c.list.filter((x) => s.prov[x.pid].owner === me.id);
+      const price = list.reduce((a, x) => a + D.crown.treat * s.prov[x.pid].dev, 0);
+      const cheapest = Math.min(...list.map((x) => D.crown.treat * s.prov[x.pid].dev));
+      return { key: c.key, kind: 'revolt', army: r1(handOf(s, me)), gold: Math.floor(me.gold),
+        rising: list.map((x) => ({ name: placeName(x.pid), rebels: r1(x.rebels), wealth: s.prov[x.pid].dev, price: D.crown.treat * s.prov[x.pid].dev })),
+        answers: [
+          { id: 'down', ok: true, note: `your army meets them in turn, needing ${D.suppressRatio} times the rebels; each put down costs 1 authority and some men, and one it cannot meet breaks away` },
+          { id: 'treat', ok: list.length > 0 && me.gold >= cheapest, why: 'the treasury cannot pay for one', gold: -Math.min(price, Math.floor(me.gold)), auth: -D.crown.treatAuth,
+            note: `${D.crown.treat} gold a level of wealth, ${price} for all; loyalty +${D.crown.treatLoy} where paid, and the army meets the rest` },
+          { id: 'release', ok: list.length > 0, why: 'none is still yours', note: `each leaves as a realm bound to you, loyalty ${D.crown.releaseLoy}` },
         ] };
     }
     if (c.kind === 'call') {

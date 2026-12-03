@@ -229,6 +229,12 @@ const CARD = {
     answers: { join: 'Answer the summons', refuse: 'Refuse' } },
   pact: { title: (c) => `${c.from} offers ${c.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}`, lede: (c) => `For ${c.years} years, if you accept.`,
     answers: { accept: 'Accept', decline: 'Decline' } },
+  crown: { title: (c) => (c.usurp ? 'A kinsman takes the throne' : 'The ruler is dead'),
+    lede: (c) => `${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. The lords wait: loyalty will fall by ${c.shock} everywhere but the capital. ${c.provinces.length ? `Near rising: ${c.provinces.map((p) => `${p.name} ${p.chance}%`).join(', ')}. Your army as it stands would lose about ${c.lost} of the ${c.rise} likely to rise.` : 'No province is near rising.'} Your treasury holds ${c.gold}.`,
+    answers: { oaths: 'Buy the oaths', kin: 'Grant land to kin', ride: 'Ride the realm' } },
+  revolt: { title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
+    lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
+    answers: (a, c) => ({ down: c.rising.length === 1 ? 'Put it down' : 'Put them down', treat: 'Treat with them', release: c.rising.length === 1 ? 'Release it' : 'Release them' })[a.id] },
   ally: { title: (c) => `${c.asks} asks for help`, lede: (c) => `${c.foe} has attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
 };

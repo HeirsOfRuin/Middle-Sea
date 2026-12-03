@@ -94,4 +94,6 @@ buying the oaths would have been best with 100 gold in the treasury.
 
 ## Status
 
-Waiting for the author.
+Approved by the author on 2026-12-03 ("Approved!") and built as written (DESIGN §23). One change
+was made to the old rule: a succession's revolt pass now covers only the realm that changed hands
+and the realms bound to it, not the whole world. Round 15 measures it.

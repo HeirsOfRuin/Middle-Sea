@@ -91,6 +91,13 @@ export const D = {
   // chance a year that the regent takes the throne (an infant's sixteen years: about 39%).
   regency: { aid: 0.5, seize: 0.03 },
   shockBase: 12, shockOver: 25, shockFrom: 0.7,
+  // The crown's cards (docs/FRAME-crown.md, approved 2026-12-03; first guesses, tuned by the gate).
+  // At a succession: oaths cost `oath` gold a level of wealth and halve the shock there; a grant
+  // gives the provinces more likely than `kinFrom` to rise to a kinsman, bound at `kinLoy`;
+  // riding the realm meets the risings with `rideHand` of the army, at war too, and each put down
+  // gives `rideAuth` authority. At a revolt: treating costs `treat` gold a level, raises loyalty
+  // by `treatLoy` and costs `treatAuth` authority in all; a released province is bound at `releaseLoy`.
+  crown: { oath: 5, kinFrom: 0.5, kinLoy: 60, rideHand: 1, rideAuth: 2, treat: 5, treatLoy: 15, treatAuth: 2, releaseLoy: 50 },
 
   // Life (annual rates; a turn takes half).
   death: [[15, 0.04], [40, 0.015], [50, 0.03], [60, 0.05], [70, 0.09], [200, 0.16]],

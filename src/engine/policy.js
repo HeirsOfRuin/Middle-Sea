@@ -5,7 +5,7 @@
 
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, crownNow, margin } from './authority.js';
+import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { buildPrice, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
@@ -56,6 +56,8 @@ export const DEFAULT = {
   recruit: 'judge',      // judge | war | none | a type: men-at-arms recruited (army.js)
   study: 'judge',        // judge | none: research (tech.js); judge leans to the temperament's branch
   erect: 'judge',        // judge | first | none: buildings in a province's slots (tech.js), chosen by need or the first allowed; none also when build is none
+  heir: 'judge',         // judge | oaths | kin | ride: the answer at a succession (FRAME-crown)
+  rising: 'judge',       // judge | down | treat | release: the answer to provinces that rise (FRAME-crown)
 };
 
 // What each temperament leans to in research (a branch) and in building (a kind of effect).
@@ -66,6 +68,10 @@ const KIND = {
   school: 'research', monastery: 'research', cathedral: 'research', madrasa: 'research',
   harbour: 'trade', caravanserai: 'trade', church: 'loy', keep: 'walls',
 };
+
+// Good play's price of gold against land when the crown is tested: about what raising a middling
+// province a level costs (buildPrice at wealth 2 and 3).
+const GOLD_PROVINCE = 40;
 
 export const TEMPERS = {
   wide: { war: 'opportunist', terms: 'annex', build: 'some', tax: 'adaptive', piety: false, marry: 'strong', consolidate: false, holyCall: true, holyAnswer: 'half' },
@@ -356,6 +362,9 @@ export function policy(parts = {}) {
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
+    // The crown's cards, answered as every rival answers the same choice (authority.js).
+    if (c.kind === 'crown') return decide.heir(s, r, c.shock);
+    if (c.kind === 'revolt') return decide.rising(s, r, c.list.filter((x) => s.prov[x.pid]?.owner === r.id));
     // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).
     if (c.kind === 'pact') { const x = s.realms[c.from]; return x?.alive && o.pacts !== 'none' && chanceOf(s, x, r, c.pact) >= 0.5 ? 'accept' : 'decline'; }
     return null;
@@ -369,6 +378,38 @@ export function policy(parts = {}) {
     if (threat > 1.2) return frontier ? 'home' : 'tenth';
     if (frontier && hops(r.capital, w.target) > 6) return 'home';
     return 'half';
+  };
+  // The succession's answer (FRAME-crown). Judged by what each road is expected to cost in land
+  // held: a province expected to break away is one lost; one granted to kin two thirds of one (it
+  // counts a third bound); gold at a province for every GOLD_PROVINCE spent, a reserve kept back;
+  // riding the realm at war stills the armies, worth half a province. The cheapest road is taken.
+  decide.heir = (s, r, shock) => {
+    if (o.heir !== 'judge') return o.heir === 'kin' && !(r.kin > 0) ? 'ride' : o.heir;
+    const open = provsOf(s, r.id).filter((pid) => pid !== r.capital && !s.prov[pid].occ);
+    const war = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+    const ride = riskWith(s, r, () => shock, true);
+    const roads = [['ride', ride.lost + (war && ride.rise > 0 ? 0.5 : 0)]];
+    let gold = r.gold - D.peace.reserve, spent = 0;
+    const half = new Set();
+    for (const pid of open.filter((p) => s.prov[p].loy - shock < D.revoltBelow).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))) {
+      const price = D.crown.oath * s.prov[pid].dev;
+      if (gold >= price) { gold -= price; spent += price; half.add(pid); }
+    }
+    if (half.size) roads.push(['oaths', riskWith(s, r, (pid) => (half.has(pid) ? shock / 2 : shock)).lost + spent / GOLD_PROVINCE]);
+    const go = new Set(open.filter((pid) => riseChance(s.prov[pid].loy - shock) > D.crown.kinFrom));
+    if (r.kin > 0 && go.size) roads.push(['kin', (2 / 3) * go.size + riskWith(s, r, () => shock, false, go).lost]);
+    return roads.reduce((b, x) => (x[1] < b[1] - 1e-9 ? x : b))[0];
+  };
+  // The answer to provinces that rise: put down when the army can meet them all; else treat when
+  // the gold covers it with a reserve kept; else release them when the army would lose more than
+  // twice what it holds (a bound province is a third of a held one), or put down what it can.
+  decide.rising = (s, r, list) => {
+    if (o.rising !== 'judge') return o.rising;
+    let hand = handOf(s, r), held = 0, lost = 0;
+    for (const x of list) if (hand >= x.rebels * D.suppressRatio) { hand -= x.rebels; held++; } else lost++;
+    if (!lost) return 'down';
+    if (r.gold - list.reduce((a, x) => a + D.crown.treat * s.prov[x.pid].dev, 0) >= D.peace.reserve) return 'treat';
+    return lost > 2 * held ? 'release' : 'down';
   };
   decide.hire = o.hire;
   decide.hireKeep = o.hireKeep;

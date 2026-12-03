@@ -25,6 +25,10 @@ for (const start of PLAYABLE) arms.push({ name: `${start}/wide/no building`, sta
 const ANSWERS = ['half', 'tenth', 'refuse', 'home'];
 for (const start of PLAYABLE) for (const a of ANSWERS) arms.push({ name: `${start}/strategic/answer ${a}`, start, pol: 'strategic', parts: { holyAnswer: a } });
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no patron`, start, pol: 'strategic', parts: { patron: 'never' } });
+// The crown's cards (FRAME-crown): each answer forced, at every succession and every revolt.
+const HEIRS = ['oaths', 'kin', 'ride'], RISINGS = ['down', 'treat', 'release'];
+for (const start of PLAYABLE) for (const a of HEIRS) arms.push({ name: `${start}/strategic/heir ${a}`, start, pol: 'strategic', parts: { heir: a } });
+for (const start of PLAYABLE) for (const a of RISINGS) arms.push({ name: `${start}/strategic/rising ${a}`, start, pol: 'strategic', parts: { rising: a } });
 // Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
 
@@ -131,6 +135,23 @@ console.log('\nTHE HOLY WAR  docs/FRAME-holywar.md, "What will be measured"');
   console.log(`    ${pad('pooled', 10)} ${bestOn((a) => PLAYABLE.flatMap((st) => A(`${st}/strategic/answer ${a}`)), (r) => r.legacy, ANSWERS)}`);
   console.log('  patronage of a military order (strategic play with and without; latin houses):');
   for (const st of ['castile', 'sicily', 'jerusalem', 'hungary']) console.log(`    ${pad(st, 10)} patron ${rate(A(`${st}/strategic`), (r) => r.won)} (survive ${rate(A(`${st}/strategic`), surv)}) | none ${rate(A(`${st}/strategic/no patron`), (r) => r.won)} (survive ${rate(A(`${st}/strategic/no patron`), surv)}) | gap ${gap(A(`${st}/strategic/no patron`), A(`${st}/strategic`), (r) => r.won)}`);
+}
+
+console.log('\nTHE CROWN\'S CARDS  docs/FRAME-crown.md, "What will be measured"');
+{
+  for (const [label, key, set] of [['at a succession', 'heir', HEIRS], ['when provinces rise', 'rising', RISINGS]]) {
+    console.log(`  the answer ${label} (strategic play, each answer forced), win %:`);
+    for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} judged ${rate(A(`${st}/strategic`), (r) => r.won)} | ${set.map((a) => `${a} ${rate(A(`${st}/strategic/${key} ${a}`), (r) => r.won)}`).join(' | ')}`);
+    console.log('  best Legacy on the same seed among the forced answers:');
+    for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${bestOn((a) => A(`${st}/strategic/${key} ${a}`), (r) => r.legacy, set)}`);
+    console.log(`    ${pad('pooled', 10)} ${bestOn((a) => PLAYABLE.flatMap((st) => A(`${st}/strategic/${key} ${a}`)), (r) => r.legacy, set)}`);
+    console.log(`  each forced answer minus judged play, pooled, Legacy: ${set.map((a) => `${a} ${gapRaw(pool('strategic'), pool('strategic', `/${key} ${a}`), (r) => r.legacy)}`).join(' | ')}`);
+  }
+  const rs = pool('strategic'), ss = rs.flatMap((r) => r.succ);
+  const chose = ss.reduce((a, x) => ((a[x[3] || 'none'] = (a[x[3] || 'none'] || 0) + 1), a), {});
+  console.log(`  judged play's answer at its successions: ${Object.entries(chose).map(([k, v]) => `${k} ${pct(v, ss.length || 1)}`).join(', ')}`);
+  const cards = rs.map((r) => r.succ.length + r.revoltCards);
+  console.log(`  cards a run under strategic play: succession ${mean(rs.map((r) => r.succ.length)).toFixed(2)}, revolt ${mean(rs.map((r) => r.revoltCards)).toFixed(2)}; 10 or fewer in ${pct(cards.filter((k) => k <= 10).length, rs.length)}`);
 }
 
 console.log('\nOBJECTIVES  docs/FRAME-objectives.md: three aims a house, each met adding Legacy; they never win alone');

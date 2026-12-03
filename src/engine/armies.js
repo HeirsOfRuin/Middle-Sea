@@ -236,6 +236,8 @@ export function campaign(s, policies) {
   for (const a of s.armies) {
     a.moved = false; a.stop = false;
     if (fresh(a)) { a.dest = a.at; continue; }
+    // A new ruler riding the realm keeps the armies where they stand this half-year (FRAME-crown).
+    if ((s.realms[a.owner]?.still ?? -1) >= s.t) { a.dest = a.at; continue; }
     const o = a.order;
     a.dest = o?.to && s.prov[o.to] ? o.to : o?.hold ? a.at : judge(s, a, policies);
   }

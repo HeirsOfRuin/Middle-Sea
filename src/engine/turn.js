@@ -325,7 +325,7 @@ export function step(s, policies) {
   campaign(s, policies);
   economy(s);
   growth(s);
-  if (isWinter(s)) loyalty(s);
+  if (isWinter(s)) loyalty(s, policies);
   lives(s, policies);
   tidy(s);
   score(s);

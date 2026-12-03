@@ -696,3 +696,31 @@ engine fills (`game.js lens`); the screen computes no number.
   (`D.zealCall`). The legend gives each pool and, after a call, the year before which the faith
   may not call again. A holy war's goal is marked.
 - The mode chips wrap into two rows at phone width, so none is hidden behind a scroll.
+
+**The crown's cards** (`docs/FRAME-crown.md`, approved 2026-12-03: "Approved!"). Built as framed,
+in `authority.js`:
+- **Succession.** When the player's ruler dies, the new ruler and authority are set at once, but
+  the shock waits on a card answered as the next half-year begins. Rivals answer the same choice
+  on the spot by their policy (`policy.js decide.heir`). `landShock` carries out the answer:
+  buying the oaths halves the shock in each province paid for (5 gold a level, the likeliest to
+  rise first); granting to kin gives every province more likely than not to rise to one realm
+  bound at loyalty 60, and uses up a kinsman; riding the realm meets the risings with the whole
+  army, each put down adding 2 authority, and stills the realm's armies for a half-year if any
+  rose.
+- **Revolt.** The winter's risings in the player's land wait on one card; the provinces are
+  marked in revolt until it is answered. `meet` carries out the answer for the player and every
+  rival: put down (as before), treat (5 gold a level, loyalty +15, 2 authority in all; the army
+  meets what the gold does not cover) or release (each a realm bound at loyalty 50).
+- **One change to the old rule.** A succession used to run the whole world's revolt pass, so every
+  death anywhere gave every realm another chance to revolt (about 150 extra passes a century
+  beside the 100 winters). It now tests only the realm that changed hands and the realms bound to
+  it, which is what the code's comment always said. Without this the player would get a revolt
+  card whenever any ruler in the world died.
+- **Good play's judgement.** At a succession it takes the road expected to lose the least land, a
+  granted province counting two thirds of one and 40 gold as one. With provinces rising it puts
+  them down when the army can meet them all, treats when the gold covers it with 15 kept back, and
+  releases them when the army would lose more than twice what it holds.
+- **Measured** in the gate's "THE CROWN'S CARDS" table (each answer forced, as the holy-war
+  answers are) and in `gate:check` (each forced answer changes the end state). Twelve strategic
+  centuries before the gate: 3.8 succession cards and 2.7 revolt cards a run. Good play rode the
+  realm at 40 of 46 successions and put down every revolt.

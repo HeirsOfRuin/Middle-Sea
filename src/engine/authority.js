@@ -8,7 +8,7 @@ import { ADJ, hops } from './geo.js';
 import { newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
 import { provFx, realmFx } from './tech.js';
-import { addAuth, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
+import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -35,7 +35,7 @@ export function load(s, r) {
 }
 export const authOf = (s, r) => (s.opts.noAuthority ? D.authMax : r.auth);
 export const margin = (s, r) => authOf(s, r) - load(s, r);
-export function loyalty(s) {
+export function loyalty(s, policies = null) {
   const rng = streamFor(s.seed, s.t, 'loyalty');
   for (const r of alive(s)) {
     const m = margin(s, r);
@@ -50,27 +50,76 @@ export function loyalty(s) {
       r.loy = clamp(r.loy + D.loyDrift * (T - r.loy) + (rng.next() - 0.5) * 2 * D.loyNoise, 0, 100);
     }
   }
-  revolts(s, rng);
+  revolts(s, rng, 'unrest', policies);
 }
 export function loyTarget(s, r, p, m) {
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
   return D.loyBase + D.loyMargin * m + (p.faith === r.faith ? D.loyFaith : -D.loyFaith) + (p.culture === r.culture ? D.loyCulture : -D.loyCulture)
     - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy');
 }
-export function revolts(s, rng, cause = 'unrest') {
-  const broke = [];
-  for (const r of alive(s)) {
-    let hand = r.men * (s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) ? 0.4 : 0.8);
-    for (const pid of provsOf(s, r.id)) {
-      const p = s.prov[pid];
-      if (p.loy >= D.revoltBelow || pid === r.capital || p.occ) continue;
-      if (!rng.chance((D.revoltBelow - p.loy) / D.revoltScale)) continue;
-      const rebels = D.rebelsPerDev * p.dev * (1 + (D.revoltBelow - p.loy) / D.revoltBelow);
-      if (r.id === s.player) { s.stats.revolts++; crisis(s, r, 'revolt'); }
-      if (hand >= rebels * D.suppressRatio) { hand -= rebels; r.men -= 0.3 * rebels; p.loy += 20; addAuth(r, -1); continue; }
-      broke.push({ pid, from: r.id });
-      if (r.id === s.player) s.stats.lostToRevolt++;
+/** The provinces of a realm that rise now, in the order they are walked, each with its rebels.
+ *  One chance is drawn for each province under the line. A province already in revolt (the
+ *  player's, waiting on the revolt card) is passed over. */
+function risings(s, r, rng) {
+  const out = [];
+  for (const pid of provsOf(s, r.id)) {
+    const p = s.prov[pid];
+    if (p.loy >= D.revoltBelow || pid === r.capital || p.occ || p.rising !== undefined) continue;
+    if (!rng.chance((D.revoltBelow - p.loy) / D.revoltScale)) continue;
+    out.push({ pid, rebels: D.rebelsPerDev * p.dev * (1 + (D.revoltBelow - p.loy) / D.revoltBelow) });
+  }
+  return out;
+}
+const atWar = (s, r) => s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+/** The share of the army that can meet risings: 0.8 at peace, 0.4 at war, or the whole of it
+ *  when the new ruler rides the realm (FRAME-crown). */
+export const handOf = (s, r, ride = false) => r.men * (ride ? D.crown.rideHand : atWar(s, r) ? 0.4 : 0.8);
+/** Risings met, by the answer to the revolt card (FRAME-crown, approved 2026-12-03), for the
+ *  player and every rival alike:
+ *    down     the army meets each in turn; one it cannot meet breaks away (as before the cards)
+ *    treat    gold buys off as many as it covers, most rebels first: loyalty rises and the rising
+ *             ends; the authority cost is paid once; the rest are met by the army
+ *    release  each rising province leaves as a realm bound to this one
+ *  ride: the succession's answer, the whole army meeting them, each put down adding authority.
+ *  A province that breaks away is pushed to `broke`, for settle(). */
+export function meet(s, r, list, ans, broke, rng, ride = false) {
+  let hand = handOf(s, r, ride);
+  const todo = list.filter((x) => s.prov[x.pid].owner === r.id);
+  if (ans === 'treat') {
+    let n = 0;
+    for (const x of [...todo].sort((a, b) => b.rebels - a.rebels || (a.pid < b.pid ? -1 : 1))) {
+      const price = D.crown.treat * s.prov[x.pid].dev;
+      if (r.gold < price) continue;
+      r.gold -= price; s.prov[x.pid].loy += D.crown.treatLoy; x.done = true; n++;
     }
+    if (n) { addAuth(r, -D.crown.treatAuth); note(s, r, 'treated', { n }); }
+  }
+  if (ans === 'release') for (const x of todo) {
+    const nr = newRealm(s, [x.pid], rng, 'released'); bindTo(s, nr, r.id, D.crown.releaseLoy);
+    note(s, r, 'release', { pid: x.pid }); x.done = true;
+  }
+  for (const x of todo) {
+    if (x.done) continue;
+    const p = s.prov[x.pid];
+    if (hand >= x.rebels * D.suppressRatio) { hand -= x.rebels; r.men -= 0.3 * x.rebels; p.loy += 20; addAuth(r, ride ? D.crown.rideAuth : -1); continue; }
+    broke.push({ pid: x.pid, from: r.id });
+    if (r.id === s.player) s.stats.lostToRevolt++;
+  }
+}
+/** Every realm's risings, and bound realms that walk away. Each winter for every realm; after a
+ *  succession (`only`) for the realm that changed hands and those bound to it, its own risings
+ *  met as the succession's answer says. The player's other risings wait on a revolt card. */
+export function revolts(s, rng, cause = 'unrest', policies = null, only = null) {
+  const broke = [];
+  for (const r of only ? [only.r, ...boundTo(s, only.r.id)] : alive(s)) {
+    const list = risings(s, r, rng);
+    if (list.length && r.id === s.player) for (let k = 0; k < list.length; k++) { s.stats.revolts++; crisis(s, r, 'revolt'); }
+    if (only && r === only.r) { only.rose = list.length; meet(s, r, list, 'down', broke, rng, only.ride); }
+    else if (list.length && r.id === s.player && policies) {
+      addCard(s, { kind: 'revolt', list: list.map((x) => ({ pid: x.pid, rebels: x.rebels })) });
+      s.stats.revoltCards = (s.stats.revoltCards || 0) + 1;
+      for (const x of list) s.prov[x.pid].rising = s.t;
+    } else if (list.length) meet(s, r, list, policies?.(r).rising ? policies(r).rising(s, r, list) : 'down', broke, rng);
     // A bound realm that has had enough walks away.
     // The player never breaks free by chance: a lord rises against the liege by choice (turn.js).
     if (r.over && r.id !== s.player && r.loy < D.revoltBelow && rng.chance((D.revoltBelow - r.loy) / D.revoltScale)) {
@@ -85,8 +134,21 @@ export function revolts(s, rng, cause = 'unrest') {
       }
     }
   }
-  // Breakaways: a neighbour of the same faith and tongue takes them in, or they stand alone,
-  // with contiguous breakaways of one tongue from one realm standing together.
+  settle(s, broke, rng, cause);
+}
+/** The revolt card answered (cards.js): the half-year's risings in the player's land, met by
+ *  the player's answer at the start of the next half-year. */
+export function resolveRevolt(s, r, c, ans, policies) {
+  const rng = streamFor(s.seed, s.t, 'revolt');
+  for (const x of c.list) delete s.prov[x.pid].rising;
+  const broke = [];
+  meet(s, r, c.list.map((x) => ({ ...x })), ['down', 'treat', 'release'].includes(ans) ? ans : 'down', broke, rng);
+  note(s, r, 'revolt met', { answer: ans || 'down', n: c.list.length });
+  settle(s, broke, rng, 'unrest');
+}
+/** Breakaways: a neighbour of the same faith and tongue takes them in, or they stand alone,
+ *  with contiguous breakaways of one tongue from one realm standing together. */
+function settle(s, broke, rng, cause) {
   const left = [];
   for (const b of broke) {
     const p = s.prov[b.pid];
@@ -167,12 +229,20 @@ export function shockOf(s, r, auth) {
  *  put down (an expectation, walked in the order revolts() walks them). */
 export function successionRisk(s, r, auth) {
   const { ratio, shock } = shockOf(s, r, auth);
-  let hand = r.men * (s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) ? 0.4 : 0.8), rise = 0, lost = 0;
+  return { ratio, shock, ...riskWith(s, r, () => shock) };
+}
+/** A province's chance to rise at loyalty `loy`. */
+export const riseChance = (loy) => (loy >= D.revoltBelow ? 0 : Math.min(1, (D.revoltBelow - loy) / D.revoltScale));
+/** The risings a shock would bring, with `shockAt(pid)` the loyalty each province loses and
+ *  `ride` the succession's answer (the whole army meets them); `skip` provinces are left out
+ *  (granted away). The crown's warning, the succession card and good play all read it. */
+export function riskWith(s, r, shockAt, ride = false, skip = null) {
+  let hand = handOf(s, r, ride), rise = 0, lost = 0;
   const provinces = [];
   for (const pid of provsOf(s, r.id)) {
     const p = s.prov[pid];
-    if (pid === r.capital || p.occ) continue;
-    const loy = p.loy - shock;
+    if (pid === r.capital || p.occ || skip?.has(pid)) continue;
+    const loy = p.loy - shockAt(pid);
     const c = loy >= D.revoltBelow ? 0 : Math.min(1, (D.revoltBelow - loy) / D.revoltScale);
     if (!c) continue;
     rise += c;
@@ -181,7 +251,7 @@ export function successionRisk(s, r, auth) {
     else lost += c;
     provinces.push({ id: pid, chance: c });
   }
-  return { ratio, shock, rise, lost, provinces };
+  return { rise, lost, provinces };
 }
 /** The crown's warning, for any realm: the heir, whether a regent would rule for them, the
  *  authority they would start with (as succeed() works it, the heir's diplomacy taken at the
@@ -243,14 +313,61 @@ export function succeed(s, r, rng, policies, usurp = false) {
   // The new ruler's authority, and the test of everything the old one held.
   if (!s.opts.noAuthority) r.auth = clamp(D.inherit * r.auth + base, 0, D.authMax);
   const { ratio, shock } = shockOf(s, r, r.auth);
-  for (const pid of provsOf(s, r.id)) s.prov[pid].loy -= pid === r.capital ? 0 : shock;
-  for (const b of boundTo(s, r.id)) b.loy -= shock;
   for (const [id, u] of Object.entries(r.ties)) if (u > 0 && s.realms[id]) { s.realms[id].ties[r.id] = Math.min(s.realms[id].ties[r.id] ?? 0, s.t + 10); r.ties[id] = Math.min(u, s.t + 10); }
-  revolts(s, rng, 'succession');
+  const info = { shock, ratio, heirAge: heir ? heir.age : null, kin: !heir, usurp };
+  // The player's crown waits on the succession card (cards.js), answered as the next half-year
+  // begins; every rival answers the same choice now, by its policy (FRAME-crown).
+  if (r.id === s.player && policies) {
+    addCard(s, { kind: 'crown', ...info });
+    note(s, r, 'succession', { pending: true, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(usurp ? { usurp: true } : {}) });
+    return;
+  }
+  const ans = policies?.(r).heir ? policies(r).heir(s, r, shock) : 'none';
+  landShock(s, r, rng, policies, ans, info);
+}
+/** The succession's shock lands, met as the answer says (FRAME-crown, approved 2026-12-03):
+ *    oaths  gold, `oath` a level of wealth, halves the shock in each province paid for, the
+ *           likeliest to rise first, as far as the gold goes
+ *    kin    the provinces more likely than kinFrom to rise go to a kinsman, one realm bound to
+ *           this one; it needs a living kinsman
+ *    ride   the whole army meets the risings, at war too, each put down adding authority; the
+ *           realm's armies stand still for the half-year
+ *    none   as before the cards (a realm with no policy)
+ *  atCourt: answered on the card at the start of a half-year, whose campaign is the one stilled. */
+export function landShock(s, r, rng, policies, ans, info, atCourt = false) {
+  const { shock, ratio } = info;
+  if (ans === 'kin' && !(r.kin > 0)) ans = 'ride';
+  const half = new Set();
+  let paid = 0, kinRealm = null;
+  const open = (pid) => pid !== r.capital && !s.prov[pid].occ;
+  if (ans === 'oaths') {
+    const at = provsOf(s, r.id).filter((pid) => open(pid) && s.prov[pid].loy - shock < D.revoltBelow).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1));
+    for (const pid of at) { const price = D.crown.oath * s.prov[pid].dev; if (r.gold < price) continue; r.gold -= price; paid += price; half.add(pid); }
+  }
+  if (ans === 'kin') {
+    const go = provsOf(s, r.id).filter((pid) => open(pid) && riseChance(s.prov[pid].loy - shock) > D.crown.kinFrom);
+    if (go.length) { kinRealm = newRealm(s, go, rng, 'granted'); r.kin--; kinRealm.ties[r.id] = r.ties[kinRealm.id] = s.t + 20; }
+  }
+  for (const pid of provsOf(s, r.id)) s.prov[pid].loy -= pid === r.capital ? 0 : half.has(pid) ? shock / 2 : shock;
+  for (const b of boundTo(s, r.id)) b.loy -= shock;
+  if (kinRealm) bindTo(s, kinRealm, r.id, D.crown.kinLoy);
+  const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
+  const only = { r, ride: ans === 'ride' };
+  revolts(s, rng, 'succession', policies, only);
+  // Riding out to meet risings keeps the armies home; with nothing risen there is no ride.
+  if (ans === 'ride' && only.rose) r.still = s.t + (atCourt ? 0 : 1);
   const lostP = before - provsOf(s, r.id).length, lostB = boundBefore - boundTo(s, r.id).length;
+  const met = { answer: ans, ...(paid ? { paid } : {}), ...(kinRealm ? { granted: provsOf(s, kinRealm.id).length } : {}) };
   if (r.id === s.player) {
-    s.stats.successions.push({ t: s.t, lostP, lostB, ratio, heirAge: heir ? heir.age : null, kin: !heir });
+    s.stats.successions.push({ t: s.t, lostP, lostB, ratio, heirAge: info.heirAge, kin: info.kin, ...met });
     if (lostP > 0 || lostB > 0) crisis(s, r, 'succession');
-  } else s.stats.rivalSucc = (s.stats.rivalSucc || []).concat([{ ratio, lostP, lostB }]).slice(-1000);
-  note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(usurp ? { usurp: true } : {}) });
+    note(s, r, 'crown met', { lostP, lostB, ...met });
+  } else {
+    s.stats.rivalSucc = (s.stats.rivalSucc || []).concat([{ ratio, lostP, lostB, answer: ans, rose: only.rose }]).slice(-1000);
+    note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(info.usurp ? { usurp: true } : {}), ...met });
+  }
+}
+/** The succession card answered (cards.js). */
+export function resolveCrown(s, r, c, ans, policies) {
+  landShock(s, r, streamFor(s.seed, s.t, 'crown'), policies, ['oaths', 'kin', 'ride'].includes(ans) ? ans : 'ride', c, true);
 }
