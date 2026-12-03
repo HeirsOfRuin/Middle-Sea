@@ -23,6 +23,10 @@ export const D = {
   annexAuth: -3,          // each province taken at the peace
   pietyGold: 30, pietyAuth: 5,
   carefulRoom: 12, carefulFloor: 5, infamyCap: 3.5, strategicRoom: 8,   // the careful bot's margins: room before a war, the line it will not cross
+  // Good play reads the crown's warning before a war (policy.js crown: 'judge'; the author,
+  // 2026-12-03): no war while a succession now would lose about this many provinces, which is
+  // where the crown is marked for the player (views.js successionNow rounds to 1).
+  crownWar: 0.5,
   marryUp: 3,             // marrying into a stronger house
   // Fear of a realm that grows fast: each province annexed (or realm bound) adds to its infamy,
   // which fades by infamyDecay a turn; a neighbour joins its victim with chance fear x infamy.

@@ -5,7 +5,7 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, heirBase, heirOf, load, loyTarget, margin, regentFor, successionRisk } from './authority.js';
+import { authOf, cost, crownNow, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
@@ -130,12 +130,8 @@ export function dynasty(s) {
  *  that authority, not the dying ruler's. `lost` is about how many provinces would break away
  *  after the army has put down what it can; the crown is marked when it is one or more. */
 export function successionNow(s) {
-  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
-  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
-  const regent = regentFor(me, heir);
-  const base = heir || me.kin > 0 ? heirBase(heir, dip, regent) : null;
-  const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * me.auth + base));
-  const risk = auth === null ? null : successionRisk(s, me, auth);
+  const me = s.realms[s.player], ru = me.ruler;
+  const { heir, regent, auth, risk } = crownNow(s, me);
   const lost = risk ? Math.round(risk.lost) : null;
   return {
     age: Math.floor(ru.age), dies: Math.round(100 * annual(ru.age)),

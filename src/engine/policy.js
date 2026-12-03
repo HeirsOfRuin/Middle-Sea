@@ -5,7 +5,7 @@
 
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, margin } from './authority.js';
+import { authOf, cost, crownNow, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { buildPrice, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
@@ -33,6 +33,7 @@ export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
   terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
   pacts: 'seek',         // seek | none: alliances and pacts of peace (pacts.js)
+  crown: 'ignore',       // ignore | judge: judge = no war while the crown's warning shows (authority.js crownNow)
   fightOn: 'judge',      // judge | never: refuse a peace to finish a siege the score cannot yet buy (war.js peaceOffer)
   build: 'some',         // none | some | max
   tax: 'adaptive',       // low | normal | high | adaptive
@@ -72,7 +73,7 @@ export const TEMPERS = {
   // Peace through trade and diplomacy: the only peaceful road the author allows to win.
   merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', holyAnswer: 'tenth', patron: 'never' },
   // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
-  strategic: { war: 'strategic', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
+  strategic: { war: 'strategic', crown: 'judge', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
   dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true, holyCall: true, holyAnswer: 'auto' },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
   blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false, holyCall: true, holyAnswer: 'half', patron: 'never' },
@@ -227,6 +228,7 @@ export function policy(parts = {}) {
       const ok = o.war === 'always' ? true
         : o.war === 'opportunist' ? A >= 25
         : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))
+          && (o.crown !== 'judge' || !(crownNow(s, r).risk?.lost >= D.crownWar))
         : A >= 35 && m >= D.carefulRoom && r.ruler.age < 58 && (r.ruler.age < 45 || r.ruler.kids.some((k) => k.age >= D.adult));
       if (ok) {
         // Good play steers toward its objectives (objectives.js): their land and realms weigh more.

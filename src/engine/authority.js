@@ -183,6 +183,19 @@ export function successionRisk(s, r, auth) {
   }
   return { ratio, shock, rise, lost, provinces };
 }
+/** The crown's warning, for any realm: the heir, whether a regent would rule for them, the
+ *  authority they would start with (as succeed() works it, the heir's diplomacy taken at the
+ *  middle of its roll, 5 plus what they learnt on the council) and successionRisk() at that
+ *  authority. The screens show it for the player; good play reads it before a war (policy.js).
+ *  auth and risk are null when the house would end. */
+export function crownNow(s, r) {
+  const heir = heirOf(r.ruler);
+  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
+  const regent = regentFor(r, heir);
+  const base = heir || r.kin > 0 ? heirBase(heir, dip, regent) : null;
+  const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * r.auth + base));
+  return { heir, regent, auth, risk: auth === null ? null : successionRisk(s, r, auth) };
+}
 export function succeed(s, r, rng, policies, usurp = false) {
   // A usurping regent comes to the throne as a kinsman would: the child is set aside.
   const old = r.ruler, heir = usurp ? null : heirOf(old);

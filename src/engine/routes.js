@@ -17,6 +17,7 @@ import { streamFor } from './rng.js';
 import { influence } from './trade.js';
 import { alive, note, provsOf } from './world.js';
 import { provFx, realmFx } from './tech.js';
+import { landIncome } from './realm.js';
 
 const atWar = (s, a, b) => a !== b && s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 export const goodOf = (pid) => GOOD_OF[pid] || 'grain';
@@ -101,6 +102,8 @@ export function tradeHalfYear(s) {
     for (const pid of provsOf(s, r.id)) if (!s.prov[pid].occ) own += provFx(s, s.prov[pid], r, 'tradeGold');
     if (k || own) gold[r.id] = (gold[r.id] || 0) * (1 + k) + own;
   }
+  // A realm's trade is capped at D.tradeCap times its land's dues (off while experimenting).
+  if (Number.isFinite(D.tradeCap)) for (const id of Object.keys(gold)) { const r = s.realms[id]; if (r?.alive) gold[id] = Math.min(gold[id], D.tradeCap * landIncome(s, r)); }
   s.tradeIncome = Object.fromEntries(Object.entries(gold).map(([k, v]) => [k, Math.round(v * 100) / 100]));
   for (const r of alive(s)) {
     for (const [pid, until] of Object.entries(r.charters || {})) {

@@ -42,6 +42,7 @@ const PARTS = {
   'matters: ignore': { matters: 'ignore' }, 'matters: spend': { matters: 'spend' }, 'council: none': { council: 'none' }, 'objectives: ignored': { aims: false },
   'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
   'study: none': { study: 'none' }, 'erect: none': { erect: 'none' }, 'erect: first': { erect: 'first' }, 'fightOn: never': { fightOn: 'never' }, 'pacts: none': { pacts: 'none' },
+  'crown: ignore': { crown: 'ignore', _base: 'strategic' },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
 const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
