@@ -178,7 +178,7 @@ function render() {
       <span class="turn">${v.year} ${v.season}</span>
       ${r ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
       <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
-      <button class="chip grip ${r.margin < 0 ? 'bad' : r.margin < 10 ? 'warn' : ''}" data-act="grip" aria-label="authority against load">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
+      <button class="chip grip ${r.margin < 0 || v.dynasty?.succession.mark ? 'bad' : r.margin < 10 ? 'warn' : ''}${v.dynasty?.succession.mark ? ' risk' : ''}" data-act="grip" aria-label="authority against load${v.dynasty?.succession.mark ? '; a succession now would break provinces away' : ''}">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
     <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? housesTab(v) : menuTab()}</main>
@@ -702,8 +702,8 @@ function familyPage1(v) {
       <p>Kin who could inherit if the line fails: ${d.kin}.</p></section>
     <section class="box"><h3>The succession</h3>
       <p>The heir: ${d.heir ? `${esc(d.heir.name || 'the eldest')}, ${d.heir.age}${d.heir.adult ? '' : ', a child'}` : esc(d.succession.line)}.</p>
-      <p>${esc(d.succession.words)}</p>
-      ${d.succession.heirAuthority !== null ? `<p>The new ruler would start with about ${d.succession.heirAuthority} authority (now ${r0(v.realm.authority)}).</p>` : '<p class="bad">With no heir and no kin, the death of the ruler ends the game.</p>'}
+      <p class="${d.succession.mark ? 'bad' : ''}">If the ruler died now: ${esc(d.succession.words)}${d.succession.at.length ? ` Most at risk: ${esc(d.succession.at.join(', '))}.` : ''}</p>
+      ${d.succession.heirAuthority === null ? '<p class="bad">With no heir and no kin, the death of the ruler ends the game.</p>' : ''}
     </section>
     <section class="box"><h3>Houses tied by marriage</h3>${d.ties.length ? `<ul>${d.ties.map((t) => `<li>${esc(t.name)}, until ${t.until}</li>`).join('')}</ul>` : '<p class="empty">None. Seek a marriage by tapping a realm on the map.</p>'}</section>
     <section class="box"><h3>Rulers before</h3>${d.before.length ? `<ul>${d.before.map((x) => `<li>${esc(x.name)}, ${x.from} to ${x.to}${x.fell ? ', fell in battle' : `, died aged ${x.age}`}</li>`).join('')}</ul>` : '<p class="empty">The first ruler of the century still reigns.</p>'}</section>`;
@@ -870,7 +870,13 @@ function tradeTab(v) {
 function gripSheet() {
   const g = grip(state);
   const w = g.winter;
-  return `<h2>The grip</h2>
+  const d = V.dynasty?.succession;
+  const death = d ? `<section class="box ${d.mark ? 'risk' : ''}"><h3>If the ruler died now</h3>
+    <p>${esc(V.dynasty.ruler.name)} is ${d.age}; at that age about ${d.dies} in 100 die within the year. The heir: ${esc(V.dynasty.heir ? `${V.dynasty.heir.name || 'the eldest'}, ${V.dynasty.heir.age}${V.dynasty.heir.adult ? '' : ', a child'}` : d.line)}.</p>
+    <p class="${d.mark ? 'bad' : ''}">${esc(d.words)}${d.at.length ? ` Most at risk: ${esc(d.at.join(', '))}.` : ''}</p>
+    ${d.mark ? '<p class="hint">Raise authority, keep the army at home, settle unruly land, or let distant land go, before the ruler dies.</p>' : ''}
+    <button class="chip small" data-tab="family">The family</button></section>` : '';
+  return `<h2>The grip</h2>${death}
     <p>Authority <b>${g.authority}</b> carries a load of <b>${g.load}</b>: ${g.margin >= 0 ? `${g.margin} to spare` : `${-g.margin} over`}. Where authority runs short, loyalty falls and provinces break away, most of all when a ruler dies.</p>
     <h3>Each year, at winter</h3><p>+${w.base} the throne, +${w.stewardship} stewardship, +${w.holy} holy places, ${w.taxes >= 0 ? '+' : ''}${w.taxes} taxes, ${w.pull} the pull back toward a resting level. Victories, gifts and good marriages add; defeats and refusing a holy war take away.</p>
     <h3>The load</h3><p class="hint">${esc(g.brake.words)} Now ×${g.brake.factor}.</p>
@@ -976,7 +982,7 @@ app.addEventListener('click', (e) => {
     else if (ds.hard) { pending.hard = Number(ds.val); modal = aimsSheet(); }
     if (ds.look) { const g = founderGenes(creator), n = Number(ds.n), i = g[ds.look] % n; creator.look = { ...(creator.look || {}), [ds.look]: Math.max(0, Math.min(n - 1, i + Number(ds.d))) }; modal = creatorSheet(); }
     else if (ds.cstep) { creator[ds.cstep] += Number(ds.d); modal = creatorSheet(); }
-    else if (ds.tab) { tab = ds.tab; sel = null; }
+    else if (ds.tab) { tab = ds.tab; sel = null; if (t.closest('.sheet')) modal = null; }
     else if (ds.mode) { mode = ds.mode; }
     else if (ds.zoom) {
       if (ds.zoom === 'home') mapView.centre(middleOf(state.realms[state.player].capital), 40);

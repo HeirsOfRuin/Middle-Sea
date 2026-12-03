@@ -48,6 +48,9 @@ button small { display: block; color: var(--ink-2); }
 .grip { padding: 2px 8px; border-radius: 6px; background: #e5ddc4; }
 .grip.warn { background: #f0dcab; }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
+.grip.risk { position: relative; box-shadow: 0 0 0 2px var(--danger); }
+.grip.risk::after { content: '!'; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 7px; background: var(--danger); color: #fff; font: bold 10px/14px sans-serif; text-align: center; }
+.box.risk { border-color: var(--danger); }
 
 .panel { flex: 1; padding: 14px; }
 .tabs { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px calc(6px + var(--sa-bottom)); background: var(--card); border-top: 1px solid var(--line); }
