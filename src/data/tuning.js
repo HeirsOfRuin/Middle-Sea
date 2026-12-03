@@ -23,6 +23,10 @@ export const D = {
   annexAuth: -3,          // each province taken at the peace
   pietyGold: 30, pietyAuth: 5,
   carefulRoom: 12, carefulFloor: 5, infamyCap: 3.5, strategicRoom: 8,   // the careful bot's margins: room before a war, the line it will not cross
+  // Good play reads the crown's warning before a war (policy.js crown: 'judge'; the author,
+  // 2026-12-03): no war while a succession now would lose about this many provinces, which is
+  // where the crown is marked for the player (views.js successionNow rounds to 1).
+  crownWar: 0.5,
   marryUp: 3,             // marrying into a stronger house
   // Fear of a realm that grows fast: each province annexed (or realm bound) adds to its infamy,
   // which fades by infamyDecay a turn; a neighbour joins its victim with chance fear x infamy.
@@ -79,6 +83,10 @@ export const D = {
 
   // Succession.
   inherit: 0.4, heirBase: 10, heirDip: 1.5, heirAdult: 8, heirChild: -5, heirKin: -10,
+  // A child heir's regent (2026-12-03, the author's word): aid is the share of the gap between a
+  // child's start and a grown heir's that the regent closes (half: +6.5 authority); seize the
+  // chance a year that the regent takes the throne (an infant's sixteen years: about 39%).
+  regency: { aid: 0.5, seize: 0.03 },
   shockBase: 12, shockOver: 25, shockFrom: 0.7,
 
   // Life (annual rates; a turn takes half).
@@ -170,7 +178,10 @@ export const D = {
   // buys terms"). A province costs its share of the loser's wealth times `held` if held, `open`
   // if untouched, between them by the siege left if besieged; binding costs `bind`. A winner
   // that fights on is offered peace again only when it leads by `again` more. Tuned.
-  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5, ransom: 15 },   // ransom: gold a level of wealth, to keep a province a winner asks for
+  // ransom: gold a level of wealth, to keep a province a winner asks for. A beaten rival
+  // (policy.js yield) refuses a peace decided by the score when its strength is at least `refuse`
+  // times the winner's, and buys land back only while `reserve` gold stays in its treasury.
+  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5, ransom: 15, refuse: 1, reserve: 15 },
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
   // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
   // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.

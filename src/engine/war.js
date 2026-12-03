@@ -217,16 +217,39 @@ export function peaceCheck(s, w, sue = false) {
     let terms = s.termsOf(W, L, offer.best);
     if (terms === 'bind' || (terms === 'annex' && !offer.best.length)) terms = offer.best.length ? 'annex' : 'tribute';
     w.talks = s.t;
-    addCard(s, { kind: 'demand', foe: W.id, war: warKey(w), side: winnerSide, fight: canFight, lead: offer.lead, terms, best: offer.best,
-      tribute: offer.tribute, ransom: terms === 'annex' ? offer.best.map((id) => ({ id, gold: ransomOf(s, id) })) : [] });
+    addCard(s, { kind: 'demand', ...demandOf(s, w, W, winnerSide, canFight, offer, terms) });
     return;
   }
-  endWar(s, w); crown(s, w, W, L, winnerSide, told);
   let terms = s.termsOf(W, L, offer.best);
   if (terms === 'bind' && (offer.bind === null || offer.bind > lead)) terms = 'annex';
   if (terms === 'annex' && !offer.best.length) terms = 'tribute';
-  freeHeld(s, W, L, terms === 'annex' ? offer.best : []);
-  settle(s, W, L, terms === 'bind' ? [] : offer.best, terms);
+  // A rival beaten answers as the player does (the author, 2026-12-03: rivals bargain too): it
+  // gives the terms, buys land back, or refuses a peace the score alone decided and fights on.
+  // Gold offered for land, the winner takes or turns down by its own policy.
+  const ans = s.yieldOf ? s.yieldOf(L, W, demandOf(s, w, W, winnerSide, canFight, offer, terms), w) : 'accept';
+  if (ans === 'fight' && canFight) { w.fightOn = lead; return; }
+  let taken = terms === 'bind' ? [] : offer.best;
+  if (terms === 'annex' && String(ans).startsWith('ransom:')) {
+    const { kept, paid } = ransomed(s, L, taken, ans);
+    if (kept.length && s.counterOf?.(W, L, kept) === 'gold') { L.gold -= paid; W.gold += paid; taken = taken.filter((p) => !kept.includes(p)); news(s, 'bought back', { who: L.id, from: W.id, n: kept.length, gold: paid }); }
+  }
+  endWar(s, w); crown(s, w, W, L, winnerSide, told);
+  freeHeld(s, W, L, terms === 'annex' ? taken : []);
+  settle(s, W, L, taken, terms);
+}
+/** A winner's terms as the beaten side sees them: the 'demand' card, and what a beaten rival's
+ *  policy answers (policy.js yield). */
+function demandOf(s, w, W, side, fight, offer, terms) {
+  return { foe: W.id, war: warKey(w), side, fight, lead: offer.lead, terms, best: offer.best, tribute: offer.tribute,
+    ransom: terms === 'annex' ? offer.best.map((id) => ({ id, gold: ransomOf(s, id) })) : [] };
+}
+/** The provinces of `take` a beaten realm keeps for gold by the answer `ransom:a,b`, as far as its
+ *  treasury goes, and what they cost. */
+function ransomed(s, L, take, ans) {
+  const ids = String(ans).slice(7).split(','), kept = [];
+  let paid = 0;
+  for (const pid of take) { const g = ransomOf(s, pid); if (ids.includes(pid) && s.prov[pid].owner === L.id && L.gold >= paid + g) { paid += g; kept.push(pid); } }
+  return { kept, paid };
 }
 /** A war taken off the board: its sieges end, a truce and a rest begin. */
 function endWar(s, w) {
@@ -363,10 +386,41 @@ export function resolveTerms(s, W, c, ans) {
   if (terms === 'fight' || (terms === 'bind' && (c.bind === null || c.bind > c.lead + 1e-9))) { terms = 'annex'; taken = c.best; }
   if (terms === 'annex' && !taken.length) terms = 'tribute';
   taken = taken.filter((p) => s.prov[p].owner === L.id);
+  // The beaten rival answers by its policy, as every beaten realm does: it may refuse a peace the
+  // score alone decided and fight on, or offer gold for land asked, which the player takes or
+  // turns down on a 'counter' card (the author, 2026-12-03: "Yes, as a counter-offer").
+  if (w && s.yieldOf) {
+    const ans = s.yieldOf(L, W, { foe: W.id, war: c.war, side: c.side, fight: c.fight, lead: c.lead, terms, best: taken, tribute: c.tribute,
+      ransom: terms === 'annex' ? taken.map((id) => ({ id, gold: ransomOf(s, id) })) : [] }, w);
+    if (ans === 'fight' && c.fight) { delete w.talks; w.fightOn = c.lead; note(s, W, 'terms refused', { foe: L.id }); return; }
+    if (terms === 'annex' && String(ans).startsWith('ransom:')) {
+      const { kept, paid } = ransomed(s, L, taken, ans);
+      // The gold offered is set aside at once, so the rival cannot spend it before the player answers.
+      if (kept.length) { L.gold -= paid; addCard(s, { kind: 'counter', foe: L.id, war: c.war, side: c.side, take: taken, gold: paid, offer: kept.map((id) => ({ id, gold: ransomOf(s, id) })) }); return; }
+    }
+  }
   const tell = (outcome, extra = {}) => note(s, W, 'peace', { foe: L.id, outcome, ...extra });
   if (w) { endWar(s, w); crown(s, w, W, L, c.side, tell); }
   freeHeld(s, W, L, terms === 'annex' ? taken : []);
   settle(s, W, L, terms === 'annex' ? taken : terms === 'tribute' ? c.best : [], terms);
+}
+/** The player's answer to a beaten rival's counter-offer (a 'counter' card): `land` takes all that
+ *  was asked, and the gold set aside goes back to the rival; `gold` takes that gold for the
+ *  provinces offered, and the rest of the land. */
+export function resolveCounter(s, W, c, ans) {
+  const L = s.realms[c.foe];
+  const w = s.wars.find((v) => v.talks !== undefined && warKey(v) === c.war);
+  if (!w || !L?.alive) { if (w) endWar(s, w); for (const p of Object.values(s.prov)) if (p.owner === c.foe && p.occ === W.id) { p.occ = null; p.siege = 0; } return; }
+  let taken = c.take.filter((p) => s.prov[p].owner === L.id);
+  if (ans === 'gold') {
+    W.gold += c.gold;
+    taken = taken.filter((p) => !c.offer.some((x) => x.id === p));
+    note(s, W, 'sold back', { foe: L.id, n: c.offer.length, gold: c.gold });
+  } else L.gold += c.gold;
+  const tell = (outcome, extra = {}) => note(s, W, 'peace', { foe: L.id, outcome, ...extra });
+  endWar(s, w); crown(s, w, W, L, c.side, tell);
+  freeHeld(s, W, L, taken);
+  settle(s, W, L, taken, 'annex');
 }
 /** What it costs the loser to keep a province the winner asks for: its wealth in gold. */
 export const ransomOf = (s, pid) => Math.round(D.peace.ransom * s.prov[pid].dev);
@@ -381,9 +435,7 @@ export function resolveDemand(s, L, c, ans) {
   if (a === 'fight' && c.fight) { delete w.talks; w.fightOn = c.lead; note(s, L, 'refused terms', { foe: W.id }); return; }
   let take = c.terms === 'annex' ? c.best.filter((p) => s.prov[p].owner === L.id) : [];
   if (a.startsWith('ransom:') && take.length) {
-    const ids = a.slice(7).split(','), kept = [];
-    let paid = 0;
-    for (const x of c.ransom) if (ids.includes(x.id) && take.includes(x.id) && L.gold >= paid + x.gold) { paid += x.gold; kept.push(x.id); }
+    const { kept, paid } = ransomed(s, L, take, a);
     take = take.filter((p) => !kept.includes(p));
     L.gold -= paid; W.gold += paid;
     if (kept.length) note(s, L, 'ransomed', { foe: W.id, n: kept.length, gold: paid });

@@ -125,6 +125,15 @@ export function lives(s, policies) {
     ru.age += 0.5;
     if (isWinter(s) && r.kin < 2 && rng.chance(D.kinGrow)) r.kin++;
     if (ru.dying || rng.chance(annual(ru.age) / 2)) succeed(s, r, rng, policies);
+    else if (r.regent) {
+      // Its own stream, so a realm with no regent draws exactly as before.
+      if (adult(ru.age)) { r.regent = null; note(s, r, 'regency over', { name: ru.name }); }
+      else if (r.kin > 0 && streamFor(s.seed, s.t, 'regent:' + r.id).chance(D.regency.seize / 2)) {
+        note(s, r, 'usurped', { child: ru.name, age: Math.floor(ru.age) });
+        if (r.id === s.player) s.stats.usurped = (s.stats.usurped || 0) + 1;
+        succeed(s, r, rng, policies, true);
+      }
+    }
   }
 }
 export function heirOf(ru) {
@@ -136,10 +145,17 @@ export function heirOf(ru) {
  *  (succeed) and for the screens' warning (views.js dynasty), so the two cannot drift: the first
  *  warning worked the shock from the dying ruler's authority, not the heir's, and told the author
  *  35 where the succession took 60 (Byzantium, 1146). */
-export function heirBase(heir, dip) {
+export function heirBase(heir, dip, regent = false) {
   if (!heir) return D.heirBase + D.heirDip * dip + D.heirKin;
-  return D.heirBase + D.heirDip * dip + (adult(heir.age) ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0);
+  const grown = adult(heir.age);
+  return D.heirBase + D.heirDip * dip + (grown ? D.heirAdult : D.heirChild) + (heir.sex === 'f' ? -5 : 0)
+    + (!grown && regent ? D.regency.aid * (D.heirAdult - D.heirChild) : 0);
 }
+/** A child heir is ruled for by a grown kinsman until of age, when the house has one (the
+ *  author, 2026-12-03, after his Byzantine heir of six months lost 11 of 15 provinces: "Regent
+ *  softens it"). The regent closes part of the gap between a child's authority and a grown
+ *  heir's; each year of the regency the regent may take the throne for himself. */
+export const regentFor = (r, heir) => !!heir && !adult(heir.age) && r.kin > 0;
 /** The loyalty every province but the capital loses when a ruler with authority `auth` takes the
  *  throne: a fixed part, and more the further the load runs past that authority. */
 export function shockOf(s, r, auth) {
@@ -167,11 +183,26 @@ export function successionRisk(s, r, auth) {
   }
   return { ratio, shock, rise, lost, provinces };
 }
-export function succeed(s, r, rng, policies) {
-  const old = r.ruler, heir = heirOf(old);
+/** The crown's warning, for any realm: the heir, whether a regent would rule for them, the
+ *  authority they would start with (as succeed() works it, the heir's diplomacy taken at the
+ *  middle of its roll, 5 plus what they learnt on the council) and successionRisk() at that
+ *  authority. The screens show it for the player; good play reads it before a war (policy.js).
+ *  auth and risk are null when the house would end. */
+export function crownNow(s, r) {
+  const heir = heirOf(r.ruler);
+  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
+  const regent = regentFor(r, heir);
+  const base = heir || r.kin > 0 ? heirBase(heir, dip, regent) : null;
+  const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * r.auth + base));
+  return { heir, regent, auth, risk: auth === null ? null : successionRisk(s, r, auth) };
+}
+export function succeed(s, r, rng, policies, usurp = false) {
+  // A usurping regent comes to the throne as a kinsman would: the child is set aside.
+  const old = r.ruler, heir = usurp ? null : heirOf(old);
+  r.regent = null;
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
   // died, for its map. Recorded only; no rule reads it.
-  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
+  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
   const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
   let base;
   if (heir) {
@@ -181,7 +212,9 @@ export function succeed(s, r, rng, policies) {
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
     if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
-    base = heirBase(heir, ru.dip);
+    const regent = regentFor(r, heir);
+    if (regent) r.regent = { until: s.t + Math.ceil(2 * (D.adult - heir.age)) };
+    base = heirBase(heir, ru.dip, regent);
   } else if (r.kin > 0) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
@@ -219,5 +252,5 @@ export function succeed(s, r, rng, policies) {
     s.stats.successions.push({ t: s.t, lostP, lostB, ratio, heirAge: heir ? heir.age : null, kin: !heir });
     if (lostP > 0 || lostB > 0) crisis(s, r, 'succession');
   } else s.stats.rivalSucc = (s.stats.rivalSucc || []).concat([{ ratio, lostP, lostB }]).slice(-1000);
-  note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age) });
+  note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(usurp ? { usurp: true } : {}) });
 }

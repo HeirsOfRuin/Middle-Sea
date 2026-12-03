@@ -5,7 +5,7 @@
 
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, margin } from './authority.js';
+import { authOf, cost, crownNow, margin } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { buildPrice, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
@@ -33,6 +33,7 @@ export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
   terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
   pacts: 'seek',         // seek | none: alliances and pacts of peace (pacts.js)
+  crown: 'ignore',       // ignore | judge: judge = no war while the crown's warning shows (authority.js crownNow)
   fightOn: 'judge',      // judge | never: refuse a peace to finish a siege the score cannot yet buy (war.js peaceOffer)
   build: 'some',         // none | some | max
   tax: 'adaptive',       // low | normal | high | adaptive
@@ -72,7 +73,7 @@ export const TEMPERS = {
   // Peace through trade and diplomacy: the only peaceful road the author allows to win.
   merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', holyAnswer: 'tenth', patron: 'never' },
   // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
-  strategic: { war: 'strategic', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
+  strategic: { war: 'strategic', crown: 'judge', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
   dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true, holyCall: true, holyAnswer: 'auto' },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
   blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false, holyCall: true, holyAnswer: 'half', patron: 'never' },
@@ -227,6 +228,7 @@ export function policy(parts = {}) {
       const ok = o.war === 'always' ? true
         : o.war === 'opportunist' ? A >= 25
         : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))
+          && (o.crown !== 'judge' || !(crownNow(s, r).risk?.lost >= D.crownWar))
         : A >= 35 && m >= D.carefulRoom && r.ruler.age < 58 && (r.ruler.age < 45 || r.ruler.kids.some((k) => k.age >= D.adult));
       if (ok) {
         // Good play steers toward its objectives (objectives.js): their land and realms weigh more.
@@ -321,6 +323,21 @@ export function policy(parts = {}) {
     const got = Math.max(0, ...offer.best.map((p) => s.prov[p].dev));
     return offer.land.some((l) => l.state === 'besieged' && l.siege >= 100 * D.peace.fightSiege && !offer.best.includes(l.id) && s.prov[l.id].dev > got);
   };
+  // A beaten realm's answer to the winner's terms (the author, 2026-12-03: rivals bargain as the
+  // player does, "Yes, as a counter-offer"). It fights on when the peace was decided by the score
+  // alone, the war has time left and its own strength is no less than the winner's (D.peace.refuse);
+  // else it buys back the richest land asked for that its treasury covers above a reserve
+  // (D.peace.reserve); else it gives what is asked.
+  decide.yield = (s, L, W, c, w) => {
+    if (c.fight && o.fightOn !== 'never' && s.t - w.t0 <= D.warMax - 3 && power(s, L) >= D.peace.refuse * power(s, W)) return 'fight';
+    const buy = [...(c.ransom || [])].sort((x, y) => s.prov[y.id].dev - s.prov[x.id].dev || (x.id < y.id ? -1 : 1));
+    const kept = []; let paid = 0;
+    for (const x of buy) if (L.gold - paid - x.gold >= D.peace.reserve) { paid += x.gold; kept.push(x.id); }
+    return kept.length ? `ransom:${kept.join(',')}` : 'accept';
+  };
+  // A winner offered gold for land: it takes the gold when the land would carry it past its
+  // authority (what the provinces would cost it is more than its margin), else the land.
+  decide.counter = (s, W, L, ids) => (ids.reduce((a, pid) => a + cost(s, W, pid), 0) > margin(s, W) ? 'gold' : 'land');
   // A card (cards.js): the decision the year stops for, answered as this policy would.
   decide.card = (s, r, c) => {
     if (c.kind === 'terms') {
@@ -329,9 +346,10 @@ export function policy(parts = {}) {
       if (c.fight && w && decide.fightOn(s, r, L, c, w)) return 'fight';
       return decide.terms(s, r, L, c.best);
     }
-    // A lost war's terms: given (rivals give them too; buying land back and refusing are the
-    // player's, not yet measured as a policy).
-    if (c.kind === 'demand') return 'accept';
+    // A lost war's terms, answered as every beaten rival answers them (decide.yield).
+    if (c.kind === 'demand') { const W = s.realms[c.foe], w = s.wars.find((v) => warKey(v) === c.war); return W?.alive && w ? decide.yield(s, r, W, c, w) : 'accept'; }
+    // A beaten rival's offer of gold for land asked: taken as every winner takes it (decide.counter).
+    if (c.kind === 'counter') { const L = s.realms[c.foe]; return L?.alive ? decide.counter(s, r, L, c.offer.map((x) => x.id)) : 'land'; }
     // A holy war's election: the vote every rival casts by the same rule (holywar.js voteFor).
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }

@@ -21,14 +21,16 @@ export function manpower(s, id) {
   // Advances and buildings (tech.js): the three fields, clearing, a muster field, a pronoia grant.
   return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')), 0) * D.menPerDev * kept(s, id) * (1 + realmFx(s, r, 'levy'));
 }
-export function income(s, r) {
+/** The land's dues a half-year, before trade, the council and the save's cut. */
+export function landIncome(s, r) {
   let g = 0;
   for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] * (1 + provFx(s, p, r, 'income')); }
   g *= 1 + realmFx(s, r, 'income');   // mills, paper, reckoning, credit (tech.js)
-  g *= 1 + (D.spareIncome || 0) * spare(s, r);   // spare authority: the land's dues are gathered in full
+  return g * (1 + (D.spareIncome || 0) * spare(s, r));   // spare authority: the land's dues are gathered in full
+}
+export function income(s, r) {
   // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
-  g += s.tradeIncome?.[r.id] || 0;
-  return g * councilIncome(r) * kept(s, r.id);
+  return (landIncome(s, r) + (s.tradeIncome?.[r.id] || 0)) * councilIncome(r) * kept(s, r.id);
 }
 /** The price of raising a province from wealth `dev` a level: buildCost a level reached, and
  *  buildSteep more for each level past 2 (turn.js budget, the screens and the bots ask it). */

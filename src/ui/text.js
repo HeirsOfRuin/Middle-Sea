@@ -141,6 +141,9 @@ export function say(e, name) {
     case 'sued': return [`You sue for peace with ${name(e.foe)}.`, ''];
     case 'fight on': return [`You refuse ${name(e.foe)}'s peace. The war goes on.`, 'war'];
     case 'refused terms': return [`You refuse ${name(e.foe)}'s terms. The war goes on.`, 'war'];
+    case 'terms refused': return [`${name(e.foe)} refuses your terms and fights on. They will be asked again when you lead by more.`, 'war'];
+    case 'sold back': return [`${name(e.foe)} pays ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} you asked for.`, ''];
+    case 'bought back': return [`${name(e.who)} pays ${name(e.from)} ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} at the peace.`, ''];
     case 'ransomed': return [`You keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} ${name(e.foe)} asked for, for ${e.gold} gold.`, ''];
     case 'countered': return [`${name(e.foe)} would not give all you asked: ${e.given ? `${e.given} of ${e.asked} ${e.asked === 1 ? 'province' : 'provinces'}` : 'tribute instead'}.`, ''];
     case 'withdrew': return [`You left the war against ${name(e.foe)}.`, ''];
@@ -184,7 +187,9 @@ export function say(e, name) {
     case 'lane': return [`More of your merchants work the ${e.route.replace(/^./, (c) => c.toUpperCase())} route (level ${e.level}).`, 'good'];
     case 'patron': return [`Your house is now a patron of the ${e.of === 'temple' ? 'Temple' : 'Hospital'}: a chapter of its knights is stationed in your realm.`, 'good'];
     case 'release': return [`${at(e.pid)} is released as a realm bound to you.`, ''];
-    case 'succession': return [`The ruler is dead. ${e.name || 'The heir'}${e.age !== undefined ? `, aged ${e.age},` : ''} rules now, with authority ${e.auth}.${e.lostP || e.lostB ? ` In the shock, ${e.lostP} ${e.lostP === 1 ? 'province' : 'provinces'} and ${e.lostB} bound ${e.lostB === 1 ? 'realm' : 'realms'} broke away.` : ' The realm held together.'}`, e.lostP || e.lostB ? 'bad' : ''];
+    case 'usurped': return [`The regent has set ${e.child || 'the young ruler'} aside and taken the throne.`, 'bad'];
+    case 'regency over': return [`${e.name || 'The ruler'} has come of age, and the regency is over.`, 'good'];
+    case 'succession': return [`${e.usurp ? 'A kinsman holds the throne now.' : 'The ruler is dead.'} ${e.name || 'The heir'}${e.age !== undefined ? `, aged ${e.age},` : ''} rules now${e.regent ? ', with a kinsman as regent until of age' : ''}, with authority ${e.auth}.${e.lostP || e.lostB ? ` In the shock, ${e.lostP} ${e.lostP === 1 ? 'province' : 'provinces'} and ${e.lostB} bound ${e.lostB === 1 ? 'realm' : 'realms'} broke away.` : ' The realm held together.'}`, e.lostP || e.lostB ? 'bad' : ''];
     case 'birth': return [`A ${e.sex === 'f' ? 'daughter' : 'son'}, ${e.name}, is born to the ruler.`, 'good'];
     case 'inherits': return [`Your house inherits ${name(e.who)} (${e.n} ${e.n === 1 ? 'province' : 'provinces'}).`, 'good'];
     case 'broke free': return [`${name(e.who)} broke free of its bond${e.cause === 'plot' ? ' in a plot' : ''}.`, 'bad'];

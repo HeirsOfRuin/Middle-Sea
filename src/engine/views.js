@@ -5,7 +5,7 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, heirBase, heirOf, load, loyTarget, margin, successionRisk } from './authority.js';
+import { authOf, cost, crownNow, heirOf, load, loyTarget, margin } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
@@ -130,11 +130,8 @@ export function dynasty(s) {
  *  that authority, not the dying ruler's. `lost` is about how many provinces would break away
  *  after the army has put down what it can; the crown is marked when it is one or more. */
 export function successionNow(s) {
-  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
-  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
-  const base = heir || me.kin > 0 ? heirBase(heir, dip) : null;
-  const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * me.auth + base));
-  const risk = auth === null ? null : successionRisk(s, me, auth);
+  const me = s.realms[s.player], ru = me.ruler;
+  const { heir, regent, auth, risk } = crownNow(s, me);
   const lost = risk ? Math.round(risk.lost) : null;
   return {
     age: Math.floor(ru.age), dies: Math.round(100 * annual(ru.age)),
@@ -142,7 +139,8 @@ export function successionNow(s) {
     heirAuthority: auth === null ? null : Math.round(auth),
     rise: risk ? Math.round(risk.rise) : null, lost,
     at: risk ? risk.provinces.filter((p) => p.chance >= 0.5).map((p) => placeName(p.id)) : [],
-    line: heir ? (adult(heir.age) ? 'a child of the ruler' : 'a child of the ruler, not yet grown') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+    line: heir ? (adult(heir.age) ? 'a child of the ruler' : regent ? 'a child of the ruler, not yet grown; a kinsman would rule as regent' : 'a child of the ruler, not yet grown, with no kinsman to be regent') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+    regent, regency: me.regent ? { until: year(me.regent.until), seize: Math.round(100 * D.regency.seize) } : null,
     mark: auth !== null && lost >= 1,
     words: risk ? `The heir would start with about ${Math.round(auth)} authority against a load of ${Math.round(load(s, me))}, and loyalty in every province but the capital would fall by ${Math.round(risk.shock)}: ${D.shockBase} for any succession, and more because the load would be ${Math.round(risk.ratio * 100)}% of the heir's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).${risk.rise >= 0.5 ? ` About ${Math.round(risk.rise)} ${Math.round(risk.rise) === 1 ? 'province' : 'provinces'} would rise; your army could put down ${lost ? `all but about ${lost}` : 'them'}.` : ' No province would rise.'}` : 'The house would end.',
   };
@@ -373,6 +371,15 @@ export function cards(s) {
         relations: x.id === me.id ? null : Math.round(attitude(s, me, s.realms[x.id]).score), on: placeName(x.target), votes: Math.round(100 * (cast[x.id] || 0) / total) }));
       return { key: c.key, kind: 'vote', faith: c.faith, preacher: realmName(s, el.preacher), mine: Math.round(100 * (el.voters.find((v) => v.id === me.id)?.weight || 0) / total), voters: el.voters.map((v) => realmName(s, v.id)), cands,
         answers: cands.map((x) => ({ id: x.id, ok: !!s.realms[x.id]?.alive, why: 'that house is gone', cand: x })) };
+    }
+    if (c.kind === 'counter') {
+      // A beaten rival's counter-offer (war.js resolveCounter): gold for some of the land asked.
+      return { key: c.key, kind: 'counter', foe: realmName(s, c.foe), gold: c.gold,
+        land: c.take.map((id) => ({ id, name: placeName(id), wealth: s.prov[id].dev, offered: c.offer.find((x) => x.id === id)?.gold ?? null })),
+        answers: [
+          { id: 'land', ok: true, note: 'you take all the land you asked for' },
+          { id: 'gold', ok: true, note: `you take ${c.gold} gold for ${c.offer.map((x) => placeName(x.id)).join(' and ')}${c.take.length > c.offer.length ? '; the rest of the land is yours' : ', and no land'}` },
+        ] };
     }
     if (c.kind === 'demand') {
       // A lost war (war.js resolveDemand): what the winner asks, and what each province costs to keep.

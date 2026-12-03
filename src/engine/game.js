@@ -76,9 +76,11 @@ export function advance(prev, input = {}) {
   };
   s.termsOf = (W, L, taken) => (policies(W).terms ? policies(W).terms(s, W, L, taken) : 'annex');
   s.fightOnOf = (W, L, offer, w) => !!policies(W).fightOn?.(s, W, L, offer, w);
+  s.yieldOf = (L, W, c, w) => (policies(L).yield ? policies(L).yield(s, L, W, c, w) : 'accept');
+  s.counterOf = (W, L, ids) => (policies(W).counter ? policies(W).counter(s, W, L, ids) : 'land');
   const from = s.log.length;
   step(s, policies);
-  delete s.termsOf; delete s.fightOnOf;
+  delete s.termsOf; delete s.fightOnOf; delete s.yieldOf; delete s.counterOf;
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
 }
 
