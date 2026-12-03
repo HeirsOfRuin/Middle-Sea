@@ -42,7 +42,10 @@ export const D = {
   sizeScale: 20,                    // load is multiplied by 1 + (provinces held) / sizeScale
 
   // Legacy: each province-half-year counts its wealth times this weight.
-  boundWeight: 1 / 3, swayWeight: 0.25,
+  // swayWeight was 1/4 until 2026-12-03: merchant play won Byzantium 54% and Sicily 48.5% through
+  // the Legacy of its posts' sway (kill gate round 13; at 1/8, 37.5 and 27.5 on 40 seeds). The author
+  // chose "Sway counts 1/8".
+  boundWeight: 1 / 3, swayWeight: 0.125,
   grownWeight: 0.5,   // Legacy counts each level of wealth gained since 1100 at half (legacy.js worth; the author, 2026-12-01)
   // Contested influence (round 4): share = influence^swayPow / sum of all; under swayFloor of
   // the leader's influence, nothing. Influence is multiplied by 1 + tradeNet per hub held or post

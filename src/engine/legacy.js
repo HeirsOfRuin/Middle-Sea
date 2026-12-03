@@ -12,7 +12,7 @@ import { alive, boundTo, provsOf } from './world.js';
  *  is not a winning strategy"); round 11 found building then never paid good play (+1.1 +/-1.3
  *  points), and the author chose to count wealth grown at half weight ("I agree, go with 2"). */
 export const worth = (p) => p.dev0 + D.grownWeight * (p.dev - p.dev0);
-/** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/4, each times the
+/** The weighted value of what a house holds now: held 1, bound 1/3, swayed 1/8, each times the
  *  province's worth (above). */
 export function value(s, house, withSway = true) {
   const r = alive(s).find((x) => x.house === house);
