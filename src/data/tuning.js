@@ -184,7 +184,9 @@ export const D = {
   // ransom: gold a level of wealth, to keep a province a winner asks for. A beaten rival
   // (policy.js yield) refuses a peace decided by the score when its strength is at least `refuse`
   // times the winner's, and buys land back only while `reserve` gold stays in its treasury.
-  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5, ransom: 15, refuse: 1, reserve: 15 },
+  // haggle: a beaten realm under this share of the winner's strength gives what is asked, whatever
+  // the score (the author, 2026-12-03); at or above it, it offers what the score buys.
+  peace: { held: 0.5, open: 2, bind: 0.5, again: 0.25, fightSiege: 0.5, ransom: 15, refuse: 1, reserve: 15, haggle: 0.5 },
   tributePer: 25, refuseAlly: 3, refuseLiegeLoy: 15,
   // Holy war (docs/FRAME-holywar.md). Zeal 0-100 for each faith that calls holy war: latin
   // high in 1100, a year after Jerusalem fell to the First Crusade; Sunni low and divided.

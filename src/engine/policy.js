@@ -350,6 +350,8 @@ export function policy(parts = {}) {
     if (c.kind === 'demand') { const W = s.realms[c.foe], w = s.wars.find((v) => warKey(v) === c.war); return W?.alive && w ? decide.yield(s, r, W, c, w) : 'accept'; }
     // A beaten rival's offer of gold for land asked: taken as every winner takes it (decide.counter).
     if (c.kind === 'counter') { const L = s.realms[c.foe]; return L?.alive ? decide.counter(s, r, L, c.offer.map((x) => x.id)) : 'land'; }
+    // A bargain over terms asked past the score: the bot never asks past it, so it accepts.
+    if (c.kind === 'haggle') return 'accept';
     // A holy war's election: the vote every rival casts by the same rule (holywar.js voteFor).
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }

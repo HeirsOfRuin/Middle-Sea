@@ -145,6 +145,7 @@ export function say(e, name) {
     case 'sold back': return [`${name(e.foe)} pays ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} you asked for.`, ''];
     case 'bought back': return [`${name(e.who)} pays ${name(e.from)} ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} at the peace.`, ''];
     case 'ransomed': return [`You keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} ${name(e.foe)} asked for, for ${e.gold} gold.`, ''];
+    case 'bargain refused': return [`You turn down ${name(e.foe)}'s offer. The war goes on, and they will sue again when you lead by more.`, 'war'];
     case 'countered': return [`${name(e.foe)} would not give all you asked: ${e.given ? `${e.given} of ${e.asked} ${e.asked === 1 ? 'province' : 'provinces'}` : 'tribute instead'}.`, ''];
     case 'withdrew': return [`You left the war against ${name(e.foe)}.`, ''];
     case 'refused': return [`${WHAT[e.what] || e.what}${e.at ? ` (${e.what === 'build' || e.what === 'walls' || e.what === 'post' ? at(e.at) : name(e.at)})` : ''} did not happen: ${e.why}.`, 'bad'];

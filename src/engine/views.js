@@ -350,7 +350,7 @@ export function cards(s) {
       // would give for any demand (counter) is asked of the engine by the screen (game.js counter).
       const L = s.realms[c.foe];
       const pct = (x) => Math.round(100 * x);
-      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max, score: pct(c.lead),
+      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max, score: pct(c.lead), haggle: c.haggle !== false,
         land: c.land.map((l) => ({ id: l.id, name: placeName(l.id), wealth: s.prov[l.id].dev, state: l.state, siege: l.siege, price: pct(l.price), chosen: c.best.includes(l.id), cost: r1(cost(s, me, l.id)) })),
         answers: [
           { id: 'annex', ok: c.land.length > 0, why: c.land.length ? '' : 'none of their land is within reach', auth: D.annexAuth, warier: true },
@@ -379,6 +379,16 @@ export function cards(s) {
         answers: [
           { id: 'land', ok: true, note: 'you take all the land you asked for' },
           { id: 'gold', ok: true, note: `you take ${c.gold} gold for ${c.offer.map((x) => placeName(x.id)).join(' and ')}${c.take.length > c.offer.length ? '; the rest of the land is yours' : ', and no land'}` },
+        ] };
+    }
+    if (c.kind === 'haggle') {
+      // A beaten realm strong enough to bargain (war.js resolveHaggle): what it offers for the land asked.
+      const names = (ids) => ids.map(placeName);
+      return { key: c.key, kind: 'haggle', foe: realmName(s, c.foe), asked: names(c.asked), given: names(c.given), tribute: c.tribute,
+        score: Math.round(100 * c.lead), price: Math.round(100 * c.price),
+        answers: [
+          { id: 'accept', ok: true, note: c.given.length ? `you take ${names(c.given).join(' and ')}` : 'you take tribute', gold: c.given.length ? 0 : c.tribute },
+          { id: 'fight', ok: !!c.fight, why: 'the war cannot go on: its time is up', note: `they will sue again when you lead by ${Math.round(100 * D.peace.again)} more` },
         ] };
     }
     if (c.kind === 'demand') {

@@ -302,11 +302,18 @@ export function peaceOffer(s, w, W, L, lead) {
   }
   land.sort((x, y) => s.prov[y.id].dev - s.prov[x.id].dev || x.price - y.price || (x.id < y.id ? -1 : 1));
   const r3 = Math.round(lead * 1000) / 1000;
-  const best = within(s, land, r3);
-  return { lead: r3, land, best, max: D.takeMax,
+  // A loser under D.peace.haggle of the winner's strength cannot bargain (the author, 2026-12-03:
+  // "Bro, you are too weak to make demands!"): it gives the richest land that can be asked,
+  // whatever the score. A stronger loser gives what the score buys.
+  const haggle = canHaggle(s, W, L);
+  const best = within(s, land, haggle ? r3 : Infinity);
+  return { lead: r3, land, best, max: D.takeMax, haggle,
     bind: !L.over && L.id !== s.player && canBind(s, W, L) ? D.peace.bind : null,
     tribute: Math.round(Math.min(L.gold, D.tributePer * Math.max(1, best.length))) };
 }
+/** Whether a beaten realm is strong enough to bargain over the terms: its strength at least
+ *  D.peace.haggle times the winner's. One rule for the player and every rival. */
+export const canHaggle = (s, W, L) => power(s, L) >= D.peace.haggle * power(s, W);
 /** The richest set of provinces from `land` whose price the score covers, at most D.takeMax:
  *  what a loser gives when asked for more than the score buys. */
 export function within(s, land, lead) {
@@ -379,8 +386,20 @@ export function resolveTerms(s, W, c, ans) {
     const ids = terms.slice(6).split(',');
     const asked = c.land.filter((l) => ids.includes(l.id)).slice(0, c.max);
     const price = asked.reduce((a, l) => a + l.price, 0);
-    taken = price <= c.lead + 1e-9 ? asked.map((l) => l.id) : within(s, asked, c.lead);
-    if (asked.length && price > c.lead + 1e-9) note(s, W, 'countered', { foe: L.id, asked: asked.length, given: taken.length });
+    taken = asked.map((l) => l.id);
+    // Asked for more than the score buys: a loser too weak to bargain gives it all (a card from an
+    // older save has no `haggle` and bargains, as it did); a stronger one offers what the score
+    // buys, or tribute, on a card the player accepts or refuses to fight on (the author,
+    // 2026-12-03: "the one who made the original demand should be able to either accept or
+    // continue the war").
+    if (asked.length && price > c.lead + 1e-9 && c.haggle !== false) {
+      if (w) {
+        addCard(s, { kind: 'haggle', foe: L.id, war: c.war, side: c.side, lead: c.lead, price: Math.round(1000 * price) / 1000, asked: taken,
+          given: within(s, asked, c.lead), tribute: c.tribute, fight: s.t - w.t0 < D.warMax - 1 });
+        return;
+      }
+      taken = within(s, asked, c.lead);
+    }
     terms = 'annex';
   }
   if (terms === 'fight' || (terms === 'bind' && (c.bind === null || c.bind > c.lead + 1e-9))) { terms = 'annex'; taken = c.best; }
@@ -421,6 +440,21 @@ export function resolveCounter(s, W, c, ans) {
   endWar(s, w); crown(s, w, W, L, c.side, tell);
   freeHeld(s, W, L, taken);
   settle(s, W, L, taken, 'annex');
+}
+/** The player's answer to a beaten realm's bargain (a 'haggle' card): `accept` takes what it
+ *  offers (the land the score buys, or tribute); `fight` refuses and the war goes on, asked again
+ *  when the player leads by D.peace.again more. */
+export function resolveHaggle(s, W, c, ans) {
+  const L = s.realms[c.foe];
+  const w = s.wars.find((v) => v.talks !== undefined && warKey(v) === c.war);
+  if (!w || !L?.alive) { if (w) endWar(s, w); for (const p of Object.values(s.prov)) if (p.owner === c.foe && p.occ === W.id) { p.occ = null; p.siege = 0; } return; }
+  if (ans === 'fight' && c.fight) { delete w.talks; w.fightOn = c.lead; note(s, W, 'bargain refused', { foe: L.id }); return; }
+  const taken = c.given.filter((p) => s.prov[p].owner === L.id);
+  note(s, W, 'countered', { foe: L.id, asked: c.asked.length, given: taken.length });
+  const tell = (outcome, extra = {}) => note(s, W, 'peace', { foe: L.id, outcome, ...extra });
+  endWar(s, w); crown(s, w, W, L, c.side, tell);
+  freeHeld(s, W, L, taken);
+  settle(s, W, L, taken, taken.length ? 'annex' : 'tribute');
 }
 /** What it costs the loser to keep a province the winner asks for: its wealth in gold. */
 export const ransomOf = (s, pid) => Math.round(D.peace.ransom * s.prov[pid].dev);

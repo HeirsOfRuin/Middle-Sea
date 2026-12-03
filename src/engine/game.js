@@ -330,8 +330,8 @@ export function counterOffer(s, key, ids) {
   if (!c) return null;
   const asked = c.land.filter((l) => ids.includes(l.id)).slice(0, c.max);
   const price = asked.reduce((a, l) => a + l.price, 0);
-  const ok = price <= c.lead + 1e-9;
-  return { price: Math.round(100 * price), score: Math.round(100 * c.lead), ok, given: ok ? asked.map((l) => l.id) : within(s, asked, c.lead) };
+  const ok = price <= c.lead + 1e-9, weak = c.haggle === false;
+  return { price: Math.round(100 * price), score: Math.round(100 * c.lead), ok, weak, given: ok || weak ? asked.map((l) => l.id) : within(s, asked, c.lead) };
 }
 /** One province for the map's popup, with the actions this turn offers there. */
 export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

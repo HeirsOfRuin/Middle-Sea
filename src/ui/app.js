@@ -209,11 +209,14 @@ PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid
 // Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
 // until each is answered (the author: "Make sure no decisions are made without the player").
 const CARD = {
-  terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys.`,
+  terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => (c.haggle ? `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys, or bargain.` : `They sue for peace, too weak to bargain: they give the land you name. The war's score is ${c.score}.`),
     answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
   demand: { title: (c) => `Defeat by ${c.foe}`,
     lede: (c) => (c.terms === 'annex' ? `They demand ${c.land.map((l) => l.name).join(' and ')} as the price of peace. Each can be kept for gold; your treasury holds ${c.gold}.` : `They demand ${c.tribute} gold in tribute as the price of peace.`),
     answers: { accept: 'Give what they ask', ransom: 'Buy back the land chosen', fight: 'Refuse, and fight on' } },
+  haggle: { title: (c) => `${c.foe} bargains`,
+    lede: (c) => `You asked for ${c.asked.join(' and ')}, which costs ${c.price} of the war's score; it stands at ${c.score}. They are strong enough to refuse, and offer ${c.given.length ? c.given.join(' and ') : `${c.tribute} gold in tribute`} instead.`,
+    answers: { accept: 'Accept their offer', fight: 'Refuse, and fight on' } },
   counter: { title: (c) => `${c.foe} bargains`,
     lede: (c) => `They will give the peace you named, but offer ${c.gold} gold to keep ${c.land.filter((l) => l.offered !== null).map((l) => l.name).join(' and ')}.`,
     answers: { land: 'Take the land', gold: 'Take the gold' } },
@@ -241,7 +244,8 @@ function cardSheet(v) {
   const offer = c.kind === 'terms' && c.land.length ? counterOffer(state, c.key, pick) : null;
   const named = (ids) => ids.map((id) => c.land.find((l) => l.id === id)?.name).filter(Boolean).join(' and ');
   const verdict = !offer || !pick.length ? '' : offer.ok ? `<p class="hint">Your demand costs ${offer.price} of the ${offer.score} the war has won: they will give it.</p>`
-    : `<p class="hint">Your demand costs ${offer.price}, more than the ${offer.score} the war has won. They would give ${offer.given.length ? named(offer.given) : 'tribute instead'}.</p>`;
+    : offer.weak ? `<p class="hint">Your demand costs ${offer.price}, more than the ${offer.score} the war has won, but they are too weak to bargain: they will give it.</p>`
+    : `<p class="hint">Your demand costs ${offer.price}, more than the ${offer.score} the war has won, and they are strong enough to bargain. They will offer ${offer.given.length ? named(offer.given) : 'tribute'} instead; you can accept that or fight on.</p>`;
   const land = c.kind === 'terms' && c.land.length ? `<h4>Which land (up to ${c.max})</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.max}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>costs ${l.price} of the score · ${esc(STATE[l.state](l))} · ${icon('gold')} wealth ${l.wealth} · ${icon('crown')} weighs ${l.cost} on your grip</small></button>`).join('')}</div>${verdict}` : '';
   // A lost war (the author, 2026-12-02): the land they ask for, each with its price to keep.
   const spend = c.kind === 'demand' ? c.land.filter((l) => pick.includes(l.id)).reduce((a, l) => a + l.gold, 0) : 0;
