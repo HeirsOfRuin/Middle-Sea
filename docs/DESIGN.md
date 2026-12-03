@@ -677,4 +677,4 @@ from an earlier section, this section wins.
 | Patronage pays on the latin frontier | yes | inside the noise on all four latin houses |
 | Building pays inside good play | yes | −5.0 ±1.4 taken away: **passes** |
 | War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily; round 14 measures the crown read |
-| The author installs it on a phone | yes | not yet |
+| The author installs it on a phone | yes | **passes**: "Phone install works." (the author, 2026-12-03) |
