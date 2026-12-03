@@ -19,7 +19,7 @@ import { hops } from './geo.js';
 import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
 import { marchPreview } from './armies.js';
-import { canPost } from './trade.js';
+import { canPost, influence } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
 import { load, authOf, margin } from './authority.js';
 import { buildPrice, manpower, income, power } from './realm.js';
@@ -140,7 +140,20 @@ export function view(s) {
   out.options = options(s, me);
   // The orders of Christendom, for the court's patronage card.
   out.orders = s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.map((id) => realmName(s, id)), mine: me.patronOf === o.id }));
+  out.lens = lens(s);
   return out;
+}
+
+/** What the map's modes draw beyond who holds what (DESIGN §3, the map): for each swayed
+ *  province the realms that sway it, largest share first, in whole percent (Influence); and
+ *  each holy war under way, its faith, its goal and its leader, and the zeal a call needs (Zeal);
+ *  the loyalty under which a vassal will not march with its liege (Bound). */
+function lens(s) {
+  const sway = {};
+  for (const [id, list] of influence(s)) for (const [pid, f] of list) (sway[pid] ||= []).push([id, Math.round(100 * f)]);
+  for (const pid in sway) sway[pid] = sway[pid].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
+  const holy = s.wars.filter((w) => w.holy).map((w) => ({ faith: w.holy, target: w.target, leader: w.a[0] }));
+  return { sway, holy, call: D.zealCall, loyal: D.boundDefend };
 }
 
 /** The turn's choices, each with its price and, when it cannot be taken, why (rule 6).

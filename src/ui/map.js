@@ -174,7 +174,7 @@ export class MapView {
       g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
     }
     g.setLineDash([]);
-    // Markers: capitals, sieges, occupation, posts, war targets.
+    // Markers: capitals, sieges, occupation, posts, war targets, contested influence.
     const sz = Math.max(4, Math.min(10, px * 1.2));
     for (const m of this.layer.marks) {
       if (!MID[m.pid]) continue;
@@ -186,6 +186,7 @@ export class MapView {
       if (m.kind === 'occupied') { g.strokeStyle = css('--danger'); g.lineWidth = 2; g.beginPath(); g.moveTo(x - sz, y - sz); g.lineTo(x + sz, y + sz); g.moveTo(x + sz, y - sz); g.lineTo(x - sz, y + sz); g.stroke(); }
       if (m.kind === 'post' || m.kind === 'hub') { g.fillStyle = m.kind === 'post' ? css('--gold') : 'rgba(184,144,47,.35)'; g.strokeStyle = css('--ink'); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - sz * 0.8); g.lineTo(x + sz * 0.8, y); g.lineTo(x, y + sz * 0.8); g.lineTo(x - sz * 0.8, y); g.closePath(); g.fill(); g.stroke(); }
       if (m.kind === 'target') { g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); g.arc(x, y, sz * 1.3, 0, 7); g.moveTo(x - sz * 1.8, y); g.lineTo(x + sz * 1.8, y); g.moveTo(x, y - sz * 1.8); g.lineTo(x, y + sz * 1.8); g.stroke(); }
+      if (m.kind === 'contested') { g.strokeStyle = css('--danger'); g.lineWidth = 1.5; g.setLineDash([2, 2]); g.beginPath(); g.arc(x, y, sz * 0.9, 0, 7); g.stroke(); g.setLineDash([]); }
       if (m.kind === 'planned') { g.fillStyle = css('--lapis'); g.beginPath(); g.arc(x + sz, y - sz, sz * 0.55, 0, 7); g.fill(); }
     }
     // Roads: where your armies go this turn and after (dashed), the one being commanded bolder.

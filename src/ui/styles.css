@@ -83,7 +83,8 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .panel.mapmode { padding: 0; display: flex; flex-direction: column; position: relative; }
 .mapmode .mapwrap { position: relative; flex: 1; min-height: 52dvh; border: 0; border-radius: 0; }
 .mapmode .mapwrap canvas { position: absolute; inset: 0; touch-action: none; }
-.modes { position: absolute; top: 8px; left: 8px; display: flex; gap: 4px; flex-wrap: wrap; }
+.modes { position: absolute; top: 8px; left: 8px; right: 56px; display: flex; gap: 4px; flex-wrap: wrap; }
+.modes .chip { flex: none; min-height: 32px; padding: 4px 9px; font-size: .82rem; }
 .zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
 .zoom .chip { width: 40px; font-size: 1.1rem; }
 .legend { position: absolute; bottom: 6px; left: 8px; display: flex; gap: 8px; flex-wrap: wrap; font-size: .78rem; background: rgba(246,240,226,.85); padding: 2px 8px; border-radius: 6px; }

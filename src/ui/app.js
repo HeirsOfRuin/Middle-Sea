@@ -370,7 +370,7 @@ function guideCard(v) {
 let guideSeen = -1;
 const guideOff = () => { try { return localStorage.getItem('middlesea.guideOff') === '1'; } catch { return false; } };
 function mapTab(v, n) {
-  const modes = [['held', 'Realms'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith']];
+  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal']];
   return `<div class="mapwrap"><canvas id="map" aria-label="map of Europe and the Middle East"></canvas>
       <div class="modes">${modes.map(([id, l]) => `<button class="chip ${mode === id ? 'on' : ''}" data-mode="${id}">${l}</button>`).join('')}</div>
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
@@ -384,6 +384,9 @@ function legend(v) {
     war: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'your side'], ['#4a3434', 'the enemy']],
     trade: [[colourOf(state.player), 'yours'], ['#c9a13a', 'your influence'], ['#b8902f', 'a route you share'], ['#5e7299', 'a route'], ['#8c1c1c', 'cut']],
     faith: Object.entries(FAITH_TINT).map(([f, c]) => [c, FAITHS[f]]),
+    bound: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'bound to you, loyal'], [WAVER, 'bound to you, wavering'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "bound to another, in its liege's shade"], [fade('#8a7f70', 0.62), 'tied to you by marriage'], ['#e3dac5', 'free']],
+    sway: [[colourOf(state.player), 'your influence'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "another's, in its colour"], ['#e3dac5', 'none from outside'], ['#e3dac5;border:1.5px dashed #8c1c1c;border-radius:50%', 'contested']],
+    zeal: [...Object.entries(v.zeal || {}).map(([f, z]) => [FAITH_TINT[f], `${FAITHS[f]} zeal ${Math.round(z)}${v.zealRest?.[f] ? `, no call before ${v.zealRest[f]}` : z >= v.lens.call ? ', a call may come' : ''}`]), ['#e3dac5', 'other faiths']],
   }[mode];
   return `<div class="legend">${L.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
 }
@@ -398,6 +401,8 @@ function colourOf(id) {
   const base = HOUSE_COLOURS[from] || TINTS[hash(String(id)) % TINTS.length];
   return mix(base, hash(String(id)) % 2 ? '#f6f0e2' : '#2a2420', 0.3);
 }
+const WAVER = '#c98a6a';
+const ZEAL_OF = { latin: 'latin', sunni: 'sunni' };
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2, '0')).join('');
@@ -427,11 +432,25 @@ function paintMap(v) {
     if (w.d.includes(me)) { w.d.forEach((x) => ours.add(x)); w.a.forEach((x) => foes.add(x)); }
   }
   const sway = new Map((v.trade?.sway || []).map((x) => [x.id, x.share]));
+  const lens = v.lens?.sway || {};
+  // A realm's bloc is its topmost liege; the bound mode shows the realms you are tied to by marriage.
+  const top = (id) => { for (let k = 0; k < 8 && state.realms[id]?.over && state.realms[state.realms[id].over]?.alive; k++) id = state.realms[id].over; return id; };
+  const ties = new Set(Object.entries(state.realms[me]?.ties || {}).filter(([, u]) => u > 0).map(([id]) => id));
   for (const p of Object.values(state.prov)) {
     owner[p.id] = p.owner;
     const r = state.realms[p.owner];
     const base = colourOf(p.owner);
     if (mode === 'faith') fills[p.id] = FAITH_TINT[p.faith] || base;
+    // Zeal: each faith's land, deeper as its pool nears a call; the rest plain.
+    else if (mode === 'zeal') { const f = ZEAL_OF[p.faith]; fills[p.id] = f && v.zeal?.[f] !== undefined ? mix('#ece4d2', FAITH_TINT[f], 0.2 + 0.8 * Math.min(1, v.zeal[f] / 100)) : '#e3dac5'; }
+    // Influence: who sways the province from outside it (a realm's sway over its own land is
+    // left out), in the leader's colour, deeper with its share; marked contested where two
+    // outsiders each hold a third or more.
+    else if (mode === 'sway') {
+      const out = (lens[p.id] || []).filter((x) => x[0] !== p.owner), lead = out[0];
+      fills[p.id] = !lead ? '#e3dac5' : mix('#e6dcc4', lead[0] === me ? mineColour : fade(colourOf(lead[0]), 0.1), Math.max(0.3, lead[1] / 100));
+      if (out[1]?.[1] >= 33) marks.push({ pid: p.id, kind: 'contested' });
+    }
     else if (p.owner === me) fills[p.id] = mineColour;
     // A bound realm is drawn in a pale shade of its liege's house: the realm map shows blocs.
     // Other realms are soft, faded shades of their house colour, so your own realm stands out
@@ -441,6 +460,10 @@ function paintMap(v) {
       : r?.over && state.realms[r.over]?.alive ? fade(colourOf(r.over), 0.72) : fade(base, 0.58);
     else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#4a3434' : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
     else if (mode === 'trade') fills[p.id] = sway.has(p.id) ? mix('#e6dcc4', '#c9a13a', Math.max(0.25, sway.get(p.id) / 100)) : '#e3dac5';
+    // Bound: blocs. Your vassals by their loyalty (under boundDefend they will not march with
+    // you); every other realm bound to another in a pale shade of its liege; free realms plain.
+    else if (mode === 'bound') fills[p.id] = r?.over === me ? (r.loy < v.lens.loyal ? WAVER : mix(mineColour, '#f6f0e2', 0.45))
+      : r?.over && state.realms[r.over]?.alive ? fade(colourOf(top(r.over)), 0.5) : ties.has(p.owner) ? fade(base, 0.62) : '#e3dac5';
     if (p.occ) marks.push({ pid: p.id, kind: 'occupied' });
     if (p.siege > 0) marks.push({ pid: p.id, kind: 'siege', p: p.siege });
     if (mode === 'trade' && p.hub) marks.push({ pid: p.id, kind: (state.realms[me]?.posts || []).includes(p.id) ? 'post' : 'hub' });
@@ -455,6 +478,7 @@ function paintMap(v) {
     }
   }
   for (const p of Object.values(state.prov)) if (middleOf(p.id)) labels.push({ at: middleOf(p.id), text: placeName(p.id), big: false, weight: p.id === sel ? 100 : p.dev });
+  if (mode === 'zeal') for (const h of v.lens?.holy || []) marks.push({ pid: h.target, kind: 'target' });
   if (mode === 'war') for (const w of v.wars || []) for (const t of w.targets) if (t.id === (w.orders.target || w.targets.find((x) => x.general)?.id)) marks.push({ pid: t.id, kind: 'target' });
   const d = decisions();
   for (const k of ['build', 'walls', 'post']) if (d[k]) marks.push({ pid: d[k], kind: 'planned' });

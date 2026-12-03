@@ -678,3 +678,21 @@ from an earlier section, this section wins.
 | Building pays inside good play | yes | −5.0 ±1.4 taken away: **passes** |
 | War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily; round 14 measures the crown read |
 | The author installs it on a phone | yes | **passes**: "Phone install works." (the author, 2026-12-03) |
+
+## 23. Phase 2 (from 2026-12-03), as built
+
+**The map's modes.** The map now has the seven modes of §3's screen table: Realms (held),
+Bound, Influence, War, Trade, Faith, Zeal. The three new ones read `view().lens`, which the
+engine fills (`game.js lens`); the screen computes no number.
+- **Bound** shows blocs. Your vassals are drawn in your colour, or in a warning shade when their
+  loyalty is under the level at which a vassal will not march with its liege (`D.boundDefend`).
+  Every realm bound to another is drawn in a pale shade of its topmost liege. Realms tied to you
+  by marriage are drawn faintly; free realms are plain.
+- **Influence** shows who sways each province from outside it: the leading outsider's colour,
+  deeper with its share (the same contested shares that count in Legacy, `trade.js influence`).
+  A realm's sway over its own land is left out, so the mode does not repeat the Realms map. A
+  province where two outsiders each hold a third or more is ringed as contested.
+- **Zeal** shows the Latin and Sunni lands, deeper as each pool nears the 50 a call needs
+  (`D.zealCall`). The legend gives each pool and, after a call, the year before which the faith
+  may not call again. A holy war's goal is marked.
+- The mode chips wrap into two rows at phone width, so none is hidden behind a scroll.
