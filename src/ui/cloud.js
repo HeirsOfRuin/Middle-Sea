@@ -32,7 +32,12 @@ export function cloudReady() {
   return ready;
 }
 export const cloudOn = () => !!db;
-const slot = (name) => db.doc(`data/users/${uid}/saves/${name}`);
+// A document path has an even number of parts: `data/users/<id>` is itself a collection, so a
+// save is `data/users/<id>/save-<slot>` (four parts). The first build wrote
+// `data/users/<id>/saves/<slot>` (five), which the store refuses; no save ever reached an
+// account that way, so nothing needs moving (the author's playtest, 2026-12-03).
+export const slotPath = (id, name) => `data/users/${id}/save-${name}`;
+const slot = (name) => db.doc(slotPath(uid, name));
 export const SLOTS = ['auto', 'one', 'two', 'three'];
 
 const pending = new Map(), busy = new Set();
