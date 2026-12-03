@@ -27,6 +27,8 @@ export const D = {
   // 2026-12-03): no war while a succession now would lose about this many provinces, which is
   // where the crown is marked for the player (views.js successionNow rounds to 1).
   crownWar: 0.5,
+  // Good play takes the trade road when its routes, uncut, are this share of its income (policy.js tradeShare).
+  tradeRoad: 0.15,
   marryUp: 3,             // marrying into a stronger house
   // Fear of a realm that grows fast: each province annexed (or realm bound) adds to its infamy,
   // which fades by infamyDecay a turn; a neighbour joins its victim with chance fear x infamy.

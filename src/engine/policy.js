@@ -7,7 +7,7 @@ import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './authority.js';
 import { ADJ, hops } from './geo.js';
-import { buildPrice, power, byPower } from './realm.js';
+import { buildPrice, landIncome, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, PLANS, prize, warKey } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
@@ -28,6 +28,15 @@ const idHash = (id) => [...id].reduce((a, c) => a + c.charCodeAt(0), 0) % 2;
  *  court decides from the half-year as it stands, so nothing it reads changes). */
 const TI = new WeakMap();
 const tradeOnce = (s) => { const c = TI.get(s); if (c?.t === s.t) return c.v; const v = tradeIncome(s); TI.set(s, { t: s.t, v }); return v; };
+/** What the realm's ledger says of the trade road: its share of the routes as if none were cut,
+ *  against that and its land's dues together. Uncut, so a war that cuts a route does not turn the
+ *  realm off the road it was on. Round 4 to 14: about a quarter on Byzantium, a third to a half
+ *  on Sicily, nothing on the other four houses of 1100. */
+export function tradeShare(s, r) {
+  let t = 0;
+  for (const x of tradeOnce(s).routes) t += D.routeGold * x.value * (x.shares[r.id] || 0) * (laneOf(r, x.id) ? D.lane.share[laneOf(r, x.id) - 1] : 1);
+  return t / Math.max(1, t + landIncome(s, r));
+}
 
 export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
@@ -58,6 +67,7 @@ export const DEFAULT = {
   erect: 'judge',        // judge | first | none: buildings in a province's slots (tech.js), chosen by need or the first allowed; none also when build is none
   heir: 'judge',         // judge | oaths | kin | ride: the answer at a succession (FRAME-crown)
   rising: 'judge',       // judge | down | treat | release: the answer to provinces that rise (FRAME-crown)
+  road: 'none',          // none | ledger: take the trade road when trade is D.tradeRoad of the ledger
 };
 
 // What each temperament leans to in research (a branch) and in building (a kind of effect).
@@ -79,7 +89,7 @@ export const TEMPERS = {
   // Peace through trade and diplomacy: the only peaceful road the author allows to win.
   merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', holyAnswer: 'tenth', patron: 'never' },
   // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
-  strategic: { war: 'strategic', crown: 'judge', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
+  strategic: { war: 'strategic', crown: 'judge', road: 'ledger', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
   dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true, holyCall: true, holyAnswer: 'auto' },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
   blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false, holyCall: true, holyAnswer: 'half', patron: 'never' },
@@ -90,7 +100,12 @@ const RATIO = { careful: 1.6, strategic: 1.3, opportunist: 1.5, always: 1.1 };
 
 export function policy(parts = {}) {
   const o = { ...DEFAULT, ...parts };
+  // The trade road (KILLGATE round 14: good play on Byzantium won 16.5% against merchant play's
+  // 37.0, and 25 points more with its wars taken away). A realm whose ledger says trade pays
+  // plays that winter as a heavy trader and starts no war; the rest of its judgement stands.
+  const trader = o.road === 'ledger' ? policy({ ...parts, road: 'none', war: 'never', trade: o.trade === 'none' ? 'none' : 'heavy' }) : null;
   const decide = (s, r) => {
+    if (trader && tradeShare(s, r) >= D.tradeRoad) return trader(s, r);
     const m = margin(s, r), A = authOf(s, r);
     const over = o.consolidate && m < (o.war === 'careful' || o.war === 'strategic' ? D.carefulFloor : 0);
     const d = {};
