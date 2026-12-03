@@ -96,6 +96,8 @@ export function view(s) {
     house: s.player, ended: s.ended, hard: s.opts.hard || 0,
     standing: { ...s.standing },
     zeal: { ...s.zeal },
+    // The year each faith may next call a holy war (D.holyRest after its last call); null when it may now.
+    zealRest: Object.fromEntries(Object.keys(s.zeal).map((f) => { const t = (s.holyLast?.[f] ?? -Infinity) + D.holyRest; return [f, t > s.t ? year(t) : null]; })),
     legacy: lad.mine, rung: lad.rank, of: lad.of,
     winNeeds: { legacy: D.winFloor, rung: Math.ceil(lad.of * D.ladderTop) },
     won: s.ended ? won(s) : null, great: s.ended ? great(s) : null,

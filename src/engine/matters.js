@@ -100,7 +100,7 @@ export function mattersOf(s, r, skip = new Set()) {
 
   // Debt: the treasury is nearly empty and the year runs at a loss.
   const net = income(s, r) - D.upkeep * r.men - (r.loan && r.loan.until > s.t ? r.loan.pay : 0);
-  if (gold < m.debtGold && net < 0) add('debt', null, { gold: Math.floor(gold), net: r1(net) }, [
+  if (gold < m.debtGold && net < 0) add('debt', null, { gold: Math.floor(gold), net: r1(net) || 0 }, [
     r.loan && r.loan.until > s.t ? { id: 'borrow', ok: false, why: 'a loan is already being repaid' } : { id: 'borrow', gold: m.borrowGold, pay: m.borrowPay, turns: m.borrowTurns },
     { id: 'plate', gold: m.plateGold, auth: -m.plateAuth },
     { id: 'disband', men: -Math.round(m.disband * 100) },
@@ -180,7 +180,7 @@ export function mattersOf(s, r, skip = new Set()) {
   // crusades came 14 a century (gate round 5, 26,400 runs) against a target of 2 to 5.
   const faith = r.faith === 'latin' || r.faith === 'sunni' ? r.faith : null;
   if (faith && roll.call < ch.call && r.auth >= D.callAuth && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
-    add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall }, [
+    add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall, rest: (s.holyLast?.[faith] ?? -Infinity) + D.holyRest > s.t ? 1100 + Math.floor(((s.holyLast?.[faith] ?? 0) + D.holyRest) / 2) : null }, [
       { id: 'preach', zeal: m.preachZeal, auth: -m.preachAuth },
       { id: 'quiet', zeal: -m.quietZeal, auth: m.quietAuth },
     ]);

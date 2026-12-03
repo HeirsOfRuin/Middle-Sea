@@ -19,7 +19,9 @@ export function zealOnLoss(s, pid, from, to) {
   if (s.opts.noHolyWar || !from || !to) return;
   if (pid === 'jerusalem') s.stats.jerChanges++;
   if (FAMILY[from.faith] === FAMILY[to.faith]) return;
-  if (s.zeal[from.faith] !== undefined) s.zeal[from.faith] = Math.min(100, s.zeal[from.faith] + D.zealProv);
+  // Land of Outremer lost burns as a holy place does (Edessa, 1144, called the second crusade).
+  const outremer = from.faith === 'latin' && pid !== 'jerusalem' && hops(pid, 'jerusalem') <= D.outremerHops;
+  if (s.zeal[from.faith] !== undefined) s.zeal[from.faith] = Math.min(100, s.zeal[from.faith] + (outremer ? D.zealOutremer : D.zealProv));
   for (const f of HOLY[pid] || []) if (s.zeal[f] !== undefined && FAMILY[f] !== FAMILY[to.faith]) s.zeal[f] = Math.min(100, s.zeal[f] + (pid === 'jerusalem' ? D.zealJerusalem : D.zealHoly));
 }
 
@@ -86,6 +88,8 @@ const weight = (s, r, inf) => { const v = parts(s, r, true, inf); return v[0] + 
  *  (holyElect), and the house chosen leads the war. */
 export function holyCall(s, policies, faith) {
   if (s.zeal[faith] < D.zealCall || s.wars.some((w) => w.holy === faith) || s.elections?.[faith]) return;
+  // A faith rests between its holy wars: no call within `D.holyRest` turns of its last.
+  if (s.t - (s.holyLast?.[faith] ?? -Infinity) < D.holyRest) return;
   const rng = streamFor(s.seed, s.t, 'holy:' + faith);
   const can = (r) => canCall(s, r, faith);
   const preacher = alive(s).filter((r) => can(r) && authOf(s, r) >= D.callAuth && policies(r).holyCall !== false)
@@ -164,6 +168,7 @@ function launch(s, policies, faith, caller, target, foe, z) {
   const w = declare(s, caller, foe, true);
   if (!w) return;
   s.zeal[faith] = Math.max(0, s.zeal[faith] - D.zealSpend);
+  (s.holyLast ||= {})[faith] = s.t;
   w.holy = faith; w.target = target; w.zeal = z; w.shares = { [caller.id]: D.commit }; w.reluctant = [];
   w.holyIdx = s.stats.holy.length;
   s.stats.holy.push({ t: s.t, faith, caller: caller.id, by: caller.faith, target, ok: null, answered: 0 });

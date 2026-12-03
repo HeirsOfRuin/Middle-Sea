@@ -193,6 +193,8 @@ export const D = {
   zealGrievance: { latin: 1.5, sunni: 0.7 },          // ...and grows each winter while another faith holds Jerusalem
   holyLandFirst: 4,                                    // a latin call's preference for targets near Jerusalem
   zealProv: 3, zealHoly: 15, zealJerusalem: 30,        // land lost to another faith; a holy place; Jerusalem
+  holyRest: 40,                                        // turns a faith rests after a call before its next: twenty years (2026-12-03)
+  zealOutremer: 15, outremerHops: 3,                   // latin land this near Jerusalem lost to another faith burns as a holy place (Edessa, 1144)
   zealWin: 10, zealFail: 15,                           // the other faith's zeal after a win; the caller's after a failure
   callAuth: 60, romeGrant: 0.7, romeTie: 0.2,          // authority to preach a call; Rome grants, more readily to a tied house
   // The election of a holy war's leader (holywar.js holyCall; the author, 2026-12-02): the

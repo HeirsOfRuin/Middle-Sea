@@ -596,3 +596,85 @@ judgement, tuned.
 
 Measured before the gate (20 centuries a house, 360 runs, the top-quarter win): strategic play
 won 36.7 ±4.4%, careful 16.7 ±3.4%, blob 4.2 ±1.8%.
+
+## 22. Since step 3 (2026-12-01 to 2026-12-03), as built
+
+Each item was put to the author and taken on his word; the SPEC's dated table quotes him and
+gives the numbers. What follows is what the code now does and where it lives. Where it differs
+from an earlier section, this section wins.
+
+**The authority core**
+- **Spare authority pays** (`tech.js spare`, `D.grow.spare`): a province grows faster by the
+  share of its realm's authority that the land leaves unused. Round 12 had found authority worth
+  0.4 points of good play's lead over the blob; round 13 measured 10.2.
+- **The crown warns before a succession breaks the realm** (`authority.js heirBase`, `shockOf`,
+  `successionRisk`, `crownNow`): the crown chip is marked when a death now would break about one
+  province or more away, and its sheet shows the heir, the fall in loyalty and the provinces at
+  risk. The warning and the rule are one formula. On 230 bot successions it predicted 211
+  provinces lost against 234.
+- **A child heir gets a regent** (`authority.js`, `D.regency`): under 16, with a grown kinsman, the
+  kinsman rules until the heir comes of age; the child's fall in authority is about halved, and
+  the regent may take the throne.
+- **Good play reads the crown before a war** (`policy.js` part `crown`, `D.crownWar` 0.5): the
+  strategic bot declares no war while a succession now would lose half a province or more. The
+  bot is held to what the player is shown.
+
+**War and peace**
+- **Two turns' rest between wars** (`D.rest` 2) and **a five-year truce** with the realm just
+  fought (`D.truce` 10 turns).
+- **The war's score buys the terms** (`war.js peaceOffer`, `resolveTerms`): land is priced by its
+  share of the loser's wealth, cheaper when held, dearer untouched; a peace decided by the score
+  alone may be refused and fought on. Holy wars keep the land each side holds.
+- **The loser bargains** (`war.js resolveDemand`, `resolveCounter`; `policy.js yield`,
+  `counter`): beaten, the player or a rival gives the terms, buys land back at 15 gold a level of
+  wealth, or refuses and fights on, by one rule. Against the player a rival's offer comes on a
+  card.
+- **Diplomacy** (`pacts.js`, the Envoys page): alliances (each joins when the other is attacked)
+  and pacts of peace (no war for ten years), offered, accepted and broken by rivals by the rule
+  the player uses, with each neighbour's attitude shown.
+
+**Holy war** (`FRAME-holywar.md`, "The election and the host")
+- **The faith elects its leader** (`holywar.js holyCall`, `voteFor`, `holyElect`): the four
+  greatest houses of the faith vote among themselves and the two best soldiers beyond them,
+  weighed by influence. The player, if one of the four, votes on a card; if chosen, leads.
+- **A contingent leaves home** (`armies.js muster`): a realm that answers sends its share as an
+  army of its own to the host, and fights its other wars with what is left.
+
+**The economy**
+- **Trade is an investment** (`trade.js`, `routes.js`): a post grows through three levels (post,
+  fondaco, quarter); a route takes ships or caravans at two levels. Swayed land counts 1/8 in
+  Legacy (1/4 until 2026-12-03; held land 1, bound 1/3).
+- **Wealth's upper levels cost more** (`D.buildSteep` 0.5): levels 4, 5 and 6 cost 36, 60 and 90.
+
+**The court**
+- **27 kinds of matter**, drawn from the realm as it stands, each capped to a few a century; some
+  answers seed a later matter (`matters.js`). Councillors are younger when chosen and die from 60.
+
+**Difficulty**
+- **A floor of 10% and a ceiling of 35%** for strategic play on every house's standard start
+  (`D.houseCeil`, `sim/hard.js`, `src/data/hard.js`). A house over the ceiling is cut; Sicily
+  outside the tutorial is sized to 30% (`D.standardWin`). Founded thrones are sized by
+  `sim/difficulty.js` and described in words on the creation screen; the floor and ceiling do not
+  bind them.
+- **Jerusalem** reaches the floor through its besieged capital counting in the talks and more
+  armed pilgrims.
+
+**Screens**
+- **The ledger** (Houses): every house compared on pages (standing, land, armies, wealth and
+  trade, faith and influence), sortable, the player's row marked; the fifth page is the envoys.
+- **The chronicle** (Family): each reign, newest first, with the realm as its ruler died and the
+  reign's main events.
+- **Saves in the player's account** (`src/ui/cloud.js`): the embed build, published as a private
+  page, keeps its autosave and three slots in the player's account. Saves are at version 7.
+
+**Phase 1's exit, as of round 13** (`KILLGATE.md` R13; §13's table is superseded)
+
+| Claim | Pass | Round 13 |
+|---|---|---|
+| Crusades a century | 2 to 5 on most seeds | 5.07; 2 to 5 in 42% of runs |
+| Jihads a century | 2 to 5 on most seeds | 3.59; 2 to 5 in 60%: **passes** |
+| Each answer to a call best on some seeds | yes | 21 to 31% each: **passes**; the bot's own answer trails sending half on Castile |
+| Patronage pays on the latin frontier | yes | inside the noise on all four latin houses |
+| Building pays inside good play | yes | −5.0 ±1.4 taken away: **passes** |
+| War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily; round 14 measures the crown read |
+| The author installs it on a phone | yes | not yet |

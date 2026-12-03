@@ -181,3 +181,49 @@ As built (`src/engine/holywar.js`, `src/engine/armies.js`; numbers `D.elect`, tu
 What is measured: the gate's answer arms (half, a tenth, the frontier, refusal), now that sending
 men costs the realm them at home; how often the player is elected; whether contingents reach the
 host.
+
+## How often (2026-12-03, built)
+
+The frame's first claim is 2 to 5 crusades and 2 to 5 jihads a century on most seeds. Round 13
+(1,200 strategic centuries) had crusades at 5.07 a century but in the range on only 42% of
+runs, in two lumps: 19% of runs saw one crusade, and 38% saw six or more (up to 19). Jihads were
+at 3.59, in the range on 60%.
+
+Two traces showed why. Where Jerusalem stayed latin all century, latin zeal spent the opening
+call of 1100 and then only cooled: one crusade. Where Jerusalem fell, its loss (+30) and the
+grievance of every winter after (+1.5) brought a new call on Jerusalem every 3 to 15 years, most
+of them failures. The history has both shapes, with longer gaps: Edessa's fall in 1144 called
+the second crusade, Jerusalem's in 1187 the third, and no great crusade followed another within
+eleven years.
+
+Built (the author, 2026-12-03: "Work on the fixes to phase 1 exits"):
+- **The land of Outremer burns as a holy place.** Latin land within three marches of Jerusalem
+  lost to another faith raises latin zeal by 15 (`D.zealOutremer`), not 3.
+- **A faith rests twenty years between its holy wars** (`D.holyRest` 40 turns, from the call).
+  The menu and the 'call' matter say when the faith may call again.
+
+Measured on 120 strategic centuries (20 seeds × 6 houses) before the gate:
+
+| | Round 13 rules | Edessa rule only | Both | Failure sours more (zealFail 35) |
+|---|---|---|---|---|
+| Crusades a century | 5.82 | 5.86 (with zealFail 25) | **3.92** | 3.45 |
+| In 2 to 5 | 32% | 41% | **93%** | 53% |
+| One crusade or none | 18% | 6% | 7% | 28% |
+| Jihads a century, in 2 to 5 | 3.63, 66% | 2.89, 73% | **2.92, 78%** | 2.35, 71% |
+
+A failure souring zeal harder (`D.zealFail` 15 → 35) cut the high runs but doubled the runs with
+one crusade, and is not taken. With the rest, a century holds at most five calls of a faith;
+55% of runs reach five crusades.
+
+Two more of Phase 1's claims, measured on these rules, paired by seed (30 seeds a house):
+- **Patronage pays on the latin frontier with no change.** Strategic play with patronage
+  against without, on Castile, Sicily, Jerusalem and Hungary (120 pairs): Legacy +0.21 ±0.08,
+  wins +7.5 ±4.1 points (Jerusalem +20 ±7, the others inside the noise). Round 13 had it inside
+  the noise on all four. Making a chapter fight as knights (three levymen a man) added nothing
+  on top (wins −0.8 ±4.7) and is not taken.
+- **The bot's own answer stays.** An answer that fights the frontier only where the foe there is
+  weak, and otherwise sends half, did worse than the answer as built on the five houses that are
+  called (150 pairs: Legacy −0.10 ±0.12, wins −4.7 ±4.6; Sicily −17 ±10, Jerusalem −20 ±7). It is
+  not taken. Each forced answer is still best on a fair share of seeds (round 13: 21 to 31%).
+
+The full gate after round 14 measures all of it at 200 seeds an arm.

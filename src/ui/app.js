@@ -341,7 +341,7 @@ function mattersBox(v) {
   return `<section class="box matters"><h3>Matters at court</h3>${v.matters.map((m) => {
     const chosen = plan.answers?.[m.key];
     const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${m.facts.theirs} thousand; yours ${m.facts.ours}.`
-      : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}.`
+      : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}${m.facts.rest ? `, and not before ${m.facts.rest}: the faith rests twenty years between its holy wars` : ''}.`
       : m.kind === 'rumours' ? `${m.facts.name || 'They'}: loyalty ${m.facts.loy}. Trusted now, they may betray you.`
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
@@ -898,7 +898,7 @@ function aimsBox(v) {
 function menuTab() {
   const v = V;
   return `<h2>Menu</h2>${aimsBox(v)}
-    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}, Sunni ${r0(v.zeal.sunni)}.</p>
+    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}${v.zealRest?.latin ? ` (no crusade before ${v.zealRest.latin})` : ''}, Sunni ${r0(v.zeal.sunni)}${v.zealRest?.sunni ? ` (no jihad before ${v.zealRest.sunni})` : ''}.</p>
     <div class="stack">
     ${cloudOn() ? '<button data-act="saves">Saves in your account <small>every turn is saved there; three slots by hand</small></button>' : ''}
     <button data-act="save-file">Save to a file</button>
