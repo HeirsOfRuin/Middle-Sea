@@ -695,11 +695,12 @@ function familyPage1(v) {
   return `<h2><i class="swatch" style="background:${colourOf(state.player)}"></i>The house of ${esc(d.house)}</h2>
     <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<h3>${esc(ru.name)}${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}</h3></div>
       <p>${ru.sex === 'f' ? 'Queen' : 'Ruler'} of ${esc(v.realm.name)} since ${ru.since}, aged ${ru.age}. Martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}.</p>
+      ${d.succession.regency ? `<p>A kinsman rules as regent until ${d.succession.regency.until}. Each year of it, about ${d.succession.regency.seize} in 100 regents take the throne for themselves.</p>` : ''}
       <p class="hint">Martial leads armies (each point adds to the strength they fight with). Stewardship brings authority every year and trade influence. Diplomacy brings trading posts, is heard when offering vassalage, and steadies an heir's start.</p>
       ${d.spouse ? `<div class="person">${face({ ...d.spouse, sex: ru.sex === 'f' ? 'm' : 'f' })}<span>${esc(d.spouse.name || 'a spouse')}<small>${ru.sex === 'f' ? 'husband' : 'wife'}${d.spouse.from ? `, of ${esc(d.spouse.from)}` : ''}, ${d.spouse.age}</small></span></div>` : '<p>Unmarried. A match at home, or one sought abroad at court, brings children.</p>'}
     </section>
     <section class="box"><h3>Children</h3>${d.children.length ? `<ul class="people">${d.children.map(kid).join('')}</ul>` : '<p class="empty">No children yet.</p>'}
-      <p>Kin who could inherit if the line fails: ${d.kin}.</p></section>
+      <p>Kin who could inherit if the line fails, or rule as regent for a child: ${d.kin}.</p></section>
     <section class="box"><h3>The succession</h3>
       <p>The heir: ${d.heir ? `${esc(d.heir.name || 'the eldest')}, ${d.heir.age}${d.heir.adult ? '' : ', a child'}` : esc(d.succession.line)}.</p>
       <p class="${d.succession.mark ? 'bad' : ''}">If the ruler died now: ${esc(d.succession.words)}${d.succession.at.length ? ` Most at risk: ${esc(d.succession.at.join(', '))}.` : ''}</p>

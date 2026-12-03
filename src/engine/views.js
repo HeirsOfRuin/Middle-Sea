@@ -5,7 +5,7 @@
 import { FAMILY, HOLY } from '../data/era1100.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
-import { authOf, cost, heirBase, heirOf, load, loyTarget, margin, successionRisk } from './authority.js';
+import { authOf, cost, heirBase, heirOf, load, loyTarget, margin, regentFor, successionRisk } from './authority.js';
 import { hops } from './geo.js';
 import { income, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
@@ -132,7 +132,8 @@ export function dynasty(s) {
 export function successionNow(s) {
   const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
   const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
-  const base = heir || me.kin > 0 ? heirBase(heir, dip) : null;
+  const regent = regentFor(me, heir);
+  const base = heir || me.kin > 0 ? heirBase(heir, dip, regent) : null;
   const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * me.auth + base));
   const risk = auth === null ? null : successionRisk(s, me, auth);
   const lost = risk ? Math.round(risk.lost) : null;
@@ -142,7 +143,8 @@ export function successionNow(s) {
     heirAuthority: auth === null ? null : Math.round(auth),
     rise: risk ? Math.round(risk.rise) : null, lost,
     at: risk ? risk.provinces.filter((p) => p.chance >= 0.5).map((p) => placeName(p.id)) : [],
-    line: heir ? (adult(heir.age) ? 'a child of the ruler' : 'a child of the ruler, not yet grown') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+    line: heir ? (adult(heir.age) ? 'a child of the ruler' : regent ? 'a child of the ruler, not yet grown; a kinsman would rule as regent' : 'a child of the ruler, not yet grown, with no kinsman to be regent') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
+    regent, regency: me.regent ? { until: year(me.regent.until), seize: Math.round(100 * D.regency.seize) } : null,
     mark: auth !== null && lost >= 1,
     words: risk ? `The heir would start with about ${Math.round(auth)} authority against a load of ${Math.round(load(s, me))}, and loyalty in every province but the capital would fall by ${Math.round(risk.shock)}: ${D.shockBase} for any succession, and more because the load would be ${Math.round(risk.ratio * 100)}% of the heir's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).${risk.rise >= 0.5 ? ` About ${Math.round(risk.rise)} ${Math.round(risk.rise) === 1 ? 'province' : 'provinces'} would rise; your army could put down ${lost ? `all but about ${lost}` : 'them'}.` : ' No province would rise.'}` : 'The house would end.',
   };

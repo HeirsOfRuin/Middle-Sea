@@ -79,6 +79,10 @@ export const D = {
 
   // Succession.
   inherit: 0.4, heirBase: 10, heirDip: 1.5, heirAdult: 8, heirChild: -5, heirKin: -10,
+  // A child heir's regent (2026-12-03, the author's word): aid is the share of the gap between a
+  // child's start and a grown heir's that the regent closes (half: +6.5 authority); seize the
+  // chance a year that the regent takes the throne (an infant's sixteen years: about 39%).
+  regency: { aid: 0.5, seize: 0.03 },
   shockBase: 12, shockOver: 25, shockFrom: 0.7,
 
   // Life (annual rates; a turn takes half).
