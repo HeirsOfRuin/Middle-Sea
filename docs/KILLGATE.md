@@ -5,12 +5,141 @@
 court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
 step 3 (research and building slots, DESIGN §21) are built, with peace talks, deeper trade,
 diplomacy and the elected holy war. Phase 2 has begun (DESIGN §23: the map's modes and the crown's
-cards). Round 15 (below) is the current measurement; round 16 measures the trade road for good
-play (577637e) alone. The model was moved into the engine (`src/engine/`) in Phase 1 and the
+cards). Round 16 (below) is the current measurement; round 17 measures the quiet succession's
+boon (6cbe255, 31774ce). The model was moved into the engine (`src/engine/`) in Phase 1 and the
 prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
-`npm run gate` on eae6a57 reproduces round 15: 42,000 runs, about 4 h 50 min on four cores. From
-577637e the gate adds the trade-road arm (216 arms, 43,200 runs).
+`npm run gate` on 577637e reproduces round 16: 43,200 runs, about 6 h on four cores. From 6cbe255
+the gate adds the boon's arms (234 arms, 46,800 runs).
+
+## R16 Round 16: good play takes the trade road (2026-12-04)
+
+Full gate on 577637e with the cuts refitted on the same commit (`sim/hard.js`, 200 seeds a house,
+**10,400 runs**, 6,051 s): 200 seeds per arm, **216 arms, 43,200 runs**. The gate resumed three
+times across container restarts; the last 35,854 runs took 18,005 s on four cores, so the whole is
+about 6 h. ±1 SE, ~ inside 2 SE. One rule changed since round 15: good play reads its ledger each
+winter and, when trade would bring 15% or more of its income, plays that winter as a trader and
+starts no war (577637e). Rivals of the strategic temperament, half of them, take the same road. It
+does not carry the quiet succession's boon (6cbe255, 31774ce), which came after; round 17
+measures that.
+
+| | Round 16 | Round 15 |
+|---|---|---|
+| Strategic wins, top three | **28.2 ±1.3%, 16.7 ±1.1%** | 24.9, 17.5 |
+| Byzantium, strategic wins | **38.0 ±3.4%** | 11.5 |
+| The trade road taken away | **−5.6 ±1.1** (Byzantium −24, Sicily −11) | (new) |
+| Strategic ahead of careful, wide, blob past the noise (houses) | **3, 2**, 6 of 6 | 5, 3, 6 |
+| Survival, careful and strategic | **45.3 ±1.4%, 52.8 ±1.4%** | 40.0, 47.7 |
+| Merchant wins, pooled | 11.7 ±0.9% | 14.3 |
+| Crusades, jihads a century | 3.68, 2.98 | 3.58, 2.74 |
+| Runs with 2 to 5 crusades, jihads | 88.3 ±0.9%, 75.7 ±1.2% | 89.8, 72.3 |
+| Strategic minus blob, with and without authority | **+25.0 ±1.4**, +4.0 ±1.3 | +20.1, +3.5 |
+| Careful minus blob, with and without authority | +12.2 ±1.1, +2.5 ±1.3 ~ | +9.2, +1.1 ~ |
+| Building, research, slots taken away | **−10.2 ±1.5**, −6.3 ±1.2, −2.5 ±0.9 | −4.3, −3.5, −0.3 ~ |
+| Trade, war, marriage taken away | **−5.3 ±1.0**, −7.2 ±1.4, −7.2 ±1.5 | 0.0 ~, −5.3, −5.3 |
+| Pacts, fighting on taken away | −1.5 ±1.5 ~, −1.6 ±0.9 ~ | −5.4, −2.3 |
+| The crown read taken away | −1.0 ±0.6 ~ | −0.1 ~ |
+| Objectives' cost to strategic play | −1.7 ±0.9 ~ | −2.8 ±1.0 |
+
+Strategic wins by house: Byzantium 38.0, Sicily 34.5, Castile 34.0, Rum 23.5, Hungary 21.0,
+Jerusalem 18.0.
+
+**The trade road mends Byzantium.** Good play on Byzantium wins 38.0 ±3.4%, from 11.5, and is the
+best style on 60% of its seeds (merchant play 26%). Taking the road away costs it 24 points. It
+plays a different game, not merchant play under another name: war now pays on Byzantium (taken
+away −12; it was +18 in round 15), and building pays most there of any house (−37 taken away,
+research −14, slots −11). On Sicily the road is worth 11 points; on the other four houses, which
+have little trade, it is inside the noise, as the commit's own read said it would be.
+
+**Byzantium is at the ceiling, not clearly over it.** The gate reads 38.0 ±3.4; the fit, on other
+seeds and the same commit, read 34.0 ±3.3 uncut. The two together are 36.0 ±2.4 over 400 seeds,
+a point over 35 and inside the noise. The author's answer to a Byzantium over the ceiling is the
+ceiling rule every house already has ("Handicap it", 2026-12-04): the fit cuts a house that wins
+over 35% uncut, aiming at 33. On its own seeds it read 34.0, so it left Byzantium uncut. No cut was
+set by hand. Round 17's fit, on the head with the boon, decides again by the same rule.
+
+**The world is quieter, and timid play is punished less.** With half the rivals on the trade road
+in their trading winters, every style survives about 5 points more often (careful 40.0 to 45.3,
+strategic 47.7 to 52.8). After 1166, a careful realm alive is attacked by a stronger one in 54% of
+runs (61% in round 15), and a tall one in 56% (65%). Good play declares 6.6 wars a run, from 8.4.
+Jerusalem changes hands in 52.9% of runs (65.0). This is the only engine change between the two
+rounds, so it is the cause; the refit cuts touch only the player's house.
+
+**The author's rule holds on the point estimate on every house, and past the noise on fewer.**
+Strategic play is ahead of careful, wide and the blob on all six houses. Past the noise it is
+ahead of careful on three (Byzantium, Castile, Sicily; Rum +5.5 ±3.9 ~, Jerusalem +6.0 ±3.4 ~,
+Hungary +4.5 ±3.3 ~), of wide on two (Byzantium, Castile), and of the blob on six. Pooled it is
+12.8 ±1.5 points ahead of careful play. A quieter world forgives timid play: careful wins 15.3%,
+from 14.0, and on Jerusalem 12.0 from 4.5 (Jerusalem also lost its boost, −7% to 0, at the refit).
+Sitting still loses: passive play wins 2.8%.
+
+**Hungary fell from 35.5 to 21.0.** Its cut barely moved (5% to 6%), and careful play fell with it
+(24.5 to 16.5), so the house is weaker in the quieter world, not mis-played. The fit read 28.5 on
+its own seeds at the same cut: the gap between the fit's seeds and the gate's, 7.5 points, is the
+carried fault below, and is larger here than anywhere else.
+
+**Building pays more than twice what it did.** Taken away it costs 10.2 ±1.5 (4.3 in round 15),
+most of it on Byzantium. Tall play wins 12.0% and wide with no building 14.5%; neither wins alone.
+
+**Pacts and fighting on fall inside the noise** (−1.5 ±1.5 ~, −1.6 ±0.9 ~): fewer wars, less to
+gain from either. Marriage pays 7.2 ±1.5.
+
+**The crown's cards pass the frame's five tests pooled; one house fails the first.** Each
+succession answer is best on 27 to 39% of seeds pooled, each rising answer on 31 to 35%; no forced
+answer beats judged play on Legacy past the noise (kin −0.05 ±0.01, release −0.03 ±0.01, the rest
+~0). Over-reach cracks at 34.3 ±0.4% of rival successions over 1.25. Strategic play sees 3.24
+succession and 0.64 revolt cards a run, 10 or fewer in 98.6%. On Byzantium buying the oaths is best
+on 56% of seeds, so one answer is best on most, and it wins 45.0 against judged play's 38.0 (not
+paired, about 1.4 SE), while good play rides at 96.3% of its successions everywhere. These cards
+still stop the year at every succession; the quiet succession (6cbe255) changes that, and round 17
+measures it.
+
+**Holy wars** stay paced: 3.68 crusades and 2.98 jihads a century; 88.3% of runs have 2 to 5
+crusades and 75.7% 2 to 5 jihads. Each answer to a call is best on 24 to 26% of seeds; patronage
+is inside the noise on all four Latin houses.
+
+**Objectives** cost good play 1.7 ±0.9 ~ pooled, inside the noise (2.8 in round 15); Hungary −8.5
+±3.9 and Byzantium −4.5 ±2.2 pay most. The author accepted the cost (2026-12-04).
+
+**The core.** Authority is worth 21.0 points of good play's lead over the blob (+25.0 with, +4.0
+without; 16.6 in round 15).
+
+**Claims 3 and 4 hold.** 85.6% of strategic runs alive in 1166 meet a crisis after it (94.6 in
+round 15: the quieter world). With the player passive, 53% of other provinces change hands and 66%
+of the realms of 1100 are gone.
+
+**The determinism check** (`sim/check.js` on 577637e, 320 runs and 40 seeds a part):
+deterministic, and every run ended and moved its clock. Of the 71 policy parts and world switches,
+the new one, the trade road, changes 23 of 40 seeds against good play. Two were flagged as inert,
+riding the realm (1 of 40) and putting risings down (1), for the reason round 15 gave: 577637e
+predates the fix that tries those answers against another forced answer. Tried that way on the
+same commit, riding against buying the oaths changes 37 of 40 seeds and putting down against
+releasing changes 11 of 40 (80 paired runs each). The weakest of the rest are integrating a bound
+realm (10, against dynastic play), the crown read (10, against good play), treating and releasing
+risings (11 and 10), carrying the war's score into the talks (12) and erecting buildings (12 and
+13).
+
+**Founded houses** (`sim/difficulty.js`, a founder of 5/5/5 on each of the 50 thrones of 1100,
+40 seeds an arm, **16,000 runs**, 5,346 s; `src/data/difficulty.js`, which the creation screen
+reads). Strategic play wins between 0 and 88% at the standard level:
+- 8 thrones are over 35%: Sicily 88, Pereyaslavl 73, Hungary 63, the Almoravids, the Empire and
+  France 50, the Seljuks 48, England 38;
+- 17 are between 10 and 35;
+- 25 are under 10, and 7 of those never won in 40 seeds.
+
+Round 15 had 10, 12 and 28, with 15 never winning. The quieter world lifts the weakest thrones
+most. The author chose to leave the spread (2026-12-04).
+
+**Carried:**
+- Byzantium at the ceiling: 36.0 ±2.4 over the fit's and the gate's seeds. Round 17's fit decides
+  by the ceiling rule.
+- The fit and the gate run on different seeds and disagree by up to 7.5 points (Hungary 28.5
+  against 21.0). A house within 2 SE of the floor or the ceiling should be fitted on more seeds.
+- Strategic play's lead is inside the noise against careful play on three houses and against wide
+  play on four.
+- On Byzantium buying the oaths is best on most seeds; good play nearly always rides.
+- Patronage inside the noise; pacts and fighting on now inside the noise.
+- Founded thrones are not held to the floor and the ceiling (the author: leave the spread).
 
 ## R15 Round 15: the crown's cards, holy wars paced, the bargaining card (2026-12-04)
 

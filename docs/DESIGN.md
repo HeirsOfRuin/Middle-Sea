@@ -667,16 +667,16 @@ from an earlier section, this section wins.
 - **Saves in the player's account** (`src/ui/cloud.js`): the embed build, published as a private
   page, keeps its autosave and three slots in the player's account. Saves are at version 7.
 
-**Phase 1's exit, as of round 15** (`KILLGATE.md` R15; §13's table is superseded)
+**Phase 1's exit, as of round 16** (`KILLGATE.md` R16; §13's table is superseded)
 
-| Claim | Pass | Round 15 |
+| Claim | Pass | Round 16 |
 |---|---|---|
-| Crusades a century | 2 to 5 on most seeds | 3.58; 2 to 5 in 89.8% of runs: **passes** (42% in round 13, before the pacing) |
-| Jihads a century | 2 to 5 on most seeds | 2.74; 2 to 5 in 72.3%: **passes** |
+| Crusades a century | 2 to 5 on most seeds | 3.68; 2 to 5 in 88.3% of runs: **passes** (42% in round 13, before the pacing) |
+| Jihads a century | 2 to 5 on most seeds | 2.98; 2 to 5 in 75.7%: **passes** |
 | Each answer to a call best on some seeds | yes | 24 to 26% each, pooled: **passes** |
 | Patronage pays on the latin frontier | yes | inside the noise on all four latin houses |
-| Building pays inside good play | yes | −4.3 ±1.5 taken away: **passes** |
-| War pays inside good play | yes | −5.3 ±1.6 taken away: **passes** pooled (Hungary −21, Castile −13, Rum −11), but Byzantium +18: the bot still fights where trade wins. Round 16 measures the trade road (577637e) |
+| Building pays inside good play | yes | −10.2 ±1.5 taken away: **passes** |
+| War pays inside good play | yes | −7.2 ±1.4 taken away: **passes**, and now on Byzantium too (−12; +18 in round 15, before good play took the trade road) |
 | The author installs it on a phone | yes | **passes**: "Phone install works." (the author, 2026-12-03) |
 
 ## 23. Phase 2 (from 2026-12-03), as built
