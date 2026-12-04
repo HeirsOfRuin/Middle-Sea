@@ -108,7 +108,7 @@ shock lands at once, and a **reign card** offers one boon:
 |---|---|
 | **A crowning feast** | the new ruler's authority +3 |
 | **Charters for the lords** | loyalty +10 in every province |
-| **The old ruler's hoard** | two half-years of the land's dues, in gold |
+| **The old ruler's hoard** | a half-year of the land's dues, in gold |
 
 Rivals take one by the same rule as good play. The sizes are first guesses. The gate measures
 each boon forced, as it measures the other answers: each should be best on 15% or more of seeds,

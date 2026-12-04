@@ -710,8 +710,8 @@ in `authority.js`:
 - **A quiet succession** (the author, 2026-12-04). When no province could rise, the three roads
   would end alike (70% of succession cards in round 15), so the crown card is not raised: the
   shock lands at once and a reign card offers one boon, free: a crowning feast (+3 authority),
-  charters for the lords (+10 loyalty in every province) or the old ruler's hoard (two
-  half-years of the land's dues in gold). Rivals take one by their policy (`decide.reign`: the
+  charters for the lords (+10 loyalty in every province) or the old ruler's hoard (a
+  half-year of the land's dues in gold). Rivals take one by their policy (`decide.reign`: the
   feast when authority is within 5 of the load, charters when two provinces sit within 10 of
   the line where they rise, else the hoard). `crownBoon` in `authority.js`; sizes in
   `D.reign`, first guesses.
