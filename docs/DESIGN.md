@@ -667,16 +667,16 @@ from an earlier section, this section wins.
 - **Saves in the player's account** (`src/ui/cloud.js`): the embed build, published as a private
   page, keeps its autosave and three slots in the player's account. Saves are at version 7.
 
-**Phase 1's exit, as of round 13** (`KILLGATE.md` R13; §13's table is superseded)
+**Phase 1's exit, as of round 15** (`KILLGATE.md` R15; §13's table is superseded)
 
-| Claim | Pass | Round 13 |
+| Claim | Pass | Round 15 |
 |---|---|---|
-| Crusades a century | 2 to 5 on most seeds | 5.07; 2 to 5 in 42% of runs |
-| Jihads a century | 2 to 5 on most seeds | 3.59; 2 to 5 in 60%: **passes** |
-| Each answer to a call best on some seeds | yes | 21 to 31% each: **passes**; the bot's own answer trails sending half on Castile |
+| Crusades a century | 2 to 5 on most seeds | 3.58; 2 to 5 in 89.8% of runs: **passes** (42% in round 13, before the pacing) |
+| Jihads a century | 2 to 5 on most seeds | 2.74; 2 to 5 in 72.3%: **passes** |
+| Each answer to a call best on some seeds | yes | 24 to 26% each, pooled: **passes** |
 | Patronage pays on the latin frontier | yes | inside the noise on all four latin houses |
-| Building pays inside good play | yes | −5.0 ±1.4 taken away: **passes** |
-| War pays inside good play | yes | +6.6 ±1.7 taken away: fails, on Byzantium and Sicily. Round 14: −1.1 ±1.6 ~ pooled (Byzantium +25, Hungary −21); the bot still fights on Byzantium where trade wins (KILLGATE R14) |
+| Building pays inside good play | yes | −4.3 ±1.5 taken away: **passes** |
+| War pays inside good play | yes | −5.3 ±1.6 taken away: **passes** pooled (Hungary −21, Castile −13, Rum −11), but Byzantium +18: the bot still fights where trade wins. Round 16 measures the trade road (577637e) |
 | The author installs it on a phone | yes | **passes**: "Phone install works." (the author, 2026-12-03) |
 
 ## 23. Phase 2 (from 2026-12-03), as built

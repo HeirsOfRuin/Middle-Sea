@@ -44,20 +44,22 @@ const PARTS = {
   'study: none': { study: 'none' }, 'erect: none': { erect: 'none' }, 'erect: first': { erect: 'first' }, 'fightOn: never': { fightOn: 'never' }, 'pacts: none': { pacts: 'none' },
   'crown: ignore': { crown: 'ignore', _base: 'strategic' },
   'road: none': { road: 'none', _base: 'strategic' },
-  'heir: oaths': { heir: 'oaths' }, 'heir: kin': { heir: 'kin' }, 'heir: ride': { heir: 'ride' },
-  'rising: down': { rising: 'down' }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
+  // Careful play's own judgement rides the realm and puts risings down nearly always, so those two
+  // answers are tried against another forced answer (_vs), not against careful play.
+  'heir: oaths': { heir: 'oaths' }, 'heir: kin': { heir: 'kin' }, 'heir: ride': { heir: 'ride', _vs: { heir: 'oaths' } },
+  'rising: down': { rising: 'down', _vs: { rising: 'release' } }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
 const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
-const differs = (name, f, pol = 'careful', starts = PLAYABLE) => {
+const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {
   const cs = cases.map((c, i) => ({ ...c, start: starts[i % starts.length] }));
-  const b = pol === 'careful' && starts === PLAYABLE ? base : cs.map((c) => snap(play(c, { pol })));
+  const b = pol === 'careful' && starts === PLAYABLE && !vs ? base : cs.map((c) => snap(play(c, vs ? { pol, parts: vs } : { pol })));
   const k = cs.filter((c, i) => snap(f(c)) !== b[i]).length;
-  if (k < n / 10) { inert++; console.log(`INERT  ${name}: changes ${k} of ${n} seeds`); } else console.log(`ok  ${name.padEnd(20)} changes ${k} of ${n} seeds${pol !== 'careful' ? ` (against ${pol})` : ''}${starts !== PLAYABLE ? ` (${starts.join(', ')})` : ''}`);
+  if (k < n / 10) { inert++; console.log(`INERT  ${name}: changes ${k} of ${n} seeds`); } else console.log(`ok  ${name.padEnd(20)} changes ${k} of ${n} seeds${vs ? ` (against ${Object.entries(vs).map(([a, v]) => `${a}: ${v}`).join(', ')})` : pol !== 'careful' ? ` (against ${pol})` : ''}${starts !== PLAYABLE ? ` (${starts.join(', ')})` : ''}`);
 };
-for (const [name, { _base = 'careful', _starts = PLAYABLE, ...parts }] of Object.entries(PARTS)) differs(name, (c) => play(c, { pol: _base, parts }), _base, _starts);
+for (const [name, { _base = 'careful', _starts = PLAYABLE, _vs = null, ...parts }] of Object.entries(PARTS)) differs(name, (c) => play(c, { pol: _base, parts }), _base, _starts, _vs);
 for (const k of Object.keys(WORLD)) differs(k, (c) => play(c, { pol: 'careful', world: { [k]: true } }));
 // A harder start (D.hard): the setting itself is in s.opts, so it is taken out before comparing.
 for (const lv of [1, 2]) differs(`hard: ${lv}`, (c) => { const s = play(c, { pol: 'careful', world: { hard: lv } }); delete s.opts.hard; delete s.opts.cut; return s; });
