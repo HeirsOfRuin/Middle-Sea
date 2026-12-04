@@ -67,6 +67,7 @@ export const DEFAULT = {
   erect: 'judge',        // judge | first | none: buildings in a province's slots (tech.js), chosen by need or the first allowed; none also when build is none
   heir: 'judge',         // judge | oaths | kin | ride: the answer at a succession (FRAME-crown)
   rising: 'judge',       // judge | down | treat | release: the answer to provinces that rise (FRAME-crown)
+  reign: 'judge',        // judge | feast | charters | hoard: the boon of a quiet succession
   road: 'none',          // none | ledger: take the trade road when trade is D.tradeRoad of the ledger
 };
 
@@ -379,6 +380,7 @@ export function policy(parts = {}) {
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     // The crown's cards, answered as every rival answers the same choice (authority.js).
     if (c.kind === 'crown') return decide.heir(s, r, c.shock);
+    if (c.kind === 'reign') return decide.reign(s, r);
     if (c.kind === 'revolt') return decide.rising(s, r, c.list.filter((x) => s.prov[x.pid]?.owner === r.id));
     // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).
     if (c.kind === 'pact') { const x = s.realms[c.from]; return x?.alive && o.pacts !== 'none' && chanceOf(s, x, r, c.pact) >= 0.5 ? 'accept' : 'decline'; }
@@ -425,6 +427,14 @@ export function policy(parts = {}) {
     if (!lost) return 'down';
     if (r.gold - list.reduce((a, x) => a + D.crown.treat * s.prov[x.pid].dev, 0) >= D.peace.reserve) return 'treat';
     return lost > 2 * held ? 'release' : 'down';
+  };
+  // A quiet succession's boon: the feast when authority runs short of the load; charters when two
+  // or more provinces sit within a charter of the line where they rise; else the hoard.
+  decide.reign = (s, r) => {
+    if (o.reign !== 'judge') return o.reign;
+    if (!s.opts.noAuthority && margin(s, r) < D.reign.short) return 'feast';
+    const low = provsOf(s, r.id).filter((pid) => pid !== r.capital && s.prov[pid].loy < D.revoltBelow + D.reign.charters).length;
+    return low >= 2 ? 'charters' : 'hoard';
   };
   decide.hire = o.hire;
   decide.hireKeep = o.hireKeep;

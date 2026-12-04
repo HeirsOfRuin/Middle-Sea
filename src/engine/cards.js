@@ -18,7 +18,7 @@
 //   revolt provinces rise: put them down, treat with them, or release them as bound realms
 
 import { answerCall, resolveVote } from './holywar.js';
-import { resolveCrown, resolveRevolt } from './authority.js';
+import { crownBoon, resolveCrown, resolveRevolt } from './authority.js';
 import { resolvePact } from './pacts.js';
 import { resolveAlly, resolveCounter, resolveDemand, resolveHaggle, resolveSummons, resolveTerms, warKey } from './war.js';
 
@@ -40,6 +40,7 @@ export function resolveCards(s, policies) {
     else if (c.kind === 'pact') resolvePact(s, r, c, ans);
     else if (c.kind === 'revolt') resolveRevolt(s, r, c, ans, policies);
     else if (c.kind === 'crown') resolveCrown(s, r, c, ans, policies);
+    else if (c.kind === 'reign') crownBoon(s, r, ans);
     else if (c.kind === 'call') {
       const w = s.wars.find((v) => warKey(v) === c.war), foe = s.realms[c.foe];
       if (w && foe?.alive && !w.a.includes(r.id) && !w.d.includes(r.id)) answerCall(s, r, w, foe, ans || 'refuse', c.zeal);

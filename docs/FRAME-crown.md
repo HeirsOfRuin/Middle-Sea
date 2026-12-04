@@ -92,6 +92,28 @@ buying the oaths would have been best with 100 gold in the treasury.
 | The floor and the ceiling hold | the gate | strategic play 10% to 35% on every house |
 | Cards stay few | count per run | 10 or fewer succession and revolt cards a century, under strategic play |
 
+## Addition: the quiet succession (2026-12-04)
+
+Round 15 counted 196 succession cards over 60 strategic centuries: 137 (70%) had no province with
+any chance to rise, so every answer ended alike. The author: "I guess, but I also think having the
+chance to get some small boost when you succeed into the throne would be helpful. So maybe when
+it's not at risk, the bonuses or the card is different". Offered a free pick of three, a priced
+pick, a boon tied to the heir's skill, or the Church's crowning, the author chose the free pick of
+three.
+
+When no province could rise (`riskWith(...).rise` is 0), the crown card is not raised. The
+shock lands at once, and a **reign card** offers one boon:
+
+| Boon | What it gives |
+|---|---|
+| **A crowning feast** | the new ruler's authority +3 |
+| **Charters for the lords** | loyalty +10 in every province |
+| **The old ruler's hoard** | two half-years of the land's dues, in gold |
+
+Rivals take one by the same rule as good play. The sizes are first guesses. The gate measures
+each boon forced, as it measures the other answers: each should be best on 15% or more of seeds,
+none on most, and none ahead of judged play past the noise.
+
 ## Status
 
 Approved by the author on 2026-12-03 ("Approved!") and built as written (DESIGN §23). One change

@@ -42,6 +42,7 @@ export function row(arm, seed, s) {
     startHeld: mine.size, endHeld: me.alive ? provsOf(s, me.id).length : 0, maxHeld: s.stats.maxHeld,
     succ: s.stats.successions.map((x) => [Math.round(x.ratio * 100) / 100, x.lostP, x.lostB, x.answer]),
     revoltCards: s.stats.revoltCards || 0,
+    boons: s.stats.boons || [],
     succBins,
     aliveAtThird: s.ended.why === 'era' || s.ended.t > third,
     crisisLast: s.stats.crises.some((c) => c.t >= third),

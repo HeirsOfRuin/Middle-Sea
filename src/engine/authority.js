@@ -5,7 +5,7 @@
 import { D } from '../data/tuning.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
-import { newRealm, power, transfer } from './realm.js';
+import { landIncome, newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
 import { provFx, realmFx } from './tech.js';
 import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
@@ -315,6 +315,15 @@ export function succeed(s, r, rng, policies, usurp = false) {
   const { ratio, shock } = shockOf(s, r, r.auth);
   for (const [id, u] of Object.entries(r.ties)) if (u > 0 && s.realms[id]) { s.realms[id].ties[r.id] = Math.min(s.realms[id].ties[r.id] ?? 0, s.t + 10); r.ties[id] = Math.min(u, s.t + 10); }
   const info = { shock, ratio, heirAge: heir ? heir.age : null, kin: !heir, usurp };
+  // A quiet succession (the author, 2026-12-04): no province could rise, so buying the oaths,
+  // granting to kin and riding the realm would end alike. The shock lands at once and the new
+  // reign opens with one boon instead: the player's on the reign card, every rival's by policy.
+  if (riskWith(s, r, () => shock).rise <= 0) {
+    landShock(s, r, rng, policies, 'quiet', info);
+    if (r.id === s.player && policies) addCard(s, { kind: 'reign' });
+    else if (policies?.(r).reign) crownBoon(s, r, policies(r).reign(s, r));
+    return;
+  }
   // The player's crown waits on the succession card (cards.js), answered as the next half-year
   // begins; every rival answers the same choice now, by its policy (FRAME-crown).
   if (r.id === s.player && policies) {
@@ -361,11 +370,24 @@ export function landShock(s, r, rng, policies, ans, info, atCourt = false) {
   if (r.id === s.player) {
     s.stats.successions.push({ t: s.t, lostP, lostB, ratio, heirAge: info.heirAge, kin: info.kin, ...met });
     if (lostP > 0 || lostB > 0) crisis(s, r, 'succession');
-    note(s, r, 'crown met', { lostP, lostB, ...met });
+    if (ans === 'quiet') note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(info.usurp ? { usurp: true } : {}), quiet: true });
+    else note(s, r, 'crown met', { lostP, lostB, ...met });
   } else {
     s.stats.rivalSucc = (s.stats.rivalSucc || []).concat([{ ratio, lostP, lostB, answer: ans, rose: only.rose }]).slice(-1000);
     note(s, r, 'succession', { lostP, lostB, auth: Math.round(r.auth), name: r.ruler.name, age: Math.floor(r.ruler.age), ...(r.regent ? { regent: true } : {}), ...(info.usurp ? { usurp: true } : {}), ...met });
   }
+}
+/** A quiet succession's boon (the author, 2026-12-04: "some small boost when you succeed into
+ *  the throne"), one of three, each sized as a guess to be worth about the same:
+ *    feast     the new ruler's authority, `feast` more
+ *    charters  every province's loyalty, `charters` more
+ *    hoard     gold, `hoard` half-years of the land's dues */
+export function crownBoon(s, r, ans) {
+  const B = D.reign;
+  if (ans === 'charters') for (const pid of provsOf(s, r.id)) s.prov[pid].loy = clamp(s.prov[pid].loy + B.charters, 0, 100);
+  else if (ans === 'hoard') r.gold += Math.round(B.hoard * landIncome(s, r));
+  else { ans = 'feast'; if (!s.opts.noAuthority) r.auth = clamp(r.auth + B.feast, 0, D.authMax); }
+  if (r.id === s.player) { (s.stats.boons ||= []).push(ans); note(s, r, 'boon', { answer: ans }); }
 }
 /** The succession card answered (cards.js). */
 export function resolveCrown(s, r, c, ans, policies) {

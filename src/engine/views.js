@@ -7,7 +7,7 @@ import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, heirOf, load, loyTarget, margin, riseChance, riskWith } from './authority.js';
 import { hops } from './geo.js';
-import { income, manpower, power } from './realm.js';
+import { income, landIncome, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
 import { canCharter, cannotLane, goodOf, hubsOf, laneOf, ROUTES, tradeIncome } from './routes.js';
 import { ROUTES as ROUTE_DATA } from '../data/trade.js';
@@ -421,6 +421,17 @@ export function cards(s) {
           { id: 'kin', ok: me.kin > 0 && go.length > 0, why: !(me.kin > 0) ? 'no kinsman lives to take them' : 'no province is more likely than not to rise',
             note: `${go.map(placeName).join(', ')} ${go.length === 1 ? 'goes' : 'go'} to a kinsman, bound to you at loyalty ${D.crown.kinLoy}` },
           { id: 'ride', ok: true, note: `${r1(handOf(s, me, true))} thousand of your army, all of it, meet any rising (${r1(handOf(s, me))} otherwise); each put down gives ${D.crown.rideAuth} authority${war ? '; if any rise, your armies stand still this half-year' : ''}` },
+        ] };
+    }
+    if (c.kind === 'reign') {
+      // A quiet succession's boon (authority.js crownBoon): what each would give, from the same rules.
+      const low = provsOf(s, me.id).filter((pid) => pid !== me.capital && s.prov[pid].loy < D.revoltBelow + D.reign.charters).length;
+      return { key: c.key, kind: 'reign', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent,
+        auth: Math.round(me.auth), load: Math.round(load(s, me)), gold: Math.floor(me.gold),
+        answers: [
+          { id: 'feast', ok: true, auth: D.reign.feast },
+          { id: 'charters', ok: true, note: `loyalty +${D.reign.charters} in all ${provsOf(s, me.id).length} of your provinces${low ? `; ${low} ${low === 1 ? 'is' : 'are'} near the line where provinces rise` : ''}` },
+          { id: 'hoard', ok: true, gold: Math.round(D.reign.hoard * landIncome(s, me)) },
         ] };
     }
     if (c.kind === 'revolt') {

@@ -707,6 +707,14 @@ in `authority.js`:
   bound at loyalty 60, and uses up a kinsman; riding the realm meets the risings with the whole
   army, each put down adding 2 authority, and stills the realm's armies for a half-year if any
   rose.
+- **A quiet succession** (the author, 2026-12-04). When no province could rise, the three roads
+  would end alike (70% of succession cards in round 15), so the crown card is not raised: the
+  shock lands at once and a reign card offers one boon, free: a crowning feast (+3 authority),
+  charters for the lords (+10 loyalty in every province) or the old ruler's hoard (two
+  half-years of the land's dues in gold). Rivals take one by their policy (`decide.reign`: the
+  feast when authority is within 5 of the load, charters when two provinces sit within 10 of
+  the line where they rise, else the hoard). `crownBoon` in `authority.js`; sizes in
+  `D.reign`, first guesses.
 - **Revolt.** The winter's risings in the player's land wait on one card; the provinces are
   marked in revolt until it is answered. `meet` carries out the answer for the player and every
   rival: put down (as before), treat (5 gold a level, loyalty +15, 2 authority in all; the army

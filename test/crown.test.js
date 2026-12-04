@@ -74,3 +74,31 @@ test('rivals answer the same choice by their policy', () => {
   const answers = new Set((s.stats.rivalSucc || []).map((x) => x.answer));
   assert.ok(answers.size >= 1 && !answers.has('none'), [...answers].join(','));
 });
+
+// A quiet succession (the author, 2026-12-04): no province could rise, so the three roads would
+// end alike. The shock lands at once and the new reign opens with one boon on a reign card.
+function quietKing() {
+  let s = newGame({ seed: 3, start: 'hungary' });
+  s = advance(s, decide(s, 'strategic')).state;
+  const me = s.realms[s.player];
+  me.ruler.dying = true; me.gold = 100;
+  for (const pid of provsOf(s, me.id)) s.prov[pid].loy = 95;
+  return advance(s, decide(s, 'strategic')).state;
+}
+
+test('a quiet succession brings the reign card, not the crown card, and each boon gives what it says', () => {
+  const s = quietKing();
+  assert.ok(!(s.cards || []).some((x) => x.kind === 'crown'), 'no crown card when nothing could rise');
+  const c = (s.cards || []).find((x) => x.kind === 'reign');
+  assert.ok(c, 'a reign card');
+  const v = view(s).cards.find((x) => x.key === c.key);
+  assert.deepEqual(v.answers.map((a) => a.id), ['feast', 'charters', 'hoard']);
+  assert.ok(s.log.some((e) => e.kind === 'succession' && e.quiet), 'the succession is told');
+  const me = s.realms[s.player];
+  const f = answer(s, c.key, 'feast'), h = answer(s, c.key, 'hoard'), ch = answer(s, c.key, 'charters');
+  assert.ok(f.log.some((e) => e.kind === 'boon' && e.answer === 'feast'));
+  assert.ok(h.log.some((e) => e.kind === 'boon' && e.answer === 'hoard'));
+  assert.ok(ch.log.some((e) => e.kind === 'boon' && e.answer === 'charters'));
+  assert.deepEqual([f, h, ch].map((x) => x.stats.boons.at(-1)), ['feast', 'hoard', 'charters']);
+  assert.ok(me.gold >= 0 && v.answers.find((a) => a.id === 'hoard').gold > 0, 'the hoard is worth gold');
+});

@@ -99,6 +99,9 @@ export const D = {
   // riding the realm meets the risings with `rideHand` of the army, at war too, and each put down
   // gives `rideAuth` authority. At a revolt: treating costs `treat` gold a level, raises loyalty
   // by `treatLoy` and costs `treatAuth` authority in all; a released province is bound at `releaseLoy`.
+  // A quiet succession's boon (authority.js crownBoon; the author, 2026-12-04), and good play's
+  // reading of it: the feast when authority is within `short` of the load.
+  reign: { feast: 3, charters: 10, hoard: 2, short: 5 },
   crown: { oath: 5, kinFrom: 0.5, kinLoy: 60, rideHand: 1, rideAuth: 2, treat: 5, treatLoy: 15, treatAuth: 2, releaseLoy: 50 },
 
   // Life (annual rates; a turn takes half).

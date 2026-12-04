@@ -47,7 +47,8 @@ const PARTS = {
   // Careful play's own judgement rides the realm and puts risings down nearly always, so those two
   // answers are tried against another forced answer (_vs), not against careful play.
   'heir: oaths': { heir: 'oaths' }, 'heir: kin': { heir: 'kin' }, 'heir: ride': { heir: 'ride', _vs: { heir: 'oaths' } },
-  'rising: down': { rising: 'down', _vs: { rising: 'release' } }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
+  'rising: down': { rising: 'down', _vs: { rising: 'release' } },
+  'reign: feast': { reign: 'feast', _vs: { reign: 'hoard' } }, 'reign: charters': { reign: 'charters', _vs: { reign: 'hoard' } }, 'reign: hoard': { reign: 'hoard', _vs: { reign: 'feast' } }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
 const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
