@@ -512,8 +512,9 @@ export function cards(s) {
       return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
-          { id: 'refuse', ok: true, auth: c.alliance ? -D.pact.refuseAuth : -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.alliance ? 'your alliance ends' : c.liege ? '' : 'the marriage tie between your houses ends' },
-        ], alliance: !!c.alliance };
+          c.protector ? { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' }
+            : { id: 'refuse', ok: true, auth: c.alliance ? -D.pact.refuseAuth : -D.refuseAlly, loy: c.liege ? -D.refuseLiegeLoy : 0, note: c.alliance ? 'your alliance ends' : c.liege ? '' : 'the marriage tie between your houses ends' },
+        ], alliance: !!c.alliance, protector: !!c.protector };
     }
     if (c.kind === 'pact') {
       const x = s.realms[c.from];

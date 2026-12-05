@@ -51,7 +51,7 @@ const PARTS = {
   'reign: feast': { reign: 'feast', _vs: { reign: 'hoard' } }, 'reign: charters': { reign: 'charters', _vs: { reign: 'hoard' } }, 'reign: hoard': { reign: 'hoard', _vs: { reign: 'feast' } }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {

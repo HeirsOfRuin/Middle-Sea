@@ -160,6 +160,13 @@ export const D = {
   crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
   siegeWalls: 4, siegeRate: 1, capitalWalls: 2, lastStand: 1.5,
+  // Small realms hold harder (SPEC 2026-12-05; the author: "by 1150, I am surrounded by giants").
+  // A realm of at most `provs` provinces fights at `home` times its strength on its own land, and
+  // a siege of its towns goes at 1/`hold` of the pace. When a realm at least `ratio` times as
+  // strong attacks it, the strongest house within `reach` provinces of its capital that is at
+  // peace, free to fight the attacker and at least `match` times as strong as it, may stand
+  // with it: a rival with chance `protect`, the player by a card that costs nothing to refuse.
+  small: { provs: 2, home: 1.3, hold: 1.5, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times
   // the other side's strength.

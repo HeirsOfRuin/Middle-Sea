@@ -85,12 +85,14 @@ test('a counter-offer taken as gold leaves the land offered and pays for it', ()
   const v = view(s).cards.find((x) => x.key === c.key);
   assert.equal(v.kind, 'counter');
   assert.deepEqual(v.answers.map((a) => a.id), ['land', 'gold']);
-  const gold0 = s.realms[s.player].gold;
   const after = answer(s, c.key, 'gold');
   for (const x of c.offer) assert.equal(after.prov[x.id].owner, c.foe, `${x.id} kept by the rival`);
   for (const id of c.take.filter((p) => !c.offer.some((x) => x.id === p))) assert.equal(after.prov[id].owner, s.player, `${id} given`);
   assert.ok(after.log.some((e) => e.kind === 'sold back' && e.gold === c.gold));
-  assert.ok(after.realms[s.player].gold >= gold0, 'the gold is the player\'s');
+  // The gold is the player's: with no other orders, taking it leaves the player richer than
+  // taking the land (the whole turn's spending once made a plain before-and-after test fail).
+  const only = (ans) => advance(s, { decisions: { cards: { [c.key]: ans } } }).state.realms[s.player].gold;
+  assert.ok(only('gold') > only('land'), 'the gold is the player\'s');
   assert.ok(!after.wars.some((w) => `${w.t0}:${w.a[0]}:${w.d[0]}` === c.war), 'the war is over');
 });
 

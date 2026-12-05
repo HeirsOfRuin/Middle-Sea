@@ -9,7 +9,7 @@ import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './
 import { ADJ, hops } from './geo.js';
 import { buildPrice, landIncome, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
-import { canAttack, PLANS, prize, warKey } from './war.js';
+import { canAttack, PLANS, prize, warKey, willProtect } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
 import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
@@ -377,6 +377,8 @@ export function policy(parts = {}) {
     // A holy war's election: the vote every rival casts by the same rule (holywar.js voteFor).
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
+    // A small realm's plea: answered as every rival answers it (war.js willProtect).
+    if (c.kind === 'ally' && c.protector) { const foe = s.realms[c.foe]; return foe?.alive && willProtect(s, r, foe) ? 'join' : 'refuse'; }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     // The crown's cards, answered as every rival answers the same choice (authority.js).
     if (c.kind === 'crown') return decide.heir(s, r, c.shock);

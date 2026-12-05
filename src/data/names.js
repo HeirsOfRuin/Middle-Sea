@@ -66,4 +66,13 @@ export const REALM_NAMES = {
   toulouse: 'Toulouse', england: 'England', wales: 'Wales', scotland: 'Scotland', bohemia: 'Bohemia', poland: 'Poland',
   pomerania: 'Pomerania', kiev: 'Kiev', chernigov: 'Chernigov', pereyaslavl: 'Pereyaslavl', polotsk: 'Polotsk',
   galicia: 'Galicia', cumans: 'the Cumans', denmark: 'Denmark', norway: 'Norway', sweden: 'Sweden',
+  // The second map (2026-12-05).
+  munster: 'Munster', leinster: 'Leinster', connacht: 'Connacht', ailech: 'Ailech', moray: 'Moray', finns: 'the Finns',
+  karelians: 'the Karelians', ests: 'the Ests', livs: 'the Livs', curonians: 'the Curonians', lithuanians: 'the Lithuanians',
+  prussians: 'the Prussians', murom: 'Murom', volga_bulgars: 'Volga Bulgaria', don_cumans: 'the Don Cumans', alans: 'the Alans',
+  derbent: 'Derbent', shirvan: 'Shirvan', ahlat: 'the Shah-Armens', bavandids: 'the Bavandids', hejaz: 'the Hejaz',
+  uyunids: 'the Uyunids', saltukids: 'the Saltukids', mengujekids: 'the Mengujekids', munqidh: 'the Banu Munqidh',
+  khurasanids: 'the Banu Khurasan', jami: 'the Banu Jami', zawila: 'Zawila', mallorca: 'Mallorca', anjou: 'Anjou', blois: 'Blois',
+  auvergne: 'Auvergne', gwynedd: 'Gwynedd', holland: 'Holland', savoy: 'Savoy', duklja: 'Duklja',
+  mordvins: 'the Mordvins', bashkirs: 'the Bashkirs', chud: 'the Chud', permians: 'the Permians', sami: 'the Sami',
 };

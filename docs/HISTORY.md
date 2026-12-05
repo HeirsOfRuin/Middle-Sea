@@ -184,3 +184,56 @@ or building does is judgement, not sourced.
 | Cistercian grange | Latin, from 1100 (Cîteaux founded 1098; granges worked by lay brothers) | checked; the order as pioneer of waste land is argued | [Cambridge Companion](https://www.cambridge.org/core/books/cambridge-companion-to-the-cistercian-order/agriculture-and-economies/F68482067D0D08B68E432548A699AC1C), [Sheffield](https://cistercians.shef.ac.uk/cistercian_life/environment/farming/index.php) |
 | Caravanserai | Muslim; Ribat-i Sharaf on the Merv to Nishapur road, 1114-15 | checked for Iran; the earliest Anatolian han is not found | [Wikipedia, Ribat-i Sharaf](https://en.wikipedia.org/wiki/Ribat-i_Sharaf) |
 | Market, mill, muster field, stables, granary, harbour, church or mosque, monastery, horse pastures | Common or culture buildings | judgement | |
+
+## 7. The second map's new land (`src/data/era1100.js`, `tools/build-map.mjs`), 2026-12-05, unchecked
+
+Every line here is from memory, written when the map was filled and split at the author's word
+(`docs/FRAME-map2.md`). None is checked yet. Where a people had no single ruler in 1100 the model
+makes one house of them; that is judgement, not a claim that they were one realm.
+
+| Province(s) | Holder in the model | Status |
+|---|---|---|
+| Dublin, Munster | Muirchertach Ua Briain, king of Munster, who held Dublin | unchecked |
+| Leinster, Connacht, Ailech | Their own kings; Ailech is the Mac Lochlainn of the north | unchecked |
+| Moray | Its mormaer, outside the Scots king's reach | unchecked; judgement on how far |
+| Orkney, Bergen, Viken, Hålogaland | Norway: Magnus Barefoot took the islands in 1098 | unchecked |
+| Finland, Karelia, Estonia, Livonia, Courland, Lithuania, Prussia | The Finns, Karelians, Ests, Livs, Curonians, Lithuanians and Prussians, each one pagan house | unchecked; one house each is judgement |
+| Murom | Its own princes, of Chernigov's line | unchecked |
+| Pskov, Turov | Novgorod's land and Kiev's, split from them | judgement |
+| Zavolochye, the Dvina | The Chud, tributary to Novgorod | unchecked |
+| Perm, the Pechora | The Permians | unchecked |
+| Sápmi, Norrland | The Sami | unchecked; judgement on the edge with Sweden |
+| Mordvinia | The Mordvins | unchecked |
+| Bashkiria | The Bashkirs, bound to the Volga Bulgars | unchecked; "bound" is judgement |
+| Volga Bulgaria | The Volga Bulgars, Muslim since the tenth century | unchecked |
+| The Don steppe, the Volga steppe | The Don Cumans | unchecked; judgement on the split of the Cumans |
+| Lukomorye, Wallachia | The Cumans | unchecked |
+| Alania | The Alans, Orthodox | unchecked |
+| Derbent | Its emirs | unchecked |
+| Shirvan | The Shirvanshahs, bound to the Seljuks | unchecked |
+| Ganja, Fars, Khuzestan | The Seljuks, split from their old provinces | judgement |
+| Ahlat | Sökmen, founder of the Shah-Armens, from 1100 | unchecked |
+| Tabaristan | The Bavandids | unchecked |
+| Medina | Its Husaynid emirs | unchecked |
+| al-Ahsa | The Uyunids (from memory: they ended Qarmatian rule c. 1076) | unchecked |
+| Erzurum, Erzincan | The Saltukids, the Mengujekids | unchecked |
+| Paphlagonia | The Danishmends | unchecked |
+| Shaizar | The Banu Munqidh | unchecked |
+| Tunis | The Banu Khurasan | unchecked |
+| Gabès | The Banu Jami | unchecked |
+| Fezzan | The Banu Khattab of Zawila | unchecked |
+| Sus, Sijilmasa, Lisbon, Badajoz, Murcia | The Almoravids | unchecked |
+| Zab | The Hammadids, split from Constantine | judgement |
+| Mallorca | Its taifa (from memory: taken by the Pisan-Catalan expedition of 1114-15, then the Almoravids) | unchecked |
+| Corsica | Pisa | unchecked |
+| Anjou, Blois, Auvergne | Their counts, bound to France | unchecked; "bound" is judgement |
+| Poitou | Aquitaine, split from it | judgement |
+| Mercia | England, split from its three | judgement |
+| Gwynedd | Gruffudd ap Cynan (from memory: back in Gwynedd by about 1099) | unchecked |
+| Holland, Savoy | Their counts (Savoy: Humbert II), bound to the Empire | unchecked |
+| Thuringia, Carinthia, Cologne, Ancona | The Empire, split from its provinces | judgement |
+| Duklja | Its king | unchecked |
+| Adrianople, the Peloponnese | Byzantium, split from its provinces | judgement |
+| Compostela | León (Castile), split from it | judgement |
+| Gotaland; Jutland, Scania | Sweden; Denmark | judgement on the split |
+| Malta | Left out: smaller than one tile of the map | judgement |

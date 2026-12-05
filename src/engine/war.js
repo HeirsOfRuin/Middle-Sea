@@ -11,7 +11,7 @@ import { power, transfer } from './realm.js';
 import { marshalMar } from './council.js';
 import { streamFor } from './rng.js';
 import { alliesOf, endPact, pactsOf, pactWith } from './pacts.js';
-import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, tied } from './world.js';
+import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, small, tied } from './world.js';
 
 
 /** May r go to war with x? */
@@ -63,10 +63,14 @@ export function declare(s, r, x, holy = false) {
     if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
     if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
   }
+  // A small realm attacked by one far stronger may find a protector (tuning `small`): the
+  // strongest house near it that is at peace and could fight the attacker. The player is asked.
+  const guard = protectorOf(s, r, x, friends);
+  if (guard && (guard.id === s.player || rng.chance(D.small.protect))) friends.push(guard);
   // A house at peace with the attacker by a pact stays out (unless it is the victim's ally).
   for (const f of friends) if (!w.d.includes(f.id) && canAttack(s, f, r) && (!pactWith(s, f.id, r.id) || pactWith(s, f.id, x.id, 'alliance'))) {
     // A call to the player is a card: the player chooses, as the summer begins (cards.js).
-    if (f.id === s.player) { if (!(s.cards || []).some((c) => c.kind === 'ally' && c.war === warKey(w))) addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: x.over === f.id }); continue; }
+    if (f.id === s.player) { if (!(s.cards || []).some((c) => c.kind === 'ally' && c.war === warKey(w))) addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: x.over === f.id, protector: f === guard && x.over !== f.id && !tied(f, x) }); continue; }
     w.d.push(f.id);
   }
   // The attacker's bound realms follow it.
@@ -84,6 +88,30 @@ export function declare(s, r, x, holy = false) {
   }
   note(s, r, 'war', { on: x.id }); note(s, x, 'attacked', { by: r.id });
   return w;
+}
+
+/** The house that may stand with small realm x against r (tuning `small`), or null: when r is at
+ *  least D.small.ratio times as strong as x, the strongest realm within D.small.reach provinces of
+ *  x's capital, not already its friend, at war with no one, free to fight r, with no pact with
+ *  r and not tied to it, and at least D.small.match times as strong as r. */
+export function protectorOf(s, r, x, friends = []) {
+  if (!small(s, x.id)) return null;
+  const pr = power(s, r);
+  if (pr < D.small.ratio * power(s, x)) return null;
+  let best = null, bp = 0;
+  for (const f of Object.values(s.realms)) {
+    if (!f.alive || f.id === r.id || f.id === x.id || friends.includes(f) || !canAttack(s, f, r)) continue;
+    if (f.over === r.id || tied(f, r) || pactWith(s, f.id, r.id) || s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id))) continue;
+    if (hops(f.capital, x.capital) > D.small.reach) continue;
+    const p = power(s, f);
+    if (p >= D.small.match * pr && (p > bp || (p === bp && f.id < best.id))) { best = f; bp = p; }
+  }
+  return best;
+}
+/** Whether f answers a small realm's plea against r (the player's bot and rivals alike): it does
+ *  when it is still at peace and at least D.small.match times as strong as r. */
+export function willProtect(s, f, r) {
+  return !s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id)) && power(s, f) >= D.small.match * power(s, r);
 }
 
 /** The battle plans (FRAME-battle, approved): in a battle, a pitched battle catches a siege
@@ -485,6 +513,8 @@ export function resolveAlly(s, r, c, ans) {
   const foe = s.realms[c.foe], asks = s.realms[c.asks];
   if (ans === 'join' && w && foe?.alive && !w.d.includes(r.id) && !w.a.includes(r.id) && canAttack(s, r, foe)) { w.d.push(r.id); note(s, r, 'joined', { asks: c.asks, foe: c.foe }); return; }
   if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
+  // A small realm's plea to a protector: refusing it costs nothing.
+  if (c.protector) { note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
   // An ally that will not come: the alliance ends, at its own cost (pacts.js).
   if (c.alliance) { const p = pactWith(s, r.id, c.asks, 'alliance'); if (p) endPact(s, p, r.id, 'refused'); note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
   addAuth(r, -D.refuseAlly);

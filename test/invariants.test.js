@@ -105,6 +105,8 @@ test("an order to march is the engine's: the army goes where it is sent and then
   const to = s.realms[s.player].capital === a.at ? Object.keys(s.prov).find((p) => s.prov[p].owner === s.player && p !== a.at) : s.realms[s.player].capital;
   s = advance(s, { decisions: { armies: { [a.id]: { to } } } }).state;
   const b = (s.armies || []).find((x) => x.id === a.id);
-  if (b && b.at === to) assert.deepEqual(b.order, { hold: true });
+  // Arrived, it holds; beaten there, it falls back and still holds; on the way, it keeps the order.
+  const beatenThere = s.log.some((e) => e.kind === 'battle' && e.at === to && e.won === false && e.t >= s.t - 1);
+  if (b && (b.at === to || beatenThere)) assert.deepEqual(b.order, { hold: true });
   else if (b) assert.deepEqual(b.order, { to });
 });

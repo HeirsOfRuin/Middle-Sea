@@ -25,7 +25,7 @@ const W = Math.round((FRAME.lon1 - FRAME.lon0) / FRAME.dLon), H = Math.round((FR
 // How far a province reaches (km) from its point in era1100.js. The default suits the settled
 // heart of Europe, where every tile is near some province and the nearest one wins.
 const REACH = 420;
-const REACH_OF = { cumania: 650, transylvania: 220, hamadan: 260, tbilisi: 260, kutaisi: 260 };
+const REACH_OF = { transylvania: 220, hamadan: 260, tbilisi: 260, kutaisi: 260 };
 // Where a realm's hold was thin, a province is drawn as the places it held, not as a circle:
 // each seat is [lat, lon, reach km], and land no seat reaches stays unclaimed. The author, on
 // the first map (2026-11-29): "The Norwegian and Swedish provinces are ridiculous, huge states.
@@ -36,23 +36,64 @@ const REACH_OF = { cumania: 650, transylvania: 220, hamadan: 260, tbilisi: 260, 
 // rules link provinces by the distance between their points (geo.js), not by these tiles.
 const SEATS = {
   // Scandinavia: the coasts and lowlands the kings held; the fells, Norrland and Finland unclaimed.
-  norway: [[63.4, 10.4, 150], [60.4, 5.6, 140], [59.6, 10.4, 150], [61.5, 6.0, 90], [65.0, 12.2, 90]],
-  sweden: [[59.8, 17.4, 150], [58.4, 13.4, 130], [58.4, 15.6, 110], [57.6, 18.4, 55], [56.9, 14.8, 90], [61.2, 16.8, 70]],
-  denmark: [[55.6, 12.1, 110], [56.2, 9.3, 160], [55.7, 13.4, 110], [55.1, 14.9, 35]],
+  // The second map (2026-12-05, docs/FRAME-map2.md) splits the three kingdoms by these seats.
+  norway: [[63.4, 10.4, 150], [62.5, 8.0, 90]],
+  bergen: [[60.4, 5.6, 140], [61.5, 6.0, 90], [59.3, 5.7, 80]],
+  viken: [[59.6, 10.4, 150], [59.2, 9.6, 80]],
+  halogaland: [[65.0, 12.2, 90], [65.8, 13.4, 70]],
+  sweden: [[59.8, 17.4, 150], [57.6, 18.4, 55], [61.2, 16.8, 70]],
+  gotaland: [[58.4, 13.4, 130], [58.4, 15.6, 110], [56.9, 14.8, 90]],
+  denmark: [[55.6, 12.1, 110], [55.1, 14.9, 35]],
+  jutland: [[56.2, 9.3, 160]],
+  scania: [[55.7, 13.4, 110]],
+  // Finland and the Baltic: the coasts and river valleys; the deep forest unclaimed.
+  finland: [[60.45, 22.25, 170], [61.5, 23.8, 120]],
+  karelia: [[61.7, 30.7, 170], [62.5, 33.5, 110]],
+  orkney: [[59.0, -3.0, 60], [58.4, -3.4, 60]],
+  moray: [[57.48, -4.22, 130], [57.8, -5.5, 90], [56.8, -5.2, 80]],
   // The Rus: the towns and their rivers; the northern forests paid tribute but were not held.
-  novgorod: [[58.5, 31.3, 170], [57.8, 28.3, 110], [60.0, 32.3, 110], [60.0, 37.8, 100]],
+  novgorod: [[58.5, 31.3, 170], [60.0, 32.3, 110], [60.0, 37.8, 100]],
+  pskov: [[57.8, 28.3, 110]],
   suzdal: [[57.2, 39.4, 150], [56.4, 40.4, 130], [57.6, 39.9, 90]],
-  chernigov: [[51.5, 31.3, 300], [54.6, 39.7, 130], [55.6, 42.0, 100]],
+  chernigov: [[51.5, 31.3, 300]],
+  murom: [[54.6, 39.7, 130], [55.6, 42.0, 100]],
+  volga_bulgaria: [[54.98, 49.06, 200], [55.8, 52.0, 110]],
+  // The forest and hill peoples: thinly held, so each reaches far from a few seats.
+  mordvinia: [[54.2, 45.2, 200]],
+  bashkiria: [[54.0, 54.5, 260], [52.5, 55.5, 160]],
+  zavolochye: [[61.5, 40.0, 230], [60.5, 44.5, 150]],
+  dvina: [[63.8, 41.5, 230], [65.0, 44.0, 150]],
+  perm: [[60.5, 51.5, 230], [62.5, 53.0, 150]],
+  pechora: [[64.3, 52.5, 230]],
+  sapmi: [[65.5, 23.0, 230], [65.5, 28.0, 150]],
+  norrland: [[63.3, 17.5, 220], [64.5, 19.5, 150]],
+  shaizar: [[35.27, 36.57, 60]],
+  // The steppe: the hordes' grazing, Danube to Volga; one province of 907 tiles until 2026-12-05.
+  cumania: [[47.0, 35.0, 250]],
+  lukomorye: [[46.6, 32.0, 200]],
+  wallachia: [[44.6, 26.0, 170], [45.2, 24.5, 120]],
+  don_steppe: [[47.8, 40.0, 250]],
+  volga_steppe: [[47.5, 45.5, 260]],
+  alania: [[43.3, 44.0, 170], [44.0, 42.0, 120]],
+  derbent: [[42.06, 48.3, 110]],
+  shirvan: [[40.63, 48.64, 120]],
+  ganja: [[40.68, 46.36, 110]],
   smolensk: [[54.8, 32.0, 230]],
   polotsk: [[55.5, 28.8, 190], [53.9, 27.6, 140]],
   // North Africa: the coasts, the Nile and the oases; the Sahara unclaimed.
-  marrakesh: [[31.6, -8.0, 200], [30.5, -8.9, 120], [31.3, -4.3, 120]],
+  marrakesh: [[31.6, -8.0, 200]],
+  sus: [[30.5, -8.9, 120]],
+  sijilmasa: [[31.3, -4.3, 120]],
   fez: [[34.0, -5.0, 230]],
   tlemcen: [[34.9, -1.3, 220]],
   algiers: [[36.7, 3.1, 170]],
   bejaia: [[36.75, 5.1, 130]],
-  constantine: [[36.4, 6.6, 170], [35.6, 5.4, 90]],
-  mahdia: [[35.5, 11.0, 170], [36.8, 10.2, 120], [33.9, 10.1, 110]],
+  constantine: [[36.4, 6.6, 170]],
+  zab: [[35.6, 5.4, 90], [34.85, 5.73, 70]],
+  mahdia: [[35.5, 11.0, 170]],
+  tunis: [[36.8, 10.2, 120]],
+  gabes: [[33.9, 10.1, 110]],
+  fezzan: [[26.17, 14.5, 90], [25.9, 13.0, 60], [27.0, 14.4, 60]],
   tripolitania: [[32.9, 13.2, 170], [31.2, 16.6, 90], [30.1, 9.5, 60]],
   barqa: [[32.1, 20.1, 130], [32.8, 22.6, 110], [30.75, 20.2, 60]],
   alexandria: [[31.2, 29.9, 110], [31.4, 31.8, 70]],
@@ -73,8 +114,14 @@ const SEATS = {
   mosul: [[36.3, 43.1, 190], [37.9, 40.2, 110]],
   // Iraq along its rivers; Persia in its plains and oases, the great deserts unclaimed.
   baghdad: [[33.3, 44.4, 160], [32.0, 44.4, 100], [32.2, 46.3, 100]],
-  basra: [[30.5, 47.8, 120], [31.3, 48.7, 150]],
-  isfahan: [[32.7, 51.7, 190], [34.0, 51.4, 100], [31.9, 54.4, 90], [29.6, 52.5, 180]],
+  basra: [[30.5, 47.8, 120]],
+  khuzestan: [[31.3, 48.7, 150]],
+  isfahan: [[32.7, 51.7, 190], [34.0, 51.4, 100], [31.9, 54.4, 90]],
+  fars: [[29.6, 52.5, 180]],
+  tabaristan: [[36.5, 52.7, 120]],
+  // Arabia: the oases and the coast; the interior unclaimed.
+  medina: [[24.47, 39.61, 120], [25.5, 38.5, 80]],
+  al_ahsa: [[25.38, 49.59, 110], [26.2, 50.4, 50]],
   rayy: [[35.6, 51.4, 190], [36.3, 50.0, 120], [36.8, 54.4, 130]],
   // The lower Danube: Byzantium held the south bank; the plain north of it was the steppe peoples'.
   paristrion: [[44.1, 27.3, 140], [43.3, 25.6, 120]],

@@ -15,7 +15,9 @@ import { D } from '../data/tuning.js';
 import { newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
-import { hops } from './geo.js';
+import { hops, km } from './geo.js';
+import { streamFor } from './rng.js';
+import { newRuler, clamp } from './world.js';
 import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
 import { marchPreview } from './armies.js';
@@ -30,7 +32,7 @@ import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 export const CODE_PREFIX = 'MSEA1.';    // a save as plain base64 (still read)
 export const ZCODE_PREFIX = 'MSEA2.';   // a save compressed, then base64 (2026-12-02)
 
@@ -287,6 +289,46 @@ export const MIGRATIONS = {
     const serves = (w, id) => w.holy && w.a.includes(id) && w.a[0] !== id && w.shares?.[id];
     s.armies = (s.armies || []).filter((a) => { const ws = (s.wars || []).filter((w) => w.a.includes(a.owner) || w.d.includes(a.owner)); return !ws.length || ws.some((w) => !serves(w, a.owner)); });
     s.v = 7;
+    return s;
+  },
+  // v7 to v8 (2026-12-05, the second map: docs/FRAME-map2.md). A game begun on the old map is
+  // carried onto the new one. A new province whose holder in 1100 was a realm of the old map is
+  // given to whoever now holds the nearest province that realm held in 1100 (Lisbon goes with
+  // Seville, Pskov with Novgorod); one whose holder is a realm new to the map goes to that
+  // realm, alive, with a ruler drawn as in 1100 from a stream of its own.
+  7: (save) => {
+    const s = structuredClone(save);
+    const rng = streamFor(s.seed, s.t, 'map2');
+    const row = Object.fromEntries(PROVINCES.map((p) => [p[0], p]));
+    const was = PROVINCES.filter((p) => s.prov[p[0]]);
+    for (const [id, d] of Object.entries(REALMS)) {
+      if (s.realms[id] || !PROVINCES.some((p) => p[3] === id && !s.prov[p[0]])) continue;
+      const ruler = newRuler(rng);
+      if (ruler.age >= 18 && rng.chance(0.85)) ruler.spouse = clamp(ruler.age - rng.range(0, 12), 16, 60);
+      const n = ruler.spouse ? rng.range(0, 3) : 0;
+      for (let i = 0; i < n; i++) ruler.kids.push({ age: rng.range(0, Math.max(0, ruler.age - 18)), sex: rng.chance(0.5) ? 'm' : 'f' });
+      const r = { id, alive: true, faith: d.faith, culture: d.culture, capital: d.capital, house: id, auth: rng.range(35, 65), ruler,
+        kin: rng.range(0, 2), over: d.over && s.realms[d.over]?.alive ? d.over : null, loy: 70, ties: {}, gold: 30, men: 0, tax: 'normal',
+        temper: rng.weighted(D.tempers.map(([k, w]) => ({ k, weight: w }))).k, zeroAuth: 0, capLost: 0, crown: 0 };
+      seedTech(r);
+      s.realms[id] = r;
+      s.houses ||= {}; s.houses[id] = { id, start: 0, sum: 0, end: null };
+    }
+    for (const [id, lat, lon, owner, faith, culture, dev, walls, ...flags] of PROVINCES) {
+      if (s.prov[id]) continue;
+      let holder = owner;
+      if (!s.realms[owner]?.alive) holder = null;
+      if (!holder || save.realms?.[owner]) {
+        const near = was.filter((p) => p[3] === owner).sort((a, b) => km(row[id], a) - km(row[id], b))[0]
+          || was.slice().sort((a, b) => km(row[id], a) - km(row[id], b))[0];
+        holder = s.prov[near[0]].owner;
+      }
+      s.prov[id] = { id, owner: holder, faith, culture, dev, dev0: dev, walls, hub: flags.includes('hub'), held: s.t - D.freshTurns * 2, loy: 70, occ: null, siege: 0, bld: [], raising: null };
+      if (s.stats?.startOwner) s.stats.startOwner[id] = owner;
+    }
+    s.order = PROVINCES.map((p) => p[0]);
+    for (const r of Object.values(s.realms)) if (r.alive && !r.men && r.id !== s.player) r.men = 0.5 * manpower(s, r.id);
+    s.v = 8;
     return s;
   },
 };

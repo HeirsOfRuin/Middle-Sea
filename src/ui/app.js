@@ -275,7 +275,7 @@ const CARD = {
   revolt: { title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
     lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
     answers: (a, c) => ({ down: c.rising.length === 1 ? 'Put it down' : 'Put them down', treat: 'Treat with them', release: c.rising.length === 1 ? 'Release it' : 'Release them' })[a.id] },
-  ally: { title: (c) => `${c.asks} asks for help`, lede: (c) => `${c.foe} has attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
+  ally: { title: (c) => c.protector ? `${c.asks} asks for your protection` : `${c.asks} asks for help`, lede: (c) => c.protector ? `${c.foe}, far stronger than they are, has attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${c.foe} has attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
 };
 const openCards = (v) => (v.cards || []).filter((c) => !plan.cards?.[c.key]);

@@ -19,7 +19,7 @@ import { marshalMar } from './council.js';
 import { provFx, realmFx } from './tech.js';
 import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth, regimentsOf } from './army.js';
 import { streamFor } from './rng.js';
-import { addAuth, adult, alive, crisis, note, provsOf } from './world.js';
+import { addAuth, adult, alive, crisis, note, provsOf, small } from './world.js';
 import { BEATS, commitOf, generalOf, leadsInPerson, pickTarget, planOf, plansFor, warKey } from './war.js';
 
 const HORSE = ['heavy', 'light'];
@@ -139,7 +139,7 @@ export function odds(s, mine, theirs, pid, plans = {}) {
     const gen = Math.max(0, ...list.map((a) => general(s, a)));
     const last = home && list.some((a) => s.realms[a.owner].capital === pid && s.prov[pid].owner === a.owner);
     const firm = (plan || 'pitched') === 'hold' ? 1 + realmFx(s, s.realms[list[0].owner], 'hold') : 1;   // Greek fire (tech.js)
-    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus : 1) * (last ? D.lastStand : 1) * firm;
+    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus * (small(s, s.prov[pid].owner) ? D.small.home : 1) : 1) * (last ? D.lastStand : 1) * firm;
   };
   const owner = s.prov[pid].owner;
   const homeMine = mine.some((a) => friendly(s, a.owner, owner)), homeTheirs = theirs.some((a) => friendly(s, a.owner, owner));
@@ -385,7 +385,7 @@ function siege(s, pid, list) {
   const o = s.realms[p.owner];
   const walls = p.walls + realmFx(s, o, 'walls') + provFx(s, p, o, 'walls');
   p.siege += (winter ? D.winterSiege : 1) * D.siegeRate * men * (plan === 'siege' ? D.siegeDig : 1) * (1 + D.army.engineer * eng) * (1 + realmFx(s, s.realms[a0.owner], 'siege'))
-    / (D.siegeWalls * (walls + (capital ? D.capitalWalls : 0)) + p.dev + 1) / (1 + provFx(s, p, o, 'hold'));
+    / (D.siegeWalls * (walls + (capital ? D.capitalWalls : 0)) + p.dev + 1) / (1 + provFx(s, p, o, 'hold')) / (small(s, p.owner) ? D.small.hold : 1);
   w.idle = 0;
   const done = p.siege >= 1, at = Math.min(1, Math.round(p.siege * 100) / 100);
   if (done) {

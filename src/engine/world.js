@@ -26,6 +26,8 @@ export function index(s) {
   return ix;
 }
 export const provsOf = (s, id) => index(s).own[id] || [];
+/** A small realm holds harder (tuning `small`): at most D.small.provs provinces, and some land. */
+export const small = (s, id) => !s.opts?.noSmall && !!id && provsOf(s, id).length > 0 && provsOf(s, id).length <= D.small.provs;
 export const bump = (s) => { s.ver++; };
 export function setOwner(s, pid, id) { s.prov[pid].owner = id; bump(s); }
 /** Bind x to overlord o (or free it with null). Never to itself, and never in a loop:
