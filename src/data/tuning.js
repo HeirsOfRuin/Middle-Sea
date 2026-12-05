@@ -64,8 +64,10 @@ export const D = {
   // `share` of what it wins at standard. The cut is found by sim/hard.js (houses of 1100, into
   // src/data/hard.js) and sim/difficulty.js (founded thrones, into src/data/difficulty.js), from
   // the cuts in hardGrid; `cut` is used for a house not measured. A game keeps its cut in its save.
+  // The grid is finer under 10% (round 17): Hungary's wins fell from 48 to 16.5 between 0 and 10%,
+  // and a cut read off a straight line ten points wide put it at 45.5 on the gate's seeds.
   hard: [{ share: 1, cut: 0 }, { share: 0.5, cut: 0.25 }, { share: 0.25, cut: 0.35 }],
-  hardGrid: [0.1, 0.2, 0.3, 0.4, 0.5],
+  hardGrid: [0.025, 0.05, 0.075, 0.1, 0.2, 0.3, 0.4, 0.5],
   // A house too easy for its standard game outside the tutorial: that game is cut so strategic
   // play wins about this share, and the harder levels step down from it (the author, 2026-12-02,
   // on Sicily at 83.5% in round 12: "Standard = today's Hard"). The tutorial is not cut.
