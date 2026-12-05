@@ -114,6 +114,11 @@ Rivals take one by the same rule as good play. The sizes are first guesses. The 
 each boon forced, as it measures the other answers: each should be best on 15% or more of seeds,
 none on most, and none ahead of judged play past the noise.
 
+Measured in round 17 (KILLGATE R17, 200 seeds a house, 18 arms): all three pass. Pooled, the feast
+is best on 30% of seeds, the charters on 32%, the hoard on 38% (no house under 27%, none over
+42%); forced minus judged Legacy is −0.02, −0.03 and 0.00, all inside the noise. 67% of good
+play's successions are quiet, and crown cards fall from 3.24 to 1.08 a run.
+
 ## Status
 
 Approved by the author on 2026-12-03 ("Approved!") and built as written (DESIGN §23). One change

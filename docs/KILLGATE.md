@@ -1,16 +1,142 @@
 # Kill gate: results
 
-**Where the build is (2026-12-04):** Stage 4, Phase 1 of the approved
+**Where the build is (2026-12-05):** Stage 4, Phase 1 of the approved
 `docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
 court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
 step 3 (research and building slots, DESIGN §21) are built, with peace talks, deeper trade,
 diplomacy and the elected holy war. Phase 2 has begun (DESIGN §23: the map's modes and the crown's
-cards). Round 16 (below) is the current measurement; round 17 measures the quiet succession's
-boon (6cbe255, 31774ce). The model was moved into the engine (`src/engine/`) in Phase 1 and the
+cards) and the century's conveniences (`docs/FRAME-century.md`); the author has played a first
+century (`docs/FRAME-PLAYTEST1.md`). Round 17 (below) is the current measurement; round 18 refits
+Hungary's cut on a finer grid. The model was moved into the engine (`src/engine/`) in Phase 1 and the
 prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
-`npm run gate` on 577637e reproduces round 16: 43,200 runs, about 6 h on four cores. From 6cbe255
-the gate adds the boon's arms (234 arms, 46,800 runs).
+`npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
+on four cores.
+
+## R17 Round 17: the quiet succession's boon (2026-12-05)
+
+Full gate on f342cca with the cuts refitted on the same commit (`sim/hard.js`, 200 seeds a house,
+**10,400 runs**, 5,110 s): 200 seeds per arm, **234 arms, 46,800 runs**, 23,470 s of the last
+stretch on four cores (the gate resumed across container restarts; about 6.5 h in all). ±1 SE,
+~ inside 2 SE. What changed since round 16: a succession at which no province could rise raises no
+crown card; the shock lands at once and a reign card offers one boon, free (6cbe255): a crowning
+feast (+3 authority), charters for the lords (+10 loyalty in every province) or the old ruler's
+hoard (a half-year of the land's dues, halved in 31774ce). Rivals take one by their policy. The
+gate gains 18 arms, each boon forced on each house.
+
+| | Round 17 | Round 16 |
+|---|---|---|
+| Strategic wins, top three | **30.9 ±1.3%, 19.7 ±1.1%** | 28.2, 16.7 |
+| Hungary, strategic wins | **45.5 ±3.5%** (over the ceiling) | 21.0 |
+| Byzantium, strategic wins | 35.5 ±3.4% | 38.0 |
+| Strategic ahead of careful, wide, blob past the noise (houses) | **5, 2**, 6 of 6 | 3, 2, 6 |
+| Survival, careful and strategic | 46.1 ±1.4%, 55.2 ±1.4% | 45.3, 52.8 |
+| Merchant wins, pooled | 10.7 ±0.9% | 11.7 |
+| Crown cards at a succession, a run (strategic) | **1.08**, and 2.25 reign cards | 3.24 |
+| Crusades, jihads a century | 3.73, 3.05 | 3.68, 2.98 |
+| Runs with 2 to 5 crusades, jihads | 89.7 ±0.9%, 77.6 ±1.2% | 88.3, 75.7 |
+| Strategic minus blob, with and without authority | **+27.2 ±1.4**, +1.3 ±1.4 ~ | +25.0, +4.0 |
+| Careful minus blob, with and without authority | +14.3 ±1.2, +2.3 ±1.4 ~ | +12.2, +2.5 ~ |
+| Building, research, slots taken away | −9.5 ±1.6, −5.6 ±1.3, −1.4 ±0.9 ~ | −10.2, −6.3, −2.5 |
+| Trade, the trade road taken away | −3.8 ±1.0, −7.2 ±1.1 | −5.3, −5.6 |
+| War, marriage taken away | **−11.9 ±1.5**, −6.3 ±1.5 | −7.2, −7.2 |
+| Pacts, fighting on taken away | −2.8 ±1.6 ~, −2.3 ±1.0 | −1.5 ~, −1.6 ~ |
+| The crown read taken away | +0.8 ±0.6 ~ | −1.0 ~ |
+| Objectives' cost to strategic play | −2.1 ±1.0 | −1.7 ~ |
+
+Strategic wins by house: Hungary 45.5, Byzantium 35.5, Rum 29.0, Castile 28.5, Sicily 28.0,
+Jerusalem 19.0. Every house is over the floor (10).
+
+**The boon passes the frame's three tests** (FRAME-crown, the quiet succession). Each boon forced
+on every quiet succession, strategic play otherwise, 200 seeds a house:
+- each is best on 15% or more of seeds: pooled, the feast on 30%, the charters on 32%, the hoard
+  on 38%; by house no boon under 27%;
+- none is best on most: the most is the hoard on Castile, 42%;
+- none is ahead of judged play past the noise, in Legacy: feast −0.02 ±0.02 ~, charters
+  −0.03 ±0.02 ~, hoard 0.00 ±0.01 ~.
+
+Of good play's successions, 67.4 ±0.7% are now quiet (the paired look before the gate read 65%);
+the rest are ridden (28.5), bought with oaths (2.6) or given to kin (1.5). Crown cards fall from
+3.24 to 1.08 a run, and reign cards (the boon and the new reign's card) are 2.25; ten or fewer
+cards a run in 98.4 ±0.4%. At its quiet successions judged play takes the hoard 75.5%, the feast
+22.6% and the charters 1.9%, though forcing the charters costs nothing in Legacy pooled. Forced
+win rates: on Byzantium the charters win 27.5 against judged play's 35.5 (not paired, about
+1.7 SE); nowhere else does a boon move wins past the noise.
+
+**Hungary is over the ceiling, and the cause is the fit's grid.** Good play on Hungary wins 45.5
+±3.5 on the gate's seeds and 38.5 ±3.4 on the fit's, at a cut of 5%: 42.0 ±2.4 over 400 seeds, 3
+SE over the ceiling of 35. The fit plays every house at cuts of 0, 10, 20 ... 50% and reads the
+cut for the aim (33) off a straight line between them. Hungary's wins fall from 48.0 uncut to 16.5
+at 10%, so on that stretch one point of cut moves about three points of wins, and a line through
+two points ten apart misses. Round 16 read Hungary at 21.0 on a cut of 6%; this round reads 45.5
+at 5%. It is the same knife edge read on two sides, not a change in the house: every style on
+Hungary plays at the house's cut and moved with it (careful 16.5 to 33.0, wide 18.5 to 30.5, tall 3.5 to 12.5; survival of good play 47.0 to 64.5), and the
+gate's seeds and the fit's disagree on it more than on any other house (the carried fault). No cut was set by hand. The pooled rise in good
+play's wins, 28.2 to 30.9, is Hungary's: the other five houses together fell a little.
+
+**Byzantium is under the ceiling.** The fit read it at 32.0 ±3.3 uncut and the gate at 35.5
+±3.4: 33.8 ±2.4 over 400 seeds. It stays uncut by the rule.
+
+**The author's rule holds, and past the noise on more houses.** Strategic play is ahead of
+careful, wide and the blob on all six houses on the point estimate. Past the noise it is ahead of
+careful on five (Jerusalem +4.0 ±3.7 ~), of wide on two (Byzantium, Hungary; Castile +7.0 ±3.6 ~,
+Sicily +7.5 ±3.9 ~, Rum +8.0 ±4.2 ~, Jerusalem +1.5 ±3.5 ~), and of the blob on six. Pooled it is
+12.8 ±1.6 points ahead of careful play. Sitting still loses: passive play wins 3.4%.
+
+**War pays more** (−11.9 ±1.5 taken away, from −7.2), most of it on Hungary (−32). **Fighting on
+pays past the noise again** (−2.3 ±1.0); pacts stay inside it. Building (−9.5), research (−5.6),
+marriage (−6.3), trade (−3.8) and the trade road (−7.2; Byzantium −28, Sicily −10) all pay; slots
+fall inside the noise. Tall play wins 13.8% and wide with no building 16.7%; neither wins alone.
+
+**Patronage on Sicily costs 9.5 ±3.8** (2.5 SE; −7.0 ±4.5 ~ in round 16). On the other three Latin
+houses it is inside the noise. Carried.
+
+**The crown's other cards** pass pooled as before: each succession answer best on 27 to 39% of
+seeds, each rising answer on 29 to 36%; no forced answer beats judged play (kin −0.06 ±0.01,
+release −0.04 ±0.01, the rest ~0). On Byzantium buying the oaths is still best on 53% of seeds and
+wins 42.0 against judged play's 35.5. Over-reach cracks at 34.9 ±0.4% of rival successions over
+1.25.
+
+**Holy wars** stay paced (above). Each answer to a call is best on 22 to 28% of seeds pooled.
+
+**Objectives** cost good play 2.1 ±1.0 pooled, just past 2 SE (Hungary −6.5 ±4.5 ~). The author
+accepted a small cost (2026-12-04).
+
+**The core.** Authority is worth 25.9 points of good play's lead over the blob (+27.2 with, +1.3
+without; 21.0 in round 16).
+
+**Claims 3 and 4 hold.** 87.7% of strategic runs alive in 1166 meet a crisis after it. With the
+player passive, 54% of other provinces change hands and 66% of the realms of 1100 are gone.
+
+**The determinism check** (`sim/check.js` on f342cca, 320 runs and 40 seeds a part): deterministic,
+every run ended and moved its clock, and all 74 policy parts and world switches change the end
+state; none is flagged. The three boons each change 35 of 40 seeds against another. The weakest are
+releasing risings (8), the crown read, putting down and treating risings (9 each), and giving the
+throne to kin, integrating a bound realm and binding in the terms (10 each).
+
+**Founded houses** (`sim/difficulty.js`, a founder of 5/5/5 on each of the 50 thrones of 1100,
+40 seeds an arm, **16,000 runs**, 5,162 s; `src/data/difficulty.js`). Strategic play wins between
+0 and 85% at the standard level:
+- 9 thrones are over 35%: Sicily 85, Pereyaslavl 73, France 68, the Almoravids 63, Hungary 53,
+  the Empire 50, the Fatimids 45, Castile 43, Kiev 38;
+- 17 are between 10 and 35;
+- 24 are under 10, and 9 of those never won in 40 seeds.
+
+Round 16 had 8, 17 and 25, with 7 never winning: the spread is unchanged within 40 seeds' noise.
+The author chose to leave it (2026-12-04).
+
+**Carried:**
+- Hungary over the ceiling: 42.0 ±2.4 over the fit's and the gate's seeds. The fit's grid is too
+  coarse where a house's wins fall fast. Round 18: a finer grid under 10% and the fit on 400 seeds.
+- The fit and the gate run on different seeds and disagree by up to 7 points (Hungary 38.5
+  against 45.5).
+- Strategic play's lead is inside the noise against careful play on Jerusalem and against wide
+  play on four houses.
+- On Byzantium buying the oaths is best on most seeds; good play nearly always rides or takes the
+  boon.
+- Judged play almost never takes the charters (1.9%), though they are best on 32% of seeds.
+- Patronage costs Sicily 9.5 ±3.8; pacts inside the noise.
+- Founded thrones are not held to the floor and the ceiling (the author: leave the spread).
 
 ## R16 Round 16: good play takes the trade road (2026-12-04)
 
