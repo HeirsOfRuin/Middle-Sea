@@ -41,6 +41,17 @@ export const ADV = {
   commenda: 'The commenda', fairs: 'The great fairs', paper: 'Paper', credit: 'Letters of credit', compass: 'The compass',
   law: 'Roman and canon law', schools: 'The schools', translation: 'Translation from the Arabic', madrasa: 'The madrasa', reckoning: 'Arabic reckoning',
 };
+// The laws of succession (FRAME-envoys §1): their names and what each does, in words.
+export const LAW = {
+  part: { name: 'Partition', heir: 'The eldest son is heir. Up to two younger grown sons each take a share on the edge of the realm, as a realm of the house bound to him; he keeps the capital and at least half.',
+    good: 'Less to hold at the death, so the shock is smaller; the shares fight beside the crown; no son is left with nothing.', bad: 'Land leaves the realm at every death, counting a third in Legacy, and a share breaks away when its loyalty falls.' },
+  sen: { name: 'Seniority', heir: 'The eldest grown man of the house inherits: a brother or an uncle before a son.',
+    good: 'No child on the throne, and no regency.', bad: "The ruler's sons are passed over while their uncles live, and a son passed over may rise." },
+  des: { name: 'Designation', heir: 'The son the ruler names inherits; the eldest if none is named.',
+    good: 'The ablest son, not the eldest.', bad: 'Naming costs authority, and an elder son passed over grows restless and may rise.' },
+  eld: { name: "The eldest son's law", heir: 'The eldest son inherits, then the eldest daughter.',
+    good: 'The realm passes whole.', bad: 'The shock at the death is the largest, and younger grown sons with no place grow restless faster.' },
+};
 export const BRANCH = { war: 'War', land: 'Land', trade: 'Trade', learning: 'Learning' };
 export const BLD = {
   market: 'Market', mill: 'Mill', muster: 'Muster field', stables: 'Stables', keep: 'Keep', harbour: 'Harbour', church: 'Church',
@@ -99,7 +110,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { pact: 'The pact', lane: 'Ships or caravans', raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { law: 'The change of law', name: 'Naming the heir', pact: 'The pact', lane: 'Ships or caravans', raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -195,6 +206,13 @@ export function say(e, name) {
     case 'crown met': return [`${{ oaths: `The lords swore anew for ${e.paid} gold.`, kin: `${e.granted} ${e.granted === 1 ? 'province went' : 'provinces went'} to a kinsman, bound to the crown.`, ride: 'The new ruler rode out to meet the realm.' }[e.answer] || ''}${e.lostP || e.lostB ? ` In the shock, ${e.lostP} ${e.lostP === 1 ? 'province' : 'provinces'} and ${e.lostB} bound ${e.lostB === 1 ? 'realm' : 'realms'} broke away.` : ' The realm held together.'}`, e.lostP || e.lostB ? 'bad' : 'good'];
     case 'treated': return [`You treated with the rebels: ${e.n} ${e.n === 1 ? 'province lays' : 'provinces lay'} down arms for gold.`, ''];
     case 'revolt met': return [{ down: 'Your army went out against the rising.', treat: 'You sent envoys to the rebels.', release: 'You let the rebels go, bound to your crown.' }[e.answer] || '', ''];
+    case 'law begun': return [`The change to ${LAW[e.law]?.name.toLowerCase() || e.law} has begun; it holds if the ruler lives to see it done.`, ''];
+    case 'law changed': return [`${LAW[e.law]?.name || e.law} is now the law of succession.`, 'good'];
+    case 'law died': return [`The change to ${LAW[e.law]?.name.toLowerCase() || e.law} died with the ruler.`, 'bad'];
+    case 'heir named': return [`${e.name || 'A son'} is named heir.`, 'good'];
+    case 'kinsman died': return [`${e.name || 'The eldest man of the house'} has died.`, ''];
+    case 'divided': return [[...(e.shares || []).map((x) => `${x.name || 'A younger son'} takes ${x.pids.map(at).join(' and ')} as his share, bound to the crown.`),
+      ...(e.sons || []).map((x) => `${x.name || 'A younger son'} rises and takes ${at(x.pid)} for himself.`)].join(' '), (e.sons || []).length ? 'bad' : ''];
     case 'birth': return [`A ${e.sex === 'f' ? 'daughter' : 'son'}, ${e.name}, is born to the ruler.`, 'good'];
     case 'inherits': return [`Your house inherits ${name(e.who)} (${e.n} ${e.n === 1 ? 'province' : 'provinces'}).`, 'good'];
     case 'broke free': return [`${name(e.who)} broke free of its bond${e.cause === 'plot' ? ' in a plot' : ''}.`, 'bad'];

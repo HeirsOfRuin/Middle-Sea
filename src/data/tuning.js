@@ -108,7 +108,7 @@ export const D = {
 
   // Life (annual rates; a turn takes half).
   death: [[15, 0.04], [40, 0.015], [50, 0.03], [60, 0.05], [70, 0.09], [200, 0.16]],
-  birth: 0.25, fertileTo: 42, rulerFertileTo: 60, adult: 16,
+  birth: 0.4, fertileTo: 42, rulerFertileTo: 60, adult: 16,
   battleDeathLost: 0.04, battleDeathWon: 0.01,
   tieTurns: 40, maxTies: 3, marryAccept: 0.7,
   union: 0.5, kinGrow: 0.04,                       // a tied house inherits a realm whose line ends
@@ -174,6 +174,20 @@ export const D = {
   // of their pace, every province's loyalty aims loy x weariness lower, and good play starts no
   // war above declareMax.
   pace: { crownTurns: 4, excused: 0.3, joinOdds: 1.2, wear: 0.06, restore: 0.12, loy: 12, declareMax: 0.5 },
+  // The laws of succession (docs/FRAME-envoys.md §1, approved 2026-12-05). Tuned, not sourced.
+  //   shares     younger grown sons who take a share under partition
+  //   twoFrom    a realm of this many provinces or more gives each share two provinces, else one
+  //   shareLoy   a share's loyalty to the eldest when it is made
+  //   changeTurns, changeAuth, changeLoy  a change of law: its half-years, its authority at the
+  //              start, and how far every province's loyalty aims lower while it runs
+  //   nameAuth   naming an heir under designation; passed: the contentment an elder son loses
+  //   con0       a son's contentment when he comes of age; fret: what he loses a year unplaced,
+  //              by law; riseBelow: under it he may rise at the succession, at (riseBelow - con)
+  //              / riseScale
+  //   nameGap    a rival names a younger son when his abilities sum this much above the eldest's
+  //   changeFrom a rival under partition with this many provinces changes to the eldest son's law
+  law: { shares: 2, twoFrom: 8, shareLoy: 70, changeTurns: 8, changeAuth: 12, changeLoy: 6, nameAuth: 6, passed: 20,
+    con0: 60, fret: { part: 3, sen: 3, des: 3, eld: 5 }, riseBelow: 30, riseScale: 60, nameGap: 3, changeFrom: 8 },
   small: { provs: 2, home: 1.3, hold: 1.5, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times

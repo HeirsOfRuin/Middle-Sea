@@ -15,7 +15,7 @@ import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
-import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, fxWords } from './text.js';
+import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { cloudReady, cloudOn, cloudPut, cloudList, cloudError, hostSave, SLOTS } from './cloud.js';
@@ -159,7 +159,8 @@ function creatorSheet() {
 // ---------------------------------------------------------------------------------------
 // The frame: the bar along the top, the panel, the tabs along the bottom.
 function decisions() {
-  const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => x && !(Array.isArray(x) && !x.length) && !((k === 'campaign' || k === 'answers') && !Object.values(x).some(Boolean))));
+  // A son named heir is an index into the children, and 0 is a son (laws.js nameHeir).
+  const d = Object.fromEntries(Object.entries(plan).filter(([k, x]) => (x || (k === 'name' && x === 0)) && !(Array.isArray(x) && !x.length) && !((k === 'campaign' || k === 'answers') && !Object.values(x).some(Boolean))));
   if (d.answers) d.answers = Object.fromEntries(Object.entries(d.answers).filter(([, x]) => x));
   delete d.land;
   if (d.council) { const a = Object.fromEntries(Object.entries(d.council.appoint || {}).filter(([, x]) => x !== undefined)); d.council = { appoint: a, tasks: d.council.tasks || {} }; }
@@ -222,7 +223,7 @@ function fanfare() {
 }
 function plannedCount() {
   const d = decisions();
-  return ['build', 'walls', 'marry', 'post', 'lane', 'pact', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety'].filter((k) => d[k]).length + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
+  return ['build', 'walls', 'marry', 'post', 'lane', 'pact', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety', 'law'].filter((k) => d[k]).length + (Number.isInteger(d.name) ? 1 : 0) + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
 }
 const unanswered = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key]).length;
 const dueNow = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key] && m.dueNow).length;
@@ -246,6 +247,9 @@ PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid
 // Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
 // until each is answered (the author: "Make sure no decisions are made without the player").
 const capFirst = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
+// What the law of succession did at the death (laws.js divide), before the rest of the card.
+const splitWords = (x) => (!x ? '' : [...x.shares.map((s) => `By the law of partition, ${s.name || 'a younger son'} takes ${s.places.join(' and ')}, bound to the crown.`),
+  ...x.sons.map((s) => `${s.name || 'A younger son'} rises and takes ${s.place} for himself.`)].map((w) => w + ' ').join(''));
 const CARD = {
   terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => (c.haggle ? `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys, or bargain.` : `They sue for peace, too weak to bargain: they give the land you name. The war's score is ${c.score}.`),
     answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
@@ -268,10 +272,10 @@ const CARD = {
   pact: { title: (c) => `${c.from} offers ${c.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}`, lede: (c) => `For ${c.years} years, if you accept.`,
     answers: { accept: 'Accept', decline: 'Decline' } },
   crown: { title: (c) => (c.usurp ? 'A kinsman takes the throne' : 'The ruler is dead'),
-    lede: (c) => `${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. The lords wait: loyalty will fall by ${c.shock} everywhere but the capital. ${c.provinces.length ? `Near rising: ${c.provinces.map((p) => `${p.name} ${p.chance}%`).join(', ')}. Your army as it stands would lose about ${c.lost} of the ${c.rise} likely to rise.` : 'No province is near rising.'} Your treasury holds ${c.gold}.`,
+    lede: (c) => `${splitWords(c.split)}${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. The lords wait: loyalty will fall by ${c.shock} everywhere but the capital. ${c.provinces.length ? `Near rising: ${c.provinces.map((p) => `${p.name} ${p.chance}%`).join(', ')}. Your army as it stands would lose about ${c.lost} of the ${c.rise} likely to rise.` : 'No province is near rising.'} Your treasury holds ${c.gold}.`,
     answers: { oaths: 'Buy the oaths', kin: 'Grant land to kin', ride: 'Ride the realm' } },
   reign: { title: (c) => `${c.name || 'The heir'} is crowned`,
-    lede: (c) => `${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. No province is near rising, and the realm passes quietly. A new reign opens with one gift. Your treasury holds ${c.gold}.`,
+    lede: (c) => `${splitWords(c.split)}${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. No province is near rising, and the realm passes quietly. A new reign opens with one gift. Your treasury holds ${c.gold}.`,
     answers: { feast: 'A crowning feast', charters: 'Charters for the lords', hoard: "Open the old ruler's hoard" } },
   revolt: { title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
     lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
@@ -648,6 +652,8 @@ function courtTab(v, p) {
   for (const it of p.items) lines.push(`<li class="${it.ok ? '' : 'bad'}"><span>${LABEL[it.kind]}${it.id ? ` ${esc(it.kind === 'patron' ? ORDERS[it.id] : it.kind === 'venture' || it.kind === 'lane' ? (V.trade.routes.find((r) => r.id === it.id)?.name || it.id) : it.kind === 'recruit' ? (V.army.types.find((t) => t.id === it.id)?.name || it.id) : it.kind === 'refill' ? (V.army.regiments.find((m) => m.id === it.id)?.name || 'a regiment') : it.kind === 'raise' ? `a ${BLD[plan.raise?.id]?.toLowerCase() || 'building'} at ${placeName(it.id)}` : placeName(it.id))}` : ''}: ${it.cost} gold${it.ok ? '' : ` <small>will not happen: ${esc(it.why)}</small>`}</span><button class="chip" data-act="unplan" data-kind="${it.kind}" aria-label="remove">✕</button></li>`);
   if (d.pact?.with) lines.push(`<li><span>${d.pact.kind === 'alliance' ? 'An alliance offered to' : 'A pact of peace offered to'} ${esc(name(d.pact.with))}</span><button class="chip" data-act="unplan" data-kind="pact" aria-label="remove">✕</button></li>`);
   for (const k of ['marry', 'vassalize', 'integrate', 'war']) if (d[k]) lines.push(`<li class="${k === 'war' && p.war && !p.war.ok ? 'bad' : ''}"><span>${LABEL[k]} ${esc(name(d[k]))}${k === 'war' && p.war && !p.war.ok ? ` <small>will not happen: ${esc(p.war.why)}</small>` : ''}</span><button class="chip" data-act="unplan" data-kind="${k}" aria-label="remove">✕</button></li>`);
+  if (d.law) lines.push(`<li><span>Change the law to ${esc(LAW[d.law].name.toLowerCase())}: authority −${V.dynasty.law.cost.auth}</span><button class="chip" data-act="unplan" data-kind="law" aria-label="remove">✕</button></li>`);
+  if (Number.isInteger(d.name)) { const k = V.dynasty.children.find((c) => c.i === d.name); lines.push(`<li><span>Name ${esc(k?.name || 'a son')} heir: authority −${V.dynasty.law.cost.nameAuth}</span><button class="chip" data-act="unplan" data-kind="name" aria-label="remove">✕</button></li>`); }
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
   const st = { ...v.standing, ...standing };
@@ -781,7 +787,24 @@ function familyPage1(v) {
   const ru = d.ruler;
   const col = colourOf(state.player);
   const face = (x, extra = {}) => pixelFace({ name: x.name, sex: x.sex, age: x.age, culture: x.culture || d.culture, faith: x.faith || d.faith, colour: col, rank: extra.ruler ? 'ruler' : 'noble', genes: x.genes || null, seed: extra.seed || `${d.house}|${x.name}|${x.sex}` }, 1);
-  const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>${k.heir ? '<b class="tag">heir</b>' : ''}</span></li>`;
+  const L = d.law;
+  const naming = (k) => (!k.naming || k.heir ? '' : k.naming.why ? `<small>to name him heir: ${esc(k.naming.why)}</small>`
+    : `<button class="chip ${plan.name === k.i ? 'on' : ''}" data-act="plan" data-kind="name" data-id="${k.i}">${plan.name === k.i ? '✓ ' : ''}Name him heir <b>authority −${k.naming.auth}</b></button>`);
+  const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>`
+    + `${k.martial != null ? `<small>martial ${k.martial}, stewardship ${k.stewardship}, diplomacy ${k.diplomacy}</small>` : ''}`
+    + `${k.content != null ? `<small class="${k.content < L.riseBelow ? 'bad' : ''}">content ${k.content}${k.content < L.riseBelow ? ': he may rise when the ruler dies' : ''}</small>` : ''}`
+    + `${k.heir ? '<b class="tag">heir</b>' : ''}${naming(k)}</span></li>`;
+  const law = LAW[L.id];
+  const lawBox = `<section class="box"><h3>The law of succession: ${esc(law.name)}</h3>
+      <p>${esc(law.heir)}</p><p class="hint">For it: ${esc(law.good)} Against it: ${esc(law.bad)}</p>
+      ${L.senior ? `<p>The eldest man of the house is ${esc(L.senior.name || 'a kinsman')}, ${L.senior.age}: he inherits before any son.</p>` : ''}
+      ${L.shares.length ? `<p class="warn">If the ruler died now: ${L.shares.map((x) => `${esc(x.name || 'a younger son')} would take ${esc(x.places.join(' and '))}, bound to the heir`).join('; ')}. The crown would keep ${L.keeps} of ${L.of} provinces.</p>` : ''}
+      ${L.risers.length ? `<p class="bad">If the ruler died now: ${L.risers.map((x) => `${esc(x.name || 'a younger son')} (content ${x.content}) might rise and take a province, about ${x.chance} in 100`).join('; ')}.</p>` : ''}
+      ${L.change ? `<p class="warn">A change to ${esc(LAW[L.change.to].name.toLowerCase())} is under way, done in ${L.change.until}. Until then every province's loyalty aims ${L.cost.loy} lower; if the ruler dies first, it dies with him.</p>`
+        : L.fixed ? '' : `<p>Change the law, once a reign: authority −${L.cost.auth} at the start; it takes ${L.cost.years} years, every province's loyalty aims ${L.cost.loy} lower meanwhile, and it dies with the ruler.</p>
+      <div class="acts">${L.options.map((o) => o.why ? `<button disabled>${esc(LAW[o.id].name)}<small>${esc(o.why)}</small></button>`
+        : `<button data-act="plan" data-kind="law" data-id="${o.id}" class="${plan.law === o.id ? 'on' : ''}">${plan.law === o.id ? '✓ ' : ''}Change to ${esc(LAW[o.id].name.toLowerCase())}</button>`).join('')}</div>`}
+    </section>`;
   return `<h2><i class="swatch" style="background:${colourOf(state.player)}"></i>The house of ${esc(d.house)}</h2>
     <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<h3>${esc(ru.name)}${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}</h3></div>
       <p>${ru.sex === 'f' ? 'Queen' : 'Ruler'} of ${esc(v.realm.name)} since ${ru.since}, aged ${ru.age}. Martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}.</p>
@@ -796,6 +819,7 @@ function familyPage1(v) {
       <p class="${d.succession.mark ? 'bad' : ''}">If the ruler died now: ${esc(d.succession.words)}${d.succession.at.length ? ` Most at risk: ${esc(d.succession.at.join(', '))}.` : ''}</p>
       ${d.succession.heirAuthority === null ? '<p class="bad">With no heir and no kin, the death of the ruler ends the game.</p>' : ''}
     </section>
+    ${lawBox}
     <section class="box"><h3>Houses tied by marriage</h3>${d.ties.length ? `<ul>${d.ties.map((t) => `<li>${esc(t.name)}, until ${t.until}</li>`).join('')}</ul>` : '<p class="empty">None. Seek a marriage by tapping a realm on the map.</p>'}</section>
     <section class="box"><h3>Rulers before</h3>${d.before.length ? `<ul>${d.before.map((x) => `<li>${esc(x.name)}, ${x.from} to ${x.to}${x.fell ? ', fell in battle' : `, died aged ${x.age}`}</li>`).join('')}</ul>` : '<p class="empty">The first ruler of the century still reigns.</p>'}</section>`;
 }
@@ -1237,6 +1261,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'plan') {
         const k = ds.kind, id = ds.id;
         if (k === 'release') { const l = plan.release || []; plan.release = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; }
+        else if (k === 'name') { const i = +id; plan.name = plan.name === i ? undefined : i; }
         else plan[k] = plan[k] === id ? undefined : id;
       }
       else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }

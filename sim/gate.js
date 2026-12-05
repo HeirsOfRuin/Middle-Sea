@@ -31,6 +31,8 @@ for (const start of PLAYABLE) for (const a of HEIRS) arms.push({ name: `${start}
 for (const start of PLAYABLE) for (const a of RISINGS) arms.push({ name: `${start}/strategic/rising ${a}`, start, pol: 'strategic', parts: { rising: a } });
 // A quiet succession's boon (the author, 2026-12-04), each forced.
 for (const start of PLAYABLE) for (const a of REIGNS) arms.push({ name: `${start}/strategic/reign ${a}`, start, pol: 'strategic', parts: { reign: a } });
+// The law of succession (FRAME-envoys §1): good play kept to its house's custom, never naming an heir.
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/law keep`, start, pol: 'strategic', parts: { law: 'keep' } });
 // Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
 

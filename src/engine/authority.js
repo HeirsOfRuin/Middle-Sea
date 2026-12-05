@@ -7,6 +7,7 @@ import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { landIncome, newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
+import { divide, giftKid, heirOf, lawOf, lawTurn } from './laws.js';
 import { provFx, realmFx } from './tech.js';
 import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
@@ -46,7 +47,7 @@ export function loyalty(s, policies = null) {
     }
     if (r.over && s.realms[r.over]?.alive) {
       const o = s.realms[r.over], mo = margin(s, o);
-      const T = D.loyBase - D.boundPride + D.loyMargin * mo + (o.faith === r.faith ? D.loyFaith : -D.loyFaith) + (tied(o, r) ? D.loyTie : 0) - (power(s, r) > power(s, o) ? 15 : 0) + realmFx(s, o, 'vassal');
+      const T = D.loyBase - D.boundPride + D.loyMargin * mo + (o.faith === r.faith ? D.loyFaith : -D.loyFaith) + (tied(o, r) ? D.loyTie : 0) - (power(s, r) > power(s, o) ? 15 : 0) + realmFx(s, o, 'vassal') - (o.lawChange ? D.law.changeLoy : 0);
       r.loy = clamp(r.loy + D.loyDrift * (T - r.loy) + (rng.next() - 0.5) * 2 * D.loyNoise, 0, 100);
     }
   }
@@ -56,7 +57,8 @@ export function loyTarget(s, r, p, m) {
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
   return D.loyBase + D.loyMargin * m + (p.faith === r.faith ? D.loyFaith : -D.loyFaith) + (p.culture === r.culture ? D.loyCulture : -D.loyCulture)
     - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy')
-    - D.pace.loy * (r.weary || 0);   // a realm weary of war (FRAME-pace)
+    - D.pace.loy * (r.weary || 0)    // a realm weary of war (FRAME-pace)
+    - (r.lawChange ? D.law.changeLoy : 0);   // the lords who lose by a change of law (laws.js)
 }
 /** The provinces of a realm that rise now, in the order they are walked, each with its rebels.
  *  One chance is drawn for each province under the line. A province already in revolt (the
@@ -177,7 +179,8 @@ export function lives(s, policies) {
     ru.kids = ru.kids.filter((k) => !k.dead);
     if (ru.spouse) { ru.spouse += 0.5; if (rng.chance(annual(ru.spouse) / 2)) ru.spouse = null; }
     if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && rng.chance(D.birth)) {
-      const k = { age: 0, sex: rng.chance(0.5) ? 'm' : 'f' };
+      // Abilities from the child's own stream, so the birth draws nothing more from the life stream.
+      const k = giftKid({ age: 0, sex: rng.chance(0.5) ? 'm' : 'f' }, streamFor(s.seed, s.t, 'kid:' + r.id));
       if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); k.genes = childGenes(s, 'born' + ru.kids.length, ru.genes, ru.spouseGenes); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
       ru.kids.push(k);
     }
@@ -186,6 +189,7 @@ export function lives(s, policies) {
       if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
     }
     ru.age += 0.5;
+    lawTurn(s, r);
     if (isWinter(s) && r.kin < 2 && rng.chance(D.kinGrow)) r.kin++;
     if (ru.dying || rng.chance(annual(ru.age) / 2)) succeed(s, r, rng, policies);
     else if (r.regent) {
@@ -199,10 +203,8 @@ export function lives(s, policies) {
     }
   }
 }
-export function heirOf(ru) {
-  const grown = (sex) => ru.kids.filter((k) => k.sex === sex).sort((a, b) => b.age - a.age)[0];
-  return grown('m') || grown('f') || null;
-}
+// Who inherits is the realm's law (laws.js); exported here as well, where it always was.
+export { heirOf };
 /** The authority a new ruler adds to the share they inherit: a child of the ruler (grown or not,
  *  a daughter less), or, with heir null, a kinsman or a new house. One formula for the rule
  *  (succeed) and for the screens' warning (views.js dynasty), so the two cannot drift: the first
@@ -260,8 +262,8 @@ export function riskWith(s, r, shockAt, ride = false, skip = null) {
  *  authority. The screens show it for the player; good play reads it before a war (policy.js).
  *  auth and risk are null when the house would end. */
 export function crownNow(s, r) {
-  const heir = heirOf(r.ruler);
-  const dip = Math.max(1, Math.min(10, Math.round(5 + (heir?.trained?.chancellor || 0))));
+  const heir = heirOf(r);
+  const dip = Math.max(1, Math.min(10, Math.round((heir?.dip ?? 5) + (heir?.trained?.chancellor || 0))));
   const regent = regentFor(r, heir);
   const base = heir || r.kin > 0 ? heirBase(heir, dip, regent) : null;
   const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * r.auth + base));
@@ -269,20 +271,37 @@ export function crownNow(s, r) {
 }
 export function succeed(s, r, rng, policies, usurp = false) {
   // A usurping regent comes to the throne as a kinsman would: the child is set aside.
-  const old = r.ruler, heir = usurp ? null : heirOf(old);
+  const old = r.ruler, heir = usurp ? null : heirOf(r);
   r.regent = null; r.crowned = s.t;
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
   // died, for its map. Recorded only; no rule reads it.
   if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
-  const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
+  // The law's part (laws.js): shares to younger sons under partition, and sons who rise.
+  const split = divide(s, r, heir);
   let base;
   if (heir) {
-    r.kin += old.kids.filter((k) => k !== heir && adult(k.age)).length;
+    r.kin += old.kids.filter((k) => k !== heir && adult(k.age) && !split.gone.has(k)).length;
+    // Under seniority the senior kinsman leaves the kin to take the throne.
+    if (heir.senior) { r.kin = Math.max(0, r.kin - 1); delete r.senior; }
     const ru = newRuler(rng); ru.age = heir.age;
+    // The heir's abilities, rolled at birth (laws.js giftKid); a child of an old save has none.
+    if (heir.mar != null) { ru.mar = heir.mar; ru.stw = heir.stw; ru.dip = heir.dip; }
     // What the heir learnt on the council comes into the reign.
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
     if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
+    // A married grown heir comes to the throne with the children of their age, as the rulers of
+    // 1100 do (turn.js newGame); before the laws every reign began childless, and a younger son
+    // was grown at only 8% of partition's successions (FRAME-envoys, 574 successions, 6 runs).
+    // Their own stream, so the succession draws as before.
+    if (ru.spouse && adult(heir.age) && !s.opts.noLaws) {
+      const kr = streamFor(s.seed, s.t, 'heirkids:' + r.id), n = kr.range(0, 3);
+      for (let i = 0; i < n; i++) {
+        const k = giftKid({ age: kr.range(0, Math.max(0, Math.floor(heir.age) - 18)), sex: kr.chance(0.5) ? 'm' : 'f' }, kr);
+        if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'heirkid' + i); k.genes = childGenes(s, 'heirkid' + i, ru.genes, ru.spouseGenes); }
+        ru.kids.push(k);
+      }
+    }
     const regent = regentFor(r, heir);
     if (regent) r.regent = { until: s.t + Math.ceil(2 * (D.adult - heir.age)) };
     base = heirBase(heir, ru.dip, regent);
@@ -315,13 +334,19 @@ export function succeed(s, r, rng, policies, usurp = false) {
   if (!s.opts.noAuthority) r.auth = clamp(D.inherit * r.auth + base, 0, D.authMax);
   const { ratio, shock } = shockOf(s, r, r.auth);
   for (const [id, u] of Object.entries(r.ties)) if (u > 0 && s.realms[id]) { s.realms[id].ties[r.id] = Math.min(s.realms[id].ties[r.id] ?? 0, s.t + 10); r.ties[id] = Math.min(u, s.t + 10); }
-  const info = { shock, ratio, heirAge: heir ? heir.age : null, kin: !heir, usurp };
+  const info = { shock, ratio, heirAge: heir ? heir.age : null, kin: !heir, usurp,
+    ...(split.made.length ? { shares: split.made } : {}), ...(split.rose.length ? { sons: split.rose } : {}), ...(heir?.senior ? { senior: true } : {}) };
+  if (split.made.length || split.rose.length) {
+    if (r.id === s.player) { s.stats.shares = (s.stats.shares || 0) + split.made.length; s.stats.sonsRose = (s.stats.sonsRose || 0) + split.rose.length; }
+    note(s, r, 'divided', { shares: split.made, sons: split.rose, law: lawOf(r) });
+  }
+  for (const m of split.made) if (s.realms[m.id]?.alive) { s.realms[m.id].ties[r.id] = r.ties[m.id] = s.t + 20; }
   // A quiet succession (the author, 2026-12-04): no province could rise, so buying the oaths,
   // granting to kin and riding the realm would end alike. The shock lands at once and the new
   // reign opens with one boon instead: the player's on the reign card, every rival's by policy.
   if (riskWith(s, r, () => shock).rise <= 0) {
     landShock(s, r, rng, policies, 'quiet', info);
-    if (r.id === s.player && policies) addCard(s, { kind: 'reign' });
+    if (r.id === s.player && policies) addCard(s, { kind: 'reign', ...(info.shares ? { shares: info.shares } : {}), ...(info.sons ? { sons: info.sons } : {}) });
     else if (policies?.(r).reign) crownBoon(s, r, policies(r).reign(s, r));
     return;
   }

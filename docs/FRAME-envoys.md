@@ -99,6 +99,7 @@ buttons become two ready-made deals on the same sheet.
 | The Rus principalities | Partition | The ladder (rota) passed Kiev between brothers; Lyubech (1097) made each principality the hereditary land of one branch. Whether a "system" existed is debated | disputed |
 | Poland | Partition | Bolesław III's testament (1138): Kraków and the seniorate to the eldest, provinces to the others; fragmentation to 1320. Its date and its being written down are debated | checked in outline |
 | The Seljuks, Rum, the Danishmends, the Turkic emirates | Partition | Turkish custom divided the realm among male heirs as the ruler's patrimony; the sultanate split after Malik-Shah (1092); Rum was divided among Kilij Arslan II's sons (1185-88) | checked; counts and dates vary |
+| Norway | Partition | All of a king's sons had an equal right; Magnus Barefoot's three sons shared the realm from 1103; civil wars from 1134. Joint kingship, modelled as partition (the author, 2026-12-05) | checked |
 | Castile | Partition | Alfonso VII's will (1157) split Castile and León between his sons | checked |
 | Hungary | Seniority | Seniority traceable to the 10th century; Stephen I tried primogeniture; in 1095 Coloman took the crown and Álmos the dukedom "with full rights" (a third of the realm: from memory), taken back in 1107 or 1108 | disputed |
 | Byzantium | Designation | Alexios I crowned John co-emperor in 1092; the accession of 1118 was still contested | checked |
@@ -154,7 +155,67 @@ year earlier, the change would have died with him and the realm would have split
    as the sources say. That makes them harder until the law is changed. Keep it?
 4. **Deals without dice**: a deal the sheet says they would accept is always accepted?
 
+## Step 1 as built (2026-12-05): the laws
+
+- **Where.** `src/engine/laws.js` holds the four laws: who inherits (`heirOf`), partition's shares
+  (`sharesOf`), the sons who may rise (`risersOf`), the senior kinsman, the sons' fretting, a
+  change of law (`beginLaw`), naming an heir (`nameHeir`) and what a death does (`divide`, called
+  from `succeed`). The numbers are `D.law` in `src/data/tuning.js`; the customs of 1100 are
+  `CUSTOMS` and `customOf` in `src/data/era1100.js`. One rule for the player and every rival: the
+  player's change and naming are plan fields (`law`, `name`) carried out in `court()` with every
+  realm's.
+- **The senior kinsman.** Under seniority a realm with kin has a named eldest man of the house
+  (`r.senior`): made when there is kin, aged and mortal like anyone, and the heir before any son.
+  He inherits as a grown heir (authority as a grown son's), not as a kinsman taking a fallen line.
+- **Children's abilities.** Every child has martial, stewardship and diplomacy, rolled at birth
+  from its own stream (2 to 8, as a ruler's); an heir keeps them on the throne (before, the new
+  ruler's were rolled at the crowning). The crown's warning now reads the heir's own diplomacy.
+- **Two gaps filled, both tuned, not sourced.**
+  1. *Every reign began childless.* A married grown heir now comes to the throne with 0 to 3
+     children of their age, as the rulers of 1100 do at the start.
+  2. *Births were too few for the frame.* `D.birth` 0.25 a year → 0.4. Measured at a ruler's
+     death (passive play, 4 runs, about 1,200 deaths each): children 1.59 → 2.38, grown sons
+     0.33 → 0.47, two or more grown sons 7% → 13%. At 0.25 a younger son was grown at 50 of 547
+     partition successions (9%), and the family's acts (step 2) would have had few children to
+     place. The historical rate (a child every two years or so for a noble wife) is from memory
+     and unchecked.
+- **The rivals' change.** As approved: a realm of 8 provinces or more under partition moves to the
+  eldest son's law when its margin is 10 above the cost. A rival under designation names its
+  ablest grown son when his abilities sum 3 above the heir's.
+- **The screens.** The Family page shows the law, what it is good for and costs, the senior
+  kinsman, what a death now would do (the shares by name and place, the sons who might rise and
+  how likely), a change under way, the buttons to change it (once a reign) and, under
+  designation, "Name him heir" on each son. Children show their abilities from age 6 and a grown
+  son his contentment. The crown and reign cards say what the law did at the death.
+- **Save v9.** `MIGRATIONS[8]` gives every realm its custom and every living child abilities;
+  `test/fixtures/v9-save.json`.
+
+### What the laws do to the world (`tools/_laws.mjs`, passive player, 4 houses, 10 seeds each)
+
+| | Realms of 8+ in 1150 | Houses of 1100 alive in 1150 | Shares made by 1150 | Sons risen by 1150 | Laws changed by 1150 |
+|---|---|---|---|---|---|
+| No laws (round 19's code), 34 runs | 6.5 ±0.3 | 56.4 ±0.9% | 0 | 0 | 0 |
+| Laws, births 0.25, 31 runs | 6.4 ±0.3 | 56.6 ±1.0% | 1.5 ±0.3 | 0.7 ±0.2 | 0.7 ±0.1 |
+| Laws, births 0.4, 31 runs | 6.6 ±0.3 | 56.2 ±0.9% | 2.4 ±0.3 | 1.8 ±0.2 | 0.8 ±0.2 |
+| Laws, births 0.4, rivals never change, 31 runs | 6.5 ±0.3 | 56.9 ±0.9% | 2.6 ±0.3 | 1.8 ±0.2 | 0 |
+| Laws, births 0.4, Norway under partition (as built), 31 runs | 6.7 ±0.3 | 56.4 ±0.9% | 2.6 ±0.3 | 1.7 ±0.2 | 1.1 ±0.2 |
+
+**The giants are not broken by the laws, and that is the history.** The realms of 8 or more in
+1150 (24 runs, `tools/_big.mjs`) are Norway (11 runs), Byzantium (11), the Almoravids (10), the
+Seljuks (8 under partition, 3 after changing), the Empire (7), the Fatimids (7) and France (5):
+designation and the eldest son's law, as in 1150 itself, when Byzantium, the Fatimids, the
+Almoravids and the Empire still held together. About 15 of 100 giant appearances were under
+partition. The laws split the realms that split historically (the Seljuks, the Rus, Castile,
+Poland) and leave the rest. The measure's pass line (fewer than round 19's 6.7) is not met; it
+was the wrong expectation for this lever. Norway as a giant in 11 of 24 runs was the one history
+does not support; checked (all a king's sons had an equal right; joint kings from 1103; civil
+wars from 1134), the author moved it to partition: "Yes, Norway should be partition." Measured after (24 runs): Norway is still a giant in 1150 in 10 runs, 4 under partition and 6
+after changing to the eldest son's law, by the rivals' approved rule (8 provinces or more under
+partition, margin 10 above the cost). The rule lets every partition realm that grows great leave
+partition; whether a rival should hold its custom longer is open for the author.
+
 ## Status
 
 Approved 2026-12-05: all four decisions as recommended (order B; two shares of one or two
-provinces; houses start with their custom; deals without dice). Building step 1, the laws.
+provinces; houses start with their custom; deals without dice). Step 1, the laws, built
+2026-12-05 (above); step 2, the family's acts, next.

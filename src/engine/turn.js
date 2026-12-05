@@ -8,6 +8,7 @@ import { FAMILIES } from '../data/names.js';
 import { HARD } from '../data/hard.js';
 import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
+import { beginLaw, giftKid, nameHeir, startLaw } from './laws.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
 import { offerPact, tidyPacts } from './pacts.js';
 import { holyElect, holyWinter } from './holywar.js';
@@ -60,7 +61,10 @@ export function newGame(seed, opts = {}) {
     }
     const r = { id, alive: true, faith: d.faith, culture: d.culture, capital: d.capital, house: id,
       auth: d.auth ?? rng.range(35, 65), ruler, kin: d.kin ?? rng.range(0, 2), over: d.over || null,
-      loy: 70, ties: {}, gold: 30, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0 };
+      loy: 70, ties: {}, gold: 30, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, law: startLaw(s, id, d.faith, d.culture) };
+    // The children's abilities (laws.js), from a stream of their own so the start draws as before.
+    const gift = streamFor(seed, 0, 'gifts:' + id);
+    for (const k of ruler.kids) giftKid(k, gift);
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }
@@ -99,6 +103,7 @@ function found(s, f) {
   const A = F.ages[f.age] || F.ages.settled;
   const rng = streamFor(s.seed, 0, 'founder');
   r.ruler = { age: A.age, mar: f.mar, stw: f.stw, dip: f.dip, spouse: A.spouse, kids: A.kids.map((age) => ({ age, sex: rng.chance(0.5) ? 'm' : 'f' })), name: String(f.name || '').trim().slice(0, 30) || null, sex: f.sex === 'f' ? 'f' : 'm', from: 0 };
+  { const gift = streamFor(s.seed, 0, 'gifts:founder'); for (const k of r.ruler.kids) giftKid(k, gift); }
   s.founder = { house: String(f.house || '').trim().slice(0, 30) || null, portrait: f.portrait ?? null };
   // The face chosen on the creation screen (its genes), kept if well formed.
   if (f.genes && typeof f.genes === 'object' && Object.values(f.genes).every((v) => Number.isFinite(v))) r.ruler.genes = { ...f.genes };
@@ -232,6 +237,9 @@ export function court(s, policies) {
       if (it.kind === 'refill') refill(s, r, it.id);
       if (it.kind === 'walls') { s.prov[it.id].walls++; if (r.id === s.player) s.stats.walls = (s.stats.walls || 0) + 1; note(s, r, 'walled', { at: it.id, walls: s.prov[it.id].walls, gold: it.cost }); }
     }
+    // The law of succession (laws.js): a change begun, an heir named under designation.
+    if (d.law) beginLaw(s, r, d.law);
+    if (Number.isInteger(d.name)) nameHeir(s, r, d.name);
     // Marriage: the ruler's, then the heir's.
     if (d.marry) { r.wed = s.t; marry(s, r, s.realms[d.marry], rng); }
     // Releasing a province the realm cannot hold, as a bound realm.

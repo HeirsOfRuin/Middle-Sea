@@ -126,7 +126,7 @@ function yearOf(s, r, rng) {
       p.loy = clamp(p.loy + C().loyDrift * (want - p.loy), 0, 100);
       // A grown heir on the council learns its skill.
       if (p.heir) {
-        const h = heirOf(r.ruler);
+        const h = heirOf(r);
         if (h && h.name === p.name) { h.trained ||= {}; h.trained[seat] = (h.trained[seat] || 0) + C().heirLearn; } else r.council[seat] = null;
       }
     }
@@ -190,7 +190,7 @@ function applyOrders(s, r, o) {
     const old = r.council[seat];
     if (who === null) { if (old) dismiss(s, r, seat, old); r.council[seat] = null; continue; }
     if (who === 'heir') {
-      const h = heirOf(r.ruler);
+      const h = heirOf(r);
       if (!h || !adult(h.age)) { note(s, r, 'refused', { what: 'appoint', why: 'there is no grown heir' }); continue; }
       if (old) dismiss(s, r, seat, old);
       for (const k of SEATS) if (r.council[k]?.heir) r.council[k] = null;

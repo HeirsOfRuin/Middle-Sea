@@ -10,6 +10,7 @@ import { orderMen, zealOnLoss } from './holywar.js';
 import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { alliesOf } from './pacts.js';
+import { startLaw } from './laws.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
@@ -87,7 +88,8 @@ export function newRealm(s, pids, rng, why) {
   const ruler = newRuler(rng);
   ruler.mar = Math.min(10, ruler.mar + 1); ruler.dip = Math.min(10, ruler.dip + 1);   // founders are able men
   const r = { id, alive: true, faith: p0.faith, culture: p0.culture, capital: pids[0], house: id, auth: 50, ruler,
-    kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why };
+    kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why,
+    law: startLaw(s, null, p0.faith, p0.culture) };
   r.temper = rng.weighted((s.opts.temperaments || D.tempers).map(([k, w]) => ({ k, weight: w }))).k;
   seedTech(r);
   s.realms[id] = r; bump(s);

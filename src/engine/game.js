@@ -20,6 +20,7 @@ import { streamFor } from './rng.js';
 import { newRuler, clamp } from './world.js';
 import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
+import { giftKid, startLaw } from './laws.js';
 import { marchPreview } from './armies.js';
 import { canPost, influence } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
@@ -32,7 +33,7 @@ import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 export const CODE_PREFIX = 'MSEA1.';    // a save as plain base64 (still read)
 export const ZCODE_PREFIX = 'MSEA2.';   // a save compressed, then base64 (2026-12-02)
 
@@ -329,6 +330,19 @@ export const MIGRATIONS = {
     s.order = PROVINCES.map((p) => p[0]);
     for (const r of Object.values(s.realms)) if (r.alive && !r.men && r.id !== s.player) r.men = 0.5 * manpower(s, r.id);
     s.v = 8;
+    return s;
+  },
+  // v8 -> v9 (2026-12-05, FRAME-envoys step 1): the laws of succession. Every realm takes its
+  // custom of 1100 (or, for a realm made since, its faith and culture's), and the children
+  // living have their abilities rolled, each realm from its own stream.
+  8: (save) => {
+    const s = structuredClone(save);
+    for (const r of Object.values(s.realms)) {
+      r.law ??= startLaw(s, REALMS[r.id] ? r.id : null, r.faith, r.culture);
+      const gift = streamFor(s.seed, s.t, 'gifts9:' + r.id);
+      for (const k of r.ruler?.kids || []) if (k.mar == null) giftKid(k, gift);
+    }
+    s.v = 9;
     return s;
   },
 };

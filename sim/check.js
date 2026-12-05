@@ -49,9 +49,10 @@ const PARTS = {
   'heir: oaths': { heir: 'oaths' }, 'heir: kin': { heir: 'kin' }, 'heir: ride': { heir: 'ride', _vs: { heir: 'oaths' } },
   'rising: down': { rising: 'down', _vs: { rising: 'release' } },
   'reign: feast': { reign: 'feast', _vs: { reign: 'hoard' } }, 'reign: charters': { reign: 'charters', _vs: { reign: 'hoard' } }, 'reign: hoard': { reign: 'hoard', _vs: { reign: 'feast' } }, 'rising: treat': { rising: 'treat' }, 'rising: release': { rising: 'release' },
+  'law: keep': { law: 'keep' },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noLaws: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {

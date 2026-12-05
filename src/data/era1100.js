@@ -269,6 +269,17 @@ export const HOLY = {
 // (a vassal or tributary). The six playable houses carry their ruler as remembered;
 // every other ruler is drawn from the seed. [age, martial, stewardship, diplomacy],
 // kids as [age, 'm'|'f'], kin = collateral heirs, auth = authority in 1100.
+/** The custom of succession each realm holds in 1100 (docs/FRAME-envoys.md §4; sources in
+ *  docs/HISTORY.md §8). part: partition among grown sons; sen: the eldest grown man of the house;
+ *  des: the son the ruler names; eld: the eldest son. A realm not listed takes the rule below, by
+ *  judgement: Turkic, Rus and pagan houses divide; other Muslim houses designate; the rest of
+ *  Christendom goes to the eldest son. */
+export const CUSTOMS = { castile: 'part', poland: 'part', norway: 'part', hungary: 'sen', bohemia: 'sen', byz: 'des', fatimid: 'des',
+  almoravid: 'des', jerusalem: 'des', hre: 'des', france: 'eld', sicily: 'eld' };
+export const customOf = (id, faith, culture) => CUSTOMS[id]
+  || (faith === 'pagan' || culture === 'turkic' || culture === 'rus' || culture === 'cuman' ? 'part'
+    : faith === 'sunni' || faith === 'shia' ? 'des' : 'eld');
+
 export const REALMS = {
   byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 60,
     ruler: [43, 7, 7, 8], spouse: 34, kids: [[17, 'f'], [15, 'f'], [13, 'm'], [9, 'm'], [7, 'm'], [4, 'f']], kin: 2 },

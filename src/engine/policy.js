@@ -18,6 +18,7 @@ import { judgement } from './council.js';
 import { streamFor } from './rng.js';
 import { voteFor } from './holywar.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { gifts, heirOf, lawBar, lawOf, nameBar } from './laws.js';
 import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from './tech.js';
 import { ADVANCES } from '../data/advances.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -69,6 +70,7 @@ export const DEFAULT = {
   rising: 'judge',       // judge | down | treat | release: the answer to provinces that rise (FRAME-crown)
   reign: 'judge',        // judge | feast | charters | hoard: the boon of a quiet succession
   road: 'none',          // none | ledger: take the trade road when trade is D.tradeRoad of the ledger
+  law: 'judge',          // judge | keep: change the law of succession and name heirs (laws.js), or keep the custom
 };
 
 // What each temperament leans to in research (a branch) and in building (a kind of effect).
@@ -231,6 +233,19 @@ export function policy(parts = {}) {
     if (o.release && m < -5) {
       d.release = provsOf(s, r.id).filter((p) => p !== r.capital && s.prov[p].loy < 30 && !s.prov[p].occ)
         .sort((a, b) => cost(s, r, b) - cost(s, r, a) || (a < b ? -1 : 1)).slice(0, 2);
+    }
+
+    // The law of succession (laws.js, FRAME-envoys §1). A great realm under partition moves to
+    // the eldest son's law when its margin bears the cost; under designation the ablest grown son
+    // is named when he is clearly abler than the heir.
+    if (o.law !== 'keep') {
+      if (lawOf(r) === 'part' && provsOf(s, r.id).length >= D.law.changeFrom && m >= D.law.changeAuth + 10 && !lawBar(s, r, 'eld')) d.law = 'eld';
+      if (lawOf(r) === 'des' && m >= D.law.nameAuth + 5) {
+        const h = heirOf(r), kids = r.ruler.kids;
+        const best = kids.map((k, i) => [k, i]).filter(([k]) => k.sex === 'm' && k.age >= D.adult)
+          .sort((a, b) => gifts(b[0]) - gifts(a[0]) || b[0].age - a[0].age)[0];
+        if (best && best[0] !== h && (!h || gifts(best[0]) - gifts(h) >= D.law.nameGap) && !nameBar(s, r, best[1])) d.name = best[1];
+      }
     }
 
     // Binding and folding in.

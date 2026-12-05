@@ -23,6 +23,7 @@ import { legacy, parts, worth } from './legacy.js';
 import { maaMen, priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
+import { LAWS, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
 import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
@@ -105,7 +106,7 @@ export function wars(s) {
 /** The family: the ruler, the spouse, the children and who inherits, the kin, the rulers before,
  *  and what a succession now would cost. */
 export function dynasty(s) {
-  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(ru);
+  const me = s.realms[s.player], ru = me.ruler, heir = heirOf(me);
   const succession = successionNow(s);
   return {
     house: s.founder?.house || HOUSES[me.id] || realmName(s, me.id),
@@ -114,13 +115,41 @@ export function dynasty(s) {
     ruler: { genes: ru.genes || null, name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
     spouse: ru.spouse ? { genes: ru.spouseGenes || null, name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null,
       culture: s.realms[ru.spouseFrom]?.culture || me.culture, faith: s.realms[ru.spouseFrom]?.faith || me.faith } : null,
-    children: ru.kids.map((k) => ({ genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir }))
+    // Abilities show from age 6 (FRAME-envoys §2); a grown son's contentment, and under
+    // designation whether he can be named heir (`i` is his place in the engine's list).
+    children: ru.kids.map((k, i) => ({ i, genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir,
+      ...(k.age >= 6 && k.mar != null ? { martial: k.mar, stewardship: k.stw, diplomacy: k.dip } : {}),
+      ...(k.sex === 'm' && adult(k.age) && k !== heir && !s.opts.noLaws ? { content: Math.round(k.con ?? D.law.con0) } : {}),
+      ...(lawOf(me) === 'des' && k.sex === 'm' ? { named: !!k.named, naming: { why: nameBar(s, me, i), auth: D.law.nameAuth } } : {}) }))
       .sort((a, b) => b.age - a.age),
+    law: lawView(s, me, heir),
     kin: me.kin,
-    heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex } : null,
+    heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex, ...(heir.senior ? { senior: true } : {}) } : null,
     ties: Object.entries(me.ties).filter(([id, u]) => u > s.t && s.realms[id]?.alive).map(([id, u]) => ({ id, name: realmName(s, id), until: year(u) })),
     before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell })),
     succession,
+  };
+}
+
+/** What the law did at a succession (laws.js divide), for the crown and reign cards. */
+const splitOf = (c) => ({ shares: (c.shares || []).map((x) => ({ name: x.name, places: x.pids.map(placeName) })), sons: (c.sons || []).map((x) => ({ name: x.name, place: placeName(x.pid) })) });
+
+/** The law of succession (laws.js) for the Family page: the law, a change under way, what each
+ *  other law would cost now and why it cannot be had, and what the ruler's death now would do by
+ *  the law (the shares, and the sons who might rise). */
+export function lawView(s, r, heir) {
+  const law = lawOf(r), n = provsOf(s, r.id).length;
+  const shares = sharesOf(s, r, heir), risers = risersOf(s, r, heir, shares);
+  return {
+    id: law, fixed: !!s.opts.noLaws,
+    change: r.lawChange ? { to: r.lawChange.to, until: year(r.lawChange.until) } : null,
+    options: LAWS.filter((x) => x !== law).map((id) => ({ id, why: lawBar(s, r, id) })),
+    cost: { auth: D.law.changeAuth, years: D.law.changeTurns / 2, loy: D.law.changeLoy, nameAuth: D.law.nameAuth, passed: D.law.passed },
+    senior: r.senior ? { name: r.senior.name || null, age: Math.floor(r.senior.age) } : null,
+    shares: shares.map((x) => ({ name: x.son.name || null, age: Math.floor(x.son.age), places: x.pids.map(placeName) })),
+    keeps: n - shares.reduce((a, x) => a + x.pids.length, 0), of: n,
+    risers: risers.map((x) => ({ name: x.son.name || null, age: Math.floor(x.son.age), content: Math.round(x.con), chance: Math.round(100 * x.chance) })),
+    riseBelow: D.law.riseBelow,
   };
 }
 
@@ -360,7 +389,7 @@ export function ledger(s) {
   const rows = alive(s).map((r) => {
     const v = parts(s, r, true, inf), held = provsOf(s, r.id);
     const h = s.houses[r.house];
-    const heir = heirOf(r.ruler);
+    const heir = heirOf(r);
     return {
       id: r.id, name: realmName(s, r.id), you: r.id === me.id, faith: r.faith, neighbour: nb.has(r.id), ladder: onLadder.has(r.house),
       over: r.over ? realmName(s, r.over) : null, bound: boundTo(s, r.id).length,
@@ -474,7 +503,7 @@ export function cards(s) {
       for (const pid of at) { const price = D.crown.oath * s.prov[pid].dev; if (gold >= price) { gold -= price; paid += price; n++; } }
       const go = at.filter((pid) => riseChance(s.prov[pid].loy - shock) > D.crown.kinFrom);
       const war = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
-      return { key: c.key, kind: 'crown', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent, kinsman: c.kin, usurp: !!c.usurp,
+      return { key: c.key, kind: 'crown', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent, kinsman: c.kin, usurp: !!c.usurp, split: splitOf(c),
         auth: Math.round(me.auth), load: Math.round(load(s, me)), shock: Math.round(shock), gold: Math.floor(me.gold), kin: me.kin,
         rise: r1(risk.rise), lost: r1(risk.lost),
         provinces: risk.provinces.sort((a, b) => b.chance - a.chance).map((p) => ({ name: placeName(p.id), chance: Math.round(100 * p.chance) })),
@@ -489,7 +518,7 @@ export function cards(s) {
     if (c.kind === 'reign') {
       // A quiet succession's boon (authority.js crownBoon): what each would give, from the same rules.
       const low = provsOf(s, me.id).filter((pid) => pid !== me.capital && s.prov[pid].loy < D.revoltBelow + D.reign.charters).length;
-      return { key: c.key, kind: 'reign', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent,
+      return { key: c.key, kind: 'reign', name: me.ruler.name, age: Math.floor(me.ruler.age), regent: !!me.regent, split: splitOf(c),
         auth: Math.round(me.auth), load: Math.round(load(s, me)), gold: Math.floor(me.gold),
         answers: [
           { id: 'feast', ok: true, auth: D.reign.feast },
@@ -578,7 +607,7 @@ export function council(s) {
     steward: `income ${above('steward') >= 0 ? '+' : ''}${Math.round(100 * C.stewardIncome * above('steward'))}%`,
     chaplain: `authority ${above('chaplain') >= 0 ? '+' : ''}${Math.round(C.chaplainAuth * above('chaplain') * 10) / 10} a year`,
   };
-  const h = heirOf(me.ruler);
+  const h = heirOf(me);
   return {
     seats: SEATS.map((seat) => ({ seat, holder: person(me.council[seat]), bonus: bonus[seat], task: seatTask(s, me, seat),
       tasks: TASKS[seat].map((id) => ({ id, aim: AIM[id], targets: AIM[id] ? targets[AIM[id]] : null })) })),
