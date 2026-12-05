@@ -25,7 +25,7 @@ import { load, authOf, margin } from './authority.js';
 import { buildPrice, manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { attention, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
@@ -131,6 +131,7 @@ export function view(s) {
   out.chronicle = chronicle(s);
   out.matters = matters(s);
   out.cards = cards(s);
+  out.attention = attention(s, out.wars);
   out.council = council(s);
   out.objectives = objectivesView(s);
   out.army = army(s);

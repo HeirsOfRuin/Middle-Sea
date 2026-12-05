@@ -95,6 +95,12 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .facts { font-size: .95rem; }
 .acts { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
 .end { width: 100%; margin-top: 8px; }
+.ends { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; margin-top: 8px; }
+.ends .end { margin-top: 0; }
+.end.wait { text-align: center; }
+.end.wait small { color: var(--ink-2); }
+.tbl.realm td small { display: block; }
+.tbl.realm tr.risk td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
 .box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
 .seg { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; }
 .seg button { flex: 1 1 0; min-width: 72px; text-align: center; padding: 6px; }

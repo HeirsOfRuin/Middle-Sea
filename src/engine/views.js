@@ -248,15 +248,38 @@ export function grip(s) {
     const p = s.prov[pid];
     const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
     return { id: pid, name: placeName(pid), cost: r1(cost(s, me, pid)), loyalty: Math.round(p.loy), heading: Math.round(loyTarget(s, me, p, m)),
-      parts: { base: D.costBase, distance: r1(D.costHop * Math.min(D.costHopCap, hops(me.capital, pid))), faith: p.faith !== me.faith ? D.costFaith : 0, culture: p.culture !== me.culture ? D.costCulture : 0, fresh: r1(D.costFresh * fresh) } };
-  }).sort((a, b) => b.cost - a.cost);
+      parts: { base: D.costBase, distance: r1(D.costHop * Math.min(D.costHopCap, hops(me.capital, pid))), faith: p.faith !== me.faith ? D.costFaith : 0, culture: p.culture !== me.culture ? D.costCulture : 0, fresh: r1(D.costFresh * fresh) },
+      // The realm sheet (FRAME-century C): what the province is worth and how near it is to rising.
+      wealth: p.dev, walls: p.walls, built: (p.bld || []).length, raising: p.raising?.id || null, slots: slotsOf(s, p),
+      capital: pid === me.capital, occupied: p.occ ? realmName(s, p.occ) : null,
+      rise: pid === me.capital ? 0 : Math.round(100 * riseChance(p.loy)), riseNext: pid === me.capital ? 0 : Math.round(100 * riseChance(loyTarget(s, me, p, m))) };
+  }).sort((a, b) => (a.loyalty - a.rise) - (b.loyalty - b.rise) || b.cost - a.cost || (a.id < b.id ? -1 : 1));
   return {
     authority: r1(authOf(s, me)), load: r1(load(s, me)), margin: r1(m),
     winter: { base: D.authBase, stewardship: r1(D.authStw * me.ruler.stw), holy: D.holyAuth * holy, taxes: D.taxAuth[me.tax], pull: r1(-D.authPull * me.auth) },
     brake: { held: r1(n), factor: r1(1 + n / D.sizeScale), words: `Every province makes every other dearer: the sum is multiplied by 1 + provinces held / ${D.sizeScale}.` },
     provinces: rows,
-    bound: boundTo(s, me.id).map((b) => ({ id: b.id, name: realmName(s, b.id), loyalty: Math.round(b.loy), provinces: provsOf(s, b.id).length })),
+    bound: boundTo(s, me.id).map((b) => ({ id: b.id, name: realmName(s, b.id), loyalty: Math.round(b.loy), provinces: provsOf(s, b.id).length, breaks: Math.round(100 * riseChance(b.loy)) })),
+    // The lines a loyalty is read against: under `rise` a province may rise and a vassal break
+    // away (the chance grows by 1 in `riseScale` a point below it); a vassal under `defend` will
+    // not march to defend its overlord, under `attack` not to attack with it.
+    lines: { rise: D.revoltBelow, perPoint: r1(100 / D.revoltScale), defend: D.boundDefend, attack: D.boundAttack },
   };
+}
+
+/** Why the turn as it stands needs the player (FRAME-century A): a card waiting, a matter
+ *  whose answer is taken at the end of this turn, a war begun since the last turn, land of
+ *  theirs besieged or held. Empty when the turn asks nothing new. "Wait a year" plays its
+ *  second season only when this is empty, so the game never decides for the player. */
+export function attention(s, ws = wars(s)) {
+  const out = [];
+  for (const c of cards(s)) out.push({ why: 'card', key: c.key, kind: c.kind });
+  for (const m of matters(s)) if (m.dueNow) out.push({ why: 'matter', key: m.key, kind: m.kind });
+  for (const w of ws) {
+    if (w.length <= 1) out.push({ why: 'war', key: w.key, foe: w.foe.name });
+    for (const p of w.threatened) out.push({ why: 'land', key: w.key, id: p.id, name: p.name, held: p.held });
+  }
+  return out;
 }
 
 /** The player's matters in the tray, with the names the screen needs and when each is decided

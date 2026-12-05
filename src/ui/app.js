@@ -25,6 +25,7 @@ const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
 let armySel = null;   // the army being commanded on the map, if any
 let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null, pending = null;
+let afterStop = null;   // where the screen opens once a year's wait has stopped early (FRAME-century B)
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 let V = null;   // the view of the current state, rebuilt on every render
@@ -195,7 +196,11 @@ const unanswered = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key]
 const dueNow = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key] && m.dueNow).length;
 const endButton = (v, extra = '') => {
   const n = dueNow(v), w = unanswered(v) - n;
-  return `<button class="primary end" data-action="advance">End the ${v.season}${extra}${n ? `<small>${n} ${n === 1 ? 'matter is' : 'matters are'} due: unanswered, the marked answer is taken</small>` : w ? `<small>${w} ${w === 1 ? 'matter waits' : 'matters wait'} until next turn</small>` : ''}</button>`;
+  // Wait a year (the author, 2026-12-05: "an auto button to skip 2 turns so players can use it
+  // to speed through some money saving/build up turns"): this season ends with what is planned,
+  // the next with no new orders, unless something then needs the player.
+  return `<div class="ends"><button class="primary end" data-action="advance">End the ${v.season}${extra}${n ? `<small>${n} ${n === 1 ? 'matter is' : 'matters are'} due: unanswered, the marked answer is taken</small>` : w ? `<small>${w} ${w === 1 ? 'matter waits' : 'matters wait'} until next turn</small>` : ''}</button>`
+    + `<button class="end wait" data-action="wait">Wait a year<small>${w ? 'stops after this season: a matter waits' : 'the next season with no new orders'}</small></button></div>`;
 };
 const PLAN = {
   pitched: { name: 'Pitched battle', short: 'a siege or a raid', what: 'meet them in the field' },
@@ -914,13 +919,20 @@ function gripSheet() {
     <p class="${d.mark ? 'bad' : ''}">${esc(d.words)}${d.at.length ? ` Most at risk: ${esc(d.at.join(', '))}.` : ''}</p>
     ${d.mark ? '<p class="hint">Raise authority, keep the army at home, settle unruly land, or let distant land go, before the ruler dies.</p>' : ''}
     <button class="chip small" data-tab="family">The family</button></section>` : '';
-  return `<h2>The grip</h2>${death}
+  const L = g.lines;
+  const rises = (p) => (p.rise ? `<b class="bad">${p.rise}%</b>` : '–') + (p.riseNext > p.rise ? ` <small class="bad">→ ${p.riseNext}%</small>` : '');
+  const vassals = g.bound.length ? `<section class="box"><h3>Vassals</h3><ul>${g.bound.map((b) => `<li>${esc(b.name)}, ${b.provinces} ${b.provinces === 1 ? 'province' : 'provinces'}: loyalty <b>${b.loyalty}</b>. <small>${b.loyalty >= L.attack ? 'Marches with you to attack and to defend.' : b.loyalty >= L.defend ? `Marches to defend you; to attack only at ${L.attack}.` : `Will not march for you under ${L.defend}.`}${b.breaks ? ` <span class="bad">May break away: ${b.breaks}% a half-year.</span>` : ` Breaks away only under ${L.rise}.`}</small></li>`).join('')}</ul></section>` : '';
+  const posts = V.realm ? `<p>Trading posts: ${V.realm.posts.length} of ${V.realm.maxPosts}.${V.orders?.find((o) => o.mine) ? ` You are a patron of ${ORDERS[V.orders.find((o) => o.mine).id]}.` : ''} <button class="chip small" data-tab="trade">Trade</button></p>` : '';
+  return `<h2>The realm</h2>${death}
     <p>Authority <b>${g.authority}</b> carries a load of <b>${g.load}</b>: ${g.margin >= 0 ? `${g.margin} to spare` : `${-g.margin} over`}. Where authority runs short, loyalty falls and provinces break away, most of all when a ruler dies.</p>
     <h3>Each year, at winter</h3><p>+${w.base} the throne, +${w.stewardship} stewardship, +${w.holy} holy places, ${w.taxes >= 0 ? '+' : ''}${w.taxes} taxes, ${w.pull} the pull back toward a resting level. Victories, gifts and good marriages add; defeats and refusing a holy war take away.</p>
-    <h3>The load</h3><p class="hint">${esc(g.brake.words)} Now ×${g.brake.factor}.</p>
-    <table class="tbl"><tr><th>Province</th><th>Weight</th><th>Why</th><th>Loyalty</th></tr>
-    ${g.provinces.map((p) => `<tr><td>${esc(p.name)}</td><td>${p.cost}</td><td><small>${[p.parts.distance && `distance ${p.parts.distance}`, p.parts.faith && `faith ${p.parts.faith}`, p.parts.culture && `culture ${p.parts.culture}`, p.parts.fresh && `newly taken ${p.parts.fresh}`].filter(Boolean).join(', ') || 'home'}</small></td><td>${p.loyalty} <small>→ ${p.heading}</small></td></tr>`).join('')}</table>
-    ${g.bound.length ? `<p>Bound realms (each weighs ${'a share'} of its land): ${g.bound.map((b) => `${esc(b.name)}, loyalty ${b.loyalty}`).join('; ')}.</p>` : ''}
+    <h3>Your provinces</h3><p class="hint">Nearest to rising first. Under loyalty ${L.rise} a province may rise each half-year, ${L.perPoint} in 100 more for every point below; the capital never does. The arrow is where loyalty is heading. ${esc(g.brake.words)} Now ×${g.brake.factor}.</p>
+    <table class="tbl realm"><tr><th>Province</th><th>Loyalty</th><th>Rises</th></tr>
+    ${g.provinces.map((p) => `<tr class="${p.rise ? 'risk' : ''}"><td><b>${esc(p.name)}</b>${p.capital ? ' <small>capital</small>' : ''}${p.occupied ? ` <small class="bad">held by ${esc(p.occupied)}</small>` : ''}
+      <small>wealth ${p.wealth}, walls ${p.walls}, buildings ${p.built} of ${p.slots}${p.raising ? `, ${esc(BLD[p.raising])} rising` : ''}</small>
+      <small>weight ${p.cost}: ${[p.parts.distance && `distance ${p.parts.distance}`, p.parts.faith && `faith ${p.parts.faith}`, p.parts.culture && `culture ${p.parts.culture}`, p.parts.fresh && `newly taken ${p.parts.fresh}`].filter(Boolean).join(', ') || 'home'}</small></td>
+      <td>${p.loyalty} <small>→ ${p.heading}</small></td><td>${rises(p)}</td></tr>`).join('')}</table>
+    ${vassals}${posts}
     <button class="primary" data-act="close">Close</button>`;
 }
 function endTab(v) {
@@ -932,9 +944,31 @@ function aimsBox(v) {
   if (!v.objectives?.length) return '';
   return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => `<li class="${o.met ? 'good' : o.failed ? 'bad' : ''}">${o.met ? '✓' : o.failed ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? `met as things stand: +${o.legacy} Legacy at the end` : esc(o.why)}</small></li>`).join('')}</ul></section>`;
 }
+// The century's tally (FRAME-century D), for the author's report: kept beside the save on this
+// device, never in the game's state, so no rule or number moves. A sitting starts when a season
+// is ended more than an hour after the last.
+const TALLY_KEY = 'middlesea.tally';
+const tallyId = () => (state ? `${state.seed}:${state.player}` : null);
+function tallyNow() { const t = lsGet(TALLY_KEY); try { const x = t ? JSON.parse(t) : null; return x && x.id === tallyId() ? x : null; } catch { return null; } }
+function tallied(waited, seasons, stop) {
+  const now = Date.now();
+  const x = tallyNow() || { id: tallyId(), hand: 0, waited: 0, waits: 0, stops: {}, sittings: 0, last: 0 };
+  if (now - x.last > 3600000) x.sittings++;
+  x.last = now; x.hand++;
+  if (waited) { x.waits++; x.waited += seasons - 1; if (stop) x.stops[stop.why] = (x.stops[stop.why] || 0) + 1; }
+  lsSet(TALLY_KEY, JSON.stringify(x));
+}
+function tallyBox() {
+  const x = tallyNow();
+  if (!x) return '';
+  const why = { card: 'a decision', matter: 'a matter due', war: 'a war begun', land: 'land threatened' };
+  const stops = Object.entries(x.stops).map(([k, n]) => `${n} at ${why[k] || k}`).join(', ');
+  return `<section class="box"><h3>This game so far</h3><p>${x.hand} ${x.hand === 1 ? 'season' : 'seasons'} ended by hand and ${x.waited} passed waiting, over ${x.sittings} ${x.sittings === 1 ? 'sitting' : 'sittings'}.${x.waits ? ` ${x.waits} ${x.waits === 1 ? 'wait' : 'waits'}${stops ? `, stopped early ${stops}` : ', none stopped early'}.` : ''}</p>
+    <p class="hint">For your report on the century. A sitting begins when you come back after an hour away. Kept on this device only.</p></section>`;
+}
 function menuTab() {
   const v = V;
-  return `<h2>Menu</h2>${aimsBox(v)}
+  return `<h2>Menu</h2>${aimsBox(v)}${tallyBox()}
     <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}${v.zealRest?.latin ? ` (no crusade before ${v.zealRest.latin})` : ''}, Sunni ${r0(v.zeal.sunni)}${v.zealRest?.sunni ? ` (no jihad before ${v.zealRest.sunni})` : ''}.</p>
     <div class="stack">
     ${cloudOn() ? '<button data-act="saves">Saves in your account <small>every turn is saved there; three slots by hand</small></button>' : ''}
@@ -951,6 +985,20 @@ function reportList(rec) {
   const evs = rec.events;
   if (!evs.length) return '<p class="empty">A quiet season.</p>';
   return `<ul class="report">${evs.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone}${e.news ? ' news' : ''}">${esc(t)}</li>`; }).join('')}</ul>`;
+}
+/** What stopped a year's wait, in words (FRAME-century B). */
+function stopWords(a) {
+  if (a.why === 'card') return 'A decision waits on you.';
+  if (a.why === 'matter') return `A matter at court is decided this season: ${titleOf(view(state).matters.find((m) => m.key === a.key) || { kind: a.kind })}.`;
+  if (a.why === 'war') return `War with ${a.foe} has begun.`;
+  return a.held ? `${a.name} is held by ${a.held}.` : `${a.name} is under siege.`;
+}
+function waitReport(recs, stop, gold) {
+  const when = (rec) => `${1100 + Math.floor(rec.t / 2)} ${rec.t % 2 ? 'summer' : 'winter'}`;
+  return `<h2>${stop ? 'Stopped after one season' : 'A year passes'}</h2>${stop ? `<p class="warn">${esc(stopWords(stop))}</p>` : ''}
+    ${recs.map((r) => `<h3>${when(r)}</h3>${reportList(r)}`).join('')}
+    ${gold ? `<p>Treasury: ${gold[0]} gold, now ${gold[1]}.</p>` : ''}
+    <button class="primary" data-act="close">${stop ? 'See to it' : 'Continue'}</button>`;
 }
 function report(rec) {
   return `<h2>${1100 + Math.floor(rec.t / 2)} ${rec.t % 2 ? 'summer' : 'winter'}</h2>${reportList(rec)}<button class="primary" data-act="close">Continue</button>`;
@@ -1033,13 +1081,29 @@ app.addEventListener('click', (e) => {
     else if (ds.lead) { campaignOf(ds.lead).lead = ds.val; }
     else if (ds.action && openCards(V).length) { modal = cardSheet(V); }
     else if (ds.action) {
-      const d = decisions();
-      const input = { decisions: d };
-      if (Object.keys(standing).length) input.standing = standing;
-      const { state: next, record } = advance(state, input);
-      state = next; plan = { tax: d.tax }; standing = {}; save();
+      const d = decisions(), gold0 = V.realm?.gold;
+      const season = (dec) => {
+        const input = { decisions: dec };
+        if (Object.keys(standing).length) input.standing = standing;
+        const { state: next, record } = advance(state, input);
+        state = next; plan = { tax: d.tax }; standing = {};
+        return record;
+      };
+      const recs = [season(d)];
+      let stop = null;
+      if (ds.action === 'wait' && !state.ended) {
+        const v2 = view(state);
+        // The second season is played only if it asks nothing: no card, no matter due, no war
+        // begun, no land besieged or held. Otherwise the wait stops and the screen opens on it.
+        if (v2.realm && v2.attention.length) stop = v2.attention[0];
+        else if (v2.realm) recs.push(season({ tax: d.tax }));
+      }
+      save(); tallied(ds.action === 'wait', recs.length, stop);
       if (armySel && !(state.armies || []).some((a) => a.id === armySel)) armySel = null;
-      lastReport = record; modal = report(record); sel = null;
+      lastReport = recs.at(-1); sel = null;
+      const after = view(state);
+      modal = ds.action === 'wait' ? waitReport(recs, stop, after.realm ? [gold0, after.realm.gold] : null) : report(recs[0]);
+      afterStop = stop && stop.why !== 'card' ? stop : null;
     } else {
       const act = ds.act;
       if (act === 'choose') { modal = picker(); }
@@ -1064,7 +1128,11 @@ app.addEventListener('click', (e) => {
       else if (act === 'saves') { modal = savesSheet(); }
       else if (act === 'slot-save') { const s = state, name = ds.slot; later(async () => { const ok = await cloudPut(name, entryOf(s, await toCodeZ(s))); cloudSaves = await cloudList(); banner = ok ? 'Saved to your account.' : `Not saved to your account (${cloudError()}).`; modal = savesSheet(); }); }
       else if (act === 'slot-load') { const c = cloudSaves.find((x) => x.name === ds.slot); if (c) later(() => loadSave(c.code)); }
-      else if (act === 'close' || act === 'scrim') { modal = null; if (state && openCards(view(state)).length) modal = cardSheet(view(state)); }
+      else if (act === 'close' || act === 'scrim') {
+        modal = null;
+        if (afterStop) { const a = afterStop; afterStop = null; if (a.why === 'matter') tab = 'court'; else if (a.why === 'war') tab = 'war'; else { tab = 'map'; sel = a.id; } }
+        if (state && openCards(view(state)).length) modal = cardSheet(view(state));
+      }
       else if (act === 'card') {
         plan.cards ||= {};
         const land = plan.land?.[ds.key];

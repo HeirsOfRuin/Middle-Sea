@@ -38,7 +38,72 @@ not sorted by danger, and it says little of vassals.
 The game never decides for the player: whatever stops the year today still stops it. Carrying on
 skips only turns that ask nothing, and every skipped turn is in the report.
 
-## Options
+## What the author decided (2026-12-05)
+
+Offered "carry on until something new" (A1 below), the author: "I'm not sold on it. How do
+things like buildings, development, walls, and troops get purchased then? Maybe an auto button
+to skip 2 turns so players can use it to speed through some money saving/build up turns or
+something. I don't want the game to feel skipped." On letting matters lapse while waiting: "No."
+On pact offers staying cards: "Yes they should".
+
+He was right about buying. The 43% above counted turns on which nothing *arrived*; it did not
+ask whether the player had anything to do. Measured on the same 12 centuries (`tools/_buys.mjs`,
+scratch): on **660 of those 779 turns (85%) good play built, raised walls, recruited, sent a
+venture, married, studied or moved an army**. Carrying on would have skipped the buying, not
+empty turns. A1 and A2 are dropped.
+
+## A. Wait a year (built)
+
+A second button beside "End the season": **Wait a year**. This season ends with whatever is
+planned on it, as "End" does; the next season is then played with **no new orders** (the tax
+stays as set; council tasks, buildings rising, research and armies' standing orders go on as on
+any turn ended without changes), so the treasury grows. It is the player's choice to save up,
+never the game's.
+
+The second season is played only if `view().attention` is empty after the first: no card
+waiting, no matter decided that season, no war begun, no land of yours besieged or held. If any
+is there, the wait stops after one season and says why. A matter that arrives during the waited
+season is not decided: it waits in the tray for the player, as on any turn. A matter left
+unanswered when the button is pressed falls due next season, so the button says the wait will
+stop after this season.
+
+Measured (`tools/quiet.mjs`, 12 centuries of good play, **1,790 turns**): pressed on any turn, a
+wait plays its second season on **67.2% ±1.1**; it stops at a card on 22.1%, a war begun on 7.4%,
+land threatened on 7.4%, a matter on 0.1% (the bot answers its matters before ending a turn).
+So a player saving up spends about two turns' tapping for three seasons in two.
+
+Rejected: A1, carrying on up to ten turns until something new arrives (it skips buying); A2,
+matters taking their marked answer while carrying on (the author: "No"); moving pact offers off
+the cards (the author: they stay cards). Kept as the fallback if a century is still too long
+after the playtest: A3, yearly turns (DESIGN §11), a large change and a full re-tune.
+
+## B. A stop opens on what stopped it (built)
+
+When a wait stops, the report says why ("War with the Hammadids has begun", "Syracuse is under
+siege", the matter's title), and its button, "See to it", opens on it: the court for a matter,
+the War tab for a war, the map with the province chosen for land; a card opens itself.
+
+## C. The realm sheet (built)
+
+The grip sheet is now **The realm**, reached the same way (tap the grip bar):
+- provinces sorted nearest to rising first, each with loyalty and where it is heading, the chance
+  it rises this half-year and where that is heading, wealth, walls, buildings against slots and
+  any rising, its weight on authority and why;
+- vassals, with their loyalty against the lines where they march to defend (40) and to attack
+  (50) with you, and where they may break away (under 25), with the chance;
+- trading posts against the most you can keep, and the order you patronise.
+
+Every number is from the engine (`grip()` gained the fields and the lines); the sheet computes
+nothing.
+
+## D. A record of the century (built)
+
+The menu shows **This game so far**: seasons ended by hand, seasons passed waiting, waits and
+what stopped them early, and sittings (a sitting begins when a season is ended more than an
+hour after the last). It is kept on the device beside the save (`middlesea.tally`), not in the
+game's state, so no rule or number moves.
+
+### Options first offered (2026-12-04), kept for the record
 
 ### A. How far carrying on goes
 
@@ -104,4 +169,9 @@ a refugee.
 
 ## Status
 
-Proposed, 2026-12-04. Waits for the author's approval.
+Proposed 2026-12-04. Revised and built 2026-12-05 at the author's word: A became "Wait a year",
+B, C and D as proposed. The table above was written for A1; for what was built, the checks are:
+the golden centuries and `test/verbs.test.js` unchanged; `test/wait.test.js` (a waited season
+never had a card or a due matter waiting, and no matter left the tray unanswered in it);
+`tools/quiet.mjs` (67.2% ±1.1 of waits play both seasons, 1,790 turns); the phone smoke. The
+century in three or four sittings is the author's to measure, with D's tally.
