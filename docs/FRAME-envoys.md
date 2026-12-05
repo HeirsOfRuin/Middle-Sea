@@ -1,0 +1,160 @@
+# Frame: the family, the laws of succession, and deals between houses
+
+The author, 2026-12-05, after his first century: "what we should add is more to do with family, a
+more deliberate diplomacy page (like total war). I didn't do much with diplomacy, so it needs to
+be more." Then: "Another thing we could do is have realms break up more often. Actually that
+could go hand in hand with adding the law changes, like succession and inheritance, etc. that
+links well with increasing the family aspect of the game". Decided already (SPEC 2026-12-05):
+"Full: deals and a family"; succession laws as "Customs, changeable"; a younger son's share
+"Bound to the eldest"; built "With the family work".
+
+## The problem with what exists
+
+- **The family is a picture.** The Family page shows the ruler, the spouse, the children and the
+  heir, and nothing on it can be done. The heir is always the eldest son, else the eldest
+  daughter (`heirOf`). Children have a name, an age and a face, and no abilities. Kin are a
+  number. Marriages tie the ruler's house to another; children are never married.
+- **Diplomacy is two buttons.** A house can be offered an alliance or a pact of peace, and
+  answers by its attitude with a roll of the dice (`pacts.js`). Nothing can be bought, traded,
+  promised or asked for. The author did not use it in a whole century.
+- **No realm ever divides at a death.** Realms only shrink by war, revolt or integration, and
+  the giants that grow are never split by their own sons. In 1100 that was the common fate of
+  great realms: the Seljuk sultanate after 1092, the Rus princes after Lyubech (1097), Castile and
+  León in 1157, Poland in 1138, Rum in the 1180s (section 4).
+
+## The design rule
+
+**A house is people, and its law decides who gets what when the ruler dies.** Every child is
+someone to place: heir, a lord with land, a general, a churchman, or a bride for an alliance.
+Every placing has a cost now and a consequence at the succession. Every deal between houses is
+read before it is sent, so the player knows why it would be taken or refused.
+
+## 1. The laws of succession
+
+Four customs. Every realm starts with its custom of 1100 (section 4). The heir rule decides who
+takes the crown; the share rule decides what the others get.
+
+| Law | The heir | The others | What it is good for | What it costs |
+|---|---|---|---|---|
+| **Partition** | The eldest grown son | Up to two younger grown sons each take a share: one or two provinces on the realm's edge, as a realm of the house **bound to the eldest** (the author's choice). The eldest keeps the capital and at least half | The succession's shock is smaller (less to hold); the shares fight beside the eldest; no son is left with nothing | Land leaves the realm at every death: a share counts a third in Legacy, as bound land does, and breaks away when its loyalty falls |
+| **Seniority** | The eldest grown man of the house: a brother before a son | Nothing | No child on the throne and no regency: the heir is always grown | The ruler's sons are passed over while uncles live; a grown son passed over may rise with a province |
+| **Designation** | Any son the ruler names (on the Family page); the eldest if none is named | Nothing | Pick the ablest son, not the eldest | An elder son passed over may rise; naming costs authority |
+| **The eldest son** | The eldest son, then the eldest daughter (today's rule) | Nothing | The realm stays whole | The succession's shock is the largest; younger grown sons with no post grow restless and may rise |
+
+**Restless sons and passed-over sons.** A grown son who is neither heir nor placed (section 2)
+loses contentment each year; under the eldest son's law, faster. At the succession a son under
+contentment 30 may rise: he takes a province as a revolt does, and the crown card shows him by
+name. Placing him (land, an army, the church, a marriage abroad) is how a ruler pays for peace.
+
+**Changing the law.** On the Court's treasury page, once a reign: the change takes four years
+(eight turns), costs authority at the start, and while it runs every province's loyalty aims
+lower (the lords who lose by it), bound realms' too. If the ruler dies before it is done, it dies
+with him. Rivals change their law by the same rule, when their grip allows (policy: a realm of
+eight provinces or more under partition moves to the eldest son's law when its margin can bear
+the cost).
+
+## 2. The family: what can be done
+
+On the Family page, each grown child has a line of choices; each child under age a tutor.
+
+| Act | Who | What it does |
+|---|---|---|
+| **Marry a child** | A child of 6 or more (betrothed under age, wed at 14) | Ties your house to another as the ruler's marriage does now (attitude, the ally's call, a claim if their line fails), without spending the ruler's own marriage. A daughter goes to their court; a son's bride comes to yours. Counts against the limit of tied houses |
+| **A tutor** | A child under age | Choose martial, stewardship or diplomacy: the child's ability in it grows each year until grown. Costs gold a year. Children now have the three abilities, rolled at birth and shown from age 6 |
+| **Give land** | A grown son | He holds a province for you. Its loyalty rises and its cost on your grip falls while he is content. Under partition the province is the first of his share; under the other laws it is a lordship, and if he rises it goes with him |
+| **Give an army** | A grown son | He leads your second army: his martial counts as the general's. He may fall in battle |
+| **Give to the church** | A son or daughter | Leaves the succession for good; authority and the clergy's favour now; never restless again |
+| **Name the heir** | Designation only | The chosen son is heir; each elder son passed over loses contentment. Costs authority |
+
+The ruler's own marriage stays as it is (a match sought by tapping a realm, or the council's).
+
+## 3. Deals between houses
+
+A deal is built from both sides, on the house's sheet (the Houses tab), and **read before it is
+sent**: the sheet says "they would accept" or "they want about 40 gold more", with the reasons
+(what they think of you, what each item is worth to them). No dice: what the sheet says happens.
+
+| Item | Either side may put in |
+|---|---|
+| Gold now | Up to the treasury |
+| Tribute | Gold a year, for five or ten years |
+| A province | One that borders the other |
+| A child's marriage | A child of the giver's house, to a child or ruler of the other |
+| A pact | Peace for ten years, or an alliance |
+| A trade charter | Their merchants in your posts, or yours in theirs |
+| Join a war | Against a named house, within a year |
+| Become bound | The giver bends the knee (only the weaker side) |
+
+Each item has a value to the side that receives it, in gold, worked from the rules the game
+already has (a province's wealth and what it costs on the grip, a pact by the attitude table, a
+marriage by the tie's worth). A house takes a deal when what it gets, less what it gives, plus
+what it thinks of you, is at least nothing. **Rivals make deals by the same reckoning**, with
+each other and with the player (a card: accept, decline or answer with your own). Today's two
+buttons become two ready-made deals on the same sheet.
+
+## 4. The customs of 1100 (checked 2026-12-05, tertiary sources; `docs/HISTORY.md` §8)
+
+| Realm | Custom in the model | What the sources say | Status |
+|---|---|---|---|
+| The Rus principalities | Partition | The ladder (rota) passed Kiev between brothers; Lyubech (1097) made each principality the hereditary land of one branch. Whether a "system" existed is debated | disputed |
+| Poland | Partition | Bolesław III's testament (1138): Kraków and the seniorate to the eldest, provinces to the others; fragmentation to 1320. Its date and its being written down are debated | checked in outline |
+| The Seljuks, Rum, the Danishmends, the Turkic emirates | Partition | Turkish custom divided the realm among male heirs as the ruler's patrimony; the sultanate split after Malik-Shah (1092); Rum was divided among Kilij Arslan II's sons (1185-88) | checked; counts and dates vary |
+| Castile | Partition | Alfonso VII's will (1157) split Castile and León between his sons | checked |
+| Hungary | Seniority | Seniority traceable to the 10th century; Stephen I tried primogeniture; in 1095 Coloman took the crown and Álmos the dukedom "with full rights" (a third of the realm: from memory), taken back in 1107 or 1108 | disputed |
+| Byzantium | Designation | Alexios I crowned John co-emperor in 1092; the accession of 1118 was still contested | checked |
+| The Fatimids | Designation | The imam names his heir (nass); in 1094 the vizier raised al-Musta'li over Nizar, the elder, and the Ismailis split | checked |
+| The Almoravids; other Muslim realms | Designation | Ali ibn Yusuf recognised heir in 1102, not the eldest; the Zirids and the caliph by judgement | checked in outline |
+| France | The eldest son | The Capetians crowned the heir in the father's lifetime until 1180; the eldest's right was accepted by Louis VI's time | checked |
+| Sicily, the Norman houses | The eldest son | Roger I (d. 1101), then his eldest Simon under a regency, then Roger II (1105) | checked |
+| Jerusalem | Designation | The barons chose Baldwin II (1118); election or influence is disputed | checked in outline |
+| The Empire | Designation | Henry IV had Conrad crowned (1087), then the princes elected Henry V in his place (1098) | checked; an election is modelled as designation |
+| Bohemia | Seniority | Bretislav I's rule (1054): the eldest Přemyslid rules | checked |
+| The rest of the Latin west | The eldest son | Judgement | judgement |
+| Pagan peoples, the steppe | Partition | Judgement | judgement |
+
+Every line that shapes a number is checked or marked judgement (2026-12-05).
+
+## Options
+
+| Option | What it is | Recommendation |
+|---|---|---|
+| A. All three at once | Laws, family and deals in one build and one gate | No: three systems measured together cannot be told apart |
+| **B. Laws and heirs first, then the family's acts, then deals** | Three builds, each measured against the one before | **Recommended.** Laws act on the giants at once; the family's acts give the player the answers to the laws; deals come last because they price everything else |
+| C. Deals first | The page the author asked for by name | Deals price marriages and land that do not yet exist to trade |
+
+## Worked example
+
+Castile, 1131. Alfonso, 54, under partition, has three grown sons: Sancho 30 (martial 6), Fernando
+27 (diplomacy 7), García 19. The Family page says: "If you died now: Sancho takes Castile and
+Toledo; Fernando takes León and Galicia, bound to him; García takes Asturias, bound to him.
+Castile keeps 5 of 8 provinces." The player starts the change to the eldest son's law (eight
+turns, authority −12, loyalty aims −6 meanwhile), gives García to the church (+3 authority), and
+gives Fernando León as a lordship to keep him content. Two years later Alfonso dies with the
+change done: Sancho takes all eight; Fernando, content at 55, does not rise. Had Alfonso died a
+year earlier, the change would have died with him and the realm would have split three ways.
+
+## What will be measured
+
+| Claim | Instrument | Pass |
+|---|---|---|
+| Realms break up | `tools/giants.mjs` (made an instrument): realms of 1100 alive in 1150, realms of 8 or more | realms of 8 or more in 1150 fewer than the 6.7 of round 19; the author's three quarters of 1100 realms alive (counting a share as alive) |
+| Each law is a choice | the gate: good play forced to keep its custom, against changing it | changing is best on some houses and not on most |
+| Placing children pays | the gate, each act taken away | each changes the end state; none is best always |
+| A deal is honest | a test: every deal the sheet says they would accept is accepted | always |
+| One rule | `test/verbs.test.js`, `sim/check.js` | byte-identical; every part changes the end state |
+| Wins stay in the band | the gate and the fit | strategic 25 to 35% on every house |
+
+## Decisions for the author
+
+1. **Order**: B (laws, then the family's acts, then deals)?
+2. **Partition's size**: at most two younger shares of one or two provinces each, the eldest
+   keeping the capital and at least half? (More shares breaks realms faster and hurts the player
+   more.)
+3. **The player's own custom**: Castile and Rum start under partition and Hungary under seniority,
+   as the sources say. That makes them harder until the law is changed. Keep it?
+4. **Deals without dice**: a deal the sheet says they would accept is always accepted?
+
+## Status
+
+Approved 2026-12-05: all four decisions as recommended (order B; two shares of one or two
+provinces; houses start with their custom; deals without dice). Building step 1, the laws.
