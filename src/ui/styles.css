@@ -167,7 +167,10 @@ li.heir { font-weight: bold; }
 .route { padding: 6px 0 8px; border-bottom: 1px dotted var(--line); }
 .route.cut { opacity: .75; }
 .route small { display: block; color: var(--ink-2); }
-.rhead { display: flex; justify-content: space-between; }
+.rhead { display: flex; justify-content: space-between; gap: 8px; cursor: pointer; min-height: 36px; align-items: center; list-style: none; }
+.rhead::-webkit-details-marker { display: none; }
+.rhead b::before { content: '▸ '; color: var(--ink-2); }
+details.route[open] .rhead b::before { content: '▾ '; }
 .share { height: 6px; background: #e5ddc4; border-radius: 3px; margin: 4px 0 2px; overflow: hidden; }
 .share span { display: block; height: 100%; background: var(--gold); }
 .seg.stakes button { min-width: 0; }
@@ -209,6 +212,7 @@ ul.saves li .slot-acts button { width: auto; padding: 6px 12px; }
 /* The ledger (Houses tab): every house side by side. The table scrolls sideways inside its own
    box; the house column stays put. */
 .ledger-pages, .ledger-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.envoys button .mood { float: right; font-weight: normal; }
 .ledger-pages button, .ledger-filter button { width: auto; flex: 1 1 auto; min-height: 36px; padding: 6px 10px; }
 .ledger-filter button { min-height: 32px; font-size: 0.85em; }
 .ledger-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }

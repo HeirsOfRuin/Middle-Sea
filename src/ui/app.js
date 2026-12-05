@@ -411,7 +411,7 @@ function guideCard(v) {
   if (!state.tutorial || v.season !== 'winter' || guideOff()) return '';   // one card a year
   const g = GUIDE[Math.floor(v.t / 2)];
   if (!g || guideSeen === v.t) return '';
-  return `<div class="guide"><b>${esc(g.title)}</b><p>${esc(g.text)}</p><div class="guideacts">${g.tab !== tab ? `<button class="chip small" data-tab="${g.tab}">Show me</button>` : ''}<button class="chip small" data-act="guide-ok">Got it</button><button class="chip small" data-act="guide-off">No more guidance</button></div></div>`;
+  return `<div class="guide"><b>${esc(g.title)}</b><p>${esc(g.text)}</p><div class="guideacts">${g.tab !== tab || (g.page && sub[g.tab] !== g.page) ? `<button class="chip small" data-tab="${g.tab}"${g.page ? ` data-page="${g.page}"` : ''}>Show me</button>` : ''}<button class="chip small" data-act="guide-ok">Got it</button><button class="chip small" data-act="guide-off">No more guidance</button></div></div>`;
 }
 let guideSeen = -1;
 const guideOff = () => { try { return localStorage.getItem('middlesea.guideOff') === '1'; } catch { return false; } };
@@ -422,7 +422,7 @@ function mapTab(v, n) {
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
       ${legend(v)}
     </div>
-    ${armySel && v.armies?.some((a) => a.id === armySel) ? armyCard(v, armySel) : sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>${endButton(v)}</div>`}`;
+    ${armySel && v.armies?.some((a) => a.id === armySel) ? armyCard(v, armySel) : sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court" data-page="matters">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>${endButton(v)}</div>`}`;
 }
 function legend(v) {
   const L = {
@@ -626,6 +626,11 @@ function seg(field, items, cur, fmt, attr = 'data-set') {
   return `<div class="seg">${items.map((x) => `<button ${attr}="${field}" data-val="${esc(x.id ?? x)}" class="${String(cur) === String(x.id ?? x) ? 'on' : ''}">${fmt(x)}</button>`).join('')}</div>`;
 }
 const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit', refill: 'Refill', venture: 'Venture on', charter: 'Charter at', build: 'Build', walls: 'Walls', piety: 'Gifts and piety', post: 'Trading post', patron: 'Patron', war: 'War on', marry: 'Marriage with', vassalize: 'Vassalage offered to', integrate: 'Fold in', release: 'Release', peace: 'Peace with' };
+// Pages within a tab (the author, 2026-12-05: "I feel some of our pages are too full, you have to
+// scroll way down to find what you need, like trade posts for an example"). At 390 px in 1150 the
+// court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
+const sub = { court: 'matters', trade: 'routes' };
+const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 function courtTab(v, p) {
   const r = v.realm;
   if (!r) return '<h2>Your house holds nothing now.</h2>';
@@ -639,14 +644,17 @@ function courtTab(v, p) {
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
   const st = { ...v.standing, ...standing };
-  return `<h2>The court, ${v.season} ${v.year}</h2>${guideCard(v)}
-    ${v.liege ? `<section class="box"><h3>Your liege: ${esc(v.liege.name)}</h3>
+  const un = unanswered(v);
+  const nav = subNav('court', [['matters', `Matters${un ? ` (${un})` : ''}`], ['council', 'Council'], ['learning', 'Learning'], ['treasury', `Plan and taxes${lines.length ? ` (${lines.length})` : ''}`]]);
+  const page = sub.court;
+  return `<h2>The court, ${v.season} ${v.year}</h2>${nav}${guideCard(v)}
+    ${page === 'matters' ? `${v.liege ? `<section class="box"><h3>Your liege: ${esc(v.liege.name)}</h3>
       <p>Favour ${v.liege.favour}. A fifth of your income goes to him as tribute. His strength ${v.liege.power} thousand, yours ${v.liege.mine}; ${v.liege.grip >= 0 ? 'his grip on his realm holds' : '<b>his grip on his realm is failing</b>'}.</p>
       <button data-act="rebel" class="${plan.rebel ? 'on' : ''}" ${v.liege.rise ? 'disabled' : ''}>${plan.rebel ? '✓ ' : ''}Rise against him<small>${v.liege.rise ? esc(v.liege.rise) : 'the bond is broken and war declared; his friends may stand with him'}</small></button></section>` : ''}
-    ${mattersBox(v)}
-    ${councilBox(v)}
-    ${learningBox(v)}
-    <section class="box"><h3>This turn's plan</h3>
+    ${mattersBox(v)}` : ''}
+    ${page === 'council' ? councilBox(v) : ''}
+    ${page === 'learning' ? learningBox(v) : ''}
+    ${page === 'treasury' ? `<section class="box"><h3>This turn's plan</h3>
       ${lines.length ? `<ul class="plan">${lines.join('')}</ul>` : '<p class="empty">Nothing planned yet. Tap a province on the map to build, raise walls, open a trading post, marry, or make war.</p>'}
       <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
       <p class="hint">Gold is paid in this order: piety, building, walls, then the trading post and patronage. What cannot be paid is not done, and the report says so.</p>
@@ -656,7 +664,7 @@ function courtTab(v, p) {
       <h3>Gifts and piety</h3>
       ${seg('piety', [{ id: '' }, { id: 'yes' }], plan.piety ? 'yes' : '', (x) => (x.id ? `Give <small>${o.piety.cost} gold for +${o.piety.auth} authority</small>` : 'Not this turn'))}
     </section>
-    <section class="box"><h3>The military orders</h3>${patronCard(v, o)}</section>
+    <section class="box"><h3>The military orders</h3>${patronCard(v, o)}</section>` : ''}
     ${endButton(v)}`;
 }
 /** Research: what the scholars study, how far along, and every advance by branch. Tap one to
@@ -894,17 +902,12 @@ function diploTab(v) {
   const d = v.diplomacy;
   if (!d) return '<h2>Diplomacy</h2>';
   const on = (id, kind) => plan.pact?.with === id && plan.pact?.kind === kind;
-  const btn = (x, kind, label) => (x[kind].ok
-    ? `<button data-act="pact" data-id="${x.id}" data-kind="${kind}" class="${on(x.id, kind) ? 'on' : ''}">${on(x.id, kind) ? '✓ ' : ''}${label}<small>${esc(x[kind].odds)}</small></button>`
-    : `<button disabled>${label}<small>${esc(x[kind].why)}</small></button>`);
   const status = (x) => [x.war && '<span class="bad">at war</span>', x.vassal && 'your vassal', x.tied && 'married into your house', x.truce && `truce until ${x.truce}`,
     ...x.pacts.map((p) => `${p.kind === 'alliance' ? 'your ally' : 'a pact of peace'} until ${p.until}`)].filter(Boolean).join(' · ');
   return `<section class="box"><p>Alliances ${d.alliances} of ${d.maxAlliances}; pacts of peace ${d.naps} of ${d.maxNaps}.${d.broke ? ` <span class="bad">Every house remembers the pact you broke, until ${d.broke}.</span>` : ''}</p>
       <p class="hint">An ally joins when you are attacked, and you when it is; refusing its call costs ${icon('crown')} ${d.refuseAuth} and ends it. A pact of peace holds ${d.napYears} years; breaking it with a war costs ${icon('crown')} ${d.breakAuth}, and every house trusts you less. An alliance holds ${d.allianceYears} years. A house takes a pact by what it thinks of yours.</p></section>
-    ${d.list.map((x) => `<section class="box"><h3>${esc(x.name)} <small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}</small></h3>
-      ${status(x) ? `<p>${status(x)}</p>` : ''}
-      <p>They are <b>${MOOD(x.attitude)}</b> (${x.attitude > 0 ? '+' : ''}${x.attitude}) <small>${x.why.map((w) => `${esc(w.why)} ${w.v > 0 ? '+' : ''}${w.v}`).join(' · ')}</small></p>
-      <div class="acts">${x.pacts.some((p) => p.kind === 'alliance') ? '' : btn(x, 'alliance', 'Offer an alliance')}${x.pacts.some((p) => p.kind === 'nap') ? '' : btn(x, 'nap', 'Offer a pact of peace')}</div></section>`).join('')}`;
+    <div class="acts envoys">${d.list.map((x) => `<button data-act="lhouse" data-id="${x.id}" class="${on(x.id, 'alliance') || on(x.id, 'nap') ? 'on' : ''}">${on(x.id, 'alliance') || on(x.id, 'nap') ? '✓ ' : ''}${esc(x.name)} <b class="mood">${MOOD(x.attitude)} ${x.attitude > 0 ? '+' : ''}${x.attitude}</b><small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}${status(x) ? ` · ${status(x)}` : ''}</small></button>`).join('')}</div>
+    <p class="hint">Tap a house for what it thinks of yours and why, and to offer it a pact.</p>`;
 }
 function tradeTab(v) {
   const t = v.trade;
@@ -912,33 +915,35 @@ function tradeTab(v) {
   const rivals = (list) => (list.length ? ` <small>others: ${list.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}</small>` : '');
   const GOOD = { grain: 'grain', timber: 'timber', wool: 'wool', oil: 'oil', wine: 'wine', salt: 'salt', fish: 'fish', iron: 'iron', horses: 'horses', furs: 'furs', amber: 'amber', cloth: 'cloth', alum: 'alum', glass: 'glass', sugar: 'sugar', silk: 'silk', spice: 'spice', paper: 'paper' };
   const ventureOn = (id, g) => plan.venture?.route === id && plan.venture?.gold === g;
-  return `<h2>Trade</h2>
-    <section class="box"><h3>Income</h3><p>${icon('gold')} ${t.income.total} a half-year in all; ${t.income.routes} of it from the routes.</p></section>
-    <section class="box"><h3>The routes</h3>
-      ${t.routes.map((r) => `<div class="route ${r.cut ? 'cut' : ''}"><div class="rhead"><b>${esc(r.name)}</b><span>${r.cut ? '<span class="bad">cut</span>' : `${icon('gold')} ${r.pays}`}</span></div>
+  const page = sub.trade;
+  return `<h2>Trade</h2>${subNav('trade', [['routes', 'Routes'], ['posts', `Posts (${t.posts.length} of ${t.maxPosts})`], ['sway', 'Influence']])}
+    <p>${icon('gold')} ${t.income.total} a half-year in all; ${t.income.routes} of it from the routes.</p>
+    ${page === 'routes' ? `<section class="box"><h3>The routes</h3>
+      ${t.routes.map((r) => `<details class="route ${r.cut ? 'cut' : ''}" ${plan.venture?.route === r.id || plan.lane === r.id ? 'open' : ''}><summary class="rhead"><b>${esc(r.name)}</b><span>${r.cut ? '<span class="bad">cut</span>' : `${r.share ? `yours ${r.share}% · ` : ''}${icon('gold')} ${r.pays}`}</span></summary>
         <small>${r.goods.map((g) => GOOD[g]).join(', ')} · hubs ${r.hubs.map((h) => `${esc(h.name)} (${esc(h.holder)})`).join(', ')}</small>
         ${r.cut ? `<small class="bad">${esc(r.cut.why)}</small>` : `<div class="share"><span style="width:${Math.min(100, r.share)}%"></span></div><small>${r.share ? `your share ${r.share}%: ${r.mine} gold a half-year` : 'no share yet: hold a hub on it, or sway one with a post or a marriage'}</small>`}
         ${laneLine(r, t)}
         ${!r.cut ? `<div class="seg stakes">${t.stakes.map((g) => `<button data-act="venture" data-route="${r.id}" data-gold="${g}" class="${ventureOn(r.id, g) ? 'on' : ''}" ${t.ventures.length >= t.maxVentures ? 'disabled' : ''}>${ventureOn(r.id, g) ? '✓ ' : ''}Stake ${g}</button>`).join('')}</div>` : ''}
-      </div>`).join('')}
+      </details>`).join('')}
+      <p class="hint">Tap a route for its goods and hubs, to put ships or caravans on it, or to stake a venture.</p>
       <p class="hint">A venture comes home in ${t.ventureYears} year with the route's profit; if the route is cut by then, ${t.ventureCut}% of the stake; pirates take a share one time in ${Math.round(100 / t.piracy)}. At most ${t.maxVentures} at sea.</p>
       ${t.ventures.length ? `<h4>At sea</h4><ul>${t.ventures.map((x) => `<li>${esc(x.route)}: ${x.gold} gold, home ${esc(x.back)}</li>`).join('')}</ul>` : ''}
-    </section>
-    <section class="box"><h3>Charters</h3>
-      ${t.charters.length ? `<ul>${t.charters.map((c) => `<li>${esc(c.name)}, until ${c.until}</li>`).join('')}</ul>` : ''}
-      ${t.charterable.length ? `<p class="hint">A charter from a hub's holder doubles your weight there for ${t.charterYears} years; war with them breaks it.</p><div class="acts">${t.charterable.map((c) => `<button data-act="plan" data-kind="charter" data-id="${c.id}" class="${plan.charter === c.id ? 'on' : ''}">${plan.charter === c.id ? '✓ ' : ''}${esc(c.name)} <small>from ${esc(c.holder)}</small> <b>${t.charterCost} gold</b></button>`).join('')}</div>` : '<p class="empty">A charter can be bought only at a hub you already sway: open a post there first.</p>'}
-    </section>
-    <section class="box"><h3>Your hubs</h3>${t.hubs.length ? `<ul>${t.hubs.map((h) => `<li>${esc(h.name)}${h.sways ? ' <small>sways its neighbours</small>' : ' <small>sways its neighbours only while you keep a post abroad</small>'}</li>`).join('')}</ul>` : '<p class="empty">You hold no trade hub.</p>'}</section>
-    <section class="box"><h3>Trading posts (${t.posts.length} of ${t.maxPosts})</h3>
+    </section>` : ''}
+    ${page === 'posts' ? `<section class="box"><h3>Trading posts (${t.posts.length} of ${t.maxPosts})</h3>
       ${t.posts.length ? `<div class="acts">${t.posts.map((p) => postLine(p, v, rivals)).join('')}</div>` : '<p class="empty">No posts abroad yet.</p>'}
       <p class="hint">A post grows: a fondaco, then a quarter. Each level sways its hub and the land around it more; a new post sways half what a fondaco does.</p>
       ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>held by ${esc(o.holder)}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
         : t.posts.length >= t.maxPosts ? `<p class="hint">You keep as many posts as your ruler's diplomacy and authority allow.</p>` : '<p class="empty">No hub within reach is open to you.</p>'}
     </section>
-    <section class="box"><h3>Your influence abroad</h3>
+    <section class="box"><h3>Charters</h3>
+      ${t.charters.length ? `<ul>${t.charters.map((c) => `<li>${esc(c.name)}, until ${c.until}</li>`).join('')}</ul>` : ''}
+      ${t.charterable.length ? `<p class="hint">A charter from a hub's holder doubles your weight there for ${t.charterYears} years; war with them breaks it.</p><div class="acts">${t.charterable.map((c) => `<button data-act="plan" data-kind="charter" data-id="${c.id}" class="${plan.charter === c.id ? 'on' : ''}">${plan.charter === c.id ? '✓ ' : ''}${esc(c.name)} <small>from ${esc(c.holder)}</small> <b>${t.charterCost} gold</b></button>`).join('')}</div>` : '<p class="empty">A charter can be bought only at a hub you already sway: open a post there first.</p>'}
+    </section>
+    <section class="box"><h3>Your hubs</h3>${t.hubs.length ? `<ul>${t.hubs.map((h) => `<li>${esc(h.name)}${h.sways ? ' <small>sways its neighbours</small>' : ' <small>sways its neighbours only while you keep a post abroad</small>'}</li>`).join('')}</ul>` : '<p class="empty">You hold no trade hub.</p>'}</section>` : ''}
+    ${page === 'sway' ? `<section class="box"><h3>Your influence abroad</h3>
       ${t.sway.length ? `<p>It adds ${t.legacy} to your Legacy each half-year.</p><ul>${t.sway.slice(0, 12).map((x) => `<li>${esc(x.name)} (${esc(x.owner)}): ${x.share}%${rivals(x.rivals)}</li>`).join('')}</ul>` : '<p class="empty">You hold no influence beyond your borders. Posts abroad and marriages bring it.</p>'}
       <p class="hint">${esc(t.rule)}</p>
-    </section>`;
+    </section>` : ''}`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -955,7 +960,7 @@ function gripSheet() {
   const L = g.lines;
   const rises = (p) => (p.rise ? `<b class="bad">${p.rise}%</b>` : '–') + (p.riseNext > p.rise ? ` <small class="bad">→ ${p.riseNext}%</small>` : '');
   const vassals = g.bound.length ? `<section class="box"><h3>Vassals</h3><ul>${g.bound.map((b) => `<li>${esc(b.name)}, ${b.provinces} ${b.provinces === 1 ? 'province' : 'provinces'}: loyalty <b>${b.loyalty}</b>. <small>${b.loyalty >= L.attack ? 'Marches with you to attack and to defend.' : b.loyalty >= L.defend ? `Marches to defend you; to attack only at ${L.attack}.` : `Will not march for you under ${L.defend}.`}${b.breaks ? ` <span class="bad">May break away: ${b.breaks}% a half-year.</span>` : ` Breaks away only under ${L.rise}.`}</small></li>`).join('')}</ul></section>` : '';
-  const posts = V.realm ? `<p>Trading posts: ${V.realm.posts.length} of ${V.realm.maxPosts}.${V.orders?.find((o) => o.mine) ? ` You are a patron of ${ORDERS[V.orders.find((o) => o.mine).id]}.` : ''} <button class="chip small" data-tab="trade">Trade</button></p>` : '';
+  const posts = V.realm ? `<p>Trading posts: ${V.realm.posts.length} of ${V.realm.maxPosts}.${V.orders?.find((o) => o.mine) ? ` You are a patron of ${ORDERS[V.orders.find((o) => o.mine).id]}.` : ''} <button class="chip small" data-tab="trade" data-page="posts">Trade</button></p>` : '';
   return `<h2>The realm</h2>${death}
     <p>Authority <b>${g.authority}</b> carries a load of <b>${g.load}</b>: ${g.margin >= 0 ? `${g.margin} to spare` : `${-g.margin} over`}. Where authority runs short, loyalty falls and provinces break away, most of all when a ruler dies.</p>
     <h3>Each year, at winter</h3><p>+${w.base} the throne, +${w.stewardship} stewardship, +${w.holy} holy places, ${w.taxes >= 0 ? '+' : ''}${w.taxes} taxes, ${w.pull} the pull back toward a resting level. Victories, gifts and good marriages add; defeats and refusing a holy war take away.</p>
@@ -1132,7 +1137,7 @@ app.addEventListener('click', (e) => {
     else if (ds.hard) { pending.hard = Number(ds.val); modal = aimsSheet(); }
     if (ds.look) { const g = founderGenes(creator), n = Number(ds.n), i = g[ds.look] % n; creator.look = { ...(creator.look || {}), [ds.look]: Math.max(0, Math.min(n - 1, i + Number(ds.d))) }; modal = creatorSheet(); }
     else if (ds.cstep) { creator[ds.cstep] += Number(ds.d); modal = creatorSheet(); }
-    else if (ds.tab) { tab = ds.tab; sel = null; if (t.closest('.sheet')) modal = null; }
+    else if (ds.tab) { tab = ds.tab; if (ds.page && sub[ds.tab]) sub[ds.tab] = ds.page; sel = null; if (t.closest('.sheet')) modal = null; }
     else if (ds.mode) { mode = ds.mode; }
     else if (ds.zoom) {
       if (ds.zoom === 'home') mapView.centre(middleOf(state.realms[state.player].capital), 40);
@@ -1194,7 +1199,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'slot-load') { const c = cloudSaves.find((x) => x.name === ds.slot); if (c) later(() => loadSave(c.code)); }
       else if (act === 'close' || act === 'scrim') {
         modal = null;
-        if (afterStop) { const a = afterStop; afterStop = null; if (a.why === 'matter') tab = 'court'; else if (a.why === 'war') tab = 'war'; else { tab = 'map'; sel = a.id; } }
+        if (afterStop) { const a = afterStop; afterStop = null; if (a.why === 'matter') { tab = 'court'; sub.court = 'matters'; } else if (a.why === 'war') tab = 'war'; else { tab = 'map'; sel = a.id; } }
         if (state && openCards(view(state)).length) modal = cardSheet(view(state));
       }
       else if (act === 'card') {
@@ -1205,6 +1210,7 @@ app.addEventListener('click', (e) => {
       }
       else if (act === 'lpage') { ledgerPage = ds.id; }
       else if (act === 'fpage') { familyPage = ds.id; }
+      else if (act === 'sub') { sub[ds.tabId] = ds.id; }
       else if (act === 'lfilter') { ledgerFilter = ds.id; }
       else if (act === 'lsort') { const P = LEDGER[ledgerPage]; const cur = ledgerSort?.page === ledgerPage ? ledgerSort : { key: P.sort, asc: !!P.cols.find((c) => c[0] === P.sort)?.[4] }; ledgerSort = { page: ledgerPage, key: ds.id, asc: cur.key === ds.id ? !cur.asc : !!P.cols.find((c) => c[0] === ds.id)?.[4] }; }
       else if (act === 'lhouse') { ledgerOpen = ds.id; modal = houseSheet(V, ds.id); }
@@ -1219,7 +1225,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'dismiss') { banner = null; }
       else if (act === 'unsel') { sel = null; }
       else if (act === 'grip') { modal = gripSheet(); }
-      else if (act === 'gold') { tab = 'court'; sel = null; }
+      else if (act === 'gold') { tab = 'court'; sub.court = 'treasury'; sel = null; }
       else if (act === 'plan') {
         const k = ds.kind, id = ds.id;
         if (k === 'release') { const l = plan.release || []; plan.release = l.includes(id) ? l.filter((x) => x !== id) : [...l, id]; }
