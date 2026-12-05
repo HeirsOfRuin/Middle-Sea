@@ -71,10 +71,18 @@ chronicle and ledger now render, and its map is the realm its last landed ruler 
 None: no rule or number moved. The century is one run; it says the design reads as meant, not
 how often.
 
-## Not known from the save
+## How long it took
 
-How long the century took and in how many sittings (Phase 2's exit). The tally (FRAME-century D)
-was published after this game began.
+The author: "It took me like 30 mins". One sitting, 200 turns: about **nine seconds a turn**.
+DESIGN §11 budgeted two minutes a turn (nearly seven hours a century) and feared it was too long;
+it is more than ten times shorter. Yearly turns (the fallback) are not needed.
+
+What nine seconds a turn suggests, from the save: 73 matters answered, 10 wars declared, 20
+pacts, 5 levels built and no walls over 200 turns. Most turns were read and ended. The middle
+reign (Emeric, 1139 to 1177) gained nothing in 37 years. The question for the next playtest is
+the reverse of the one Phase 2 was built to ask: not whether a century is too long, but whether
+its turns, and its quiet stretches above all, hold enough to decide. Not answered yet: whether
+half an hour felt right to the author, and whether the middle dragged.
 
 ## Status
 

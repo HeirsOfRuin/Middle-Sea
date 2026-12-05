@@ -175,3 +175,7 @@ the golden centuries and `test/verbs.test.js` unchanged; `test/wait.test.js` (a 
 never had a card or a due matter waiting, and no matter left the tray unanswered in it);
 `tools/quiet.mjs` (67.2% ±1.1 of waits play both seasons, 1,790 turns); the phone smoke. The
 century in three or four sittings is the author's to measure, with D's tally.
+
+Measured 2026-12-05 (FRAME-PLAYTEST1): the author's first century took about 30 minutes in one
+sitting ("It took me like 30 mins"), on the build before "Wait a year". The length problem
+this frame was written for did not exist; its parts stay as conveniences.
