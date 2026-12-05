@@ -36,6 +36,9 @@ button { min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line
 button.primary { background: var(--vermilion); border-color: var(--vermilion); color: #fff; text-align: center; }
 button:disabled { opacity: .5; cursor: default; }
 button small { display: block; color: var(--ink-2); }
+/* The line under a red button's label was the card's grey-brown on vermilion and could not be read
+   (the author's title page, 2026-12-05: "it's impossible to read it"). It is white, a little softer. */
+button.primary small { color: rgba(255, 255, 255, .9); }
 .stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 
 .title { padding: calc(48px + var(--sa-top)) 20px 24px; }
