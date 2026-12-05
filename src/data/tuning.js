@@ -188,6 +188,14 @@ export const D = {
   //   changeFrom a rival under partition with this many provinces changes to the eldest son's law
   law: { shares: 2, twoFrom: 8, shareLoy: 70, changeTurns: 8, changeAuth: 12, changeLoy: 6, nameAuth: 6, passed: 20,
     con0: 60, fret: { part: 3, sen: 3, des: 3, eld: 5 }, riseBelow: 30, riseScale: 60, nameGap: 3, changeFrom: 8 },
+  // The family's acts (docs/FRAME-envoys.md §2). Tuned, not sourced.
+  //   betroth    the youngest age a child can be matched abroad
+  //   tutorGold, tutorGrow  a tutor's gold a year, and the ability it adds a year
+  //   landLoy, landCost     a province held by a content son: its loyalty aims this much higher,
+  //                         and its cost on the grip is this share of what it was
+  //   churchAuth the authority a child given to the church brings; mend: a placed son's
+  //              contentment a year
+  family: { betroth: 6, tutorGold: 4, tutorGrow: 0.3, landLoy: 10, landCost: 0.5, churchAuth: 4, mend: 6, placedFret: 0.5 },
   small: { provs: 2, home: 1.3, hold: 1.5, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times

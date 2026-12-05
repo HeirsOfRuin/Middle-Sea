@@ -16,6 +16,7 @@ import { ADJ, hops } from './geo.js';
 import { orderMen, orderMenOf } from './holywar.js';
 import { manpower } from './realm.js';
 import { marshalMar } from './council.js';
+import { captainOf } from './family.js';
 import { provFx, realmFx } from './tech.js';
 import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth, regimentsOf } from './army.js';
 import { streamFor } from './rng.js';
@@ -152,12 +153,12 @@ function knightsFor(s, list, other) {
   return list.filter((a) => a.n === 0).reduce((m, a) => m + (FAMILY[foe.faith] !== FAMILY[s.realms[a.owner].faith] ? orderMen(s, s.realms[a.owner]) : 0), 0);
 }
 /** An army's general: the first is led by the ruler (or a captain, by the war orders), the
- *  second by the marshal, a third by a captain. */
+ *  second by a son given it (family.js) or else the marshal, a third by a captain. */
 function general(s, a) {
   const r = s.realms[a.owner];
   const w = warsOf(s, r.id)[0];
   if (a.n === 0) return w ? generalOf(w, r) : r.ruler.mar;
-  return a.n === 1 ? marshalMar(r) : D.captainMar;
+  return a.n === 1 ? (captainOf(r)?.mar ?? marshalMar(r)) : D.captainMar;
 }
 
 /** A holy war's host: its leader's first army in the field. */
@@ -333,6 +334,12 @@ function battle(s, pid, x, y, policies) {
   for (const k of [W, L]) for (const a of side[k]) {
     const r = s.realms[a.owner], ru = r.ruler;
     if (a.n === 0 && leadsInPerson(w, r) && adult(ru.age) && ru.age <= 60 && rng.chance(k === W ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+    // So does a son leading the second army (family.js), from his own stream.
+    const son = a.n === 1 && captainOf(r);
+    if (son && streamFor(s.seed, s.t, 'sonfell:' + r.id).chance(k === W ? D.battleDeathWon : D.battleDeathLost)) {
+      son.dead = true; delete son.army;
+      note(s, r, 'son fell', { name: son.name ?? null });
+    }
   }
   // The loser falls back one province toward its capital, or is broken if it cannot.
   for (const a of side[L]) {

@@ -8,6 +8,7 @@ import { ADJ, hops } from './geo.js';
 import { landIncome, newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
 import { divide, giftKid, heirOf, lawOf, lawTurn } from './laws.js';
+import { lordOf } from './family.js';
 import { provFx, realmFx } from './tech.js';
 import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
@@ -20,7 +21,8 @@ export function cost(s, r, pid) {
   const p = s.prov[pid];
   const h = Math.min(D.costHopCap, hops(r.capital, pid));
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
-  return D.costBase + D.costHop * h + (p.faith !== r.faith ? D.costFaith * (1 - Math.min(1, (p.eased || 0) / 100)) : 0) + (p.culture !== r.culture ? D.costCulture : 0) + D.costFresh * fresh;
+  return (D.costBase + D.costHop * h + (p.faith !== r.faith ? D.costFaith * (1 - Math.min(1, (p.eased || 0) / 100)) : 0) + (p.culture !== r.culture ? D.costCulture : 0) + D.costFresh * fresh)
+    * (p.owner === r.id && lordOf(s, r, pid) ? D.family.landCost : 1);   // a content son holds it (family.js)
 }
 /** Everything the ruler's authority has to carry: own land, plus a share of bound realms' land. */
 export function load(s, r) {
@@ -58,7 +60,8 @@ export function loyTarget(s, r, p, m) {
   return D.loyBase + D.loyMargin * m + (p.faith === r.faith ? D.loyFaith : -D.loyFaith) + (p.culture === r.culture ? D.loyCulture : -D.loyCulture)
     - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy')
     - D.pace.loy * (r.weary || 0)    // a realm weary of war (FRAME-pace)
-    - (r.lawChange ? D.law.changeLoy : 0);   // the lords who lose by a change of law (laws.js)
+    - (r.lawChange ? D.law.changeLoy : 0)    // the lords who lose by a change of law (laws.js)
+    + (lordOf(s, r, p.id) ? D.family.landLoy : 0);   // a content son holds it for the crown (family.js)
 }
 /** The provinces of a realm that rise now, in the order they are walked, each with its rebels.
  *  One chance is drawn for each province under the line. A province already in revolt (the
@@ -285,7 +288,7 @@ export function succeed(s, r, rng, policies, usurp = false) {
     if (heir.senior) { r.kin = Math.max(0, r.kin - 1); delete r.senior; }
     const ru = newRuler(rng); ru.age = heir.age;
     // The heir's abilities, rolled at birth (laws.js giftKid); a child of an old save has none.
-    if (heir.mar != null) { ru.mar = heir.mar; ru.stw = heir.stw; ru.dip = heir.dip; }
+    if (heir.mar != null) { ru.mar = Math.round(heir.mar); ru.stw = Math.round(heir.stw); ru.dip = Math.round(heir.dip); }
     // What the heir learnt on the council comes into the reign.
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;

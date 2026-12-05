@@ -214,8 +214,50 @@ after changing to the eldest son's law, by the rivals' approved rule (8 province
 partition, margin 10 above the cost). The rule lets every partition realm that grows great leave
 partition; whether a rival should hold its custom longer is open for the author.
 
+## Step 2 as built (2026-12-05): the family's acts
+
+`src/engine/family.js`. Each act is a plan field (`family`, a list of `{i, act, to}`) carried out
+in `court()`; rivals choose theirs by policy (`policy.js`, `family: 'judge'`). One act a child a
+half-year. Numbers in `D.family` (tuned, not sourced).
+
+| Act | As built |
+|---|---|
+| Marry a child | From age 6 (`betroth`). The ruler's own match chance (base, the council's, courting, a feast) on its own stream, so a refusal does not move other draws. Ties both houses for `D.tieTurns`, counts against `D.maxTies`, same faith family only, and authority if the house is the greater. A daughter wed leaves the succession; a son's bride comes to court and he stops fretting. A refused match spends the year's marriage (`r.wed`), as the ruler's does |
+| Tutor | Under age. +0.3 a year to one ability (capped at 10), 4 gold a year, skipped in a year the treasury cannot pay, dropped at 16 |
+| Land | A grown son, an open province not the capital. While his contentment is 30 or more: loyalty aims 10 higher and the province weighs half on the grip. Under partition it is the first province of his share; if he rises, he takes it. Lost if the province is |
+| Army | A grown son leads the second army: his martial is its general's. He may fall in any battle it fights, at the ruler's own odds (own stream) |
+| Church | A son or daughter, for good: +4 authority, out of the succession, never frets |
+| Name the heir | Step 1 (designation only) |
+
+**A place slows the fret; it does not stop it.** First built so that any placed son mended
+6 a year: sons rose in 0.06 ±0.04 realms by 1150 against 1.53 ±0.25 with the acts off (40 runs
+each, about 32 reaching 1150), and the laws lost their weight. Now a son with land or the army
+frets at half the law's rate (`placedFret` 0.5); one wed abroad mends; one in the church is gone.
+
+### What the acts do to the world (`tools/_famacts.mjs`, passive player, byz/castile/rum/hungary, 10 seeds each, to 1150)
+
+| | Runs reaching 1150 | Realms of 8+ | Realms | Sons risen | Shares | Grown sons placed |
+|---|---|---|---|---|---|---|
+| Acts off (`noFamily`) | 30 | 6.3 ±0.3 | 70.5 ±1.2 | 1.5 ±0.3 | 2.6 ±0.3 | 0% |
+| Acts on, a place stops the fret | 34 | 6.8 ±0.3 | 69.4 ±1.5 | 0.06 ±0.04 | 2.8 ±0.3 | 23 ±2% |
+| Acts on, as built (half the fret) | 33 | 6.5 ±0.2 | 71.2 ±1.6 | 0.8 ±0.2 | 2.8 ±0.3 | 23 ±2% |
+
+Rivals place about a quarter of their grown sons. The acts halve the sons who rise and leave the
+giants and the number of realms within the error.
+
+**A fault in step 1 found here.** Under seniority the senior kinsman's death took one from the
+house's kin; Hungary (seed 23768) lost its one kinsman in the first half-year and its line ended
+at turn 32. The kin are a pool, as under every other law: the next eldest is senior at the next
+half-year.
+
+**The screen.** On the Family page each child has "Place this child"; it opens the acts the
+engine allows (each refused one says why), with their costs and chances from `view()`. The plan
+list on Court shows each act with a cross to take it back. Lists are cut to the four greatest
+houses within six provinces' march and the four least loyal provinces.
+
 ## Status
 
 Approved 2026-12-05: all four decisions as recommended (order B; two shares of one or two
 provinces; houses start with their custom; deals without dice). Step 1, the laws, built
-2026-12-05 (above); step 2, the family's acts, next.
+2026-12-05 (above); step 2, the family's acts, built 2026-12-05 (above); step 3, deals
+without dice, next.

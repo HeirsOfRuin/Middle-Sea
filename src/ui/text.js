@@ -110,7 +110,7 @@ export function effects(a) {
   return out.length ? out.join('; ') : 'nothing now';
 }
 
-const WHAT = { law: 'The change of law', name: 'Naming the heir', pact: 'The pact', lane: 'Ships or caravans', raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
+const WHAT = { law: 'The change of law', name: 'Naming the heir', family: 'Placing a child', pact: 'The pact', lane: 'Ships or caravans', raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
 const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
@@ -210,6 +210,12 @@ export function say(e, name) {
     case 'law changed': return [`${LAW[e.law]?.name || e.law} is now the law of succession.`, 'good'];
     case 'law died': return [`The change to ${LAW[e.law]?.name.toLowerCase() || e.law} died with the ruler.`, 'bad'];
     case 'heir named': return [`${e.name || 'A son'} is named heir.`, 'good'];
+    case 'to the church': return [`${e.name || (e.sex === 'f' ? 'A daughter' : 'A son')} is given to the church. The house is the more respected for it.`, 'good'];
+    case 'tutor': return [`${e.name || 'A child'} is given a tutor in ${{ mar: 'arms', stw: 'stewardship', dip: 'diplomacy' }[e.study] || e.study}.`, ''];
+    case 'given land': return [`${e.name || 'A son'} is given ${at(e.at)} to hold for the crown.`, ''];
+    case 'given army': return [`${e.name || 'A son'} takes command of the second army.`, ''];
+    case 'child wed': return [`${e.name || (e.sex === 'f' ? 'A daughter' : 'A son')} is married into ${name(e.with)}. The houses are tied.`, 'good'];
+    case 'son fell': return [`${e.name || 'A son of the house'} has fallen in battle at the head of the second army.`, 'bad'];
     case 'kinsman died': return [`${e.name || 'The eldest man of the house'} has died.`, ''];
     case 'divided': return [[...(e.shares || []).map((x) => `${x.name || 'A younger son'} takes ${x.pids.map(at).join(' and ')} as his share, bound to the crown.`),
       ...(e.sons || []).map((x) => `${x.name || 'A younger son'} rises and takes ${at(x.pid)} for himself.`)].join(' '), (e.sons || []).length ? 'bad' : ''];

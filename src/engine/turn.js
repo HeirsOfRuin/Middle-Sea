@@ -9,6 +9,7 @@ import { HARD } from '../data/hard.js';
 import { streamFor } from './rng.js';
 import { lives, load, loyalty } from './authority.js';
 import { beginLaw, giftKid, nameHeir, startLaw } from './laws.js';
+import { familyAct } from './family.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
 import { offerPact, tidyPacts } from './pacts.js';
 import { holyElect, holyWinter } from './holywar.js';
@@ -240,6 +241,8 @@ export function court(s, policies) {
     // The law of succession (laws.js): a change begun, an heir named under designation.
     if (d.law) beginLaw(s, r, d.law);
     if (Number.isInteger(d.name)) nameHeir(s, r, d.name);
+    // The family's acts (family.js): a child married abroad, tutored, given land, an army or to the church.
+    for (const a of Array.isArray(d.family) ? d.family : []) familyAct(s, r, a);
     // Marriage: the ruler's, then the heir's.
     if (d.marry) { r.wed = s.t; marry(s, r, s.realms[d.marry], rng); }
     // Releasing a province the realm cannot hold, as a bound realm.

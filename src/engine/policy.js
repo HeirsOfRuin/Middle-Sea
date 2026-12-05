@@ -19,6 +19,8 @@ import { streamFor } from './rng.js';
 import { voteFor } from './holywar.js';
 import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
 import { gifts, heirOf, lawBar, lawOf, nameBar } from './laws.js';
+import { actBar, captainOf, gone, placed } from './family.js';
+import { marshalMar } from './council.js';
 import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from './tech.js';
 import { ADVANCES } from '../data/advances.js';
 import { BUILDINGS } from '../data/buildings.js';
@@ -71,6 +73,8 @@ export const DEFAULT = {
   reign: 'judge',        // judge | feast | charters | hoard: the boon of a quiet succession
   road: 'none',          // none | ledger: take the trade road when trade is D.tradeRoad of the ledger
   law: 'judge',          // judge | keep: change the law of succession and name heirs (laws.js), or keep the custom
+  family: 'judge',       // judge | none: the family's acts (family.js); famOff lists acts never taken
+  famOff: [],
 };
 
 // What each temperament leans to in research (a branch) and in building (a kind of effect).
@@ -246,6 +250,34 @@ export function policy(parts = {}) {
           .sort((a, b) => gifts(b[0]) - gifts(a[0]) || b[0].age - a[0].age)[0];
         if (best && best[0] !== h && (!h || gifts(best[0]) - gifts(h) >= D.law.nameGap) && !nameBar(s, r, best[1])) d.name = best[1];
       }
+    }
+
+    // The family's acts (family.js, FRAME-envoys §2), by judgement: the heir under age is tutored
+    // in diplomacy (it steadies the crowning) when the treasury has room; a son abler in war than
+    // the marshal leads the second army; a restless son is given the least loyal province; a
+    // third grown son and beyond goes to the church; and a match sought while the ruler is
+    // already wed goes to the eldest unplaced child who may leave.
+    if (o.family !== 'none' && !s.opts.noFamily) {
+      const fam = [], off = new Set(o.famOff || []), kids = r.ruler.kids, h = heirOf(r), took = new Set();
+      const ok = (i, act, to) => !off.has(act) && !actBar(s, r, i, act, to);
+      const hi = kids.indexOf(h);
+      if (h && hi >= 0 && h.age < D.adult && !h.tutor && r.gold >= 40 && ok(hi, 'tutor', 'dip')) fam.push({ i: hi, act: 'tutor', to: 'dip' });
+      const sons = kids.map((k, i) => [k, i]).filter(([k]) => k.sex === 'm' && k.age >= D.adult && k !== h && !gone(k)).sort((a, b) => b[0].age - a[0].age);
+      const best = sons.filter(([k]) => !placed(k)).sort((a, b) => (b[0].mar ?? 5) - (a[0].mar ?? 5) || b[0].age - a[0].age)[0];
+      if (best && !captainOf(r) && (best[0].mar ?? 5) >= marshalMar(r) + 2 && ok(best[1], 'army')) { fam.push({ i: best[1], act: 'army' }); took.add(best[1]); }
+      const sore = sons.find(([k, i]) => !placed(k) && !took.has(i) && (k.con ?? D.law.con0) < 45);
+      if (sore) {
+        const pid = provsOf(s, r.id).filter((p) => p !== r.capital && !s.prov[p].occ && !kids.some((k) => k.land === p))
+          .sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
+        if (pid && ok(sore[1], 'land', pid)) { fam.push({ i: sore[1], act: 'land', to: pid }); took.add(sore[1]); }
+      }
+      for (const [k, i] of sons.slice(2)) if (!placed(k) && !took.has(i) && ok(i, 'church')) { fam.push({ i, act: 'church' }); took.add(i); break; }
+      if (d.marry && r.ruler.spouse) {
+        const c = kids.map((k, i) => [k, i]).filter(([k, i]) => k !== h && !k.wed && !took.has(i) && !gone(k)).sort((a, b) => (a[0].sex === 'f' ? 0 : 1) - (b[0].sex === 'f' ? 0 : 1) || b[0].age - a[0].age)
+          .find(([, i]) => ok(i, 'marry', d.marry));
+        if (c) { fam.push({ i: c[1], act: 'marry', to: d.marry }); d.marry = undefined; }
+      }
+      if (fam.length) d.family = fam;
     }
 
     // Binding and folding in.

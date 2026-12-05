@@ -223,7 +223,7 @@ function fanfare() {
 }
 function plannedCount() {
   const d = decisions();
-  return ['build', 'walls', 'marry', 'post', 'lane', 'pact', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety', 'law'].filter((k) => d[k]).length + (Number.isInteger(d.name) ? 1 : 0) + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
+  return ['build', 'walls', 'marry', 'post', 'lane', 'pact', 'patron', 'war', 'vassalize', 'integrate', 'peace', 'piety', 'law'].filter((k) => d[k]).length + (Number.isInteger(d.name) ? 1 : 0) + (d.family?.length || 0) + (d.release?.length || 0) + Object.keys(d.campaign || {}).length;
 }
 const unanswered = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key]).length;
 const dueNow = (v) => (v.matters || []).filter((m) => !plan.answers?.[m.key] && m.dueNow).length;
@@ -654,6 +654,7 @@ function courtTab(v, p) {
   for (const k of ['marry', 'vassalize', 'integrate', 'war']) if (d[k]) lines.push(`<li class="${k === 'war' && p.war && !p.war.ok ? 'bad' : ''}"><span>${LABEL[k]} ${esc(name(d[k]))}${k === 'war' && p.war && !p.war.ok ? ` <small>will not happen: ${esc(p.war.why)}</small>` : ''}</span><button class="chip" data-act="unplan" data-kind="${k}" aria-label="remove">✕</button></li>`);
   if (d.law) lines.push(`<li><span>Change the law to ${esc(LAW[d.law].name.toLowerCase())}: authority −${V.dynasty.law.cost.auth}</span><button class="chip" data-act="unplan" data-kind="law" aria-label="remove">✕</button></li>`);
   if (Number.isInteger(d.name)) { const k = V.dynasty.children.find((c) => c.i === d.name); lines.push(`<li><span>Name ${esc(k?.name || 'a son')} heir: authority −${V.dynasty.law.cost.nameAuth}</span><button class="chip" data-act="unplan" data-kind="name" aria-label="remove">✕</button></li>`); }
+  for (const a of d.family || []) { const k = V.dynasty.children.find((c) => c.i === a.i); lines.push(`<li><span>${esc(k?.name || 'A child')}: ${a.act === 'church' ? 'to the church' : a.act === 'tutor' ? `a tutor in ${{ mar: 'martial', stw: 'stewardship', dip: 'diplomacy' }[a.to]}` : a.act === 'army' ? 'to lead the second army' : a.act === 'land' ? `to hold ${esc(placeName(a.to))}` : `a match with ${esc(name(a.to))}`}</span><button class="chip" data-act="unplan" data-kind="family" data-id="${a.i}" aria-label="remove">✕</button></li>`); }
   for (const pid of d.release || []) lines.push(`<li><span>Release ${esc(placeName(pid))}</span><button class="chip" data-act="unplan" data-kind="release" data-id="${pid}" aria-label="remove">✕</button></li>`);
   if (d.peace) lines.push(`<li><span>${LABEL.peace} ${esc(v.wars.find((w) => w.key === d.peace)?.foe.name || '')}</span><button class="chip" data-act="unplan" data-kind="peace" aria-label="remove">✕</button></li>`);
   const st = { ...v.standing, ...standing };
@@ -793,7 +794,25 @@ function familyPage1(v) {
   const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>`
     + `${k.martial != null ? `<small>martial ${k.martial}, stewardship ${k.stewardship}, diplomacy ${k.diplomacy}</small>` : ''}`
     + `${k.content != null ? `<small class="${k.content < L.riseBelow ? 'bad' : ''}">content ${k.content}${k.content < L.riseBelow ? ': he may rise when the ruler dies' : ''}</small>` : ''}`
-    + `${k.heir ? '<b class="tag">heir</b>' : ''}${naming(k)}</span></li>`;
+    + `${k.heir ? '<b class="tag">heir</b>' : ''}${placeWords(k)}${naming(k)}${k.acts ? `<button class="chip ${famOpen === k.i ? 'on' : ''}" data-act="famopen" data-id="${k.i}">${famOpen === k.i ? 'Close' : planned(k) ? `✓ ${esc(planned(k))}` : 'Place this child'}</button>` : ''}</span></li>`
+    + (famOpen === k.i && k.acts ? `<li class="fam-acts">${famActs(k)}</li>` : '');
+  // The family's acts (family.js): one act a child a half-year, kept in plan.family.
+  const STUDY = { mar: 'martial', stw: 'stewardship', dip: 'diplomacy' };
+  const planned = (k) => { const a = (plan.family || []).find((x) => x.i === k.i); if (!a) return '';
+    return a.act === 'church' ? 'to the church' : a.act === 'tutor' ? `a tutor in ${STUDY[a.to]}` : a.act === 'army' ? 'to lead the second army'
+      : a.act === 'land' ? `to hold ${placeName(a.to)}` : `a match with ${name(a.to)}`; };
+  const placeWords = (k) => (k.place === 'church' ? '<small>in the church</small>' : k.place === 'wed' ? `<small>married into ${esc(k.wedTo)}</small>`
+    : k.place === 'army' ? '<small>leads your second army</small>' : k.place === 'land' ? `<small>holds ${esc(k.landAt)} for the crown</small>` : '')
+    + (k.tutor ? `<small>a tutor in ${STUDY[k.tutor]}</small>` : '');
+  const famBtn = (k, act, to, label, why) => { const on = (plan.family || []).some((x) => x.i === k.i && x.act === act && (x.to ?? null) === (to ?? null));
+    return why ? `<button disabled>${label}<small>${esc(why)}</small></button>` : `<button data-act="fam" data-i="${k.i}" data-a="${act}" data-to="${to ?? ''}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${label}</button>`; };
+  const famActs = (k) => { const A = k.acts, out = [];
+    if (A.tutor) out.push(`<p class="hint">A tutor: ${A.tutor.gold} gold a year; the ability grows ${A.tutor.grow} a year until ${k.sex === 'f' ? 'she' : 'he'} is grown.</p><div class="acts">${A.tutor.studies.map((x) => famBtn(k, 'tutor', x.id, `Tutor in ${STUDY[x.id]}`, x.why)).join('')}</div>`);
+    if (A.marry) out.push(`<p class="hint">A match abroad ties your houses as your own marriage does, without spending it.${k.sex === 'f' ? ' She goes to their court and leaves the succession.' : ' His bride comes to your court.'}</p>${A.marry.why ? `<p class="empty">${esc(A.marry.why)}.</p>` : `<div class="acts">${A.marry.houses.map((x) => famBtn(k, 'marry', x.id, `Match with ${esc(x.name)} <small>about ${x.chance} in 100 accept this winter</small>`)).join('')}</div>`}`);
+    if (A.land) out.push(`<p class="hint">Land: while he is content, the province's loyalty aims ${A.land.loy} higher and it weighs ${A.land.cost}% less on your grip.${L.id === 'part' ? ' It becomes the first of his share.' : ' If he rises, it goes with him.'}</p>${A.land.provinces.length ? `<div class="acts">${A.land.provinces.map((p) => famBtn(k, 'land', p.id, `Give him ${esc(p.name)} <small>loyalty ${p.loy}</small>`)).join('')}</div>` : '<p class="empty">No province to give.</p>'}`);
+    if (A.army) out.push(`<div class="acts">${famBtn(k, 'army', null, 'Give him the second army <small>his martial leads it; he may fall in battle</small>', A.army.why)}</div>`);
+    out.push(`<div class="acts">${famBtn(k, 'church', null, `Give ${k.sex === 'f' ? 'her' : 'him'} to the church <small>authority +${A.church.auth}; out of the succession for good</small>`, A.church.why)}</div>`);
+    return out.join(''); };
   const law = LAW[L.id];
   const lawBox = `<section class="box"><h3>The law of succession: ${esc(law.name)}</h3>
       <p>${esc(law.heir)}</p><p class="hint">For it: ${esc(law.good)} Against it: ${esc(law.bad)}</p>
@@ -850,6 +869,7 @@ const MOOD = (a) => (a >= 40 ? 'friendly' : a >= 15 ? 'warm' : a > -15 ? 'cool' 
 // The ledger (the author, 2026-12-02: "I almost see a screen similar to HOI4 working better than
 // this"): every house side by side, on four pages, sorted by any column and filtered; a house
 // opens to all it is. The fifth page is the envoys. Numbers are the engine's (views.js ledger).
+let famOpen = null;   // the child whose acts are open on the Family page
 let ledgerPage = 'standing', ledgerSort = null, ledgerFilter = 'ladder', ledgerOpen = null;
 const LEDGER = {
   standing: { name: 'Standing', sort: 'rung', cols: [
@@ -1264,7 +1284,13 @@ app.addEventListener('click', (e) => {
         else if (k === 'name') { const i = +id; plan.name = plan.name === i ? undefined : i; }
         else plan[k] = plan[k] === id ? undefined : id;
       }
-      else if (act === 'unplan') { if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
+      else if (act === 'famopen') { famOpen = famOpen === +ds.id ? null : +ds.id; }
+      else if (act === 'fam') {
+        const i = +ds.i, a = ds.a, to = ds.to || undefined, list = (plan.family || []).filter((x) => x.i !== i);
+        const was = (plan.family || []).find((x) => x.i === i);
+        plan.family = was && was.act === a && was.to === to ? list : [...list, { i, act: a, ...(to ? { to } : {}) }];
+      }
+      else if (act === 'unplan') { if (ds.kind === 'family') plan.family = (plan.family || []).filter((x) => x.i !== +ds.id); else if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
       else if (act === 'army') { armySel = ds.id; sel = null; tab = 'map'; }
       else if (act === 'army-done') { armySel = null; }
       else if (act === 'army-hold') { (plan.armies ||= {})[armySel] = 'hold'; }

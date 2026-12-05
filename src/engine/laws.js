@@ -16,6 +16,7 @@ import { customOf } from '../data/era1100.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm } from './realm.js';
+import { familyYear, gone, placed } from './family.js';
 import { addAuth, adult, annual, bindTo, christen, clamp, isWinter, note, provsOf } from './world.js';
 
 export const LAWS = ['part', 'sen', 'des', 'eld'];
@@ -32,8 +33,9 @@ export const gifts = (k) => (k.mar ?? 5) + (k.stw ?? 5) + (k.dip ?? 5);
 export function heirOf(r) {
   const ru = r.ruler, law = lawOf(r);
   if (law === 'sen' && r.senior) return r.senior;
-  if (law === 'des') { const named = ru.kids.find((k) => k.named && k.sex === 'm'); if (named) return named; }
-  const grown = (sex) => ru.kids.filter((k) => k.sex === sex).sort((a, b) => b.age - a.age)[0];
+  if (law === 'des') { const named = ru.kids.find((k) => k.named && k.sex === 'm' && !gone(k)); if (named) return named; }
+  // A child given to the church, or a daughter wed abroad, has left the succession (family.js).
+  const grown = (sex) => ru.kids.filter((k) => k.sex === sex && !gone(k)).sort((a, b) => b.age - a.age)[0];
   return grown('m') || grown('f') || null;
 }
 
@@ -43,7 +45,7 @@ export function heirOf(r) {
  *  function for succeed() and the Family page. */
 export function sharesOf(s, r, heir = heirOf(r)) {
   if (lawOf(r) !== 'part' || !heir || heir.senior || heir.sex !== 'm') return [];
-  const sons = r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age)).sort((a, b) => b.age - a.age).slice(0, D.law.shares);
+  const sons = r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age) && !gone(k)).sort((a, b) => b.age - a.age).slice(0, D.law.shares);
   if (!sons.length) return [];
   const all = provsOf(s, r.id), size = all.length >= D.law.twoFrom ? 2 : 1;
   const open = new Set(all.filter((pid) => pid !== r.capital && !s.prov[pid].occ));
@@ -52,7 +54,8 @@ export function sharesOf(s, r, heir = heirOf(r)) {
   const out = [];
   for (const son of sons) {
     if (room < 1) break;
-    const first = [...open].sort(far)[0];
+    // A son who holds land for the crown takes it as the first of his share (family.js).
+    const first = son.land && open.has(son.land) ? son.land : [...open].sort(far)[0];
     if (!first) break;
     const pids = [first]; open.delete(first);
     if (size === 2 && room >= 2) {
@@ -70,7 +73,7 @@ export function sharesOf(s, r, heir = heirOf(r)) {
 export function risersOf(s, r, heir = heirOf(r), shares = sharesOf(s, r, heir)) {
   if (s.opts?.noLaws) return [];
   const placed = new Set(shares.map((x) => x.son));
-  return r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age) && !placed.has(k)).map((k) => {
+  return r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age) && !placed.has(k) && !gone(k)).map((k) => {
     const con = (k.con ?? D.law.con0) - (heir?.senior ? D.law.passed : 0);
     return { son: k, con, chance: clamp((D.law.riseBelow - con) / D.law.riseScale, 0, 1) };
   }).filter((x) => x.chance > 0);
@@ -87,16 +90,27 @@ export function lawTurn(s, r) {
     const rng = streamFor(s.seed, s.t, 'senior:' + r.id);
     if (r.senior) {
       r.senior.age += 0.5;
-      if (rng.chance(annual(r.senior.age) / 2)) { r.kin--; note(s, r, 'kinsman died', { name: r.senior.name ?? null }); delete r.senior; }
+      // The kin are a pool, as under every other law: when the eldest dies, the next eldest of
+      // them is senior at the next half-year. Taking him from the kin made seniority houses die
+      // out (Hungary, seed 23768: its one kinsman dead in the first half-year, the line ended by
+      // turn 32).
+      if (rng.chance(annual(r.senior.age) / 2)) { note(s, r, 'kinsman died', { name: r.senior.name ?? null }); delete r.senior; }
     } else {
       r.senior = giftKid({ age: Math.max(20, r.ruler.age - rng.range(2, 12)), sex: 'm', senior: true }, rng);
       if (r.id === s.player) r.senior.name = christen(s, r, 'm', r.culture, r.faith, 'senior');
     }
   } else if (r.senior) delete r.senior;
-  if (s.opts?.noLaws || !isWinter(s)) return;
+  if (!isWinter(s)) return;
+  if (!s.opts?.noFamily) familyYear(s, r);
+  if (s.opts?.noLaws) return;
   const heir = heirOf(r), law = lawOf(r);
-  const sons = r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age)).sort((a, b) => b.age - a.age);
-  sons.forEach((k, i) => { k.con = clamp((k.con ?? D.law.con0) - (law === 'part' && i < D.law.shares ? 0 : D.law.fret[law]), 0, 100); });
+  const sons = r.ruler.kids.filter((k) => k !== heir && k.sex === 'm' && adult(k.age) && !gone(k)).sort((a, b) => b.age - a.age);
+  // A son wed abroad mends (family.js); one promised a share under partition waits; one who holds
+  // land or leads the army frets at D.family.placedFret of the rate (a place is not the crown: with
+  // a place stopping the fret outright, sons rose in 0.06 of a century's realms against 1.53
+  // without the acts, 40 runs each, and the laws lost their weight); the rest fret.
+  const fret = D.law.fret[law];
+  sons.forEach((k, i) => { k.con = clamp((k.con ?? D.law.con0) + (k.wed ? D.family.mend : law === 'part' && i < D.law.shares ? 0 : placed(k) ? -fret * D.family.placedFret : -fret), 0, 100); });
 }
 
 /** Why the law cannot be changed to `to` now, or null. */
@@ -150,7 +164,7 @@ export function divide(s, r, heir) {
   const gone = new Set(), made = [], rose = [];
   const crown = (nr, son) => {
     const ru = nr.ruler; ru.age = son.age;
-    if (son.mar != null) { ru.mar = son.mar; ru.stw = son.stw; ru.dip = son.dip; }
+    if (son.mar != null) { ru.mar = Math.round(son.mar); ru.stw = Math.round(son.stw); ru.dip = Math.round(son.dip); }
     nr.law = lawOf(r);
   };
   for (const { son, pids } of shares) {
@@ -160,7 +174,9 @@ export function divide(s, r, heir) {
   }
   for (const x of risers) {
     if (!rng.chance(x.chance)) continue;
-    const pid = provsOf(s, r.id).filter((p) => p !== r.capital && !s.prov[p].occ).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
+    // He takes the land he holds for the crown, or else the province least loyal.
+    const mine = (p) => s.prov[p]?.owner === r.id && p !== r.capital && !s.prov[p].occ;
+    const pid = x.son.land && mine(x.son.land) ? x.son.land : provsOf(s, r.id).filter(mine).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1))[0];
     if (!pid) break;
     const nr = newRealm(s, [pid], rng, 'son');
     crown(nr, x.son);

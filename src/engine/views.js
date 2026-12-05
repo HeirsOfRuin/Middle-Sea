@@ -24,6 +24,8 @@ import { maaMen, priceOf, refillCost, regimentsOf, slots, upkeep } from './army.
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
 import { LAWS, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
+import { actBar, gone, matchChance, STATS } from './family.js';
+import { nTies } from './diplomacy.js';
 import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
@@ -118,9 +120,10 @@ export function dynasty(s) {
     // Abilities show from age 6 (FRAME-envoys §2); a grown son's contentment, and under
     // designation whether he can be named heir (`i` is his place in the engine's list).
     children: ru.kids.map((k, i) => ({ i, genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir,
-      ...(k.age >= 6 && k.mar != null ? { martial: k.mar, stewardship: k.stw, diplomacy: k.dip } : {}),
+      ...(k.age >= 6 && k.mar != null ? { martial: Math.round(k.mar), stewardship: Math.round(k.stw), diplomacy: Math.round(k.dip) } : {}),
       ...(k.sex === 'm' && adult(k.age) && k !== heir && !s.opts.noLaws ? { content: Math.round(k.con ?? D.law.con0) } : {}),
-      ...(lawOf(me) === 'des' && k.sex === 'm' ? { named: !!k.named, naming: { why: nameBar(s, me, i), auth: D.law.nameAuth } } : {}) }))
+      ...(lawOf(me) === 'des' && k.sex === 'm' && !gone(k) ? { named: !!k.named, naming: { why: nameBar(s, me, i), auth: D.law.nameAuth } } : {}),
+      ...placeOf(s, me, k, i) }))
       .sort((a, b) => b.age - a.age),
     law: lawView(s, me, heir),
     kin: me.kin,
@@ -129,6 +132,32 @@ export function dynasty(s) {
     before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell })),
     succession,
   };
+}
+
+/** A child's place and what can be done with them (family.js), for the Family page. */
+function placeOf(s, r, k, i) {
+  if (s.opts.noFamily) return {};
+  const F = D.family;
+  const place = k.church ? 'church' : k.wed ? 'wed' : k.army ? 'army' : k.land ? 'land' : null;
+  const out = { place, ...(k.wed ? { wedTo: realmName(s, k.wed) } : {}), ...(k.land ? { landAt: placeName(k.land) } : {}), ...(k.tutor ? { tutor: k.tutor } : {}) };
+  if (k.church || (k.sex === 'f' && k.wed)) return out;
+  const acts = { church: { why: actBar(s, r, i, 'church'), auth: F.churchAuth } };
+  if (!adult(k.age)) acts.tutor = { gold: F.tutorGold, grow: F.tutorGrow, studies: STATS.map((id) => ({ id, why: actBar(s, r, i, 'tutor', id) })) };
+  if (!k.wed) {
+    const why = k.age < F.betroth ? `not before the age of ${F.betroth}` : nTies(r) >= D.maxTies ? `your house is tied to ${D.maxTies} houses already` : null;
+    const houses = why ? [] : alive(s).filter((x) => !actBar(s, r, i, 'marry', x.id) && hops(r.capital, x.capital) <= 6)
+      .sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1)).slice(0, 4)
+      .map((x) => ({ id: x.id, name: realmName(s, x.id), chance: Math.round(100 * matchChance(s, r, x)) }));
+    acts.marry = { why: why || (houses.length ? null : 'no house near enough will hear of it'), houses };
+  }
+  if (k.sex === 'm' && adult(k.age)) {
+    acts.army = { why: actBar(s, r, i, 'army') };
+    acts.land = { loy: F.landLoy, cost: Math.round(100 * (1 - F.landCost)),
+      provinces: provsOf(s, r.id).filter((p) => !actBar(s, r, i, 'land', p)).sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1)).slice(0, 4)
+        .map((p) => ({ id: p, name: placeName(p), loy: Math.round(s.prov[p].loy) })) };
+  }
+  out.acts = acts;
+  return out;
 }
 
 /** What the law did at a succession (laws.js divide), for the crown and reign cards. */
