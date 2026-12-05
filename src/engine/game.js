@@ -25,7 +25,7 @@ import { load, authOf, margin } from './authority.js';
 import { buildPrice, manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
-import { attention, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { attention, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
@@ -102,6 +102,8 @@ export function view(s) {
     winNeeds: { legacy: D.winFloor, rung: Math.ceil(lad.of * D.ladderTop) },
     won: s.ended ? won(s) : null, great: s.ended ? great(s) : null,
   };
+  // The end screen's numbers, and the chronicle and ledger, are read after a fall too.
+  if (s.ended) { out.summary = summary(s); out.chronicle = chronicle(s); out.ledger = ledger(s); }
   if (!me.alive) return out;
   const provs = provsOf(s, me.id);
   out.realm = {

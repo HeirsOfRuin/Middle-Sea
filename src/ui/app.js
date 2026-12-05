@@ -173,20 +173,52 @@ function render() {
   const p = live && r ? planOf(state, decisions()) : null;
   const n = live ? plannedCount() : 0;
   // Seven tabs at a phone's width: every house and the envoys are 'Houses', the menu a mark (2026-12-02).
-  const tabs = [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['diplo', 'Houses'], ['family', 'Family'], ['trade', 'Trade'], ['menu', '☰']];
+  // After the century (the author, 2026-12-05: "I can't save a code from here or look at the
+  // chronicle"): the end, the chronicle, the houses and the menu stay open; nothing else can act.
+  const tabs = v.ended ? [['map', 'The end'], ['family', 'Chronicle'], ['diplo', 'Houses'], ['menu', '☰']]
+    : [['map', 'Map'], ['court', 'Court'], ['war', `War${v.wars?.length ? ` (${v.wars.length})` : ''}`], ['diplo', 'Houses'], ['family', 'Family'], ['trade', 'Trade'], ['menu', '☰']];
+  if (v.ended && !tabs.some(([id]) => id === tab)) tab = 'map';
   app.innerHTML = `
     <header class="hud">
       <span class="turn">${v.year} ${v.season}</span>
-      ${r ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
+      ${r && live ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
       <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
       <button class="chip grip ${r.margin < 0 || v.dynasty?.succession.mark ? 'bad' : r.margin < 10 ? 'warn' : ''}${v.dynasty?.succession.mark ? ' risk' : ''}" data-act="grip" aria-label="authority against load${v.dynasty?.succession.mark ? '; a succession now would break provinces away' : ''}">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
-    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? endTab(v) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? housesTab(v) : menuTab()}</main>
-    <nav class="tabs">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
+    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? (tab === 'family' ? `<h2>The chronicle</h2>${chronicleTab(v)}` : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) : tab === 'trade' ? tradeTab(v) : tab === 'diplo' ? housesTab(v) : menuTab()}</main>
+    <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
   for (const c of app.querySelectorAll('canvas.thumb')) drawThumb(c, colourOf(state.player));
+  if (v.ended && tab === 'map') { const k = `${state.seed}:${state.player}:${state.t}`; if (heralded !== k) { heralded = k; if (v.won) fanfare(); } }
+}
+// A fanfare for a won century, played once as the end screen first shows (it follows a tap, so
+// the browser lets it sound). Brass from sawtooth through a soft filter; quiet, and skipped
+// silently where there is no audio.
+let heralded = null;
+function fanfare() {
+  try {
+    const A = window.AudioContext || window.webkitAudioContext;
+    if (!A) return;
+    const ac = new A(), out = ac.createGain(), lp = ac.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1800; out.gain.value = 0.12;
+    lp.connect(out); out.connect(ac.destination);
+    const note = (f, at, len) => {
+      for (const d of [0, 4]) {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = d;
+        g.gain.setValueAtTime(0, ac.currentTime + at);
+        g.gain.linearRampToValueAtTime(0.5, ac.currentTime + at + 0.03);
+        g.gain.setValueAtTime(0.4, ac.currentTime + at + len * 0.7);
+        g.gain.linearRampToValueAtTime(0, ac.currentTime + at + len);
+        o.connect(g); g.connect(lp); o.start(ac.currentTime + at); o.stop(ac.currentTime + at + len + 0.05);
+      }
+    };
+    // G C E G . E G: a herald's call
+    [[392, 0, .16], [523, .18, .16], [659, .36, .16], [784, .54, .5], [659, 1.1, .18], [784, 1.3, 1.1]].forEach(([f, a, l]) => note(f, a, l));
+    setTimeout(() => ac.close(), 3000);
+  } catch { /* no sound is fine */ }
 }
 function plannedCount() {
   const d = decisions();
@@ -820,7 +852,8 @@ function spark(trend) {
 }
 function housesTab(v) {
   const L = v.ledger;
-  const pages = [...Object.entries(LEDGER).map(([k, p]) => [k, p.name]), ['envoys', 'Envoys']];
+  const pages = [...Object.entries(LEDGER).map(([k, p]) => [k, p.name]), ...(v.ended ? [] : [['envoys', 'Envoys']])];
+  if (v.ended && ledgerPage === 'envoys') ledgerPage = 'standing';
   const head = `<h2>Houses</h2><div class="seg ledger-pages">${pages.map(([k, n]) => `<button data-act="lpage" data-id="${k}" class="${ledgerPage === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   if (ledgerPage === 'envoys' || !L) return head + diploTab(v);
   const P = LEDGER[ledgerPage];
@@ -936,13 +969,44 @@ function gripSheet() {
     <button class="primary" data-act="close">Close</button>`;
 }
 function endTab(v) {
+  const S = v.summary;
   const why = { era: 'Your house came through the century.', capital: 'Your capital fell.', extinct: 'Your line ended.', deposed: 'Your ruler was deposed.' }[v.ended.why];
-  return `<h2>${v.won ? 'A Legacy that lasts.' : 'The century is done.'}</h2><p>${esc(why)} Legacy ${v.legacy.toFixed(2)}, rung ${v.rung} of ${v.of}.</p>${aimsBox(v)}
-    <button class="primary" data-act="new">Play again as Sicily</button> <button data-act="choose">Choose a house</button>`;
+  const head = v.great ? 'A great house' : v.won ? 'A Legacy that lasts' : 'The century is done';
+  const sub = v.great ? `${esc(S.house)} stands among the three first houses of the Middle Sea.` : v.won ? `${esc(S.house)} has won its place in the century.` : `${esc(why)}`;
+  const tile = (big, label, small = '') => `<div class="tile"><b>${big}</b><span>${label}</span>${small ? `<small>${small}</small>` : ''}</div>`;
+  const pl = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  return `<section class="finale ${v.won ? 'won' : 'lost'}">
+    ${v.won ? '<div class="petals" aria-hidden="true">' + Array.from({ length: 18 }, (_, i) => `<i style="--i:${i}"></i>`).join('') + '</div>' : ''}
+    <p class="years">${S.from} to ${S.to}</p>
+    <h2>${head}</h2>
+    <p class="lede">${sub}${v.won ? ` ${esc(why)}` : ''}</p>
+    <figure class="finale-map"><canvas class="thumb" data-held="${S.painted.held.join(',')}" data-bound="${S.painted.bound.join(',')}" role="img" aria-label="Your realm in ${S.painted.year}: ${S.painted.held.length} provinces"></canvas>
+      <figcaption>${S.land.end ? `${esc(S.house)} in ${S.to}: ${pl(S.land.end, 'province', 'provinces')}${S.land.bound ? `, and ${pl(S.land.bound, 'realm', 'realms')} bound to it` : ''}.` : S.painted.held.length ? `${esc(S.house)} in ${S.painted.year}, as ${esc(S.painted.ruler || 'its ruler')} died: ${pl(S.painted.held.length, 'province', 'provinces')}. It held none at the end.` : `${esc(S.house)} held no land at the end.`}</figcaption></figure>
+    <div class="tiles">
+      ${tile(v.legacy.toFixed(2), 'Legacy', `a win needs ${v.winNeeds.legacy}`)}
+      ${tile(`${v.rung}<small>/${v.of}</small>`, 'on the ladder', `a win needs the top ${v.winNeeds.rung}`)}
+      ${tile(`${S.land.start} → ${S.land.end}`, 'provinces', `most ${S.land.most}; ${S.land.gained} taken in war`)}
+      ${tile(`${S.wars.won}–${S.wars.lost}`, 'wars won and lost', `${S.wars.declared} you declared`)}
+      ${tile(`${S.battles.won}–${S.battles.lost}`, 'battles won and lost')}
+      ${tile(S.works.built + S.works.grew, 'levels of wealth', `${S.works.built} built, ${S.works.grew} grown; now ${S.wealth} in all`)}
+      ${tile(S.works.raised, 'buildings raised', `${S.works.walls} walls built`)}
+      ${tile(S.works.learned, 'advances learned', `${pl(S.works.posts, 'trading post', 'trading posts')} founded`)}
+      ${tile(S.reigns, S.reigns === 1 ? 'reign' : 'reigns', S.land.lostToRevolt ? `${pl(S.land.lostToRevolt, 'province', 'provinces')} lost to risings` : 'no province lost to a rising')}
+    </div>
+    ${aimsBox(v)}
+    <div class="stack">
+      <button data-tab="family">The chronicle <small>every reign, with its map and its deeds</small></button>
+      <button data-tab="diplo">The houses <small>where every house ended</small></button>
+      <button data-tab="menu">Keep this game <small>save it to a file or copy its code</small></button>
+      <button class="primary" data-act="new">Play again as Sicily</button>
+      <button data-act="choose">Choose a house</button>
+    </div></section>`;
 }
 function aimsBox(v) {
   if (!v.objectives?.length) return '';
-  return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => `<li class="${o.met ? 'good' : o.failed ? 'bad' : ''}">${o.met ? '✓' : o.failed ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? `met as things stand: +${o.legacy} Legacy at the end` : esc(o.why)}</small></li>`).join('')}</ul></section>`;
+  // After the century an aim is met or it is not; before, an unmet one is still open.
+  const done = !!v.ended;
+  return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => { const lost = o.failed || (done && !o.met); return `<li class="${o.met ? 'good' : lost ? 'bad' : ''}">${o.met ? '✓' : lost ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? (done ? `met: +${o.legacy} Legacy` : `met as things stand: +${o.legacy} Legacy at the end`) : done ? `not met. ${esc(o.why)}` : esc(o.why)}</small></li>`; }).join('')}</ul></section>`;
 }
 // The century's tally (FRAME-century D), for the author's report: kept beside the save on this
 // device, never in the game's state, so no rule or number moves. A sitting starts when a season

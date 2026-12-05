@@ -267,6 +267,33 @@ export function grip(s) {
   };
 }
 
+/** The century in numbers, for the end screen: where the house began and ended, what it fought,
+ *  built and learned, and the land to paint (the author, 2026-12-05: "a fanfare and congratulatory
+ *  screen showing me some stats and my map painted in my victory"). */
+export function summary(s) {
+  const me = s.realms[s.player], st = s.stats;
+  const battles = s.log.filter((e) => e.kind === 'battle' && e.battle);
+  const held = me.alive ? provsOf(s, me.id) : [];
+  return {
+    house: realmName(s, me.id), from: 1100, to: year(s.t), why: s.ended?.why || null,
+    land: { start: Object.values(st.startOwner).filter((o) => o === me.id).length, end: held.length, most: st.maxHeld, bound: me.alive ? boundTo(s, me.id).length : 0,
+      gained: st.annexed, boundTaken: st.bound, lostToRevolt: st.lostToRevolt },
+    wars: { declared: st.wars, won: st.warsWon, lost: st.warsLost },
+    battles: { won: battles.filter((e) => e.won).length, lost: battles.filter((e) => !e.won).length },
+    works: { built: st.built, grew: st.grew || 0, walls: st.walls || 0, raised: st.raised || 0, learned: st.learned || 0, posts: st.posts || 0 },
+    reigns: (s.dynasty || []).length + (me.alive ? 1 : 0),
+    wealth: held.reduce((a, pid) => a + s.prov[pid].dev, 0), gold: Math.round(me.gold || 0),
+    held, boundLand: me.alive ? boundTo(s, me.id).flatMap((b) => provsOf(s, b.id)) : [],
+    // The map to paint: the realm now, or, for a fallen house, as it stood when its last ruler
+    // with land died (the chronicle keeps each reign's map).
+    painted: (() => {
+      if (held.length) return { held, bound: boundTo(s, me.id).flatMap((b) => provsOf(s, b.id)), year: year(s.t), ruler: null };
+      const d = (s.dynasty || []).filter((x) => x.held?.length).at(-1);
+      return d ? { held: d.held, bound: d.bound || [], year: year(d.to), ruler: d.name || null } : { held: [], bound: [], year: year(s.t), ruler: null };
+    })(),
+  };
+}
+
 /** Why the turn as it stands needs the player (FRAME-century A): a card waiting, a matter
  *  whose answer is taken at the end of this turn, a war begun since the last turn, land of
  *  theirs besieged or held. Empty when the turn asks nothing new. "Wait a year" plays its

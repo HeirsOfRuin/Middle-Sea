@@ -240,3 +240,32 @@ ul.kv li span { color: var(--ink-2); }
 .reign figure { margin: 8px 0; }
 .reign canvas.thumb { width: 100%; max-width: 446px; height: auto; aspect-ratio: 223 / 191; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; display: block; }
 .reign figcaption { font-size: 0.85em; color: var(--ink-2); margin-top: 4px; }
+
+/* The end of the century (the author, 2026-12-05: "a fanfare and congratulatory screen"). */
+.tabs.four { grid-template-columns: repeat(3, minmax(0, 1fr)) 36px; }
+.finale { position: relative; text-align: center; overflow: hidden; }
+.finale .years { margin: 8px 0 0; color: var(--ink-2); letter-spacing: .12em; text-transform: uppercase; font-size: .8rem; }
+.finale h2 { font-size: 1.9rem; margin: 4px 0 6px; color: var(--ink); }
+.finale.won h2 { color: var(--vermilion); animation: herald 1.2s ease-out both; }
+.finale .lede { margin: 0 auto 12px; max-width: 34em; }
+.finale-map { margin: 0 0 12px; }
+.finale-map canvas.thumb { width: 100%; max-width: 520px; height: auto; aspect-ratio: 223 / 191; image-rendering: pixelated; border: 2px solid var(--gold); border-radius: 6px; display: block; margin: 0 auto; }
+.finale.lost .finale-map canvas.thumb { border-color: var(--line); filter: saturate(.6); }
+.finale-map figcaption { font-size: .9rem; color: var(--ink-2); margin-top: 4px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; text-align: left; }
+.tile { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
+.finale.won .tile { border-color: #d8c28a; }
+.tile b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+.tile b small { font-size: .8rem; color: var(--ink-2); display: inline; }
+.tile span { display: block; font-size: .8rem; }
+.tile small { display: block; font-size: .72rem; color: var(--ink-2); }
+.finale .stack, .finale .box { text-align: left; }
+.petals { position: absolute; inset: 0 0 auto 0; height: 100%; pointer-events: none; }
+.petals i { position: absolute; top: -12px; left: calc(var(--i) * 5.5%); width: 7px; height: 11px; border-radius: 2px;
+  background: var(--gold); opacity: 0; animation: fall 3.2s ease-in calc(var(--i) * 90ms) 1 both; }
+.petals i:nth-child(3n) { background: var(--vermilion); }
+.petals i:nth-child(4n) { background: var(--lapis); }
+@keyframes fall { 0% { opacity: 0; transform: translateY(0) rotate(0); } 10% { opacity: .9; } 100% { opacity: 0; transform: translateY(70vh) rotate(540deg); } }
+@keyframes herald { 0% { opacity: 0; transform: scale(.85); letter-spacing: .2em; } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .petals { display: none; } .finale.won h2 { animation: none; } }
+@media (max-width: 360px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
