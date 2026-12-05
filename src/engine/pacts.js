@@ -10,7 +10,6 @@
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { hops } from './geo.js';
-import { streamFor } from './rng.js';
 import { power } from './realm.js';
 import { addAuth, addCard, alive, neighbours, note, tied } from './world.js';
 
@@ -78,20 +77,23 @@ export function cannotPact(s, r, x, kind) {
 export function needOf(s, r, x, kind) {
   return P().need[kind] - (kind === 'nap' && power(s, r) > power(s, x) ? P().napStronger : 0);
 }
-/** The chance x takes the pact, 0 to 1. */
+/** Whether x takes the pact r offers: by what it thinks of r, without dice (deals.js; the
+ *  author approved deals without dice, 2026-12-05). */
+export const pactTaken = (s, r, x, kind) => attitude(s, x, r).score >= needOf(s, r, x, kind);
+/** The chance x takes the pact, 0 to 1 (kept for the rivals' judgement of whom to ask). */
 export function chanceOf(s, r, x, kind) {
   return Math.max(0, Math.min(P().chanceMax, 0.5 + (attitude(s, x, r).score - needOf(s, r, x, kind)) / P().chanceSpread));
 }
 
-/** r offers x a pact (d.pact). A rival answers on the spot; the player answers on a card. */
-export function offerPact(s, r, x, kind) {
+/** r offers x a pact (d.pact). A rival answers on the spot, by what it thought of r on the
+ *  half-year as r saw it (`taken`, turn.js); the player answers on a card. */
+export function offerPact(s, r, x, kind, taken) {
   if (s.opts.noPacts) return;
   const why = cannotPact(s, r, x, kind);
   if (why) return note(s, r, 'refused', { what: 'pact', at: x?.id, why });
   (r.asked ||= {})[x.id] = s.t;
   if (x.id === s.player) return addCard(s, { kind: 'pact', pact: kind, from: r.id });
-  const rng = streamFor(s.seed, s.t, `pact:${r.id}:${x.id}`);
-  if (!rng.chance(chanceOf(s, r, x, kind))) return note(s, r, 'pact declined', { who: x.id, pact: kind });
+  if (!(taken ?? pactTaken(s, r, x, kind))) return note(s, r, 'pact declined', { who: x.id, pact: kind });
   seal(s, r, x, kind);
 }
 export function seal(s, r, x, kind) {

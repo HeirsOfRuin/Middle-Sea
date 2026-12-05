@@ -35,6 +35,7 @@ for (const start of PLAYABLE) for (const a of REIGNS) arms.push({ name: `${start
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/law keep`, start, pol: 'strategic', parts: { law: 'keep' } });
 // The family's acts (FRAME-envoys §2): good play that places no child.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no family`, start, pol: 'strategic', parts: { family: 'none' } });
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no deals`, start, pol: 'strategic', parts: { deals: 'none' } });
 // Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
 

@@ -28,6 +28,7 @@ import { load, authOf, margin } from './authority.js';
 import { buildPrice, manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
+import { dealView } from './views.js';
 import { attention, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
@@ -406,4 +407,6 @@ export function counterOffer(s, key, ids) {
   return { price: Math.round(100 * price), score: Math.round(100 * c.lead), ok, weak, given: ok || weak ? asked.map((l) => l.id) : within(s, asked, c.lead) };
 }
 /** One province for the map's popup, with the actions this turn offers there. */
+/** The reckoning of the player's draft deal (the house sheet asks it as the deal is built). */
+export const appraiseDeal = (s, deal) => dealView(s, deal);
 export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);

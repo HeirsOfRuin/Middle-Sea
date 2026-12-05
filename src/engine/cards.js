@@ -20,6 +20,7 @@
 import { answerCall, resolveVote } from './holywar.js';
 import { crownBoon, resolveCrown, resolveRevolt } from './authority.js';
 import { resolvePact } from './pacts.js';
+import { resolveDeal } from './deals.js';
 import { excuse, resolveAlly, resolveCounter, resolveDemand, resolveHaggle, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
@@ -42,6 +43,7 @@ function resolveEach(s, r, list, policies) {
     else if (c.kind === 'ally') resolveAlly(s, r, c, ans);
     else if (c.kind === 'summons') resolveSummons(s, r, c, ans);
     else if (c.kind === 'pact') resolvePact(s, r, c, ans);
+    else if (c.kind === 'deal') resolveDeal(s, r, c, ans);
     else if (c.kind === 'revolt') resolveRevolt(s, r, c, ans, policies);
     else if (c.kind === 'crown') resolveCrown(s, r, c, ans, policies);
     else if (c.kind === 'reign') crownBoon(s, r, ans);

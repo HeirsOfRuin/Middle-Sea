@@ -41,7 +41,7 @@ const PARTS = {
   'fortify: off': { fortify: false }, 'hire: off': { hire: false }, 'hireKeep: 40': { hireKeep: 40 },
   'matters: ignore': { matters: 'ignore' }, 'matters: spend': { matters: 'spend' }, 'council: none': { council: 'none' }, 'objectives: ignored': { aims: false },
   'piety: need': { piety: 'need' }, 'trade: some': { trade: 'some' }, 'trade: heavy': { trade: 'heavy' }, 'marryEvery: 4': { marryEvery: 4 },
-  'study: none': { study: 'none' }, 'erect: none': { erect: 'none' }, 'erect: first': { erect: 'first' }, 'fightOn: never': { fightOn: 'never' }, 'pacts: none': { pacts: 'none' },
+  'study: none': { study: 'none' }, 'erect: none': { erect: 'none' }, 'erect: first': { erect: 'first' }, 'fightOn: never': { fightOn: 'never' }, 'pacts: none': { pacts: 'none' }, 'deals: none': { deals: 'none' },
   'crown: ignore': { crown: 'ignore', _base: 'strategic' },
   'road: none': { road: 'none', _base: 'strategic' },
   // Careful play's own judgement rides the realm and puts risings down nearly always, so those two
@@ -54,7 +54,7 @@ const PARTS = {
   'family: no tutor': { famOff: ['tutor'] }, 'family: no army': { famOff: ['army'] }, 'family: no match': { famOff: ['marry'] },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noLaws: true, noFamily: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noLaws: true, noFamily: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true, noDeals: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {

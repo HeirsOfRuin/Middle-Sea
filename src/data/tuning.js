@@ -190,6 +190,15 @@ export const D = {
   //              load and this many years on the throne, and Roman and canon law or the madrasa
   law: { shares: 2, twoFrom: 8, shareLoy: 70, changeTurns: 8, changeAuth: 12, changeLoy: 6, nameAuth: 6, passed: 20,
     con0: 60, fret: { part: 3, sen: 3, des: 3, eld: 5 }, riseBelow: 30, riseScale: 60, nameGap: 3, changeFrom: 8, holdMargin: 25, holdYears: 15 },
+  // Deals between houses (docs/FRAME-envoys.md §3, deals.js). Gold a point of attitude; how long
+  // between offers to one house (half-years); tribute's terms in years and what a year of it is
+  // worth to the taker; a province: years of its dues (2 gold a level a year), the giver's
+  // reluctance on top and a floor; a marriage's tie, and what a daughter sent away costs; bending
+  // the knee: what each province costs the giver and is worth to the taker, the limits (as a
+  // vassal offer), the vassal's loyalty and the liege's authority; a tribute not paid. Tuned.
+  deal: { attGold: 2, cooldown: 4, tributeYears: [5, 10], tributeTrust: 0.8, landYears: 10, landPride: 1.5, landFloor: 20,
+    tie: 30, daughter: 10, bindCost: 60, bindGain: 30, bindMaxProvs: 3, bindRatio: 2.5, bindLoy: 65, bindAuth: 2, defaultAuth: 6,
+    sweeten: 0.5, golds: [25, 50, 100, 200], tributes: [10, 20] },
   // The family's acts (docs/FRAME-envoys.md §2). Tuned, not sourced.
   //   betroth    the youngest age a child can be matched abroad
   //   tutorGold, tutorGrow  a tutor's gold a year, and the ability it adds a year

@@ -100,15 +100,21 @@ export function familyAct(s, r, a) {
     const x = s.realms[to], rng = streamFor(s.seed, s.t, 'match:' + r.id + ':' + i);
     r.wed = s.t;
     if (!rng.chance(matchChance(s, r, x))) { note(s, r, 'refused', { what: 'family', at: x.id, why: 'they declined the match this winter' }); return false; }
-    const until = s.t + D.tieTurns;
-    r.ties[x.id] = until; x.ties[r.id] = until;
-    k.wed = x.id;
-    if (k.sex === 'f') { delete k.tutor; delete k.land; delete k.army; delete k.named; }
-    else if (r.id === s.player) k.spouseName = christen(s, r, 'f', x.culture, x.faith, 'match' + i);
-    if (power(s, x) > power(s, r)) addAuth(r, D.marryUp);
-    note(s, r, 'child wed', { name: k.name ?? null, sex: k.sex, with: x.id });
+    matchMade(s, r, x, i);
   }
   return true;
+}
+/** Child `i` of r's house is wed into x's: the houses are tied both ways. A daughter goes to
+ *  their court; a son's bride comes to r's. Also a deal's marriage (deals.js), without dice. */
+export function matchMade(s, r, x, i) {
+  const k = r.ruler.kids[i];
+  const until = s.t + D.tieTurns;
+  r.ties[x.id] = until; x.ties[r.id] = until;
+  k.wed = x.id;
+  if (k.sex === 'f') { delete k.tutor; delete k.land; delete k.army; delete k.named; }
+  else if (r.id === s.player) k.spouseName = christen(s, r, 'f', x.culture, x.faith, 'match' + i);
+  if (power(s, x) > power(s, r)) addAuth(r, D.marryUp);
+  note(s, r, 'child wed', { name: k.name ?? null, sex: k.sex, with: x.id });
 }
 
 /** At the turn of the year: tutors teach (and are paid), and a son's land that is no longer the

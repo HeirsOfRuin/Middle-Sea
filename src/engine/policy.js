@@ -10,7 +10,8 @@ import { ADJ, hops } from './geo.js';
 import { buildPrice, landIncome, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, excuse, joinExcused, PLANS, prize, warKey, willProtect } from './war.js';
-import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
+import { attitude, cannotPact, chanceOf, pactable, pactTaken, pactWith } from './pacts.js';
+import { appraise, dealBar } from './deals.js';
 import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
 import { armyOf } from '../data/army.js';
@@ -45,6 +46,7 @@ export const DEFAULT = {
   war: 'careful',        // never | careful | strategic | opportunist | always
   terms: 'mixed',        // annex | bind | mixed | carry: what is asked at a won peace
   pacts: 'seek',         // seek | none: alliances and pacts of peace (pacts.js)
+  deals: 'judge',        // judge | none: gold to sweeten a pact that falls short, and the deals offered (deals.js)
   crown: 'ignore',       // ignore | judge: judge = no war while the crown's warning shows (authority.js crownNow)
   fightOn: 'judge',      // judge | never: refuse a peace to finish a siege the score cannot yet buy (war.js peaceOffer)
   build: 'some',         // none | some | max
@@ -196,7 +198,14 @@ export function policy(parts = {}) {
         const friend = pactable(s, r).filter((x) => x.id !== threat.id && !cannotPact(s, r, x, 'alliance') && chanceOf(s, r, x, 'alliance') >= 0.5)
           .sort((a, b) => attitude(s, b, r).score - attitude(s, a, r).score || (a.id < b.id ? -1 : 1))[0];
         if (friend) d.pact = { kind: 'alliance', with: friend.id };
-        else if (!cannotPact(s, r, threat, 'nap') && chanceOf(s, r, threat, 'nap') >= 0.4) d.pact = { kind: 'nap', with: threat.id };
+        else if (!cannotPact(s, r, threat, 'nap') && chanceOf(s, r, threat, 'nap') >= 0.4) {
+          // Taken as it is, or with gold to make up what it falls short (deals.js), if that is no
+          // more than D.deal.sweeten of the treasury.
+          const pact = { kind: 'pact', pact: 'nap' }, v = appraise(s, r, threat, { items: [pact] });
+          const gold = Math.ceil(v.short / 5) * 5;
+          if (v.ok || o.deals === 'none') d.pact = { kind: 'nap', with: threat.id };
+          else if (!dealBar(s, r, threat) && gold <= D.deal.sweeten * r.gold) d.deal = { with: threat.id, items: [pact, { kind: 'gold', from: r.id, gold }] };
+        }
       }
     }
 
@@ -444,7 +453,9 @@ export function policy(parts = {}) {
     if (c.kind === 'reign') return decide.reign(s, r);
     if (c.kind === 'revolt') return decide.rising(s, r, c.list.filter((x) => s.prov[x.pid]?.owner === r.id));
     // A pact offered: taken when this realm thinks well enough of the house (one rule with the rivals).
-    if (c.kind === 'pact') { const x = s.realms[c.from]; return x?.alive && o.pacts !== 'none' && chanceOf(s, x, r, c.pact) >= 0.5 ? 'accept' : 'decline'; }
+    if (c.kind === 'pact') { const x = s.realms[c.from]; return x?.alive && o.pacts !== 'none' && pactTaken(s, x, r, c.pact) ? 'accept' : 'decline'; }
+    // A deal offered: taken by the same reckoning a rival makes (deals.js).
+    if (c.kind === 'deal') { const x = s.realms[c.from]; return x?.alive && o.deals !== 'none' && appraise(s, x, r, { items: c.items }, false).ok ? 'accept' : 'decline'; }
     return null;
   };
   // The answer to a holy war. auto: under threat at home, send a tenth (or fight the frontier at

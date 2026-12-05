@@ -26,6 +26,8 @@ import { orderMen } from './holywar.js';
 import { LAWS, OLD, holdOf, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
 import { actBar, gone, matchChance, STATS } from './family.js';
 import { nTies } from './diplomacy.js';
+import { appraise, dealBar, itemBar, tributesOf } from './deals.js';
+import { ADJ } from './geo.js';
 import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
@@ -386,19 +388,58 @@ export function diplomacy(s) {
   const me = s.realms[s.player];
   const yr = (t) => year(t);
   const odds = (c) => (c >= 0.75 ? 'likely' : c >= 0.5 ? 'an even chance' : c >= 0.25 ? 'unlikely' : 'a slim chance');
-  const offer = (x, kind) => { const why = cannotPact(s, me, x, kind); const c = chanceOf(s, me, x, kind); return { ok: !why && c > 0, why: why || (c <= 0 ? 'they think too little of you' : ''), odds: odds(c) }; };
+  // A pact is taken by what they think of you, without dice (deals.js): the sheet says so, or
+  // how much gold would make it.
+  const offer = (x, kind) => { const why = cannotPact(s, me, x, kind); const v = why ? null : appraise(s, me, x, { items: [{ kind: 'pact', pact: kind }] }, false);
+    return { ok: !why, why: why || '', odds: v?.ok ? 'they would accept' : v ? `they want about ${Math.ceil(v.short / 5) * 5} gold more` : '' }; };
   const list = pactable(s, me).map((x) => {
     const a = attitude(s, x, me);
     const pacts = pactsOf(s, me.id).filter((p) => p.a === x.id || p.b === x.id).map((p) => ({ kind: p.kind, until: yr(p.until) }));
     const truce = (s.truce[[me.id, x.id].sort().join('|')] ?? -1) > s.t ? yr(s.truce[[me.id, x.id].sort().join('|')]) : null;
     return { id: x.id, name: realmName(s, x.id), power: Math.round(power(s, x) * 10) / 10, faith: x.faith, neighbour: neighbours(s, me).some((y) => y.id === x.id),
       attitude: a.score, why: a.parts, tied: tied(me, x), truce, war: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(x.id)) || (w.d.includes(me.id) && w.a.includes(x.id))),
-      vassal: x.over === me.id, pacts, alliance: offer(x, 'alliance'), nap: offer(x, 'nap') };
+      vassal: x.over === me.id, pacts, alliance: offer(x, 'alliance'), nap: offer(x, 'nap'), deal: dealOptions(s, me, x),
+      tribute: tributesOf(s, me.id).filter((t) => t.from === x.id || t.to === x.id).map((t) => ({ theyPay: t.from === x.id, gold: t.gold, until: yr(t.until) })) };
   }).filter((x) => x.neighbour || x.pacts.length || x.tied || x.war || x.vassal || x.attitude >= 20)
     .sort((a, b) => b.pacts.length - a.pacts.length || Number(b.neighbour) - Number(a.neighbour) || b.attitude - a.attitude || (a.id < b.id ? -1 : 1)).slice(0, 20);
   const n = (k) => pactsOf(s, me.id).filter((p) => p.kind === k).length;
   return { list, alliances: n('alliance'), naps: n('nap'), maxAlliances: D.pact.maxAlliances, maxNaps: D.pact.maxNaps,
     allianceYears: D.pact.allianceTurns / 2, napYears: D.pact.napTurns / 2, breakAuth: D.pact.breakAuth, refuseAuth: D.pact.refuseAuth, broke: me.broke !== undefined && s.t - me.broke < D.pact.brokenTurns ? yr(me.broke + D.pact.brokenTurns) : null };
+}
+
+/** What each side could put into a deal with house x (deals.js), each item ready to send, with
+ *  what the engine calls it. The screen picks from these and asks appraiseDeal for the reckoning. */
+export function dealOptions(s, me, x) {
+  const bar = dealBar(s, me, x);
+  if (bar) return { bar };
+  const ok = (it) => !itemBar(s, me, x, it);
+  const side = (g, h) => {
+    const out = [];
+    for (const gold of D.deal.golds) { const it = { kind: 'gold', from: g.id, gold }; if (ok(it)) out.push(it); }
+    for (const years of D.deal.tributeYears) for (const gold of D.deal.tributes) out.push({ kind: 'tribute', from: g.id, gold, years });
+    const land = provsOf(s, g.id).filter((pid) => ADJ[pid].some((q) => s.prov[q]?.owner === h.id)).map((pid) => ({ kind: 'land', from: g.id, pid })).filter(ok)
+      .sort((a, b) => s.prov[b.pid].dev - s.prov[a.pid].dev || (a.pid < b.pid ? -1 : 1)).slice(0, 4);
+    out.push(...land);
+    g.ruler.kids.forEach((k, i) => { const it = { kind: 'marry', from: g.id, i }; if (ok(it)) out.push(it); });
+    const it = { kind: 'bound', from: g.id }; if (ok(it)) out.push(it);
+    return out.map((it) => ({ ...it, ...dealLabel(s, it) }));
+  };
+  const pacts = ['alliance', 'nap'].map((pact) => ({ kind: 'pact', pact })).filter(ok);
+  return { bar: null, give: side(me, x), get: side(x, me), pacts, gold: Math.floor(me.gold), theirGold: Math.floor(x.gold) };
+}
+/** The engine's words for an item's parts: the province's name and wealth, the child's name, age and sex. */
+export function dealLabel(s, it) {
+  if (it.kind === 'land') return { place: placeName(it.pid), dev: s.prov[it.pid].dev };
+  if (it.kind === 'marry') { const k = s.realms[it.from].ruler.kids[it.i]; return k ? { child: k.name || null, age: Math.floor(k.age), sex: k.sex } : {}; }
+  return {};
+}
+/** The reckoning of the player's draft deal, as the house asked will make it. */
+export function dealView(s, deal) {
+  const me = s.realms[s.player], x = s.realms[deal?.with];
+  if (!x) return null;
+  const v = appraise(s, me, x, deal);
+  return { ok: v.ok, bar: v.bar, short: Math.ceil(v.short / 5) * 5, balance: v.balance, att: v.att ?? null, asks: v.asks ?? 0,
+    lines: v.lines.map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth })) };
 }
 
 /** The ledger (the author, 2026-12-02: "I almost see a screen similar to HOI4 working better"):
@@ -601,6 +642,13 @@ export function cards(s) {
           { id: 'accept', ok: !!x?.alive, why: x?.alive ? '' : 'that house is gone', note: c.pact === 'alliance' ? 'each of you joins when the other is attacked' : 'no war between you while it lasts' },
           { id: 'decline', ok: true },
         ] };
+    }
+    if (c.kind === 'deal') {
+      // What each item is worth to you, by the reckoning a house makes (deals.js).
+      const x = s.realms[c.from], v = x?.alive ? appraise(s, x, me, { items: c.items }, false) : null;
+      return { key: c.key, kind: 'deal', from: realmName(s, c.from), lines: (v?.lines || []).map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth, yours: l.it.from === me.id })),
+        balance: v?.bar ? null : Math.round((v?.lines || []).reduce((a, l) => a + l.worth, 0)),
+        answers: [{ id: 'accept', ok: !!v && !v.bar, why: !x?.alive ? 'that house is gone' : v?.bar || '' }, { id: 'decline', ok: true }] };
     }
     if (c.kind === 'summons') {
       const ex = excuse(s, me);

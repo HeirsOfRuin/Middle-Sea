@@ -11,7 +11,8 @@ import { lives, load, loyalty } from './authority.js';
 import { beginLaw, giftKid, nameHeir, startLaw } from './laws.js';
 import { familyAct } from './family.js';
 import { integrate, marry, offerBond } from './diplomacy.js';
-import { offerPact, tidyPacts } from './pacts.js';
+import { offerPact, pactTaken, tidyPacts } from './pacts.js';
+import { appraise, offerDeal, payTributes } from './deals.js';
 import { holyElect, holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
 import { resolveCards } from './cards.js';
@@ -205,6 +206,13 @@ export function court(s, policies) {
   const newYear = isWinter(s);
   const plans = {};
   frozen(s, () => { for (const r of alive(s)) plans[r.id] = policies(r)(s, r); });
+  // Deals and pacts are weighed on the half-year as every planner saw it (deals.js), so what a
+  // house's sheet said is what it does.
+  const seen = {};
+  frozen(s, () => { for (const [id, d] of Object.entries(plans)) {
+    if (d?.deal?.with) seen[id] = appraise(s, s.realms[id], s.realms[d.deal.with], d.deal);
+    else if (d?.pact?.with && s.realms[d.pact.with]) seen[id] = pactTaken(s, s.realms[id], s.realms[d.pact.with], d.pact.kind);
+  } });
   resolveCards(s, policies);
   // A holy war's leader, elected the half-year before, takes up the war (holywar.js).
   holyElect(s, policies);
@@ -252,7 +260,8 @@ export function court(s, policies) {
     // Asking a smaller tied house to bend the knee.
     if (d.vassalize) offerBond(s, r, s.realms[d.vassalize], rng);
     // A pact offered (pacts.js): an alliance or a pact of peace.
-    if (d.pact?.with) offerPact(s, r, s.realms[d.pact.with], d.pact.kind);
+    if (d.deal?.with) offerDeal(s, r, d.deal, seen[id]);
+    else if (d.pact?.with) offerPact(s, r, s.realms[d.pact.with], d.pact.kind, seen[id]);
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
     // A trading post abroad, and patronage of a military order: paid from what is left.
@@ -336,7 +345,7 @@ export function step(s, policies) {
   campaign(s, policies);
   economy(s);
   growth(s);
-  if (isWinter(s)) loyalty(s, policies);
+  if (isWinter(s)) { loyalty(s, policies); payTributes(s); }
   lives(s, policies);
   tidy(s);
   score(s);

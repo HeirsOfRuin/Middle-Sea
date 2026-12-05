@@ -275,9 +275,50 @@ realm's numbers; the refused button says which is missing.
 | Hold 10 above the load, 10 years | 105 | 77% | 18.5 | 6.7 ±0.2 |
 | Hold 25 above the load, 15 years (as built) | 100 | 85% | 22.5 | 6.4 ±0.2 |
 
+## Step 3 as built (2026-12-05): deals without dice
+
+`src/engine/deals.js`. A deal is a plan field (`deal`: the house and a list of items) and is
+read before it is sent: the house sheet (Houses → Envoys → a house) shows each item's worth to
+them, what they think of you and what any pact asks, and says "they would accept" or "they want
+about N gold more". It is weighed on the half-year as the planner saw it (`turn.js court`), so
+the sheet's word holds; an item no longer possible when the deal is carried out (gold spent, the
+province lost) spoils the whole deal and says why. One rule for every house.
+
+| Item | As built (numbers in `D.deal`, tuned, not sourced) |
+|---|---|
+| Gold | 25, 50, 100 or 200, up to the giver's treasury. Worth its face |
+| Tribute | 10 or 20 gold a year for 5 or 10 years, paid each winter. Worth four fifths of the whole to the taker. A year unpaid ends it, costs the payer 6 authority and counts as a broken pact |
+| A province | The giver's, bordering the taker, not the capital, not occupied. Worth ten years of its dues (2 gold a level a year) to the taker; to the giver half again and 20 more |
+| A child's marriage | As the family's match (step 2), without dice. Worth 30 to each side as a tie; a daughter sent away costs her house 10 |
+| A pact | Alliance or pact of peace. Asks what the pact asked before (alliance 40, pact of peace 10, or nothing when the house asking is the stronger), at 2 gold a point |
+| Bending the knee | Only a house of 3 provinces or fewer, to one of two and a half times its strength (the vassal offer's limits). Costs the giver 60 a province, worth 30 a province to the taker. The player's house bends to no one by a deal |
+
+**Pacts lose their dice.** A pact alone is the simplest deal: taken when what they think of you
+is at least what it asks. Before, it was a draw at 50% on that line. Rivals asking rivals answer
+by the same reckoning.
+
+**Rivals deal.** A rival that seeks a pact of peace with a stronger neighbour and falls short
+puts in gold to make it up, rounded up to 5, if that is no more than half its treasury. A rival's
+offer to the player is a card (accept or decline) that shows each item's worth to the player.
+
+**Honest by test.** `test/deals.test.js` drafts random deals on four houses over twelve
+half-years each, asks the sheet, plays the half-year, and holds that every deal it said they
+would take was made and every one it said they would refuse was not.
+
+| `tools/_dealacts.mjs`, passive player, byz/castile/rum/hungary × 10 seeds, to 1150 | Runs | Pacts in force | Realms of 8+ | Realms |
+|---|---|---|---|---|
+| Pacts by dice (step 2) | 33 | 63 ±2 | 6.5 ±0.2 | 71.2 ±1.6 |
+| No dice, no deals (`noDeals`) | 34 | 46 ±1 | 6.2 ±0.3 | 72.7 ±1.4 |
+| No dice, deals (as built) | 30 | 72 ±2 | 6.4 ±0.3 | 73.0 ±1.2 |
+
+Without dice a house below the line never takes the pact, so pacts fell by a quarter; rivals
+paying the shortfall in gold more than restored them. The map's shape does not move.
+
+**Held back, and said so:** two items of §3 wait: a trade charter and joining a war. Neither
+is needed for the prototype. Both are listed here so their absence is not mistaken for a design.
+
 ## Status
 
 Approved 2026-12-05: all four decisions as recommended (order B; two shares of one or two
 provinces; houses start with their custom; deals without dice). Step 1, the laws, built
-2026-12-05 (above); step 2, the family's acts, built 2026-12-05 (above); step 3, deals
-without dice, next.
+2026-12-05 (above); step 2, the family's acts, built 2026-12-05 (above); step 3, deals without dice, built 2026-12-05 (above).
