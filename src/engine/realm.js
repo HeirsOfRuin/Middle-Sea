@@ -117,10 +117,12 @@ export function economy(s) {
     r.infamy = (r.infamy || 0) * D.infamyDecay;
     if (r.gold < 0 && r.patronOf) { const o = s.orders.find((x) => x.id === r.patronOf); if (o) o.patrons = o.patrons.filter((id) => id !== r.id); r.patronOf = null; }
     if (r.gold < 0) { r.men *= 0.8; addAuth(r, -3); r.gold = 0; }
-    const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+    const wars = s.wars.filter((w) => w.a.includes(r.id) || w.d.includes(r.id)).length, atWar = wars > 0;
+    // War-weariness (FRAME-pace): each war worn this half-year adds to it; peace rests it.
+    if (!s.opts.noWeary) r.weary = Math.round(1e6 * (wars ? Math.min(1, (r.weary || 0) + D.pace.wear * wars) : Math.max(0, (r.weary || 0) - D.pace.restore))) / 1e6;
     // Men away with a holy war's contingent are not replaced at home while they are gone.
     const cap = Math.max(0, manpower(s, r.id) - awayMen(s, r.id));
-    if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1) * (r.drilled > s.t ? D.council.drill : 1));
+    if (r.men < cap) r.men = Math.min(cap, r.men + cap * D.refill * (atWar ? 0.5 : 1) * (1 - (r.weary || 0)) * (r.drilled > s.t ? D.council.drill : 1));
     else r.men = Math.max(cap, r.men * 0.9);
   }
 }

@@ -245,6 +245,7 @@ PLAN.pitched.short = 'a pitched battle'; PLAN.siege.short = 'a siege'; PLAN.raid
 // ---------------------------------------------------------------------------------------
 // Cards: decisions the year stops for. No answer is taken for the player: the turn cannot end
 // until each is answered (the author: "Make sure no decisions are made without the player").
+const capFirst = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
 const CARD = {
   terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => (c.haggle ? `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys, or bargain.` : `They sue for peace, too weak to bargain: they give the land you name. The war's score is ${c.score}.`),
     answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
@@ -275,7 +276,7 @@ const CARD = {
   revolt: { title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
     lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
     answers: (a, c) => ({ down: c.rising.length === 1 ? 'Put it down' : 'Put them down', treat: 'Treat with them', release: c.rising.length === 1 ? 'Release it' : 'Release them' })[a.id] },
-  ally: { title: (c) => c.protector ? `${c.asks} asks for your protection` : `${c.asks} asks for help`, lede: (c) => c.protector ? `${c.foe}, far stronger than they are, has attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${c.foe} has attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
+  ally: { title: (c) => c.protector ? `A plea for protection from ${c.asks}` : `A call for help from ${c.asks}`, lede: (c) => c.protector ? `${capFirst(c.foe)}, far stronger than they are, attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${capFirst(c.foe)} attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
 };
 const openCards = (v) => (v.cards || []).filter((c) => !plan.cards?.[c.key]);
@@ -298,7 +299,13 @@ function cardSheet(v) {
   const keep = c.kind === 'demand' && c.land.length ? `<h4>Land to buy back</h4><div class="acts">${c.land.map((l) => `<button data-act="cardland" data-key="${esc(c.key)}" data-id="${l.id}" data-max="${c.land.length}" class="${pick.includes(l.id) ? 'on' : ''}">${pick.includes(l.id) ? '✓ ' : ''}${esc(l.name)} <small>${icon('gold')} ${l.gold} to keep · wealth ${l.wealth}</small></button>`).join('')}</div>
     ${pick.length ? `<p class="hint">Keeping it costs ${spend} of your ${c.gold} gold${spend > c.gold ? ': more than you have, so you keep what the treasury covers, in the order listed' : ''}.</p>` : ''}` : '';
   const gate = (a) => (c.kind === 'demand' && a.id === 'ransom' && a.ok && !pick.length ? { ...a, ok: false, why: 'choose the land to keep, above' } : a);
-  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${land}${keep}
+  // An ally's or liege's call (FRAME-pace): what the realm carries, the odds, and the excuse.
+  const k = c.carry;
+  const carry = !k ? '' : `<ul class="carry">
+      <li>${k.wars.length ? `At war with ${esc(k.wars.join(', '))}` : 'At peace'}; grip ${k.grip > 0 ? '+' : ''}${k.grip}${k.weary ? `; the realm is ${k.weary}% weary of war` : ''}.</li>
+      ${k.odds ? `<li>Their side against the other: ${k.odds.without} to 1 without you, ${k.odds.with} to 1 with you.</li>` : ''}
+      ${k.excused ? `<li>Refusing costs nothing: ${esc(k.excused)}.</li>` : ''}</ul>`;
+  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
@@ -702,6 +709,7 @@ function armyBox(v) {
   const spare = planOf(state, { ...decisions(), recruit: undefined }).left;
   return `<section class="box army"><h3>Your army</h3>
     <p>${icon('men')} Levy ${a.levy.men} thousand${a.levy.men < a.levy.full ? ` of ${a.levy.full} (refilling)` : a.levy.men > a.levy.full ? ` (your land raises ${a.levy.full}; the rest drift home)` : ''}. Men-at-arms ${a.regiments.length} of ${a.slots} regiments; upkeep ${icon('gold')} ${a.upkeep} a half-year${a.levy.atWar ? ` (×${a.warUpkeep} at war)` : ''}.</p>
+    ${a.levy.weary ? `<p class="hint">The realm is ${a.levy.weary}% weary of war: the levy refills that much slower and every province's loyalty aims ${a.levy.wearyLoy} lower. Peace rests it; a realm past ${a.levy.wearyMax}% is slow to start a war.</p>` : ''}
     ${a.regiments.length ? `<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
       ${`<span class="regacts">${m.refill ? `<button class="chip small ${ref.includes(m.id) ? 'on' : ''}" data-act="refill" data-id="${m.id}">${ref.includes(m.id) ? '✓ ' : ''}Refill ${m.refill}</button>` : ''}<button class="chip small ${dis.includes(m.id) ? 'on' : ''}" data-act="disband" data-id="${m.id}">${dis.includes(m.id) ? '✓ ' : ''}Disband</button></span>`}</li>`).join('')}</ul>` : '<p class="empty">No men-at-arms: your levy fights alone.</p>'}
     ${(kept < a.slots ? `<h4>Recruit a regiment (${a.size.toLocaleString("en")} men; one a turn)</h4><p class="hint">${icon('gold')} ${spare} to spare after your other plans this turn.</p><div class="acts">${a.types.map((t) => `<button data-act="recruit" data-id="${t.id}" class="${plan.recruit === t.id ? 'on' : ''}" ${t.cost > spare && plan.recruit !== t.id ? 'disabled' : ''}>${plan.recruit === t.id ? '✓ ' : ''}${esc(t.name)}${t.own ? ' <span class="tag">your own</span>' : ''} <b>${icon('gold')}${t.cost}</b><small>best in ${t.best.map((k) => PLAN_WORD[k]).join(' and ')}${t.beatenBy ? `; beaten by ${esc(t.beatenBy)}` : ''}${t.siege ? `; each speeds a siege by ${t.siege}%` : ''}${t.plunder ? `; each raises a raid's plunder by ${t.plunder}%` : ''} · upkeep ${t.upkeep}</small></button>`).join('')}</div>`

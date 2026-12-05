@@ -20,7 +20,7 @@
 import { answerCall, resolveVote } from './holywar.js';
 import { crownBoon, resolveCrown, resolveRevolt } from './authority.js';
 import { resolvePact } from './pacts.js';
-import { resolveAlly, resolveCounter, resolveDemand, resolveHaggle, resolveSummons, resolveTerms, warKey } from './war.js';
+import { excuse, resolveAlly, resolveCounter, resolveDemand, resolveHaggle, resolveSummons, resolveTerms, warKey } from './war.js';
 
 export function resolveCards(s, policies) {
   const list = s.cards || [];
@@ -28,6 +28,10 @@ export function resolveCards(s, policies) {
   s.cards = [];
   const r = s.realms[s.player];
   if (!r?.alive) return;
+  s.cardExcuse = { v: excuse(s, r), war: s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) };
+  try { resolveEach(s, r, list, policies); } finally { delete s.cardExcuse; }
+}
+function resolveEach(s, r, list, policies) {
   for (const c of list) {
     const ans = policies(r).card ? policies(r).card(s, r, c) : null;
     if (c.kind === 'terms') resolveTerms(s, r, c, ans);

@@ -276,3 +276,7 @@ ul.kv li span { color: var(--ink-2); }
 @keyframes herald { 0% { opacity: 0; transform: scale(.85); letter-spacing: .2em; } 100% { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .petals { display: none; } .finale.won h2 { animation: none; } }
 @media (max-width: 360px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* What the realm carries when a call to war comes (FRAME-pace). */
+ul.carry { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); }
+ul.carry li { margin: 2px 0; }

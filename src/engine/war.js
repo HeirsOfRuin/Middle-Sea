@@ -50,13 +50,15 @@ export function declare(s, r, x, holy = false) {
     const f = s.realms[id];
     if (id === r.id || !canAttack(s, f, r)) continue;
     if (f.id === s.player) { addCard(s, { kind: 'ally', war: warKey(w), asks: x.id, foe: r.id, liege: false, alliance: true }); continue; }
+    // An ally excused (at war already, or newly crowned) may stay out at no cost (FRAME-pace).
+    if (excuse(s, f)) { if (rng.chance(D.pace.excused)) friends.push(f); continue; }
     if (rng.chance(D.pact.join)) friends.push(f); else endPact(s, pactWith(s, f.id, x.id, 'alliance'), f.id, 'refused');
   }
-  if (x.over && s.realms[x.over]?.alive && x.over !== r.id) friends.push(s.realms[x.over]);
+  if (x.over && s.realms[x.over]?.alive && x.over !== r.id) { const o = s.realms[x.over]; if (o.id === s.player || !excuse(s, o) || rng.chance(D.pace.excused)) friends.push(o); }
   for (const b of boundTo(s, x.id)) if (b.id !== r.id && b.loy >= D.boundDefend && rng.chance(b.loy / 100)) friends.push(b);
   for (const [id, u] of Object.entries(x.ties)) {
     const f = s.realms[id];
-    if (u > 0 && f?.alive && f.id !== r.id && !tied(f, r) && hops(f.capital, x.capital) <= 4 && rng.chance(0.5)) friends.push(f);
+    if (u > 0 && f?.alive && f.id !== r.id && !tied(f, r) && hops(f.capital, x.capital) <= 4 && rng.chance(f.id !== s.player && excuse(s, f) ? 0.5 * D.pace.excused : 0.5)) friends.push(f);
   }
   // A realm that has grown fast frightens its neighbours: they may stand with its victim.
   if (!s.opts.noCoalition) for (const n of neighbours(s, r)) {
@@ -74,7 +76,7 @@ export function declare(s, r, x, holy = false) {
     w.d.push(f.id);
   }
   // The attacker's bound realms follow it.
-  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100)) {
+  for (const b of boundTo(s, r.id)) if (!w.d.includes(b.id) && b.id !== x.id && b.loy >= D.boundAttack && rng.chance(b.loy / 100 * (b.id !== s.player && excuse(s, b) ? D.pace.excused : 1))) {
     // A lord's liege summons him: the player's card (cards.js), answered as the summer begins.
     if (b.id === s.player) { addCard(s, { kind: 'summons', war: warKey(w), liege: r.id, foe: x.id }); continue; }
     w.a.push(b.id);
@@ -88,6 +90,33 @@ export function declare(s, r, x, holy = false) {
   }
   note(s, r, 'war', { on: x.id }); note(s, x, 'attacked', { by: r.id });
   return w;
+}
+
+/** Why r may refuse a call to war at no cost (FRAME-pace), or null: it is at war already (`foe`
+ *  names the first house against it), or its ruler was crowned within D.pace.crownTurns. */
+export function excuse(s, r) {
+  if (s.opts.noPace || !r) return null;
+  // While the player's cards are answered, the excuse is the realm's as the cards came up: joining
+  // the first call does not excuse the second (the bot, deciding from the screen, sees it so).
+  if (s.cardExcuse && r.id === s.player) return s.cardExcuse.v;
+  const w = s.wars.find((v) => v.a.includes(r.id) || v.d.includes(r.id));
+  if (w) return { why: 'war', foe: w.a.includes(r.id) ? w.d[0] : w.a[0] };
+  if ((r.crowned ?? -Infinity) + D.pace.crownTurns > s.t) return { why: 'crowned', since: r.crowned };
+  return null;
+}
+/** The strength of a war's two sides, with `r` counted on `side` if it is not already in it
+ *  (the odds an ally's call shows, and the bots read). */
+export function sidesWith(s, w, r, side) {
+  const sum = (ids) => ids.reduce((a, id) => a + (s.realms[id]?.alive ? power(s, s.realms[id]) : 0), 0);
+  const a = [...w.a], d = [...w.d];
+  if (r && !a.includes(r.id) && !d.includes(r.id)) (side === 'a' ? a : d).push(r.id);
+  return { a: sum(a), d: sum(d) };
+}
+/** Whether a realm answers a call it is excused from: when the side it would join is at least
+ *  D.pace.joinOdds times the other with it in it. */
+export function joinExcused(s, w, r, side) {
+  const o = sidesWith(s, w, r, side), other = side === 'a' ? 'd' : 'a';
+  return o[side] >= D.pace.joinOdds * Math.max(1e-9, o[other]);
 }
 
 /** The house that may stand with small realm x against r (tuning `small`), or null: when r is at
@@ -111,7 +140,8 @@ export function protectorOf(s, r, x, friends = []) {
 /** Whether f answers a small realm's plea against r (the player's bot and rivals alike): it does
  *  when it is still at peace and at least D.small.match times as strong as r. */
 export function willProtect(s, f, r) {
-  return !s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id)) && power(s, f) >= D.small.match * power(s, r);
+  const atWar = s.cardExcuse && f.id === s.player ? s.cardExcuse.war : s.wars.some((v) => v.a.includes(f.id) || v.d.includes(f.id));
+  return !atWar && power(s, f) >= D.small.match * power(s, r);
 }
 
 /** The battle plans (FRAME-battle, approved): in a battle, a pitched battle catches a siege
@@ -513,8 +543,9 @@ export function resolveAlly(s, r, c, ans) {
   const foe = s.realms[c.foe], asks = s.realms[c.asks];
   if (ans === 'join' && w && foe?.alive && !w.d.includes(r.id) && !w.a.includes(r.id) && canAttack(s, r, foe)) { w.d.push(r.id); note(s, r, 'joined', { asks: c.asks, foe: c.foe }); return; }
   if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
-  // A small realm's plea to a protector: refusing it costs nothing.
-  if (c.protector) { note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
+  // A small realm's plea to a protector, or a call the realm is excused from: refusing costs nothing.
+  const ex = excuse(s, r);
+  if (c.protector || ex) { note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
   // An ally that will not come: the alliance ends, at its own cost (pacts.js).
   if (c.alliance) { const p = pactWith(s, r.id, c.asks, 'alliance'); if (p) endPact(s, p, r.id, 'refused'); note(s, r, 'stood aside', { asks: c.asks, foe: c.foe }); return; }
   addAuth(r, -D.refuseAlly);
@@ -534,6 +565,6 @@ export function resolveSummons(s, r, c, ans) {
     note(s, r, 'answered summons', { liege: c.liege, foe: c.foe }); return;
   }
   if (ans === 'join') return note(s, r, 'refused', { what: 'join', why: 'that war has ended' });
-  r.loy = Math.max(0, r.loy - D.refuseLiege); addAuth(r, -2);
+  if (!excuse(s, r)) { r.loy = Math.max(0, r.loy - D.refuseLiege); addAuth(r, -2); }
   note(s, r, 'refused summons', { liege: c.liege, foe: c.foe });
 }

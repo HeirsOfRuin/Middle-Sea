@@ -32,8 +32,9 @@ answers is at war a third of the century before his own wars begin.
   with you in it). Numbers from the engine; the screen computes nothing.
 - **Rivals alike**: a rival excused refuses its call with chance D.pace.excused (it may still
   come), and pays nothing. A rival not excused answers as now (D.pact.join).
-- **The bot**: the strategic bot refuses an excused call unless the odds with it are clearly on
-  the defender's side (D.pace.joinOdds). The passive bot refuses every excused call.
+- **The bot**: every bot refuses an excused call unless the side it would join is at least
+  D.pace.joinOdds times the other with it in it. The answer reads no temperament, because the
+  player's cards are answered by the standing orders (`test/verbs.test.js`).
 
 ## 2. War-weariness
 
@@ -53,11 +54,45 @@ Weariness replaces nothing: the rest after a peace (D.rest, a year) stays.
 
 | Claim | Instrument | Pass |
 |---|---|---|
-| Fewer wars land on the player | `tools/giants.mjs`: joined, attacked, turns at war, in 2+ wars | joined falls by a third; turns at war in strategic play under 40% |
+| Fewer wars land on the player | `tools/_giants.mjs`: joined, attacked, turns at war, in 2+ wars | joined falls by a third; turns at war in strategic play under 40% (not met: below) |
 | Weariness is felt and not crushing | the gate, a `noWeary` world switch | it changes the end state; strategic wins stay 25 to 35% |
 | The excuse is used and not abused | the gate: strategic play forced to answer every call against judged | neither best on most seeds |
 | One rule | `test/verbs.test.js`, `sim/check.js` | byte-identical; every part changes the end state |
 
+## As built, and the first measurement (2026-12-05)
+
+Built as above, with tuning `pace` (`src/data/tuning.js`): excused for four turns after a
+crowning; a rival excused comes with chance 0.3; weariness +0.06 a war a half-year, −0.12 at
+peace; loyalty aims up to 12 lower; good play starts no war above 50% weary. World switches
+`noPace` and `noWeary`. Two things changed in the building:
+
+- **The excuse is the realm's as the cards came up.** Cards are answered one after another, so
+  joining the first call made the realm "at war" and excused the second. The screen, and the bot
+  deciding from it, see both as they stood. `test/verbs.test.js` caught it on three temperaments.
+- **The answer reads no temperament.** The player's cards are answered by the standing orders,
+  which carry none, so "passive play refuses every excused call" could not be the same on both
+  paths. Every bot joins an excused call, and a small realm's plea, only when the side it would
+  join is at least 1.2 times the other with it in it.
+
+Measured on the new map with small realms holding harder (`tools/_giants.mjs` and
+`tools/_calls.mjs`, scratch; 60 centuries an arm, 18 for the calls; ±1 SE):
+
+| Strategic play, a century | Before war pace | With it |
+|---|---|---|
+| Turns at war | 56.2% | **52.0%** |
+| Wars declared | 8.7 ±0.8 | 7.7 ±0.6 |
+| Attacked | 5.3 ±0.6 | 4.2 ±0.3 |
+| Calls answered | 9.3 ±0.9 | 9.0 ±0.9 |
+| Calls that cost something to refuse | about 5.2 | **3.4** |
+| Calls free to refuse: excused, or a plea | 3.2 (pleas) | **6.3** (2.8 excused, 3.6 pleas) |
+
+**It fails the frame's own pass line for the bot** (calls answered down a third; turns at war
+under 40%). The bot still answers most calls because by the odds they are good wars to join.
+What changed is the player's load: of about 9.7 calls a century, two thirds can now be refused for
+nothing, and the wars a player cannot stay out of without paying (attacked, plus calls that
+cost) fall from about 10.1 to 7.6 a century. Whether that is enough is the author's to say after
+playing; the gate (with `noPace` and `noWeary`) says what each part is worth to good play.
+
 ## Status
 
-Proposed 2026-12-05 from the author's choice ("Both"). To be built after the new map.
+Approved 2026-12-05 ("Both"). Built 2026-12-05; the gate is to run.

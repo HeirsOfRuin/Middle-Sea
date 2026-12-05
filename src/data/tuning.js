@@ -166,6 +166,14 @@ export const D = {
   // strong attacks it, the strongest house within `reach` provinces of its capital that is at
   // peace, free to fight the attacker and at least `match` times as strong as it, may stand
   // with it: a rival with chance `protect`, the player by a card that costs nothing to refuse.
+  // The pace of war (FRAME-pace; the author: "Too many wars quickly are my problems").
+  // Excused (at war, or crowned within crownTurns): an ally's or liege's call may be refused at no
+  // cost; a rival excused comes with chance `excused`; the bots come when the side they would join
+  // is at least joinOdds times the other with them in it. Weariness, 0 to 1: +wear each half-year
+  // for each war a realm is in, -restore each half-year at peace; levies refill at (1 - weariness)
+  // of their pace, every province's loyalty aims loy x weariness lower, and good play starts no
+  // war above declareMax.
+  pace: { crownTurns: 4, excused: 0.3, joinOdds: 1.2, wear: 0.06, restore: 0.12, loy: 12, declareMax: 0.5 },
   small: { provs: 2, home: 1.3, hold: 1.5, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times

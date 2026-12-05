@@ -55,7 +55,8 @@ export function loyalty(s, policies = null) {
 export function loyTarget(s, r, p, m) {
   const fresh = Math.max(0, 1 - (s.t - p.held) / D.freshTurns);
   return D.loyBase + D.loyMargin * m + (p.faith === r.faith ? D.loyFaith : -D.loyFaith) + (p.culture === r.culture ? D.loyCulture : -D.loyCulture)
-    - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy');
+    - D.loyFresh * fresh + D.loyTax[r.tax] + (p.id === r.capital ? D.loyCapital : 0) + realmFx(s, r, 'loy') + provFx(s, p, r, 'loy')
+    - D.pace.loy * (r.weary || 0);   // a realm weary of war (FRAME-pace)
 }
 /** The provinces of a realm that rise now, in the order they are walked, each with its rebels.
  *  One chance is drawn for each province under the line. A province already in revolt (the
@@ -269,7 +270,7 @@ export function crownNow(s, r) {
 export function succeed(s, r, rng, policies, usurp = false) {
   // A usurping regent comes to the throne as a kinsman would: the child is set aside.
   const old = r.ruler, heir = usurp ? null : heirOf(old);
-  r.regent = null;
+  r.regent = null; r.crowned = s.t;
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
   // died, for its map. Recorded only; no rule reads it.
   if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });

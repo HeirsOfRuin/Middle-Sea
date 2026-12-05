@@ -9,7 +9,7 @@ import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './
 import { ADJ, hops } from './geo.js';
 import { buildPrice, landIncome, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
-import { canAttack, PLANS, prize, warKey, willProtect } from './war.js';
+import { canAttack, excuse, joinExcused, PLANS, prize, warKey, willProtect } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactWith } from './pacts.js';
 import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
 import { priceOf, regimentsOf, slots } from './army.js';
@@ -246,7 +246,8 @@ export function policy(parts = {}) {
 
     // War.
     const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
-    if (o.war !== 'never' && !atWar && !over && r.men >= 3) {
+    // A realm weary of war starts no new one, unless it is a blob (FRAME-pace).
+    if (o.war !== 'never' && !atWar && !over && r.men >= 3 && (o.war === 'always' || (r.weary || 0) < D.pace.declareMax)) {
       const ok = o.war === 'always' ? true
         : o.war === 'opportunist' ? A >= 25
         : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))
@@ -378,7 +379,18 @@ export function policy(parts = {}) {
     if (c.kind === 'vote') { const el = s.elections?.[c.faith]; return el ? voteFor(s, r, el) : null; }
     if (c.kind === 'call') { const w = s.wars.find((v) => warKey(v) === c.war); return w ? decide.answer(s, r, w) : 'refuse'; }
     // A small realm's plea: answered as every rival answers it (war.js willProtect).
-    if (c.kind === 'ally' && c.protector) { const foe = s.realms[c.foe]; return foe?.alive && willProtect(s, r, foe) ? 'join' : 'refuse'; }
+    // It comes only when the defence, with it, is clearly the stronger side (war.js joinExcused).
+    if (c.kind === 'ally' && c.protector) {
+      const foe = s.realms[c.foe], w = s.wars.find((v) => warKey(v) === c.war);
+      return foe?.alive && w && willProtect(s, r, foe) && joinExcused(s, w, r, 'd') ? 'join' : 'refuse';
+    }
+    // A call the realm is excused from (FRAME-pace): it comes when the side it would join is
+    // clearly the stronger with it in it (war.js joinExcused). The answer reads no temperament:
+    // the player's card is answered by the standing orders, which carry none.
+    if ((c.kind === 'ally' || c.kind === 'summons') && excuse(s, r)) {
+      const w = s.wars.find((v) => warKey(v) === c.war);
+      return w && joinExcused(s, w, r, c.kind === 'ally' ? 'd' : 'a') ? 'join' : 'refuse';
+    }
     if (c.kind === 'ally' || c.kind === 'summons') return 'join';
     // The crown's cards, answered as every rival answers the same choice (authority.js).
     if (c.kind === 'crown') return decide.heir(s, r, c.shock);

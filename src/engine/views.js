@@ -14,7 +14,7 @@ import { ROUTES as ROUTE_DATA } from '../data/trade.js';
 const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
-import { aheadIn, BEATS, canAttack, commitOf, occupiedValue, PLANS, targets, warKey } from './war.js';
+import { aheadIn, BEATS, canAttack, commitOf, excuse, occupiedValue, PLANS, sidesWith, targets, warKey } from './war.js';
 import { adult, alive, annual, boundTo, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
@@ -394,6 +394,19 @@ export function chronicle(s) {
 export function cards(s) {
   const me = s.realms[s.player];
   const atWarNow = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
+  // What the realm carries when a call comes (FRAME-pace): its wars, its grip and weariness, the
+  // odds of the side it is asked to join with and without it, and why it may refuse for nothing.
+  const carryOf = (c, side) => {
+    const w = s.wars.find((v) => warKey(v) === c.war), ex = excuse(s, me);
+    const other = side === 'a' ? 'd' : 'a';
+    const odds = (o) => Math.round(10 * o[side] / Math.max(1e-9, o[other])) / 10;
+    return {
+      wars: s.wars.filter((v) => v.a.includes(me.id) || v.d.includes(me.id)).map((v) => realmName(s, v.a.includes(me.id) ? v.d[0] : v.a[0])),
+      grip: Math.round(margin(s, me) * 10) / 10, weary: Math.round(100 * (me.weary || 0)),
+      odds: w ? { without: odds(sidesWith(s, w, null, side)), with: odds(sidesWith(s, w, me, side)) } : null,
+      excused: !ex ? '' : ex.why === 'war' ? `you are at war with ${realmName(s, ex.foe)}` : `your reign began in ${year(ex.since)}`,
+    };
+  };
   return (s.cards || []).map((c) => {
     if (c.kind === 'terms') {
       // The war's score buys the terms (war.js peaceOffer): each province's price, and what they
@@ -509,7 +522,13 @@ export function cards(s) {
         ] };
     }
     if (c.kind === 'ally') {
-      return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
+      const ex = excuse(s, me);
+      if (ex && !c.protector) return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege, carry: carryOf(c, 'd'),
+        answers: [
+          { id: 'join', ok: true, note: 'you join the war on their side' },
+          { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' },
+        ], alliance: !!c.alliance, protector: false };
+      return { key: c.key, kind: 'ally', carry: carryOf(c, 'd'), asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
           c.protector ? { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' }
@@ -525,10 +544,12 @@ export function cards(s) {
         ] };
     }
     if (c.kind === 'summons') {
-      return { key: c.key, kind: 'summons', liege: realmName(s, c.liege), foe: realmName(s, c.foe), favour: Math.round(me.loy),
+      const ex = excuse(s, me);
+      return { key: c.key, kind: 'summons', liege: realmName(s, c.liege), foe: realmName(s, c.foe), favour: Math.round(me.loy), carry: carryOf(c, 'a'),
         answers: [
           { id: 'join', ok: true, note: 'you march beside your liege; a lord who fought may be granted land' },
-          { id: 'refuse', ok: true, auth: -2, loy: -D.refuseLiege, note: '' },
+          ex ? { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' }
+            : { id: 'refuse', ok: true, auth: -2, loy: -D.refuseLiege, note: '' },
         ] };
     }
     return { key: c.key, kind: c.kind, answers: [] };
@@ -588,7 +609,7 @@ export function army(s) {
   const best = (t) => { if (t === 'engineers') return ['siege']; const w = Object.entries(TYPES[t].worth).sort((a, b) => b[1] - a[1]); return w.filter(([, x]) => x >= 0.75 * w[0][1]).map(([k]) => k); };
   const atWar = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));
   return {
-    levy: { men: r1(me.men), full: r1(manpower(s, me.id)), atWar },
+    levy: { men: r1(me.men), full: r1(manpower(s, me.id)), atWar, weary: Math.round(100 * (me.weary || 0)), wearyLoy: Math.round(D.pace.loy * (me.weary || 0)), wearyMax: Math.round(100 * D.pace.declareMax) },
     regiments: regimentsOf(me).map((m) => ({ id: m.id, type: m.type, name: names[m.type], men: Math.round(m.men * 1000), full: Math.round(A.size * 1000),
       upkeep: r1(TYPES[m.type].upkeep * (m.men / A.size) * (atWar ? A.warUpkeep : 1)), refill: m.men < A.size ? refillCost(me, m) : 0, own: own === m.type })),
     slots: slots(s, me), upkeep: r1(upkeep(s, me)),
