@@ -23,7 +23,7 @@ import { legacy, parts, worth } from './legacy.js';
 import { maaMen, priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
 import { armyOf, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
-import { LAWS, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
+import { LAWS, OLD, holdOf, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
 import { actBar, gone, matchChance, STATS } from './family.js';
 import { nTies } from './diplomacy.js';
 import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
@@ -173,6 +173,7 @@ export function lawView(s, r, heir) {
     id: law, fixed: !!s.opts.noLaws,
     change: r.lawChange ? { to: r.lawChange.to, until: year(r.lawChange.until) } : null,
     options: LAWS.filter((x) => x !== law).map((id) => ({ id, why: lawBar(s, r, id) })),
+    hold: OLD.includes(law) && !s.opts.noLaws ? holdOf(s, r) : null,
     cost: { auth: D.law.changeAuth, years: D.law.changeTurns / 2, loy: D.law.changeLoy, nameAuth: D.law.nameAuth, passed: D.law.passed },
     senior: r.senior ? { name: r.senior.name || null, age: Math.floor(r.senior.age) } : null,
     shares: shares.map((x) => ({ name: x.son.name || null, age: Math.floor(x.son.age), places: x.pids.map(placeName) })),

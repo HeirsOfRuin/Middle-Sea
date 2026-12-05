@@ -9,7 +9,10 @@
 // heir nor promised a share loses contentment each year; at the succession one under
 // D.law.riseBelow may rise and take a province. A ruler may change the law once a reign: it takes
 // D.law.changeTurns half-years, costs authority at the start, lowers every province's loyalty
-// while it runs, and dies with the ruler. One rule for the player and every rival.
+// while it runs, and dies with the ruler. Partition and seniority are old customs, and leaving
+// one needs the crown's hold (holdOf): the learning to write a new law, a firm crown and a
+// settled reign (the author, 2026-12-05: "it should stay longer. But not be stuck"). One rule
+// for the player and every rival.
 
 import { D } from '../data/tuning.js';
 import { customOf } from '../data/era1100.js';
@@ -17,6 +20,8 @@ import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm } from './realm.js';
 import { familyYear, gone, placed } from './family.js';
+import { margin } from './authority.js';
+import { has } from './tech.js';
 import { addAuth, adult, annual, bindTo, christen, clamp, isWinter, note, provsOf } from './world.js';
 
 export const LAWS = ['part', 'sen', 'des', 'eld'];
@@ -113,6 +118,21 @@ export function lawTurn(s, r) {
   sons.forEach((k, i) => { k.con = clamp((k.con ?? D.law.con0) + (k.wed ? D.family.mend : law === 'part' && i < D.law.shares ? 0 : placed(k) ? -fret * D.family.placedFret : -fret), 0, 100); });
 }
 
+/** Partition and seniority are the old customs; the eldest son's law and designation need a
+ *  crown that holds the realm together. */
+export const OLD = ['part', 'sen'];
+/** What leaving an old custom needs, each with what the realm has now: the learning (Roman and
+ *  canon law, or the madrasa), a firm crown (authority over its load by D.law.holdMargin) and a
+ *  settled reign (D.law.holdYears crowned; a ruler of 1100 counts from 1100). One function for
+ *  lawBar, the policy and the Family page. */
+export function holdOf(s, r) {
+  const m = margin(s, r), years = (s.t - (r.crowned ?? 0)) / 2;
+  return [
+    { id: 'learning', met: has(r, 'law') || has(r, 'madrasa') },
+    { id: 'crown', met: m >= D.law.holdMargin, have: Math.floor(m), want: D.law.holdMargin },
+    { id: 'reign', met: years >= D.law.holdYears, have: Math.floor(years), want: D.law.holdYears },
+  ];
+}
 /** Why the law cannot be changed to `to` now, or null. */
 export function lawBar(s, r, to) {
   if (s.opts?.noLaws) return 'the laws are fixed in this world';
@@ -121,6 +141,12 @@ export function lawBar(s, r, to) {
   if (r.lawChange) return 'a change of law is already under way';
   if (r.lawTried !== undefined && !(r.lawTried < (r.crowned ?? -1))) return 'the law can be changed once a reign';
   if (r.auth < D.law.changeAuth) return `it needs ${D.law.changeAuth} authority`;
+  if (OLD.includes(lawOf(r)) && !OLD.includes(to)) {
+    const no = holdOf(s, r).find((x) => !x.met);
+    if (no) return no.id === 'learning' ? 'the old custom holds until the realm knows Roman and canon law or the madrasa'
+      : no.id === 'crown' ? `the old custom holds until authority stands ${D.law.holdMargin} above its load (now ${no.have})`
+      : `the old custom holds until the ruler has reigned ${D.law.holdYears} years (now ${no.have})`;
+  }
   return null;
 }
 export function beginLaw(s, r, to) {

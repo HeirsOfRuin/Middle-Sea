@@ -255,6 +255,26 @@ engine allows (each refused one says why), with their costs and chances from `vi
 list on Court shows each act with a cross to take it back. Lists are cut to the four greatest
 houses within six provinces' march and the four least loyal provinces.
 
+## After step 2 (2026-12-05): the old customs hold
+
+The author, on Norway leaving partition whenever it grew great: "it should stay longer. But not
+be stuck", with the crown's power deciding it, as in CK3. Partition and seniority are the old
+customs. Leaving one for the eldest son's law or designation needs the crown's hold
+(`laws.js holdOf`, numbers in `D.law`):
+
+- **The learning to write it down**: Roman and canon law or the madrasa (Research).
+- **A firm crown**: authority 25 above its load.
+- **A settled reign**: 15 years on the throne (a ruler of 1100 counts from 1100).
+
+Going to an old custom needs none. The Family page shows the three as a checklist with the
+realm's numbers; the refused button says which is missing.
+
+| `tools/_hold2.mjs`, 4 houses × 10 seeds, 33 runs reaching 1150 | Old-custom realms that grew to 8+ | Kept it to 1150 | Median years from growing to leaving | Realms of 8+ in 1150 |
+|---|---|---|---|---|
+| No hold (step 2) | 103 | 65% | 15.5 | 6.5 ±0.2 |
+| Hold 10 above the load, 10 years | 105 | 77% | 18.5 | 6.7 ±0.2 |
+| Hold 25 above the load, 15 years (as built) | 100 | 85% | 22.5 | 6.4 ±0.2 |
+
 ## Status
 
 Approved 2026-12-05: all four decisions as recommended (order B; two shares of one or two

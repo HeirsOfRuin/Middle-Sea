@@ -186,8 +186,10 @@ export const D = {
   //              / riseScale
   //   nameGap    a rival names a younger son when his abilities sum this much above the eldest's
   //   changeFrom a rival under partition with this many provinces changes to the eldest son's law
+  //   holdMargin, holdYears  leaving partition or seniority needs authority this far above its
+  //              load and this many years on the throne, and Roman and canon law or the madrasa
   law: { shares: 2, twoFrom: 8, shareLoy: 70, changeTurns: 8, changeAuth: 12, changeLoy: 6, nameAuth: 6, passed: 20,
-    con0: 60, fret: { part: 3, sen: 3, des: 3, eld: 5 }, riseBelow: 30, riseScale: 60, nameGap: 3, changeFrom: 8 },
+    con0: 60, fret: { part: 3, sen: 3, des: 3, eld: 5 }, riseBelow: 30, riseScale: 60, nameGap: 3, changeFrom: 8, holdMargin: 25, holdYears: 15 },
   // The family's acts (docs/FRAME-envoys.md §2). Tuned, not sourced.
   //   betroth    the youngest age a child can be matched abroad
   //   tutorGold, tutorGrow  a tutor's gold a year, and the ability it adds a year
