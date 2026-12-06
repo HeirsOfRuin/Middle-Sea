@@ -222,7 +222,10 @@ makes one house of them; that is judgement, not a claim that they were one realm
 | Tunis | The Banu Khurasan | unchecked |
 | Gabès | The Banu Jami | unchecked |
 | Fezzan | The Banu Khattab of Zawila | unchecked |
-| Sus, Sijilmasa, Lisbon, Badajoz, Murcia | The Almoravids | unchecked |
+| Lisbon, Badajoz | The Almoravids: Sir ibn Abi Bakr took Badajoz and then Lisbon in 1094, which al-Mutawakkil had ceded to Alfonso VI in 1093; Lisbon stayed Almoravid until 1141 (sources differ on 1094 or 1095). Santarém, which is not a province here, fell to them only in 1111 | checked, tertiary: [Wikipedia, Capture of Lisbon (1094)](https://en.wikipedia.org/wiki/Capture_of_Lisbon_(1094)), [Capture of Santarém (1111)](https://en.wikipedia.org/wiki/Capture_of_Santar%C3%A9m_(1111)) |
+| Sijilmasa | The Almoravids, from 1054 or 1055 | checked, tertiary: [New World Encyclopedia, Almoravid dynasty](https://www.newworldencyclopedia.org/entry/Almoravid_dynasty) |
+| Murcia | The Almoravids, after Yusuf ibn Tashfin's deposition of the taifa kings of Seville and Almería in 1091; Murcia had been Seville's since 1078 | partly checked: Seville's fall is sourced, Murcia's own date is not ([Wikipedia, Taifa of Murcia](https://en.wikipedia.org/wiki/Taifa_of_Murcia)) |
+| Sus | The Almoravids | unchecked |
 | Zab | The Hammadids, split from Constantine | judgement |
 | Mallorca | Its taifa (from memory: taken by the Pisan-Catalan expedition of 1114-15, then the Almoravids) | unchecked |
 | Corsica | Pisa | unchecked |
