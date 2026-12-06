@@ -29,7 +29,7 @@ import { buildPrice, manpower, income, power } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
 import { dealView } from './views.js';
-import { attention, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
+import { attention, notices, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
 
@@ -138,6 +138,7 @@ export function view(s) {
   out.matters = matters(s);
   out.cards = cards(s);
   out.attention = attention(s, out.wars);
+  out.notices = notices(s);
   out.council = council(s);
   out.objectives = objectivesView(s);
   out.army = army(s);

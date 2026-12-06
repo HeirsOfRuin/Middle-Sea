@@ -280,6 +280,54 @@ export const customOf = (id, faith, culture) => CUSTOMS[id]
   || (faith === 'pagan' || culture === 'turkic' || culture === 'rus' || culture === 'cuman' ? 'part'
     : faith === 'sunni' || faith === 'shia' ? 'des' : 'eld');
 
+/** How each house plays when a rival (the author, 2026-12-06: "every house has a range of 2-4
+ *  playstyles, out of 6-8, that are historical or culturally twisted for them to choose, then
+ *  they are randomly assigned"). [temperament, weight]; drawn at the start and again at every
+ *  succession, tilted by the new ruler's abilities (realm.js drawTemper). JUDGEMENT, NOT
+ *  SOURCED: a reading of each house's century, to be checked into docs/HISTORY.md before it
+ *  is defended. A house not listed takes its culture's list below, then STYLE_DEFAULT. */
+export const STYLES = {
+  byz: [['strategic', 3], ['careful', 2], ['dynastic', 2], ['merchant', 1]],
+  castile: [['wide', 3], ['strategic', 2], ['dynastic', 1]],
+  sicily: [['strategic', 2], ['wide', 2], ['merchant', 1]],
+  rum: [['wide', 3], ['strategic', 2], ['blob', 1]],
+  jerusalem: [['wide', 2], ['strategic', 2], ['careful', 1]],
+  hungary: [['wide', 2], ['dynastic', 2], ['strategic', 1]],
+  almoravid: [['wide', 3], ['strategic', 2]],
+  fatimid: [['merchant', 3], ['careful', 2], ['strategic', 1]],
+  seljuk: [['wide', 3], ['strategic', 2], ['blob', 1]],
+  danishmend: [['wide', 2], ['blob', 1]],
+  venice: [['merchant', 4], ['careful', 1]],
+  genoa: [['merchant', 4], ['careful', 1]],
+  pisa: [['merchant', 3], ['careful', 1]],
+  hre: [['dynastic', 3], ['wide', 1], ['strategic', 1]],
+  papacy: [['careful', 3], ['tall', 1]],
+  france: [['dynastic', 2], ['careful', 2], ['strategic', 1]],
+  normandy: [['wide', 2], ['dynastic', 1]],
+  england: [['wide', 2], ['strategic', 2], ['dynastic', 1]],
+  flanders: [['merchant', 2], ['tall', 1]],
+  champagne: [['merchant', 2], ['tall', 1]],
+  kiev: [['dynastic', 2], ['wide', 1], ['merchant', 1]],
+  georgia: [['wide', 2], ['strategic', 1], ['careful', 1]],
+  poland: [['wide', 1], ['dynastic', 1], ['strategic', 1]],
+};
+export const STYLE_BY_CULTURE = {
+  italian: [['merchant', 2], ['careful', 1]],
+  turkic: [['wide', 2], ['strategic', 1], ['blob', 1]],
+  cuman: [['wide', 2], ['blob', 1]],
+  arab: [['careful', 1], ['merchant', 1], ['wide', 1]],
+  berber: [['wide', 2], ['careful', 1]],
+  andalusi: [['merchant', 1], ['careful', 1], ['tall', 1]],
+  norse: [['wide', 2], ['dynastic', 1]],
+  rus: [['dynastic', 1], ['wide', 1], ['careful', 1]],
+  frankish: [['wide', 1], ['dynastic', 1], ['strategic', 1]],
+  celtic: [['careful', 1], ['wide', 1]],
+  finnic: [['careful', 2], ['wide', 1]],
+  baltic: [['wide', 1], ['careful', 1]],
+};
+export const STYLE_DEFAULT = [['strategic', 1], ['dynastic', 1], ['careful', 1], ['wide', 1]];
+export const stylesOf = (id, culture) => STYLES[id] || STYLE_BY_CULTURE[culture] || STYLE_DEFAULT;
+
 export const REALMS = {
   byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 60,
     ruler: [43, 7, 7, 8], spouse: 34, kids: [[17, 'f'], [15, 'f'], [13, 'm'], [9, 'm'], [7, 'm'], [4, 'f']], kin: 2 },

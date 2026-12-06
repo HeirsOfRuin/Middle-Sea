@@ -9,7 +9,7 @@ import { authOf, cost, crownNow, handOf, heirOf, load, loyTarget, margin, riseCh
 import { hops } from './geo.js';
 import { income, landIncome, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
-import { canCharter, cannotLane, goodOf, hubsOf, laneOf, ROUTES, tradeIncome } from './routes.js';
+import { canCharter, cannotLane, goodOf, hubsOf, laneOf, postGain, ROUTES, tradeIncome } from './routes.js';
 import { ROUTES as ROUTE_DATA } from '../data/trade.js';
 const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
@@ -244,7 +244,11 @@ export function trade(s) {
       level: postLevel(me, pid), max: D.postLv.cost.length, sway: Math.round(100 * D.postLv.sway[postLevel(me, pid) - 1]),
       grow: { cost: D.postLv.cost[postLevel(me, pid)] ?? null, why: cannotGrowPost(s, me, pid), sway: D.postLv.sway[postLevel(me, pid)] ? Math.round(100 * D.postLv.sway[postLevel(me, pid)]) : null } })),
     maxPosts: maxPosts(s, me), postCost: D.postCost, laneGuard: Math.round(100 * D.lane.guard),
-    open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => ({ id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid) })),
+    open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => {
+      // What it would bring a year as the routes stand, and the years to earn back its price.
+      const gain = 2 * postGain(s, me, pid);
+      return { id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid), gain: r1(gain), payback: gain > 0 ? Math.ceil(D.postCost / gain) : null };
+    }).sort((a, b) => b.gain - a.gain),
     ventures: (me.ventures || []).map((v) => ({ route: ROUTE_NAMES[v.route], gold: v.gold, back: year(v.back) + (v.back % 2 ? ' summer' : ' winter') })),
     stakes: D.stakes, maxVentures: D.maxVentures, ventureYears: D.ventureTurns / 2, piracy: Math.round(D.piracy * 100), ventureCut: Math.round(D.ventureCut * 100),
     charters: Object.entries(me.charters || {}).filter(([, u]) => u > s.t).map(([pid, u]) => ({ id: pid, name: placeName(pid), until: year(u) })),
@@ -370,6 +374,23 @@ export function attention(s, ws = wars(s)) {
   return out;
 }
 
+/** What the house wants a look at, shown at the top of the court (the author, 2026-12-06: "It
+ *  was often surprising when a ruler died, cause I don't go to the family page much", and "I
+ *  often forget about developing kids"). Each item names who and why; the family page acts. */
+export function notices(s) {
+  const me = s.realms[s.player];
+  if (!me?.alive) return [];
+  const ru = me.ruler, out = [], dies = annual(ru.age);
+  if (ru.dying || dies >= D.notice.oldRisk) out.push({ kind: 'old', name: ru.name || null, age: Math.floor(ru.age), dies: Math.round(100 * dies), ill: !!ru.dying });
+  const { heir, regent, auth, risk } = crownNow(s, me);
+  if (!heir && !(me.kin > 0)) out.push({ kind: 'no heir' });
+  else if (heir && !adult(heir.age)) out.push({ kind: 'child heir', name: heir.name || null, age: Math.floor(heir.age), regent: !!regent, years: Math.ceil(D.adult - heir.age) });
+  if (risk && Math.round(risk.lost) >= 1) out.push({ kind: 'crown', lost: Math.round(risk.lost), auth: Math.round(auth) });
+  const untaught = ru.kids.map((k, i) => ({ k, i })).filter(({ k, i }) => k.age >= D.notice.tutorFrom && !k.tutor && !actBar(s, me, i, 'tutor', 'dip'));
+  if (untaught.length) out.push({ kind: 'tutor', kids: untaught.map(({ k, i }) => ({ i, name: k.name || null, age: Math.floor(k.age) })) });
+  return out;
+}
+
 /** The player's matters in the tray, with the names the screen needs and when each is decided
  *  (`due`: on that turn an unanswered matter takes its last answer). */
 export function matters(s) {
@@ -415,8 +436,6 @@ export function dealOptions(s, me, x) {
   const ok = (it) => !itemBar(s, me, x, it);
   const side = (g, h) => {
     const out = [];
-    for (const gold of D.deal.golds) { const it = { kind: 'gold', from: g.id, gold }; if (ok(it)) out.push(it); }
-    for (const years of D.deal.tributeYears) for (const gold of D.deal.tributes) out.push({ kind: 'tribute', from: g.id, gold, years });
     const land = provsOf(s, g.id).filter((pid) => ADJ[pid].some((q) => s.prov[q]?.owner === h.id)).map((pid) => ({ kind: 'land', from: g.id, pid })).filter(ok)
       .sort((a, b) => s.prov[b.pid].dev - s.prov[a.pid].dev || (a.pid < b.pid ? -1 : 1)).slice(0, 4);
     out.push(...land);
@@ -425,7 +444,12 @@ export function dealOptions(s, me, x) {
     return out.map((it) => ({ ...it, ...dealLabel(s, it) }));
   };
   const pacts = ['alliance', 'nap'].map((pact) => ({ kind: 'pact', pact })).filter(ok);
-  return { bar: null, give: side(me, x), get: side(x, me), pacts, gold: Math.floor(me.gold), theirGold: Math.floor(x.gold) };
+  // Gold and tribute are amounts, set on a slider (the author, 2026-12-06: "Gold amounts should
+  // be a bar starting at the minimum the deal would require to pass"): up to the treasury, and
+  // tribute up to tributeMax a year, in steps of `step`.
+  const st = D.deal.step, floor = (g) => Math.floor(g / st) * st;
+  return { bar: null, give: side(me, x), get: side(x, me), pacts, gold: Math.floor(me.gold), theirGold: Math.floor(x.gold),
+    money: { step: st, mine: floor(me.gold), theirs: floor(x.gold), tributeMax: D.deal.tributeMax, years: D.deal.tributeYears } };
 }
 /** The engine's words for an item's parts: the province's name and wealth, the child's name, age and sex. */
 export function dealLabel(s, it) {
@@ -438,7 +462,8 @@ export function dealView(s, deal) {
   const me = s.realms[s.player], x = s.realms[deal?.with];
   if (!x) return null;
   const v = appraise(s, me, x, deal);
-  return { ok: v.ok, bar: v.bar, short: Math.ceil(v.short / 5) * 5, balance: v.balance, att: v.att ?? null, asks: v.asks ?? 0,
+  // `short`: the gold that would make it pass; `room`: the gold more they would give and still accept.
+  return { ok: v.ok, bar: v.bar, short: Math.ceil(v.short / D.deal.step) * D.deal.step, room: v.ok ? Math.floor(v.balance / D.deal.step) * D.deal.step : 0, balance: v.balance, att: v.att ?? null, asks: v.asks ?? 0,
     lines: v.lines.map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth })) };
 }
 

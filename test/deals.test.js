@@ -18,6 +18,11 @@ test('the sheet\'s word on a deal is what happens', () => {
         const x = list[Math.floor(rng.next() * list.length)];
         const pool = [...x.deal.pacts, ...x.deal.give, ...x.deal.get];
         const items = pool.filter(() => rng.next() < 0.25).slice(0, 3);
+        // Gold and tribute are slider amounts (dealOptions money), drawn here in its steps.
+        const M = x.deal.money, amt = (max) => M.step * Math.floor(rng.next() * (max / M.step + 1));
+        if (rng.next() < 0.4 && M.mine >= M.step) items.push({ kind: 'gold', from: s.player, gold: Math.max(M.step, amt(M.mine)) });
+        if (rng.next() < 0.3 && M.theirs >= M.step) items.push({ kind: 'gold', from: x.id, gold: Math.max(M.step, amt(M.theirs)) });
+        if (rng.next() < 0.3) items.push({ kind: 'tribute', from: rng.next() < 0.5 ? s.player : x.id, gold: Math.max(M.step, amt(M.tributeMax)), years: M.years[Math.floor(rng.next() * M.years.length)] });
         if (items.length) {
           const deal = { with: x.id, items: items.map(({ place, dev, child, age, sex, ...it }) => it) };
           const v = appraiseDeal(s, deal);

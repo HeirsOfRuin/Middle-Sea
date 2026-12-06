@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
+import { stylesOf } from '../data/era1100.js';
 import { councilIncome } from './council.js';
 import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy } from './army.js';
@@ -82,6 +83,19 @@ export function die(s, r, why) {
   s.houses[r.house].end = s.houses[r.house].end ?? s.t;
   if (r.id === s.player) s.ended = { why: why === 'land' ? 'capital' : why, t: s.t };
 }
+const LEANS = { wide: ['mar'], blob: ['mar'], tall: ['stw'], merchant: ['stw'], dynastic: ['dip'], strategic: ['mar', 'stw', 'dip'], careful: ['mar', 'stw', 'dip'] };
+/** A rival's temperament: from its house's list (era1100.js STYLES, by culture for the rest),
+ *  tilted by its ruler's abilities (tuning: styleTilt). A measurement may set one list for every
+ *  realm (opts.temperaments), or the single list of before 2026-12-06 (opts.oneList). */
+export function drawTemper(s, r, rng) {
+  const list = s.opts.temperaments || (s.opts.oneList ? D.tempers : stylesOf(r.id, r.culture));
+  const tilt = (k) => {
+    if (s.opts.temperaments || s.opts.oneList || !r.ruler || !LEANS[k]) return 1;
+    const sk = LEANS[k].reduce((a, x) => a + (r.ruler[x] ?? 5), 0) / LEANS[k].length;
+    return Math.max(D.styleFloor, 1 + D.styleTilt * (sk - 5) / 5);
+  };
+  return rng.weighted(list.map(([k, w]) => ({ k, weight: w * tilt(k) }))).k;
+}
 export function newRealm(s, pids, rng, why) {
   const p0 = s.prov[pids[0]];
   const id = 'r' + s.next++;
@@ -90,7 +104,7 @@ export function newRealm(s, pids, rng, why) {
   const r = { id, alive: true, faith: p0.faith, culture: p0.culture, capital: pids[0], house: id, auth: 50, ruler,
     kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why,
     law: startLaw(s, null, p0.faith, p0.culture) };
-  r.temper = rng.weighted((s.opts.temperaments || D.tempers).map(([k, w]) => ({ k, weight: w }))).k;
+  r.temper = drawTemper(s, r, rng);
   seedTech(r);
   s.realms[id] = r; bump(s);
   s.houses[id] = { id, start: 0, sum: 0, end: null };

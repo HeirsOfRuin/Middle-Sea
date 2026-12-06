@@ -89,6 +89,16 @@ export function tradeIncome(s) {
   return { gold, routes };
 }
 
+/** What a new trading post at hub pid would add to r's route gold a half-year, as the routes
+ *  stand now (the screen shows it before the post is bought: the author, 2026-12-06, "trade is a
+ *  hamper more than a help in certain areas, like Castile or England"). */
+export function postGain(s, r, pid) {
+  const before = tradeIncome(s).gold[r.id] || 0;
+  (r.posts ||= []).push(pid);
+  try { return Math.max(0, (tradeIncome(s).gold[r.id] || 0) - before) * (1 + realmFx(s, r, 'trade')); }
+  finally { r.posts.pop(); }
+}
+
 /** The half-year's trade, carried out in economy(): route income into s.tradeIncome (read by
  *  income()), ventures that come home, and charters broken by war. */
 export function tradeHalfYear(s) {

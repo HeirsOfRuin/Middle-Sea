@@ -5,7 +5,7 @@
 import { D } from '../data/tuning.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
-import { landIncome, newRealm, power, transfer } from './realm.js';
+import { drawTemper, landIncome, newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
 import { divide, giftKid, heirOf, lawOf, lawTurn } from './laws.js';
 import { lordOf } from './family.js';
@@ -48,7 +48,8 @@ export function loyalty(s, policies = null) {
       p.loy = clamp(p.loy, 0, 100);
     }
     if (r.over && s.realms[r.over]?.alive) {
-      const o = s.realms[r.over], mo = margin(s, o);
+      // Homage sworn to a new lord holds for graceYears against his want of authority (tuning: crown).
+      const o = s.realms[r.over], mo = s.t - (o.crowned ?? -99) < 2 * D.crown.graceYears ? Math.max(0, margin(s, o)) : margin(s, o);
       const T = D.loyBase - D.boundPride + D.loyMargin * mo + (o.faith === r.faith ? D.loyFaith : -D.loyFaith) + (tied(o, r) ? D.loyTie : 0) - (power(s, r) > power(s, o) ? 15 : 0) + realmFx(s, o, 'vassal') - (o.lawChange ? D.law.changeLoy : 0);
       r.loy = clamp(r.loy + D.loyDrift * (T - r.loy) + (rng.next() - 0.5) * 2 * D.loyNoise, 0, 100);
     }
@@ -312,7 +313,10 @@ export function succeed(s, r, rng, policies, usurp = false) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
     if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; r.ruler.genes = newGenes(s, 'kin'); }
-    base = heirBase(null, r.ruler.dip);
+    // A regent who seizes the throne has ruled the realm for years: he starts as a grown heir
+    // would, not as a stranger kinsman (the author, 2026-12-06, after his usurper of 1183 began at
+    // 22 authority and lost four provinces despite 80 gold of oaths).
+    base = usurp ? heirBase({ age: D.adult, sex: 'm' }, r.ruler.dip) : heirBase(null, r.ruler.dip);
   } else {
     // The line is ended.
     if (r.id === s.player) { s.ended = { why: 'extinct', t: s.t }; return; }
@@ -333,6 +337,9 @@ export function succeed(s, r, rng, policies, usurp = false) {
     r.ruler = newRuler(rng); r.kin = rng.range(0, 2); r.ties = {};
     base = heirBase(null, r.ruler.dip);
   }
+  // A new reign, a new temper (the author, 2026-12-06): the house's list, tilted by this ruler.
+  // Its own stream, so the succession draws as before.
+  if (r.id !== s.player && !s.opts.fixedTemper) r.temper = drawTemper(s, r, streamFor(s.seed, s.t, 'temper:' + r.id));
   // The new ruler's authority, and the test of everything the old one held.
   if (!s.opts.noAuthority) r.auth = clamp(D.inherit * r.auth + base, 0, D.authMax);
   const { ratio, shock } = shockOf(s, r, r.auth);
@@ -387,7 +394,7 @@ export function landShock(s, r, rng, policies, ans, info, atCourt = false) {
     if (go.length) { kinRealm = newRealm(s, go, rng, 'granted'); r.kin--; kinRealm.ties[r.id] = r.ties[kinRealm.id] = s.t + 20; }
   }
   for (const pid of provsOf(s, r.id)) s.prov[pid].loy -= pid === r.capital ? 0 : half.has(pid) ? shock / 2 : shock;
-  for (const b of boundTo(s, r.id)) b.loy -= shock;
+  for (const b of boundTo(s, r.id)) b.loy -= tied(r, b) ? 0 : shock * D.crown.vassalShock;   // homage, renewed (tuning: crown)
   if (kinRealm) bindTo(s, kinRealm, r.id, D.crown.kinLoy);
   const before = provsOf(s, r.id).length, boundBefore = boundTo(s, r.id).length;
   const only = { r, ride: ans === 'ride' };

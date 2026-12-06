@@ -54,7 +54,7 @@ const PARTS = {
   'family: no tutor': { famOff: ['tutor'] }, 'family: no army': { famOff: ['army'] }, 'family: no match': { famOff: ['marry'] },
   'recruit: none': { recruit: 'none' }, 'recruit: war': { recruit: 'war' }, 'recruit: heavy': { recruit: 'heavy' },
 };
-const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noLaws: true, noFamily: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true, noDeals: true };
+const WORLD = { noAuthority: true, noUnion: true, noSway: true, noHubs: true, noHolyWar: true, noOrders: true, noTrade: true, noCoalition: true, noSmall: true, noPace: true, noWeary: true, noLaws: true, noFamily: true, noPlots: true, noContest: true, noTech: true, noBuildings: true, noGrowth: true, noPacts: true, noDeals: true, oneList: true, fixedTemper: true };
 const base = cases.map((c) => snap(play(c, { pol: 'careful' })));
 let inert = 0;
 const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {

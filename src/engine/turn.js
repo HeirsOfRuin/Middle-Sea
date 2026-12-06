@@ -23,7 +23,7 @@ import { councilAuth, councilTurn, seatCouncils } from './council.js';
 import { assignObjectives, trackObjectives } from './objectives.js';
 import { childGenes, newGenes } from './genes.js';
 import { score, value } from './legacy.js';
-import { buildPrice, economy, manpower, newRealm, frozen } from './realm.js';
+import { buildPrice, drawTemper, economy, manpower, newRealm, frozen } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
 import { campaign, foldArmies, orderArmies, sendHome, warBetween } from './armies.js';
@@ -84,8 +84,7 @@ export function newGame(seed, opts = {}) {
   for (const h of Object.values(s.houses)) h.start = value(s, h.id, false);
   // Temperaments: every rival draws one; the draw does not depend on the player's arm.
   const temp = streamFor(seed, 0, 'temper');
-  const temps = opts.temperaments || D.tempers;
-  for (const r of Object.values(s.realms)) r.temper = temp.weighted(temps.map(([k, w]) => ({ k, weight: w }))).k;
+  for (const r of Object.values(s.realms)) r.temper = drawTemper(s, r, temp);
   s.realms[s.player].temper = 'player';
   if (opts.founder) found(s, opts.founder);
   nameFamily(s);

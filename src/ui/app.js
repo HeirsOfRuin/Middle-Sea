@@ -336,29 +336,61 @@ const SAME = (a, b) => itemKey(a) === itemKey(b) || ((a.kind === 'gold' || a.kin
 function dealBuilder(x, them) {
   const D0 = x.deal;
   if (D0.bar) return `<p class="empty">No deal now: ${esc(D0.bar)}.</p>`;
+  const M = D0.money, me = V.realm.id;
   const draft = plan.deal?.with === x.id ? plan.deal : { with: x.id, items: [] };
   const has = (it) => draft.items.some((y) => itemKey(y) === itemKey(it));
   const chip = (it, label) => `<button class="chip ${has(it) ? 'on' : ''}" data-act="dealitem" data-it="${esc(encodeURIComponent(JSON.stringify(it)))}">${has(it) ? '✓ ' : ''}${label}</button>`;
-  const group = (list, label) => {
-    const g = list.filter((it) => it.kind === 'gold'), tr = list.filter((it) => it.kind === 'tribute'), land = list.filter((it) => it.kind === 'land'), kids = list.filter((it) => it.kind === 'marry'), bound = list.filter((it) => it.kind === 'bound');
+  const amount = (kind, from) => draft.items.find((it) => it.kind === kind && it.from === from);
+  // Gold and tribute are amounts on a slider (the author, 2026-12-06); the reckoning below offers
+  // the amount that makes the deal pass, or the most they would still give.
+  const slider = (kind, from, max, label) => {
+    const it = amount(kind, from), v = it?.gold || 0;
+    if (max < M.step) return '';
+    return `<div class="slide"><label><span>${label}</span> <b data-show="${kind}-${from}">${v}</b></label>
+      <input type="range" min="0" max="${max}" step="${M.step}" value="${v}" data-deal="${kind}" data-from="${from}">
+      ${kind === 'tribute' && v ? `<div class="chips">${M.years.map((y) => `<button class="chip ${(it.years || M.years[0]) === y ? 'on' : ''}" data-act="dealyears" data-from="${from}" data-years="${y}">${y} years</button>`).join('')}</div>` : ''}</div>`;
+  };
+  const group = (list, label, from, gold) => {
+    const land = list.filter((it) => it.kind === 'land'), kids = list.filter((it) => it.kind === 'marry'), bound = list.filter((it) => it.kind === 'bound');
     return `<h5>${label}</h5>
-      ${g.length ? `<div class="chips">${g.map((it) => chip(it, `${icon('gold')} ${it.gold}`)).join('')}</div>` : ''}
-      <div class="chips">${tr.map((it) => chip(it, `${it.gold} a year, ${it.years} yrs`)).join('')}</div>
+      ${slider('gold', from, gold, `${icon('gold')} Gold now`)}
+      ${slider('tribute', from, M.tributeMax, 'Tribute, gold a year')}
       ${land.length ? `<div class="chips">${land.map((it) => chip(it, `${esc(it.place)} <small>wealth ${it.dev}</small>`)).join('')}</div>` : ''}
       ${kids.length ? `<div class="chips">${kids.map((it) => chip(it, `${it.sex === 'f' ? 'Daughter' : 'Son'} ${esc(it.child || '')}, ${it.age}`)).join('')}</div>` : ''}
       ${bound.length ? `<div class="chips">${bound.map((it) => chip(it, 'They bend the knee')).join('')}</div>` : ''}`;
   };
   const R = draft.items.length ? appraiseDeal(state, draft) : null;
+  const mine = amount('gold', me)?.gold || 0, theirs = amount('gold', x.id)?.gold || 0;
+  // The fix the reckoning points to: less of their gold first, then more of yours.
+  const trib = amount('tribute', x.id), cut = trib && R?.short ? Math.ceil(R.short / trib.years / M.step) * M.step : 0;
+  const fix = !R || R.bar || R.ok ? '' : trib && cut <= trib.gold
+    ? `<button data-act="dealtrib" data-from="${x.id}" data-gold="${trib.gold - cut}">${cut < trib.gold ? `Ask ${trib.gold - cut} a year instead` : 'Ask no tribute'}</button>`
+    : theirs >= R.short
+    ? `<button data-act="dealgold" data-from="${x.id}" data-gold="${theirs - R.short}">Ask ${R.short} gold less of them</button>`
+    : mine + R.short - theirs <= M.mine ? `<button data-act="dealgold" data-from="${me}" data-gold="${mine + R.short - theirs}" data-clear="${theirs ? x.id : ''}">Give ${R.short - theirs} gold${theirs ? ` and ask none of theirs` : ''}</button>`
+    : `<p class="hint">You have not the gold to make it up: put in land, a marriage or tribute instead.</p>`;
+  const more = R?.ok && R.room >= M.step ? (mine >= R.room
+    ? `<button data-act="dealgold" data-from="${me}" data-gold="${mine - R.room}">Give ${R.room} gold less</button>`
+    : theirs + R.room - mine <= M.theirs ? `<button data-act="dealgold" data-from="${x.id}" data-gold="${theirs + R.room - mine}" data-clear="${mine ? me : ''}">Ask ${R.room - mine} gold more of them</button>` : '') : '';
   const verdict = !R ? '<p class="hint">Pick what each side puts in. The reckoning shows here before anything is sent.</p>'
     : R.bar ? `<p class="bad">${esc(R.bar)}.</p>`
     : `<ul class="kv">${R.lines.filter((l) => l.kind !== 'pact').map((l) => `<li><span>${esc(dealWords(l, them))}</span><b>${l.worth > 0 ? '+' : ''}${l.worth}</b></li>`).join('')}
         <li><span>What they think of you</span><b>${R.att > 0 ? '+' : ''}${2 * R.att}</b></li>
         ${R.asks ? `<li><span>What the pact asks of them</span><b>−${R.asks}</b></li>` : ''}</ul>
-      <p class="${R.ok ? 'good' : 'warn'}">${R.ok ? `They would accept. It goes with this half-year's orders.` : `They want about ${R.short} gold more.`}</p>`;
+      <p class="${R.ok ? 'good' : 'warn'}">${R.ok ? `They would accept${R.room >= M.step ? `, with ${R.room} gold to spare` : ''}. It goes with this half-year's orders.` : `They want about ${R.short} gold more.`}</p>${fix}${more}`;
   return `<div class="chips">${D0.pacts.map((it) => chip(it, it.pact === 'alliance' ? `An alliance <small>${esc(x.alliance.odds)}</small>` : `A pact of peace <small>${esc(x.nap.odds)}</small>`)).join('')}</div>
-    ${group(D0.give, 'You give')}${group(D0.get, 'They give')}
+    ${group(D0.give, 'You give', me, M.mine)}${group(D0.get, 'They give', x.id, M.theirs)}
     ${verdict}${draft.items.length ? '<button data-act="dealclear">Clear the deal</button>' : ''}
-    <p class="hint">A house takes a deal when what it gets, less what it gives, plus what it thinks of you (2 gold a point), is at least nothing. No dice: the reckoning above is what happens. Each item is valued in gold: land at ten years of its dues and half again for giving it up, tribute at four fifths, a marriage's tie at 30.</p>`;
+    <details class="why"><summary>How a house weighs a deal</summary><p class="hint">A house takes a deal when what it gets, less what it gives, plus what it thinks of you (2 gold a point), is at least nothing. No dice: the reckoning above is what happens. Each item is valued in gold: land at ten years of its dues and half again for giving it up, tribute at four fifths, a marriage's tie at 30.</p></details>`;
+}
+/** Set the gold or tribute one side puts in a draft deal with the open house (0 takes it out). */
+function setMoney(kind, from, gold, years) {
+  const with_ = ledgerOpen, items = plan.deal?.with === with_ ? plan.deal.items : [];
+  const was = items.find((it) => it.kind === kind && it.from === from);
+  const rest = items.filter((it) => !(it.kind === kind && it.from === from));
+  const it = kind === 'tribute' ? { kind, from, gold, years: years ?? was?.years ?? V.diplomacy.list.find((x) => x.id === with_)?.deal.money.years[0] } : { kind, from, gold };
+  plan.deal = { with: with_, items: gold > 0 ? [...rest, it] : rest };
+  if (!plan.deal.items.length) plan.deal = undefined;
 }
 function cardEffects(a, c) {
   const out = [];
@@ -687,6 +719,20 @@ const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit'
 // court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
 const sub = { court: 'matters', trade: 'routes' };
 const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/** The house's notices at the top of the court (views.js notices): the ruler's age, a child
+ *  heir, a succession that would break the realm, children with no tutor. */
+function houseNotices(v) {
+  const N = v.notices || [];
+  if (!N.length) return '';
+  const nm = (x, d) => esc(x.name || d);
+  const line = (n) => n.kind === 'old' ? (n.ill ? `${nm(n, 'The ruler')} is ill and may not live the year.` : `${nm(n, 'The ruler')} is ${n.age}: about ${n.dies} in 100 to die within the year.`)
+    : n.kind === 'no heir' ? 'There is no heir and no kinsman: if the ruler dies, the house ends.'
+    : n.kind === 'child heir' ? `The heir, ${nm(n, 'a child')}, is ${n.age}: ${n.years} ${n.years === 1 ? 'year' : 'years'} from ruling alone.${n.regent ? ' A regent would rule for them.' : ' No kinsman could stand regent.'}`
+    : n.kind === 'crown' ? `A succession now would start at ${n.auth} authority and lose about ${n.lost} ${n.lost === 1 ? 'province' : 'provinces'}.`
+    : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.` : '';
+  return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
+    <button class="chip small" data-tab="family">The family</button></section>`;
+}
 function courtTab(v, p) {
   const r = v.realm;
   if (!r) return '<h2>Your house holds nothing now.</h2>';
@@ -708,7 +754,7 @@ function courtTab(v, p) {
   const nav = subNav('court', [['matters', `Matters${un ? ` (${un})` : ''}`], ['council', 'Council'], ['learning', 'Learning'], ['treasury', `Plan and taxes${lines.length ? ` (${lines.length})` : ''}`]]);
   const page = sub.court;
   return `<h2>The court, ${v.season} ${v.year}</h2>${nav}${guideCard(v)}
-    ${page === 'matters' ? `${v.liege ? `<section class="box"><h3>Your liege: ${esc(v.liege.name)}</h3>
+    ${page === 'matters' ? `${houseNotices(v)}${v.liege ? `<section class="box"><h3>Your liege: ${esc(v.liege.name)}</h3>
       <p>Favour ${v.liege.favour}. A fifth of your income goes to him as tribute. His strength ${v.liege.power} thousand, yours ${v.liege.mine}; ${v.liege.grip >= 0 ? 'his grip on his realm holds' : '<b>his grip on his realm is failing</b>'}.</p>
       <button data-act="rebel" class="${plan.rebel ? 'on' : ''}" ${v.liege.rise ? 'disabled' : ''}>${plan.rebel ? '✓ ' : ''}Rise against him<small>${v.liege.rise ? esc(v.liege.rise) : 'the bond is broken and war declared; his friends may stand with him'}</small></button></section>` : ''}
     ${mattersBox(v)}` : ''}
@@ -1031,7 +1077,7 @@ function tradeTab(v) {
     ${page === 'posts' ? `<section class="box"><h3>Trading posts (${t.posts.length} of ${t.maxPosts})</h3>
       ${t.posts.length ? `<div class="acts">${t.posts.map((p) => postLine(p, v, rivals)).join('')}</div>` : '<p class="empty">No posts abroad yet.</p>'}
       <p class="hint">A post grows: a fondaco, then a quarter. Each level sways its hub and the land around it more; a new post sways half what a fondaco does.</p>
-      ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>held by ${esc(o.holder)}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
+      ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>${o.gain > 0 ? `about ${o.gain} gold a year as the routes stand, ${o.payback} ${o.payback === 1 ? 'year' : 'years'} to pay back` : 'no route gold here as the routes stand'}; held by ${esc(o.holder)}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
         : t.posts.length >= t.maxPosts ? `<p class="hint">You keep as many posts as your ruler's diplomacy and authority allow.</p>` : '<p class="empty">No hub within reach is open to you.</p>'}
     </section>
     <section class="box"><h3>Charters</h3>
@@ -1220,6 +1266,9 @@ function later(fn) {
 // Input.
 function campaignOf(key) { plan.campaign ||= {}; return (plan.campaign[key] ||= { ...(V.wars.find((w) => w.key === key)?.orders || {}) }); }
 app.addEventListener('input', (e) => { const f = e.target.dataset?.cfield; if (f && f !== 'start' && creator) creator[f] = e.target.value; });
+// A deal's gold and tribute sliders: the figure moves as the bar does, the reckoning when it is let go.
+app.addEventListener('input', (e) => { const d = e.target.dataset; if (d?.deal) { const b = app.querySelector(`[data-show="${d.deal}-${d.from}"]`); if (b) b.textContent = e.target.value; } });
+app.addEventListener('change', (e) => { const d = e.target.dataset; if (d?.deal && ledgerOpen) { setMoney(d.deal, d.from, +e.target.value); modal = houseSheet(view(state), ledgerOpen); render(); } });
 app.addEventListener('change', (e) => {
   const seat = e.target.dataset?.ctarget;
   if (seat) { plan.council ||= {}; plan.council.tasks ||= {}; const cur = plan.council.tasks[seat] ?? V.council.seats.find((x) => x.seat === seat).task; plan.council.tasks[seat] = { ...(cur || {}), at: e.target.value || null }; render(); }
@@ -1322,6 +1371,9 @@ app.addEventListener('click', (e) => {
         if (!plan.deal.items.length) plan.deal = undefined;
         if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen);
       }
+      else if (act === 'dealgold') { if (ds.clear) setMoney('gold', ds.clear, 0); setMoney('gold', ds.from, +ds.gold); if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
+      else if (act === 'dealtrib') { setMoney('tribute', ds.from, +ds.gold); if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
+      else if (act === 'dealyears') { const it = plan.deal?.items.find((y) => y.kind === 'tribute' && y.from === ds.from); if (it) setMoney('tribute', ds.from, it.gold, +ds.years); if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
       else if (act === 'dealclear') { plan.deal = undefined; if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
       else if (act === 'pact') { plan.pact = plan.pact?.with === ds.id && plan.pact?.kind === ds.kind ? undefined : { kind: ds.kind, with: ds.id }; if (modal && ledgerOpen) modal = houseSheet(view(state), ledgerOpen); }
       else if (act === 'cardland') {

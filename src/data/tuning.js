@@ -6,7 +6,13 @@
 export const D = {
   turns: 200,
   // How rivals are drawn: [temperament, weight]. Every one runs the player's policy builder.
+  // Until 2026-12-06 one list for every house (opts.oneList keeps it, to measure the change);
+  // now each house's own (era1100.js STYLES), drawn again at each succession with each
+  // temperament's weight times 1 + styleTilt x (the ruler's skill it leans on - 5) / 5, at least
+  // styleFloor of it: martial for wide and blob, stewardship for tall and merchant, diplomacy for
+  // dynastic, the mean of the three for strategic and careful.
   tempers: [['wide', 15], ['tall', 5], ['dynastic', 10], ['careful', 5], ['merchant', 15], ['strategic', 50]],
+  styleTilt: 1, styleFloor: 0.2,
   linkKm: 400,
 
   // Authority (0-100): the ruler's standing.
@@ -104,7 +110,12 @@ export const D = {
   // A quiet succession's boon (authority.js crownBoon; the author, 2026-12-04), and good play's
   // reading of it: the feast when authority is within `short` of the load.
   reign: { feast: 3, charters: 10, hoard: 1, short: 5 },
-  crown: { oath: 5, kinFrom: 0.5, kinLoy: 60, rideHand: 1, rideAuth: 2, treat: 5, treatLoy: 15, treatAuth: 2, releaseLoy: 50 },
+  crown: { oath: 5, kinFrom: 0.5, kinLoy: 60, rideHand: 1, rideAuth: 2, treat: 5, treatLoy: 15, treatAuth: 2, releaseLoy: 50,
+    // Vassals at a succession (the author's century, 2026-12-06: "vassals are not reliable enough
+    // to survive"; 212 of 306 vassals that broke free did so within two years of their lord's
+    // succession, 12 runs). A bound realm takes vassalShock of the shock, none when tied by
+    // marriage, and for graceYears its homage holds against the new lord's want of authority.
+    vassalShock: 0.5, graceYears: 5 },
 
   // Life (annual rates; a turn takes half).
   death: [[15, 0.04], [40, 0.015], [50, 0.03], [60, 0.05], [70, 0.09], [200, 0.16]],
@@ -195,10 +206,14 @@ export const D = {
   // worth to the taker; a province: years of its dues (2 gold a level a year), the giver's
   // reluctance on top and a floor; a marriage's tie, and what a daughter sent away costs; bending
   // the knee: what each province costs the giver and is worth to the taker, the limits (as a
-  // vassal offer), the vassal's loyalty and the liege's authority; a tribute not paid. Tuned.
+  // vassal offer), the vassal's loyalty and the liege's authority; a tribute not paid; the screen's
+  // gold and tribute sliders move in steps of `step`, tribute up to tributeMax a year. Tuned.
+  // The house's notices at court (views.js notices): the ruler is marked old at this chance of
+  // dying within the year (age 60), a child from this age with no tutor.
+  notice: { oldRisk: 0.05, tutorFrom: 6 },
   deal: { attGold: 2, cooldown: 4, tributeYears: [5, 10], tributeTrust: 0.8, landYears: 10, landPride: 1.5, landFloor: 20,
     tie: 30, daughter: 10, bindCost: 60, bindGain: 30, bindMaxProvs: 3, bindRatio: 2.5, bindLoy: 65, bindAuth: 2, defaultAuth: 6,
-    sweeten: 0.5, golds: [25, 50, 100, 200], tributes: [10, 20] },
+    sweeten: 0.5, step: 5, tributeMax: 40 },
   // The family's acts (docs/FRAME-envoys.md §2). Tuned, not sourced.
   //   betroth    the youngest age a child can be matched abroad
   //   tutorGold, tutorGrow  a tutor's gold a year, and the ability it adds a year
