@@ -281,13 +281,14 @@ realm's numbers; the refused button says which is missing.
 read before it is sent: the house sheet (Houses → Envoys → a house) shows each item's worth to
 them, what they think of you and what any pact asks, and says "they would accept" or "they want
 about N gold more". It is weighed on the half-year as the planner saw it (`turn.js court`), so
-the sheet's word holds; an item no longer possible when the deal is carried out (gold spent, the
-province lost) spoils the whole deal and says why. One rule for every house.
+the sheet's word holds. Deals are carried out before any house spends (until 2026-12-06 each in
+its house's turn, and the author's first deal spoiled when Valencia had spent its gold first); an
+item still gone (the province lost to a card) spoils the whole deal and says why. One rule for every house.
 
 | Item | As built (numbers in `D.deal`, tuned, not sourced) |
 |---|---|
 | Gold | 25, 50, 100 or 200, up to the giver's treasury. Worth its face |
-| Tribute | 10 or 20 gold a year for 5 or 10 years, paid each winter. Worth four fifths of the whole to the taker. A year unpaid ends it, costs the payer 6 authority and counts as a broken pact |
+| Tribute | 10 or 20 gold a year for 5 or 10 years, paid each summer after the dues come in, so the winter is planned with it gone. Worth four fifths of the whole to the taker. A year unpaid ends it and costs the payer 6 authority (until 2026-12-06 it also marked the payer a pact-breaker for twenty years: the author lost every house's regard over 10 gold) |
 | A province | The giver's, bordering the taker, not the capital, not occupied. Worth ten years of its dues (2 gold a level a year) to the taker; to the giver half again and 20 more |
 | A child's marriage | As the family's match (step 2), without dice. Worth 30 to each side as a tie; a daughter sent away costs her house 10 |
 | A pact | Alliance or pact of peace. Asks what the pact asked before (alliance 40, pact of peace 10, or nothing when the house asking is the stronger), at 2 gold a point |

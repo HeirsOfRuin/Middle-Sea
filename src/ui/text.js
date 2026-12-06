@@ -196,7 +196,7 @@ export function say(e, name) {
     case 'deal declined': return [`${name(e.who)} turned the deal down${e.short ? `: they wanted about ${Math.ceil(e.short / 5) * 5} gold more` : e.why ? `: ${e.why}` : ''}.`, ''];
     case 'deal refused': return [`You turn down ${name(e.who)}'s deal.`, ''];
     case 'deal spoiled': return [`The deal with ${name(e.who)} came to nothing: ${e.why}.`, 'bad'];
-    case 'tribute failed': return [e.them ? `${name(e.who)} has stopped paying its tribute. It is remembered as a broken pact.` : `The treasury could not pay the tribute owed to ${name(e.who)}. It ends, and is remembered as a broken pact.`, e.them ? '' : 'bad'];
+    case 'tribute failed': return [e.them ? `${name(e.who)} has stopped paying its tribute.` : `The treasury could not pay the tribute owed to ${name(e.who)}. It ends, and your authority suffers for it.`, e.them ? '' : 'bad'];
     case 'pact declined': return [`${name(e.who)} declined ${e.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}.`, ''];
     case 'pact refused': return [`You declined ${name(e.who)}'s offer of ${e.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}.`, ''];
     case 'pact ended': return [`Your ${e.pact === 'alliance' ? 'alliance' : 'pact of peace'} with ${name(e.who)} is over: ${e.why === 'broken' ? 'you broke it' : e.why === 'refused' ? 'you would not answer their call' : e.why}.`, e.why === 'broken' || e.why === 'refused' ? 'bad' : ''];

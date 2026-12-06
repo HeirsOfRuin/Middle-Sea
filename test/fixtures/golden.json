@@ -1,14 +1,14 @@
 {
-  "byz/strategic": "0d392e015334c8f2",
-  "byz/merchant": "eb4621c60b0f90d8",
-  "castile/strategic": "6484a5ab6f112ccc",
-  "castile/merchant": "3e005b7daed3edbb",
-  "sicily/strategic": "a0593a838e3d5e15",
-  "sicily/merchant": "821c4da9ac8d8650",
-  "rum/strategic": "b0372b3ec8493166",
-  "rum/merchant": "9c9b6f11aef79c70",
-  "jerusalem/strategic": "31bdf134a7ba0d86",
-  "jerusalem/merchant": "ba11398e81ff8619",
-  "hungary/strategic": "180e1721a4e0793f",
-  "hungary/merchant": "6fcb701140c59e76"
+  "byz/strategic": "bde380a0c63c45ce",
+  "byz/merchant": "735968e35fe0c5fe",
+  "castile/strategic": "0f70b6d708ca4d9e",
+  "castile/merchant": "a1fb2d051f9904fb",
+  "sicily/strategic": "1a91edd39f6943cb",
+  "sicily/merchant": "215756a963fa7136",
+  "rum/strategic": "4d7daa61c41a7883",
+  "rum/merchant": "de1e85621b873cb6",
+  "jerusalem/strategic": "adf2f99af82a7e60",
+  "jerusalem/merchant": "fc45c8eb30802621",
+  "hungary/strategic": "746ea50533563dec",
+  "hungary/merchant": "51aded35591ec7b4"
 }

@@ -126,15 +126,16 @@ export function carry(s, r, x, items) {
   note(s, r, 'deal', { who: x.id, items }); note(s, x, 'deal', { who: r.id, items });
 }
 
-/** At the turn of the year, tribute is paid. A house that cannot pay ends it, loses authority,
- *  and the house it owed thinks it broke a pact. */
+/** Each summer, after the dues come in, tribute is paid, so the winter is planned with it gone.
+ *  A house that cannot pay ends it and loses authority. It is not marked as a pact-breaker:
+ *  that cost the author every house's regard for twenty years over 10 gold (Castile, 1123). */
 export function payTributes(s) {
   if (!s.tributes?.length) return;
   for (const t of s.tributes) {
     const g = s.realms[t.from], h = s.realms[t.to];
     if (!g?.alive || !h?.alive || t.until <= s.t) { t.until = s.t; continue; }
     if (g.gold >= t.gold) { g.gold -= t.gold; h.gold += t.gold; continue; }
-    t.until = s.t; addAuth(g, -D.deal.defaultAuth); g.broke = s.t;
+    t.until = s.t; addAuth(g, -D.deal.defaultAuth);
     note(s, g, 'tribute failed', { who: h.id }); note(s, h, 'tribute failed', { who: g.id, them: true });
   }
   s.tributes = s.tributes.filter((t) => t.until > s.t);

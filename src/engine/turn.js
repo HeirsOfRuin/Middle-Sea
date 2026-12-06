@@ -219,6 +219,10 @@ export function court(s, policies) {
   const order = alive(s).map((r) => r.id);
   const rng = streamFor(s.seed, s.t, 'court');
   rng.shuffle(order);
+  // Deals are carried out before any house spends (deals.js): what the sheet weighed is still
+  // there. Carried out later, in each house's turn, a deal for gold spoiled when the other house
+  // had spent it first (the author's first half-year as Castile, 1100: Valencia's 25 gold).
+  for (const id of order) { const d = plans[id]; if (d?.deal?.with && s.realms[id]?.alive) offerDeal(s, s.realms[id], d.deal, seen[id]); }
   for (const id of order) {
     const r = s.realms[id];
     if (!r || !r.alive || !plans[id]) continue;
@@ -260,8 +264,7 @@ export function court(s, policies) {
     // Asking a smaller tied house to bend the knee.
     if (d.vassalize) offerBond(s, r, s.realms[d.vassalize], rng);
     // A pact offered (pacts.js): an alliance or a pact of peace.
-    if (d.deal?.with) offerDeal(s, r, d.deal, seen[id]);
-    else if (d.pact?.with) offerPact(s, r, s.realms[d.pact.with], d.pact.kind, seen[id]);
+    if (d.pact?.with && !d.deal?.with) offerPact(s, r, s.realms[d.pact.with], d.pact.kind, seen[id]);
     // Folding a loyal bound realm into the crown.
     if (d.integrate) integrate(s, r, s.realms[d.integrate]);
     // A trading post abroad, and patronage of a military order: paid from what is left.
@@ -345,7 +348,8 @@ export function step(s, policies) {
   campaign(s, policies);
   economy(s);
   growth(s);
-  if (isWinter(s)) { loyalty(s, policies); payTributes(s); }
+  if (isWinter(s)) loyalty(s, policies);
+  else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);
   tidy(s);
   score(s);
