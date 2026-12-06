@@ -216,6 +216,14 @@ export function judge(s, a, policies) {
   return target;
 }
 
+/** The mercenaries (thousands) a realm at war hires from `gold`, keeping `keep` back: up to
+ *  half its levy again. Hired when it comes to more than half a thousand. The campaign hires by
+ *  it, and the plan screen shows what it will take (views.js plan). */
+export function mercsFor(s, r, gold, keep) {
+  const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
+  return Math.min(room, (gold - (keep ?? D.mercKeep)) / D.mercCost);
+}
+
 /** The campaign of one turn, in either season: mercenaries, muster, the march, battles,
  *  sieges, supply. */
 export function campaign(s, policies) {
@@ -223,8 +231,7 @@ export function campaign(s, policies) {
   // Mercenaries: gold into men for a realm at war whose policy hires.
   for (const r of alive(s)) {
     if (!warsOf(s, r.id).length || policies(r).hire === false) continue;
-    const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
-    const k = Math.min(room, (r.gold - (policies(r).hireKeep ?? D.mercKeep)) / D.mercCost);
+    const k = mercsFor(s, r, r.gold, policies(r).hireKeep);
     if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
   }
   // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.

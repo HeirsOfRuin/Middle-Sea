@@ -182,7 +182,7 @@ function render() {
   app.innerHTML = `
     <header class="hud">
       <span class="turn">${v.year} ${v.season}</span>
-      ${r && live ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''}</button>
+      ${r && live ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''} ${(() => { const net = r.purse.net - (p?.mercs?.gold || 0); return `<small class="${net < 0 ? 'neg' : ''}">${net >= 0 ? '+' : '−'}${Math.abs(net)}</small>`; })()}</button>
       <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
       <button class="chip grip ${r.margin < 0 || v.dynasty?.succession.mark ? 'bad' : r.margin < 10 ? 'warn' : ''}${v.dynasty?.succession.mark ? ' risk' : ''}" data-act="grip" aria-label="authority against load${v.dynasty?.succession.mark ? '; a succession now would break provinces away' : ''}">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
     </header>
@@ -762,7 +762,12 @@ function courtTab(v, p) {
     ${page === 'learning' ? learningBox(v) : ''}
     ${page === 'treasury' ? `<section class="box"><h3>This turn's plan</h3>
       ${lines.length ? `<ul class="plan">${lines.join('')}</ul>` : '<p class="empty">Nothing planned yet. Tap a province on the map to build, raise walls, open a trading post, marry, or make war.</p>'}
-      <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan. Income ${r.income} a half-year.</p>
+      <p>Gold ${p.gold} now${p.fromMatters ? `, ${p.fromMatters > 0 ? '+' : ''}${p.fromMatters} from your answers at court` : ''}; <b>${p.left}</b> left after the plan.</p>
+    </section>
+    ${(() => { const mg = p.mercs?.gold || 0, net = r.purse.net - mg; return `<section class="box"><h3>This half-year: ${net >= 0 ? '+' : '−'}${Math.abs(net)} gold</h3>
+      <ul class="kv">${r.purse.lines.map((l) => `<li><span>${esc(l.what[0].toUpperCase() + l.what.slice(1))}</span><b>${l.gold > 0 ? '+' : l.gold < 0 ? '−' : ''}${Math.abs(l.gold)}</b></li>`).join('')}
+        ${p.mercs?.war ? `<li class="${mg ? 'bad' : ''}"><span>Mercenaries while at war: ${mg ? `${p.mercs.men} thousand men` : 'none this half-year'} <small>your standing order spends all but ${p.mercs.keep} gold left after the plan <button class="chip small" data-tab="war">Change</button></small></span><b>${mg ? `−${mg}` : '0'}</b></li>` : ''}</ul>`; })()}
+      <p class="hint">What comes in and goes out besides the plan, as the realm stands now. It changes as the army fills, land changes hands, routes are cut and matters are answered.${p.mercs && !p.mercs.war ? ` If war comes, your standing order hires mercenaries with all but ${p.mercs.keep} gold, at once and every half-year it lasts (War tab).` : ''}</p>
       <p class="hint">Gold is paid in this order: piety, building, walls, then the trading post and patronage. What cannot be paid is not done, and the report says so.</p>
     </section>
     <section class="box"><h3>Taxes</h3>

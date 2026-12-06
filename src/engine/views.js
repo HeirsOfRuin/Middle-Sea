@@ -28,7 +28,7 @@ import { actBar, gone, matchChance, STATS } from './family.js';
 import { nTies } from './diplomacy.js';
 import { appraise, dealBar, itemBar, tributesOf } from './deals.js';
 import { ADJ } from './geo.js';
-import { armyMen, hostOf, judge, reachOf, road } from './armies.js';
+import { armyMen, hostOf, judge, mercsFor, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -49,6 +49,13 @@ export function plan(s, decisions = {}) {
   const fromMatters = answersGold(s, me, decisions.answers);
   const b = budget(s, me, decisions, undefined, me.gold + fromMatters);
   const out = { gold: Math.floor(me.gold), fromMatters: Math.round(fromMatters), items: b.items.map((it) => ({ ...it, cost: Math.round(it.cost) })), left: Math.floor(b.left) };
+  // Mercenaries: at war, the standing order spends what the plan leaves, down to its reserve,
+  // before the half-year's income comes in (armies.js campaign). Shown, so it is not a surprise.
+  const st = s.standing || {};
+  if (st.hire !== false) {
+    const war = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id)), k = war ? mercsFor(s, me, b.left, st.hireKeep) : 0;
+    out.mercs = { war, gold: k > 0.5 ? Math.round(k * D.mercCost) : 0, men: k > 0.5 ? Math.round(k * 10) / 10 : 0, keep: st.hireKeep ?? D.mercKeep };
+  }
   if (decisions.war) {
     const x = s.realms[decisions.war];
     const ok = x && canAttack(s, me, x) && !s.wars.some((w) => w.a[0] === me.id) && !((me.rest ?? -1) > s.t);

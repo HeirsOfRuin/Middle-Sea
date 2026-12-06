@@ -17,7 +17,8 @@ import { policy, policyFor, DEFAULT } from './policy.js';
 import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
 import { hops, km } from './geo.js';
 import { streamFor } from './rng.js';
-import { newRuler, clamp } from './world.js';
+import { newRuler, clamp, isWinter } from './world.js';
+import { tributesOf } from './deals.js';
 import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
 import { giftKid, startLaw } from './laws.js';
@@ -25,7 +26,7 @@ import { marchPreview } from './armies.js';
 import { canPost, influence } from './trade.js';
 import { FAMILY } from '../data/era1100.js';
 import { load, authOf, margin } from './authority.js';
-import { buildPrice, manpower, income, power } from './realm.js';
+import { buildPrice, manpower, income, power, purse } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
 import { maxPosts } from './trade.js';
 import { dealView } from './views.js';
@@ -114,6 +115,9 @@ export function view(s) {
     id: me.id, faith: me.faith, culture: me.culture, capital: me.capital,
     provinces: provs.length, gold: Math.round(me.gold), men: Math.round(me.men * 10) / 10,
     levy: Math.round(manpower(s, me.id) * 10) / 10, income: Math.round(income(s, me) * 10) / 10,
+    // The half-year's purse before spending (realm.js purse); deals' tribute is paid in summer.
+    purse: (() => { const P = purse(s, me, isWinter(s) ? [] : tributesOf(s, me.id).map((x) => [x.from === me.id ? `tribute to ${realmName(s, x.to)}` : `tribute from ${realmName(s, x.from)}`, x.from === me.id ? -x.gold : x.gold]));
+      return { net: Math.round(P.net), lines: P.lines.map(([what, g]) => ({ what, gold: Math.round(g * 10) / 10 })) }; })(),
     power: Math.round(power(s, me) * 10) / 10,
     authority: Math.round(authOf(s, me) * 10) / 10, load: Math.round(load(s, me) * 10) / 10,
     margin: Math.round(margin(s, me) * 10) / 10,

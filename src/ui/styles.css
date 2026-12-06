@@ -281,3 +281,4 @@ ul.kv li span { color: var(--ink-2); }
 /* What the realm carries when a call to war comes (FRAME-pace). */
 ul.carry { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); }
 ul.carry li { margin: 2px 0; }
+.hud small.neg { color: var(--danger); }

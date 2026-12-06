@@ -4,9 +4,9 @@
 
 import { D } from '../data/tuning.js';
 import { stylesOf } from '../data/era1100.js';
-import { councilIncome } from './council.js';
+import { councilIncome, skillOf } from './council.js';
 import { tradeHalfYear } from './routes.js';
-import { maaMen, payArmy } from './army.js';
+import { maaMen, payArmy, upkeep } from './army.js';
 import { orderMen, zealOnLoss } from './holywar.js';
 import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
@@ -116,17 +116,39 @@ export function newRealm(s, pids, rng, why) {
 
 // ---------------------------------------------------------------------------------------
 // Every turn: money, men, loyalty, revolts, lives, successions, legacy.
+/** What a realm's half-year brings in and pays out before it spends: the parts economy() pays in
+ *  this order (then the men-at-arms, army.js payArmy). One function, so the screen's figure is
+ *  the engine's (the author, 2026-12-06: "It would be nice to have your bi-annual income shown,
+ *  so it isn't guessing"). */
+function purseParts(s, r) {
+  const inc = income(s, r);
+  return { income: inc, levies: D.upkeep * r.men / 1,
+    liege: r.over && s.realms[r.over]?.alive ? 0.2 * Math.max(0, inc) : 0,
+    patron: r.patronOf ? D.patronUpkeep : 0, charter: r.charter > s.t ? D.matters.charterGold : 0,
+    loan: r.loan && r.loan.until > s.t ? r.loan.pay : 0 };
+}
+/** The half-year's purse as the screen shows it: every line, and the net. Vassals' tribute and
+ *  the men-at-arms' pay are added; deals' tribute is paid each summer (deals.js payTributes). */
+export function purse(s, r, tribute = []) {
+  const P = purseParts(s, r);
+  const fromVassals = boundTo(s, r.id).reduce((a, b) => a + 0.2 * Math.max(0, income(s, b)), 0);
+  // The council's collecting (council.js doTask, each half-year) and the tutors (family.js, paid each winter).
+  const collect = Object.entries(r.tasks || {}).filter(([seat, t]) => t?.id === 'collect' && r.council?.[seat]).reduce((a, [seat]) => a + D.council.collectGold * skillOf(r, seat), 0);
+  const tutors = s.opts.noFamily || s.t % 2 ? 0 : r.ruler.kids.filter((k) => k.tutor && k.age < D.adult && !k.church && !k.dead).length * D.family.tutorGold;
+  const lines = [['land and trade', P.income], ['from your vassals', fromVassals], ['the steward\'s collecting', collect], ['the levies\' keep', -P.levies], ['tribute to your liege', -P.liege],
+    ['the military order', -P.patron], ['the merchants\' charter', P.charter], ['the loan', -P.loan], ['men-at-arms', -upkeep(s, r)], ['tutors', -tutors],
+    ...tribute.map(([what, g]) => [what, g])].filter(([, g]) => Math.abs(g) >= 0.05);
+  return { lines, net: lines.reduce((a, [, g]) => a + g, 0) };
+}
 export function economy(s) {
   // The routes pay, ventures come home, broken charters lapse (routes.js).
   tradeHalfYear(s);
   for (const r of alive(s)) {
-    let g = income(s, r) - D.upkeep * r.men / 1;
+    const P = purseParts(s, r);
+    let g = P.income - P.levies;
     // Tribute: a bound realm pays a fifth of its income.
-    if (r.over && s.realms[r.over]?.alive) { const tr = 0.2 * Math.max(0, income(s, r)); g -= tr; s.realms[r.over].gold += tr; }
-    if (r.patronOf) g -= D.patronUpkeep;
-    // A merchants' charter pays while it runs; a loan is repaid while it runs (matters.js).
-    if (r.charter > s.t) g += D.matters.charterGold;
-    if (r.loan && r.loan.until > s.t) g -= r.loan.pay;
+    if (P.liege) { g -= P.liege; s.realms[r.over].gold += P.liege; }
+    g -= P.patron; g += P.charter; g -= P.loan;
     r.gold += g;
     // Men-at-arms are paid; an empty treasury disbands the newest regiment first (army.js).
     payArmy(s, r);
