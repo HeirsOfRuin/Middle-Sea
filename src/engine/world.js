@@ -3,7 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
-import { ADJ } from './geo.js';
+import { ADJ, HOPS } from './geo.js';
 import { streamFor } from './rng.js';
 import { namesFor } from '../data/names.js';
 
@@ -67,6 +67,26 @@ export function neighbours(s, r) {
   for (const pid of provsOf(s, r.id)) for (const n of ADJ[pid]) { const o = s.prov[n].owner; if (o !== r.id) out.add(o); }
   return (ix.nb[r.id] = [...out].sort().map((id) => s.realms[id]).filter((x) => x && x.alive));
 }
+/** Reach (the author, 2026-12-07: "You should have an influence sphere or something that extends
+ *  to other houses for envoys. I've seen Barcelona bind places in Ireland, or Hungary in
+ *  Iberia"). One rule for the player and every rival: a house is within reach `kind` when any of
+ *  its land lies within D.reach[kind] hops, by land or sea lane, of where the reach starts.
+ *    envoy  from r's land, its bound realms' land and the hubs of its trading posts: envoys,
+ *           pacts, deals, marriages and binding (D.reach.envoy, 4)
+ *    war    from r's land and its bound realms' land: declaring a war (D.reach.war, 2). A holy
+ *           war, an ally's call and a vassal's rising go where they must. */
+export function reachOf(s, r, kind) {
+  const ix = index(s); ix.reach ||= {};
+  const key = `${r.id}:${kind}:${kind === 'envoy' ? (r.posts || []).join(',') : ''}`;
+  if (ix.reach[key]) return ix.reach[key];
+  const from = [...provsOf(s, r.id), ...boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)), ...(kind === 'envoy' ? r.posts || [] : [])];
+  const n = D.reach[kind], out = new Set();
+  for (const pid of s.order) { const o = s.prov[pid].owner; if (o !== r.id && !out.has(o) && from.some((q) => HOPS[q][pid] <= n)) out.add(o); }
+  return (ix.reach[key] = out);
+}
+/** Is house x within r's reach of `kind` ('envoy' or 'war')? A house bound to r, or r's liege, always is. */
+export const inReach = (s, r, x, kind) => !!x && (x.over === r.id || r.over === x.id || reachOf(s, r, kind).has(x.id));
+
 // ---------------------------------------------------------------------------------------
 // The log and crises (the player's).
 export function note(s, r, kind, extra = {}) {

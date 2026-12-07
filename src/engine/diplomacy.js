@@ -7,13 +7,14 @@ import { D } from '../data/tuning.js';
 import { power } from './realm.js';
 import { councilMarry } from './council.js';
 import { newGenes } from './genes.js';
-import { addAuth, adult, bindTo, boundTo, bump, christen, clamp, ended, note, provsOf, setOwner, tied } from './world.js';
+import { addAuth, adult, bindTo, boundTo, bump, christen, clamp, ended, inReach, note, provsOf, setOwner, tied } from './world.js';
 
 
 export function marry(s, r, x, rng) {
   const no = (why) => note(s, r, 'refused', { what: 'marry', at: x?.id, why });
   if (!x || !x.alive || x.id === r.id) return no('there is no such house');
   if (tied(r, x)) return no('your houses are already tied by marriage');
+  if (!inReach(s, r, x, 'envoy')) return no('they are beyond your reach');
   if (FAMILY[r.faith] !== FAMILY[x.faith] || FAMILY[r.faith] === 'pagan') return no('they will not marry outside their faith');
   if (nTies(r) >= D.maxTies) return no(`your house is tied to ${D.maxTies} houses already`);
   if (nTies(x) >= D.maxTies) return no(`their house is tied to ${D.maxTies} houses already`);
@@ -37,6 +38,7 @@ export function offerBond(s, r, x, rng) {
   const no = (why) => note(s, r, 'refused', { what: 'vassalize', at: x?.id, why });
   if (!x || !x.alive || x.over || boundTo(s, x.id).length || x.id === s.player) return no('they are bound to another, or hold vassals of their own');
   if (!tied(r, x)) return no('only a house tied to yours by marriage will hear it');
+  if (!inReach(s, r, x, 'envoy')) return no('they are beyond your reach');
   if (power(s, r) < 2.5 * power(s, x)) return no('you are not two and a half times their strength');
   if (provsOf(s, x.id).length > 3) return no('they hold more than three provinces');
   if (!rng.chance(0.3 + 0.04 * r.ruler.dip)) return no('they refused this winter; a better diplomat is heard more often');

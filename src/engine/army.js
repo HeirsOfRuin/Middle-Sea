@@ -7,7 +7,7 @@
 // plan his side fights with (data/army.js TYPES), and less where the enemy brings the type that
 // beats his. Every realm recruits by the same rules; the player at court, rivals by policy.
 
-import { armyOf, TYPES } from '../data/army.js';
+import { armyOf, troopNames, TYPES } from '../data/army.js';
 import { D } from '../data/tuning.js';
 import { note, provsOf } from './world.js';
 import { cheapFor, realmFx } from './tech.js';
@@ -75,7 +75,7 @@ export function decisive(s, realms, plan, enemies) {
   if (!top || top[1] < 0.2) return null;
   const type = top[0], by = TYPES[type].beatenBy;
   const foe = by && enemies.find(([x, f]) => f > 0 && regimentsOf(x).some((m) => m.type === by));
-  return { type, name: armyOf(owner[type].culture).names[type], gain: Math.round(top[1] * 10) / 10, met: foe ? armyOf(foe[0].culture).names[by] : null };
+  return { type, name: troopNames(owner[type])[type], gain: Math.round(top[1] * 10) / 10, met: foe ? troopNames(foe[0])[by] : null };
 }
 /** Engineers speed a siege: each regiment adds a share of the progress. */
 export const engineers = (realms) => realms.reduce((a, [r]) => a + regimentsOf(r).filter((m) => m.type === 'engineers').length, 0);

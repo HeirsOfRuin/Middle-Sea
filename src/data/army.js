@@ -16,7 +16,12 @@ export const TYPE_IDS = Object.keys(TYPES);
 
 /** What each culture calls each type, and its own type (cheaper, a little better). A culture not
  *  listed takes its family's names (FAMILY in era1100.js). */
-const LATIN = { heavy: 'Knights', spear: 'Serjeants', archer: 'Crossbowmen', light: 'Turcopoles', engineers: 'Engineers' };
+// Turcopoles were the light horse the Latin states of the Levant raised from the people of the
+// land; elsewhere in Latin Christendom the light horse were mounted serjeants (the author,
+// 2026-12-07: "troops like turcopoles which don't make sense" for Norway). OUTREMER holds them.
+const LATIN = { heavy: 'Knights', spear: 'Serjeants', archer: 'Crossbowmen', light: 'Mounted serjeants', engineers: 'Engineers' };
+const NORTHMEN = { heavy: 'Hirdmen', spear: 'Leidang spearmen', archer: 'Bowmen', light: 'Raiders', engineers: 'Engineers' };
+const FOREST = { heavy: "Chiefs' retinues", spear: 'Spearmen', archer: 'Bowmen', light: 'Raiders', engineers: 'Engineers' };
 const GREEK = { heavy: 'Cataphracts', spear: 'Skoutatoi', archer: 'Toxotai', light: 'Trapezitai', engineers: 'Mangonel crews' };
 const MUSLIM = { heavy: 'Mamluks', spear: 'Ahdath militia', archer: 'Foot archers', light: 'Horse archers', engineers: 'Naffatun' };
 const RUS = { heavy: 'Druzhina', spear: 'Town militia', archer: 'Archers', light: 'Steppe horse', engineers: 'Engineers' };
@@ -25,7 +30,9 @@ export const CULTURE_ARMY = {
   german: { names: LATIN, own: 'heavy' }, breton: { names: LATIN, own: 'light' }, celtic: { names: { ...LATIN, light: 'Hobelars' }, own: 'light' },
   italian: { names: LATIN, own: 'archer' }, iberian: { names: { ...LATIN, light: 'Jinetes' }, own: 'light' },
   magyar: { names: { ...LATIN, light: 'Horse archers' }, own: 'light' }, west_slav: { names: LATIN, own: 'spear' },
-  south_slav: { names: LATIN, own: 'spear' }, norse: { names: { ...LATIN, spear: 'Huscarls' }, own: 'spear' },
+  south_slav: { names: LATIN, own: 'spear' }, norse: { names: NORTHMEN, own: 'spear' },
+  finnic: { names: FOREST, own: 'archer' }, baltic: { names: { ...FOREST, light: 'Horse raiders' }, own: 'light' },
+  alan: { names: { heavy: 'Alan lancers', spear: 'Mountain foot', archer: 'Archers', light: 'Horse archers', engineers: 'Engineers' }, own: 'heavy' },
   greek: { names: GREEK, own: 'heavy' }, armenian: { names: { ...GREEK, heavy: 'Azat horse' }, own: 'heavy' }, georgian: { names: { ...GREEK, heavy: 'Monaspa' }, own: 'heavy' },
   turkic: { names: { ...MUSLIM, light: 'Turcoman horse archers' }, own: 'light' }, cuman: { names: { ...MUSLIM, heavy: 'Noble horse', light: 'Horse archers' }, own: 'light' },
   arab: { names: MUSLIM, own: 'heavy' }, egyptian: { names: { ...MUSLIM, archer: 'Sudanese archers' }, own: 'archer' },
@@ -33,3 +40,7 @@ export const CULTURE_ARMY = {
   persian: { names: { ...MUSLIM, heavy: 'Ghulams' }, own: 'heavy' }, rus: { names: RUS, own: 'heavy' },
 };
 export const armyOf = (culture) => CULTURE_ARMY[culture] || { names: LATIN, own: null };
+/** The Latin lands of the Levant, where the light horse are Turcopoles. */
+export const OUTREMER = new Set(['jerusalem', 'jaffa', 'acre', 'tyre', 'ascalon', 'tripoli', 'antioch', 'edessa', 'cilicia']);
+/** What a realm calls each type: its culture's names, and Turcopoles for a Latin house whose capital is in the Levant. */
+export const troopNames = (r) => { const n = armyOf(r.culture).names; return r.faith === 'latin' && OUTREMER.has(r.capital) ? { ...n, light: 'Turcopoles' } : n; };

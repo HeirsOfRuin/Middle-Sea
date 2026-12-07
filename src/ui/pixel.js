@@ -34,7 +34,7 @@ export const norm = (v) => { const n = Math.hypot(...v) || 1; return v.map((u) =
 export const LIGHT = norm([-0.55, -0.6, 0.58]);
 export const lit = (n, soft = 1) => clamp(0.16 + 0.84 * (n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]) * soft, 0, 1);
 
-const NORTH = ['frankish', 'german', 'english', 'norse', 'breton', 'celtic', 'west_slav', 'rus', 'magyar'];
+const NORTH = ['frankish', 'german', 'english', 'norse', 'breton', 'celtic', 'west_slav', 'rus', 'magyar', 'finnic', 'baltic'];
 const SOUTH = ['italian', 'occitan', 'iberian', 'greek', 'south_slav', 'armenian', 'georgian', 'andalusi'];
 export const region = (c) => (NORTH.includes(c) ? 'north' : SOUTH.includes(c) ? 'south' : ['berber', 'egyptian'].includes(c) ? 'africa' : 'east');
 export const SKIN = { north: ['#f0cfb5', '#e9c2a3', '#e0b392'], south: ['#ddb08b', '#d3a27b', '#c79570'], east: ['#d4a27b', '#c8946c', '#bb875f'], africa: ['#a8744d', '#966442', '#835537'] };
@@ -65,7 +65,7 @@ export function sitter(p) {
   };
   // Men of rank in the Greek church and of Islam wore beards in 1100; elsewhere a beard is the
   // genes' choice, and age grows one.
-  const bearded = f.muslim || reg === 'east' || ['greek', 'armenian', 'georgian', 'rus'].includes(p.culture);
+  const bearded = f.muslim || reg === 'east' || ['greek', 'armenian', 'georgian', 'rus', 'norse'].includes(p.culture);
   f.beard = f.male && f.adult ? (bearded || f.old ? Math.max(2, g.beard) : g.beard) : 0;
   return f;
 }
@@ -74,8 +74,15 @@ export function sitter(p) {
  *  until docs/HISTORY.md holds it: Latin Christendom; the Greeks of the empire; the Rus; the
  *  Turks of the steppe and of Rum (fur-brimmed caps, long plaits); the Almoravids, whose men
  *  veiled the face (the litham) and whose women did not; the rest of Islam (the turban); the
- *  other churches of the east. */
+ *  other churches of the east. The north has its own (the author, 2026-12-07: Norway wore the
+ *  Franks' clothes and hair): the Norse, with longer hair, fuller beards and fur; the Irish, Scots
+ *  and Welsh, long-haired, in the checked brat pinned with a ring brooch; and the pagan Balts,
+ *  Finns and Pomeranians, in fur, with bronze neck-rings and, for women, the bronze head-wreath
+ *  instead of a veil. Also from memory, unchecked. */
 export function dressOf(p) {
+  if (p.culture === 'norse') return 'norse';
+  if (p.culture === 'celtic') return 'celtic';
+  if (p.faith === 'pagan' && ['finnic', 'baltic', 'west_slav'].includes(p.culture)) return 'forest';
   if (p.faith === 'latin') return 'latin';
   if (p.culture === 'greek') return 'greek';
   if (['turkic', 'cuman'].includes(p.culture)) return 'turk';
@@ -131,14 +138,15 @@ export function pixelPortrait(p, scale = 2) {
   const dress = dressOf(p), man = f.male && f.adult;
   const latin = p.faith === 'latin', cleric = p.rank === 'cleric', lord = (p.rank === 'ruler' || p.rank === 'noble') && f.adult;
   const knight = f.rank === 'knight' && man;
-  const veiled = !f.male && f.adult && dress !== 'berber', coif = knight;
+  const veiled = !f.male && f.adult && dress !== 'berber' && dress !== 'forest', coif = knight;
+  const linen = dress === 'norse' || dress === 'celtic';   // a white linen headcloth, not the coloured veil of the icons
   // A fur-brimmed cap: a Turk of any rank but the learned; a Rus prince or boyar.
   const capped = man && !knight && ((dress === 'turk' && !cleric) || (dress === 'rus' && lord));
   const turban = man && !knight && !capped && f.muslim;
   const shawl = turban && cleric;                        // a scholar's taylasan over the turban
   const litham = man && dress === 'berber';
   const plaits = (dress === 'turk' && man && !knight && !cleric) || (latin && veiled && lord);
-  const furCollar = lord && (dress === 'rus' || dress === 'turk');
+  const furCollar = (lord && (dress === 'rus' || dress === 'turk' || dress === 'norse')) || (dress === 'forest' && f.adult && !cleric);
   const ink = mixc(R.hair[3], '#2a1810', 0.5);
   const flesh = f.skin, olive = mixc(f.skin, '#5e5a2e', 0.5), deep = mixc(f.skin, '#3a3020', 0.62), light = mixc(f.skin, '#fff8e8', 0.5);
   const goldLeaf = ramp('#d8b04a', '#7a5520');
@@ -177,7 +185,7 @@ export function pixelPortrait(p, scale = 2) {
     set(x, y, fold ? robeR[3] : Math.abs(dx) > 0.82 ? robeR[2] : dx < -0.3 ? robeR[0] : robeR[1], 'robe');
   });
   const pearl = (x, y) => set(x, y, '#f4efe2', 'robe');
-  const furR = ramp(dress === 'rus' ? '#6b4a30' : '#8a6a48', '#1e140c');
+  const furR = ramp(dress === 'rus' ? '#6b4a30' : dress === 'norse' || dress === 'forest' ? '#6e6458' : '#8a6a48', '#1e140c');
   const fur = (x, y) => ((x * 5 + y * 3) % 7 === 0 ? furR[3] : (x * 3 + y) % 4 === 0 ? furR[0] : (x + y) % 3 === 0 ? furR[2] : furR[1]);
   // The collar: jewelled for rank, fur for a prince of the Rus or the steppe, plain otherwise.
   each((x, y) => { const u = (x + 0.5 - cx) / 13, cyl = shoulderY + 2 + 3 * u * u + Math.abs(u) * 1.5; const wide = furCollar ? 2.6 : 1.6; if (Math.abs(y - cyl) < wide && Math.abs(u) < (furCollar ? 1.5 : 1.2)) set(x, y, furCollar ? fur(x, y) : f.rank === 'ruler' || f.rank === 'noble' ? (Math.round(x) % 3 === 0 && Math.abs(y - cyl) < 0.6 ? '#9e1f4a' : goldLeaf[1]) : robeR[3], furCollar ? 'fur' : 'robe'); });
@@ -202,8 +210,10 @@ export function pixelPortrait(p, scale = 2) {
   }
   // A Latin lord's mantle: a darker cloth over the body, open down the front, pinned on the
   // right shoulder with a round gold brooch (the fashion of the eleventh and twelfth centuries).
-  if (latin && lord && !cleric) {
+  const brat = dress === 'celtic' && f.adult && !cleric && f.male;
+  if ((latin && lord && !cleric) || brat) {
     const mantle = ramp(mixc(f.robe, '#1a1420', 0.38), '#0e0a12');
+    const check = (x, y) => (Math.floor((x - cx + 60) / 3) + Math.floor(y / 3)) % 2 === 0;
     each((x, y) => {
       const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
       const top = shoulderY + 6 * dx * dx; if (y < top) return;
@@ -211,24 +221,37 @@ export function pixelPortrait(p, scale = 2) {
       if (opening) return;
       const u = (x + 0.5 - cx) / 13; if (Math.abs(u) < 1.25 && y <= shoulderY + 4.5 + 3 * u * u + Math.abs(u) * 1.5) return;   // the collar stays on top
       const fold = Math.abs(((x - cx) * 0.5 + (y - shoulderY) * 0.3) % 7) < 0.55 && y > top + 4;
-      set(x, y, fold ? mantle[3] : dx < -0.4 ? mantle[0] : mantle[1], 'robe');
+      const ox = x + 0.5 - cx, lEdge = -3 - (y - shoulderY) * 0.35, rEdge = 2 + (y - shoulderY) * 0.12;
+      if (dress === 'norse' && ((ox <= lEdge && ox > lEdge - 2.5) || (ox >= rEdge && ox < rEdge + 2.5))) { set(x, y, fur(x, y), 'fur'); return; }   // a Norse cloak edged in fur
+      set(x, y, fold ? mantle[3] : brat ? ((x - cx + 60) % 6 === 0 ? mantle[3] : check(x, y) ? mantle[0] : mantle[2]) : dx < -0.4 ? mantle[0] : mantle[1], 'robe');
       if (!opening && Math.abs((x + 0.5 - cx) - (2.5 + (y - shoulderY) * 0.12)) < 0.8 && p.rank === 'ruler') set(x, y, goldLeaf[1], 'robe');
     });
-    const bx = Math.round(cx + 9), by = Math.round(shoulderY + 3);
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [2, 1], [0, -1], [1, 2]]) set(bx + dx, by + dy, (dx + dy) % 2 ? goldLeaf[0] : goldLeaf[1], 'robe');
-    set(bx, by, '#9e1f4a', 'robe');
+    if (brat) {
+      // The ring brooch: a silver ring on the breast, its pin across it.
+      const silver = ramp('#d8d8d0', '#4a4a52'), bx = cx - 7, by = shoulderY + 9;
+      each((x, y) => { const d = Math.hypot(x + 0.5 - bx, y + 0.5 - by); if (d > 2 && d < 3.6) set(x, y, x < bx ? silver[0] : silver[1], 'robe'); });
+      for (let k = -5; k <= 5; k++) set(bx + k, by - Math.round(k * 0.5), k === -5 ? silver[2] : silver[0], 'robe');
+    } else {
+      const bx = Math.round(cx + 9), by = Math.round(shoulderY + 3);
+      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [2, 1], [0, -1], [1, 2]]) set(bx + dx, by + dy, (dx + dy) % 2 ? goldLeaf[0] : goldLeaf[1], 'robe');
+      set(bx, by, '#9e1f4a', 'robe');
+    }
   }
   // Muslim dress of rank: tiraz, embroidered bands on the upper sleeves.
   if (f.muslim && lord) each((x, y) => { const ax = Math.abs(x + 0.5 - cx); if (ax > 19 && ax < 27 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 1.5) set(x, y, (x % 3 === 0 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 0.6) ? '#3a2a20' : goldLeaf[1], 'robe'); });
   // The neck: olive in the jaw's shadow, a lit stroke down one side.
   each((x, y) => { if (y >= cy + ry - 6 && y < shoulderY + 3 && Math.abs(x + 0.5 - cx) <= 5 * s) set(x, y, y < cy + ry + 2 ? olive : x < cx - 2 ? flesh : mixc(flesh, olive, 0.5), 'skin'); });
+  // A bronze neck-ring among the pagan peoples of the Baltic shore, at the foot of the neck.
+  const bronze = ramp('#c89a48', '#4a3010');
+  if (dress === 'forest' && f.adult) for (let x = cx - 6; x <= cx + 6; x++) { const u = (x + 0.5 - cx) / 6, y = Math.round(shoulderY - 1 + 2 * u * u); set(x, y, x < cx ? bronze[0] : bronze[1], 'robe'); set(x, y + 1, bronze[2], 'robe'); }
 
   // Hair on the head: a mass round the face, parted in the middle, in locks.
   const vol = [2.5, 3.5, 2, 4][g.style] + (f.male ? 0 : 1);
   if (!veiled && !coif && !turban) each((x, y) => {
     const dx = (x + 0.5 - cx) / (rx + vol), dy = (y + 0.5 - (cy - 2)) / (ry + vol * 0.7);
     if (dx * dx + dy * dy > 1) return;
-    const lowest = f.male ? cy + ry * [0.05, 0.25, 0.3, 0.6][g.style] : cy + ry * 0.7;   // a man's hair: cropped, to the ear, to the jaw, to the collar
+    const st = dress === 'celtic' || dress === 'norse' ? 3 : dress === 'forest' ? Math.max(2, g.style) : g.style;   // the north wore its hair longer
+    const lowest = f.male ? cy + ry * [0.05, 0.25, 0.3, 0.6][st] : cy + ry * 0.7;   // a man's hair: cropped, to the ear, to the jaw, to the collar
     if (y > lowest) return;
     set(x, y, locks(x, y), 'hair');
   });
@@ -313,14 +336,14 @@ export function pixelPortrait(p, scale = 2) {
   // Headwear.
   if (veiled || coif || shawl) {
     // The maphorion, the veil of the icons, in a deep colour with a gold border; or mail.
-    const veilR = shawl ? ramp('#46524a', '#141a18') : f.muslim ? ramp(mixc(f.robe, '#d8cfb8', 0.35), '#2a2430') : ramp(mixc(f.robe, '#2a1830', 0.25), '#140c18');
+    const veilR = shawl ? ramp('#46524a', '#141a18') : linen && !coif ? ramp('#ece6d6', '#6a6478') : f.muslim ? ramp(mixc(f.robe, '#d8cfb8', 0.35), '#2a2430') : ramp(mixc(f.robe, '#2a1830', 0.25), '#140c18');
     each((x, y) => {
       const dx = (x + 0.5 - cx) / (rx + 4.5), dy = (y + 0.5 - (cy - 1)) / (ry + 4);
       const fall = y > cy && y < shoulderY + 8 && Math.abs(x + 0.5 - cx) <= rx + 4 + (y - cy) * 0.3;
       if (dx * dx + dy * dy > 1 && !fall) return;
       const face = inHead(x, y) && y > cy - ry * 0.62 && Math.abs(x + 0.5 - cx) < headW(y + 0.5) - 0.8 && y < cy + ry * (coif ? 0.92 : 0.95);
       if (face) return;
-      const border = !coif && !shawl && (() => { const fx = Math.abs(x + 0.5 - cx) - (headW(y + 0.5) - 0.8), fy = (cy - ry * 0.62) - y; return y < cy + ry * 0.95 && ((fx > -0.5 && fx < 2.2 && y > cy - ry * 0.7) || (fy > -0.5 && fy < 2.2 && Math.abs(x + 0.5 - cx) < rx)); })();
+      const border = !coif && !shawl && !linen && (() => { const fx = Math.abs(x + 0.5 - cx) - (headW(y + 0.5) - 0.8), fy = (cy - ry * 0.62) - y; return y < cy + ry * 0.95 && ((fx > -0.5 && fx < 2.2 && y > cy - ry * 0.7) || (fy > -0.5 && fy < 2.2 && Math.abs(x + 0.5 - cx) < rx)); })();
       if (coif) set(x, y, ((x + y) % 2 ? R.mail[1] : R.mail[2]), 'mail');
       else set(x, y, border ? goldLeaf[(x + y) % 3 === 0 ? 0 : 1] : (Math.abs(((x - cx) * 0.6 + y * 0.2) % 5) < 0.7 ? veilR[3] : x < cx - 3 ? veilR[0] : veilR[1]), 'veil');
     });
@@ -339,13 +362,19 @@ export function pixelPortrait(p, scale = 2) {
       set(cx, y0 - 9, goldLeaf[0], 'crown'); set(cx, y0 - 10, '#9e1f4a', 'crown');
       for (const sx of [-1, 1]) for (let k = 1; k <= 10; k++) set(Math.round(cx + sx * (rx + 0.5)), y0 + k, k % 2 ? '#f4efe2' : goldLeaf[2], 'crown');
     } else {
-      // An open crown: a jewelled band with lilies.
-      each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1.5) set(x, y, y === y0 && x % 4 === 0 ? (x % 8 ? '#2e4a7d' : '#9e1f4a') : goldLeaf[y === y0 - 1 ? 0 : 1], 'crown'); });
-      for (const k of [-9, -4.5, 0, 4.5, 9]) { const x = Math.round(cx + k); set(x, y0 - 2, goldLeaf[1], 'crown'); set(x, y0 - 3, goldLeaf[0], 'crown'); set(x, y0 - 4, goldLeaf[0], 'crown'); set(x - 1, y0 - 3, goldLeaf[1], 'crown'); set(x + 1, y0 - 3, goldLeaf[1], 'crown'); }
+      // An open crown: a jewelled band with lilies; among the pagans a plain circlet.
+      if (dress === 'forest') { each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1.5) set(x, y, goldLeaf[y === y0 - 1 ? 0 : 2], 'crown'); }); }
+      else each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1.5) set(x, y, y === y0 && x % 4 === 0 ? (x % 8 ? '#2e4a7d' : '#9e1f4a') : goldLeaf[y === y0 - 1 ? 0 : 1], 'crown'); });
+      if (dress !== 'forest') for (const k of [-9, -4.5, 0, 4.5, 9]) { const x = Math.round(cx + k); set(x, y0 - 2, goldLeaf[1], 'crown'); set(x, y0 - 3, goldLeaf[0], 'crown'); set(x, y0 - 4, goldLeaf[0], 'crown'); set(x - 1, y0 - 3, goldLeaf[1], 'crown'); set(x + 1, y0 - 3, goldLeaf[1], 'crown'); }
     }
   }
   if (turban && f.rank === 'ruler') { const y = Math.round(cy - ry * 0.95); set(cx, y, '#2e7d6b', 'crown'); set(cx, y - 1, goldLeaf[0], 'crown'); set(cx - 1, y, goldLeaf[1], 'crown'); set(cx + 1, y, goldLeaf[1], 'crown'); }
 
+  // The bronze head-wreath of a Baltic or Finnic woman: a band of coiled spirals across the brow.
+  if (dress === 'forest' && !f.male && f.adult && f.rank !== 'ruler') {
+    const y0 = Math.round(cy - ry * 0.66);
+    each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 2) set(x, y, y === y0 && (x - cx + 60) % 3 === 0 ? bronze[3] : bronze[y === y0 - 1 ? 0 : 1], 'crown'); });
+  }
   // The Almoravid litham: a dark veil wound over the face below the eyes, down to the shoulders.
   if (litham) {
     const ind = ramp('#2c3350', '#0c0e18');

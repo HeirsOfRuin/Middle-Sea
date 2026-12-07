@@ -22,7 +22,7 @@ import { ADJ } from './geo.js';
 import { actBar, matchMade } from './family.js';
 import { attitude, cannotPact, needOf, seal } from './pacts.js';
 import { power, transfer } from './realm.js';
-import { addAuth, addCard, bindTo, boundTo, note, provsOf } from './world.js';
+import { addAuth, addCard, bindTo, boundTo, inReach, note, provsOf } from './world.js';
 
 export const ITEMS = ['gold', 'tribute', 'land', 'marry', 'pact', 'bound'];
 const atWar = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
@@ -33,6 +33,7 @@ export function dealBar(s, r, x, asking = true) {
   if (s.opts.noDeals) return 'there are no deals in this world';
   if (!x || !x.alive || !r.alive || x.id === r.id) return 'there is no such house';
   if (atWar(s, r.id, x.id)) return 'you are at war: peace is made by its own talks';
+  if (!inReach(s, r, x, 'envoy')) return 'they are beyond your reach';
   if (asking && (r.dealt?.[x.id] ?? -99) > s.t - D.deal.cooldown) return 'you dealt with them lately; ask again in a few years';
   return null;
 }

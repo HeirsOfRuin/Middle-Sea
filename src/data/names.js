@@ -48,6 +48,84 @@ export const NAMES = {
     m: ['Ahmad', 'Muhammad', 'Ali', 'Hasan', 'Yusuf', 'Ibrahim', 'Umar', 'Abbas', 'Mahmud', 'Rashid'],
     f: ['Fatima', 'Zaynab', 'Khadija', 'Aisha', 'Maryam', 'Sitt', 'Rabi‘a', 'Asma'],
   },
+  // Every other culture on the map has its own list (the author, 2026-12-07, after a Norse house
+  // drew Bohemond and Godfrey: "Norway had default names that did not fit"). From memory, as names
+  // borne in or near the twelfth century; unchecked (docs/HISTORY.md §3). Where a people's women's
+  // names are scarcely recorded (the Cumans, the Finns), the list is short.
+  norse: {
+    m: ['Magnus', 'Olaf', 'Harald', 'Sigurd', 'Eystein', 'Haakon', 'Inge', 'Sverre', 'Erling', 'Knut', 'Eirik', 'Ragnvald', 'Ivar', 'Thorir', 'Orm', 'Sigtrygg'],
+    f: ['Ingrid', 'Ragnhild', 'Kristin', 'Sigrid', 'Astrid', 'Thora', 'Gyda', 'Ingeborg', 'Margrethe', 'Estrid', 'Helga', 'Gunnhild'],
+  },
+  english: {
+    m: ['Henry', 'William', 'Richard', 'Stephen', 'Edgar', 'Edmund', 'Harold', 'Godwin', 'Ralph', 'Walter', 'Osbert', 'Aethelwold'],
+    f: ['Matilda', 'Edith', 'Maud', 'Adeliza', 'Eleanor', 'Alice', 'Godgifu', 'Emma', 'Isabel', 'Cecily'],
+  },
+  german: {
+    m: ['Henry', 'Conrad', 'Frederick', 'Lothair', 'Otto', 'Welf', 'Albert', 'Berthold', 'Leopold', 'Hermann', 'Ludwig', 'Dietrich'],
+    f: ['Agnes', 'Gertrude', 'Richenza', 'Judith', 'Hedwig', 'Mathilde', 'Irmgard', 'Kunigunde', 'Adelheid', 'Sophia'],
+  },
+  breton: {
+    m: ['Alan', 'Conan', 'Hoël', 'Eudon', 'Riwallon', 'Judicael', 'Guihomar', 'Budic', 'Geoffrey', 'Main'],
+    f: ['Ermengarde', 'Hawise', 'Constance', 'Berthe', 'Agnes', 'Mathilde', 'Aliénor'],
+  },
+  celtic: {
+    m: ['Muirchertach', 'Toirdelbach', 'Domnall', 'Diarmait', 'Áed', 'Brian', 'Conchobar', 'Ruaidrí', 'Máel Coluim', 'Gruffudd', 'Owain', 'Cadwgan', 'Alexander', 'David'],
+    f: ['Gormlaith', 'Derbforgaill', 'Mór', 'Sadb', 'Nest', 'Gwenllian', 'Bethóc', 'Órlaith', 'Dub Coblaig'],
+  },
+  west_slav: {
+    m: ['Bolesław', 'Władysław', 'Mieszko', 'Kazimierz', 'Zbigniew', 'Vratislav', 'Soběslav', 'Bořivoj', 'Vladislav', 'Wartislaw', 'Racibor'],
+    f: ['Judith', 'Salomea', 'Agnieszka', 'Dobroniega', 'Rycheza', 'Świętosława', 'Gertruda', 'Ludmila'],
+  },
+  south_slav: {
+    m: ['Vukan', 'Uroš', 'Stefan', 'Desa', 'Zavida', 'Tihomir', 'Zvonimir', 'Petar', 'Dmitar', 'Radoslav', 'Bodin', 'Vladimir'],
+    f: ['Jelena', 'Ana', 'Marija', 'Ljubica', 'Vladislava', 'Desislava', 'Jakvinta'],
+  },
+  rus: {
+    m: ['Vladimir', 'Mstislav', 'Yaroslav', 'Svyatopolk', 'Vsevolod', 'Oleg', 'Izyaslav', 'Rostislav', 'Yuri', 'Andrei', 'Davyd', 'Igor'],
+    f: ['Olga', 'Anna', 'Eupraxia', 'Maria', 'Agafia', 'Yevfrosinia', 'Predslava', 'Sbyslava', 'Dobrodeia'],
+  },
+  finnic: {
+    m: ['Kaupo', 'Lembitu', 'Meelis', 'Ako', 'Unnepewe', 'Tabelin', 'Asso', 'Kyriel'],
+    // The weakest list: few Finnic women's names of the age are recorded, and these are later
+    // Finnish word-names standing in until a source is found.
+    f: ['Ilma', 'Lempi', 'Hellä', 'Vieno'],
+  },
+  baltic: {
+    m: ['Mindaugas', 'Ringaudas', 'Dausprungas', 'Živinbudas', 'Traidenis', 'Vytenis', 'Skomantas', 'Herkus', 'Glande', 'Lamekin', 'Visvaldis'],
+    f: ['Morta', 'Aldona', 'Rimgailė', 'Gaila', 'Jaunute'],
+  },
+  alan: {
+    m: ['Durgulel', 'Khudan', 'Soslan', 'Rosmik', 'Aldar', 'Bakatar', 'Saros'],
+    f: ['Borena', 'Burdukhan', 'Maria', 'Irene', 'Alda'],
+  },
+  armenian: {
+    m: ['Toros', 'Levon', 'Ruben', 'Constantine', 'Gagik', 'Ashot', 'Smbat', 'Vasak', 'Grigor', 'Oshin', 'Hetum', 'Gogh Vasil'],
+    f: ['Arda', 'Zabel', 'Rita', 'Mariam', 'Anna', 'Shushan', 'Tagui'],
+  },
+  georgian: {
+    m: ['David', 'Giorgi', 'Demetre', 'Bagrat', 'Vakhtang', 'Ivane', 'Zakaria', 'Abulasan', 'Liparit'],
+    f: ['Tamar', 'Rusudan', 'Kata', 'Gurandukht', 'Borena', 'Mariam', 'Elene'],
+  },
+  persian: {
+    m: ['Mahmud', 'Bahram', 'Khusraw', 'Ardashir', 'Rustam', 'Hormoz', 'Mas‘ud', 'Shahriyar', 'Kayqubad', 'Nasir', 'Farrukhzad'],
+    f: ['Shirin', 'Gawhar', 'Banu', 'Turan', 'Mahin', 'Gulnar', 'Roshanak'],
+  },
+  andalusi: {
+    m: ['Muhammad', 'Abd Allah', 'Yusuf', 'Ahmad', 'Sulayman', 'Hisham', 'Abd al-Rahman', 'Abd al-Malik', 'Hakam', 'Ibrahim', 'Mundhir'],
+    f: ['Wallada', 'I‘timad', 'Zaynab', 'Hafsa', 'Butayna', 'Subh', 'Aisha', 'Maryam'],
+  },
+  berber: {
+    m: ['Yusuf', 'Ali', 'Tashfin', 'Ibrahim', 'Yahya', 'Abu Bakr', 'Sir', 'Mazdali', 'Tamim', 'Badis', 'Ziri', 'Hammad', 'Buluggin'],
+    f: ['Zaynab', 'Hawwa', 'Fannu', 'Tamima', 'Aisha', 'Qamar'],
+  },
+  egyptian: {
+    m: ['Badr', 'Ahmad', 'Ali', 'Hasan', 'Mansur', 'Ma‘add', 'Nizar', 'Tamim', 'Ridwan', 'Bahram', 'Tala’i'],
+    f: ['Sitt al-Mulk', 'Rasad', 'Fatima', 'Zaynab', 'Khadija', 'Durzan'],
+  },
+  cuman: {
+    m: ['Boniak', 'Sharukan', 'Kotyan', 'Konchak', 'Tugorkhan', 'Itlar', 'Kitan', 'Aepa', 'Bachman', 'Altunopa'],
+    f: ['Terken', 'Altun', 'Kutlu', 'Aybike'],
+  },
 };
 /** The list for a culture, falling back by faith family where a culture has none of its own. */
 export const namesFor = (culture, faith) => NAMES[culture] || (faith === 'sunni' || faith === 'shia' ? NAMES.arab : faith === 'orthodox' ? NAMES.greek : LATIN);

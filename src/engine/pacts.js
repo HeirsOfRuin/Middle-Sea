@@ -9,9 +9,8 @@
 
 import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
-import { hops } from './geo.js';
 import { power } from './realm.js';
-import { addAuth, addCard, alive, neighbours, note, tied } from './world.js';
+import { addAuth, addCard, alive, inReach, neighbours, note, tied } from './world.js';
 
 const P = () => D.pact;
 const live = (s, p) => p.until > s.t && s.realms[p.a]?.alive && s.realms[p.b]?.alive;
@@ -65,7 +64,7 @@ export function cannotPact(s, r, x, kind) {
   if (r.over === x.id || x.over === r.id || (r.over && r.over === x.over)) return 'you are bound to each other already';
   if (atWar(s, r.id, x.id)) return 'you are at war with them';
   if (pactWith(s, r.id, x.id, kind)) return 'you have that pact already';
-  if (kind === 'alliance' && hops(r.capital, x.capital) > P().reach) return 'they are too far away to come to your aid';
+  if (!inReach(s, r, x, 'envoy')) return 'they are beyond your reach: no land, vassal or trading post of yours within four days\' road';
   const n = (id) => pactsOf(s, id).filter((p) => p.kind === kind).length;
   const max = kind === 'alliance' ? P().maxAlliances : P().maxNaps;
   if (n(r.id) >= max) return `you keep ${max} ${kind === 'alliance' ? 'alliances' : 'pacts of peace'} already`;
@@ -125,4 +124,4 @@ export function tidyPacts(s) {
   if (s.pacts?.length) { s.pacts = s.pacts.filter((p) => live(s, p)); s.pactVer = (s.pactVer || 0) + 1; }
 }
 /** The houses r can offer pacts to: within reach of an alliance, not r's own vassals. */
-export const pactable = (s, r) => alive(s).filter((x) => x.id !== r.id && hops(r.capital, x.capital) <= P().reach && x.over !== r.id && r.over !== x.id);
+export const pactable = (s, r) => alive(s).filter((x) => x.id !== r.id && x.over !== r.id && r.over !== x.id && inReach(s, r, x, 'envoy'));

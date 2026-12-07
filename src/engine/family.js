@@ -22,7 +22,7 @@ import { councilMarry } from './council.js';
 import { nTies } from './diplomacy.js';
 import { heirOf } from './laws.js';
 import { power } from './realm.js';
-import { addAuth, adult, christen, note, provsOf, tied } from './world.js';
+import { addAuth, adult, christen, inReach, note, provsOf, tied } from './world.js';
 
 export const ACTS = ['marry', 'tutor', 'land', 'army', 'church'];
 export const STATS = ['mar', 'stw', 'dip'];
@@ -56,6 +56,7 @@ export function actBar(s, r, i, act, to) {
     const x = s.realms[to];
     if (!x || !x.alive || x.id === r.id) return 'there is no such house';
     if (tied(r, x)) return 'your houses are already tied by marriage';
+    if (!inReach(s, r, x, 'envoy')) return 'they are beyond your reach';
     if (FAMILY[r.faith] !== FAMILY[x.faith] || FAMILY[r.faith] === 'pagan') return 'they will not marry outside their faith';
     if (nTies(r) >= D.maxTies) return `your house is tied to ${D.maxTies} houses already`;
     if (nTies(x) >= D.maxTies) return `their house is tied to ${D.maxTies} houses already`;

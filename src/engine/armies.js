@@ -216,12 +216,15 @@ export function judge(s, a, policies) {
   return target;
 }
 
-/** The mercenaries (thousands) a realm at war hires from `gold`, keeping `keep` back: up to
+/** The gold a realm keeps back from mercenaries out of `gold`: `keep` (the standing order), or
+ *  D.mercKeepShare of the treasury, whichever is more. */
+export const mercKeepOf = (gold, keep) => Math.max(keep ?? D.mercKeep, D.mercKeepShare * gold);
+/** The mercenaries (thousands) a realm at war hires from `gold`, keeping mercKeepOf back: up to
  *  half its levy again. Hired when it comes to more than half a thousand. The campaign hires by
  *  it, and the plan screen shows what it will take (views.js plan). */
 export function mercsFor(s, r, gold, keep) {
   const room = D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id));
-  return Math.min(room, (gold - (keep ?? D.mercKeep)) / D.mercCost);
+  return Math.min(room, (gold - mercKeepOf(gold, keep)) / D.mercCost);
 }
 
 /** The campaign of one turn, in either season: mercenaries, muster, the march, battles,

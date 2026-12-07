@@ -11,7 +11,7 @@ import { power, transfer } from './realm.js';
 import { marshalMar } from './council.js';
 import { streamFor } from './rng.js';
 import { alliesOf, endPact, pactsOf, pactWith } from './pacts.js';
-import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, neighbours, news, note, provsOf, small, tied } from './world.js';
+import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, inReach, neighbours, news, note, provsOf, small, tied } from './world.js';
 
 
 /** May r go to war with x? */
@@ -39,6 +39,7 @@ export function declare(s, r, x, holy = false) {
   if (!canAttack(s, r, x)) return null;
   if (s.wars.some((w) => w.a[0] === r.id)) return null;            // one offensive war at a time
   if (!holy && (r.rest ?? -1) > s.t) return null;                   // the realm is still worn from its last war
+  if (!holy && !inReach(s, r, x, 'war')) return null;               // beyond reach (world.js reachOf); a vassal's liege always is
   const w = { a: [r.id], d: [x.id], t0: s.t, score: { a: 0, d: 0 }, sanctioned: holy, quiet: 0 };
   // A war on a partner breaks the pact (pacts.js): authority, infamy and a name for it.
   for (const p of pactsOf(s, r.id)) if (p.a === x.id || p.b === x.id) endPact(s, p, r.id, 'broken');

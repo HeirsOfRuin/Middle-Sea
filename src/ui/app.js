@@ -504,7 +504,7 @@ function guideCard(v) {
 let guideSeen = -1;
 const guideOff = () => { try { return localStorage.getItem('middlesea.guideOff') === '1'; } catch { return false; } };
 function mapTab(v, n) {
-  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal']];
+  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['reach', 'Reach'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal']];
   return `<div class="mapwrap"><canvas id="map" aria-label="map of Europe and the Middle East"></canvas>
       <div class="modes">${modes.map(([id, l]) => `<button class="chip ${mode === id ? 'on' : ''}" data-mode="${id}">${l}</button>`).join('')}</div>
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
@@ -516,6 +516,7 @@ function legend(v) {
   const L = {
     held: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.4), 'bound to you'], ['repeating-linear-gradient(135deg,#ece6d8 0 3px,#cfc6b2 3px 4px)', 'unclaimed']],
     war: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'your side'], ['#4a3434', 'the enemy']],
+    reach: [[colourOf(state.player), 'yours'], [mix('#e6dcc4', '#8c5a2b', 0.55), `war and envoys reach (${v.lens?.reach?.warHops} days' road)`], [mix('#e6dcc4', '#5e7299', 0.4), `envoys reach (${v.lens?.reach?.envoyHops} days' road, from posts too)`], ['#e3dac5', 'beyond reach']],
     trade: [[colourOf(state.player), 'yours'], ['#c9a13a', 'your influence'], ['#b8902f', 'a route you share'], ['#5e7299', 'a route'], ['#8c1c1c', 'cut']],
     faith: Object.entries(FAITH_TINT).map(([f, c]) => [c, FAITHS[f]]),
     bound: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'bound to you, loyal'], [WAVER, 'bound to you, wavering'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "bound to another, in its liege's shade"], [fade('#8a7f70', 0.62), 'tied to you by marriage'], ['#e3dac5', 'free']],
@@ -567,6 +568,7 @@ function paintMap(v) {
   }
   const sway = new Map((v.trade?.sway || []).map((x) => [x.id, x.share]));
   const lens = v.lens?.sway || {};
+  const envR = new Set(v.lens?.reach?.envoy || []), warR = new Set(v.lens?.reach?.war || []);
   // A realm's bloc is its topmost liege; the bound mode shows the realms you are tied to by marriage.
   const top = (id) => { for (let k = 0; k < 8 && state.realms[id]?.over && state.realms[state.realms[id].over]?.alive; k++) id = state.realms[id].over; return id; };
   const ties = new Set(Object.entries(state.realms[me]?.ties || {}).filter(([, u]) => u > 0).map(([id]) => id));
@@ -592,6 +594,8 @@ function paintMap(v) {
     // bound realm takes its liege's hue, paler still; one bound to you takes yours, less faded.
     else if (mode === 'held') fills[p.id] = r?.over === me ? mix(mineColour, '#f6f0e2', 0.45)
       : r?.over && state.realms[r.over]?.alive ? fade(colourOf(r.over), 0.72) : fade(base, 0.58);
+    // Reach: the houses your envoys reach, deeper where your war reaches too (world.js reachOf).
+    else if (mode === 'reach') fills[p.id] = warR.has(p.owner) ? mix('#e6dcc4', '#8c5a2b', 0.55) : envR.has(p.owner) ? mix('#e6dcc4', '#5e7299', 0.4) : '#e3dac5';
     else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#4a3434' : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
     else if (mode === 'trade') fills[p.id] = sway.has(p.id) ? mix('#e6dcc4', '#c9a13a', Math.max(0.25, sway.get(p.id) / 100)) : '#e3dac5';
     // Bound: blocs. Your vassals by their loyalty (under boundDefend they will not march with
@@ -766,8 +770,8 @@ function courtTab(v, p) {
     </section>
     ${(() => { const mg = p.mercs?.gold || 0, net = r.purse.net - mg; return `<section class="box"><h3>This half-year: ${net >= 0 ? '+' : '−'}${Math.abs(net)} gold</h3>
       <ul class="kv">${r.purse.lines.map((l) => `<li><span>${esc(l.what[0].toUpperCase() + l.what.slice(1))}</span><b>${l.gold > 0 ? '+' : l.gold < 0 ? '−' : ''}${Math.abs(l.gold)}</b></li>`).join('')}
-        ${p.mercs?.war ? `<li class="${mg ? 'bad' : ''}"><span>Mercenaries while at war: ${mg ? `${p.mercs.men} thousand men` : 'none this half-year'} <small>your standing order spends all but ${p.mercs.keep} gold left after the plan <button class="chip small" data-tab="war">Change</button></small></span><b>${mg ? `−${mg}` : '0'}</b></li>` : ''}</ul>`; })()}
-      <p class="hint">What comes in and goes out besides the plan, as the realm stands now. It changes as the army fills, land changes hands, routes are cut and matters are answered.${p.mercs && !p.mercs.war ? ` If war comes, your standing order hires mercenaries with all but ${p.mercs.keep} gold, at once and every half-year it lasts (War tab).` : ''}</p>
+        ${p.mercs?.war ? `<li class="${mg ? 'bad' : ''}"><span>Mercenaries while at war: ${mg ? `${p.mercs.men} thousand men` : 'none this half-year'} <small>your standing order keeps ${p.mercs.keep} gold back, a third of what the plan leaves or at least its reserve <button class="chip small" data-tab="war">Change</button></small></span><b>${mg ? `−${mg}` : '0'}</b></li>` : ''}</ul>`; })()}
+      <p class="hint">What comes in and goes out besides the plan, as the realm stands now. It changes as the army fills, land changes hands, routes are cut and matters are answered.${p.mercs && !p.mercs.war ? ` If war comes, your standing order hires mercenaries with all but a third of the treasury, at once and every half-year it lasts (War tab).` : ''}</p>
       <p class="hint">Gold is paid in this order: piety, building, walls, then the trading post and patronage. What cannot be paid is not done, and the report says so.</p>
     </section>
     <section class="box"><h3>Taxes</h3>
@@ -822,11 +826,11 @@ function armyBox(v) {
 }
 function warTab(v) {
   const o = v.options;
-  const declare = Array.isArray(o?.war) && o.war.length ? `<section class="box declare"><h3>Declare war</h3><p class="hint">Authority falls by ${o.war[0].cost} on declaring. Or tap the realm on the map.</p>
-    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.tied ? '; married into your house' : ''}${x.pact ? `; <span class="bad">breaks your ${x.pact === 'alliance' ? 'alliance' : 'pact of peace'}</span>` : ''}</small></button>`).join('')}</div></section>`
+  const declare = Array.isArray(o?.war) && o.war.length ? `<section class="box declare"><h3>Declare war</h3><p class="hint">Authority falls by ${o.war[0].cost} on declaring. War reaches any house with land within ${o.warReach} days' road of yours or your vassals', by land or sea. Or tap the realm on the map.</p>
+    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.neighbour ? '' : '; beyond your border'}${x.tied ? '; married into your house' : ''}${x.pact ? `; <span class="bad">breaks your ${x.pact === 'alliance' ? 'alliance' : 'pact of peace'}</span>` : ''}</small></button>`).join('')}</div></section>`
     : o?.war?.why ? `<p class="hint">No new war now: ${esc(o.war.why)}.</p>` : '';
   const st = { ...v.standing, ...standing };
-  const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep ${st.hireKeep} back</small>` : 'Hire none'), 'data-stand')}</section>`;
+  const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep a third back, at least ${st.hireKeep}</small>` : 'Hire none'), 'data-stand')}</section>`;
   const mine = (v.armies || []).filter((a) => a.mine);
   const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => a.contingent ? `<li><span><b>With the ${esc(a.contingent.host)} host</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.contingent.joined ? 'marching with the host' : 'marching to join it'}; it takes no orders from you</small></span></li>` : `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
     <p class="hint">Armies are raised when war comes and go home with peace. Each moves up to ${mine.find((a) => a.reach)?.reach ?? 2} provinces a turn; hostile armies in one province fight.</p></section>` : '';
@@ -1054,10 +1058,13 @@ function diploTab(v) {
   const on = (id) => plan.deal?.with === id;
   const status = (x) => [x.war && '<span class="bad">at war</span>', x.vassal && 'your vassal', x.tied && 'married into your house', x.truce && `truce until ${x.truce}`,
     ...x.pacts.map((p) => `${p.kind === 'alliance' ? 'your ally' : 'a pact of peace'} until ${p.until}`)].filter(Boolean).join(' · ');
+  const row = (x) => `<button data-act="lhouse" data-id="${x.id}" class="${on(x.id) ? 'on' : ''}">${on(x.id) ? '✓ ' : ''}${esc(x.name)} <b class="mood">${MOOD(x.attitude)} ${x.attitude > 0 ? '+' : ''}${x.attitude}</b><small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}${status(x) ? ` · ${status(x)}` : ''}</small></button>`;
+  const far = d.list.filter((x) => !x.near);
   return `<section class="box"><p>Alliances ${d.alliances} of ${d.maxAlliances}; pacts of peace ${d.naps} of ${d.maxNaps}.${d.broke ? ` <span class="bad">Every house remembers the pact you broke, until ${d.broke}.</span>` : ''}</p>
       <p class="hint">An ally joins when you are attacked, and you when it is; refusing its call costs ${icon('crown')} ${d.refuseAuth} and ends it. A pact of peace holds ${d.napYears} years; breaking it with a war costs ${icon('crown')} ${d.breakAuth}, and every house trusts you less. An alliance holds ${d.allianceYears} years. A house takes a pact by what it thinks of yours.</p></section>
-    <div class="acts envoys">${d.list.map((x) => `<button data-act="lhouse" data-id="${x.id}" class="${on(x.id) ? 'on' : ''}">${on(x.id) ? '✓ ' : ''}${esc(x.name)} <b class="mood">${MOOD(x.attitude)} ${x.attitude > 0 ? '+' : ''}${x.attitude}</b><small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}${status(x) ? ` · ${status(x)}` : ''}</small></button>`).join('')}</div>
-    <p class="hint">Tap a house for what it thinks of yours and why, and to offer it a deal: a pact, gold, tribute, land, a marriage.</p>`;
+    <div class="acts envoys">${d.list.filter((x) => x.near).map(row).join('')}</div>
+    ${far.length ? `<details class="box"><summary>Further within reach (${far.length})</summary><div class="acts envoys">${far.map(row).join('')}</div></details>` : ''}
+    <p class="hint">Your envoys reach every house with land within ${d.reach} days' road, by land or sea, of your land, your vassals' land and your trading posts. Tap a house for what it thinks of yours and why, and to offer it a deal: a pact, gold, tribute, land, a marriage.</p>`;
 }
 function tradeTab(v) {
   const t = v.trade;
@@ -1081,8 +1088,8 @@ function tradeTab(v) {
     </section>` : ''}
     ${page === 'posts' ? `<section class="box"><h3>Trading posts (${t.posts.length} of ${t.maxPosts})</h3>
       ${t.posts.length ? `<div class="acts">${t.posts.map((p) => postLine(p, v, rivals)).join('')}</div>` : '<p class="empty">No posts abroad yet.</p>'}
-      <p class="hint">A post grows: a fondaco, then a quarter. Each level sways its hub and the land around it more; a new post sways half what a fondaco does.</p>
-      ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>${o.gain > 0 ? `about ${o.gain} gold a year as the routes stand, ${o.payback} ${o.payback === 1 ? 'year' : 'years'} to pay back` : 'no route gold here as the routes stand'}; held by ${esc(o.holder)}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
+      <p class="hint">A post grows: a fondaco, then a quarter. Each level sways its hub and the land around it more; a new post sways half what a fondaco does. A post opens at a hub within ${t.postReach} days' road of your land, or anywhere down a route that runs through one of your fondachi or quarters.</p>
+      ${t.open.length && t.posts.length < t.maxPosts ? `<h4>Open a post (${t.postCost} gold)</h4><div class="acts">${t.open.map((o) => `<button data-act="plan" data-kind="post" data-id="${o.id}" class="${plan.post === o.id ? 'on' : ''}">${plan.post === o.id ? '✓ ' : ''}${esc(o.name)} <small>${o.gain > 0 ? `about ${o.gain} gold a year as the routes stand, ${o.payback} ${o.payback === 1 ? 'year' : 'years'} to pay back` : 'no route gold here as the routes stand'}; held by ${esc(o.holder)}${o.via ? `; down the route from your post at ${esc(o.via)}` : ''}${o.rivals.length ? `; influence now: ${o.rivals.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : ''}</small></button>`).join('')}</div>`
         : t.posts.length >= t.maxPosts ? `<p class="hint">You keep as many posts as your ruler's diplomacy and authority allow.</p>` : '<p class="empty">No hub within reach is open to you.</p>'}
     </section>
     <section class="box"><h3>Charters</h3>

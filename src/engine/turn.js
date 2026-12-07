@@ -27,7 +27,7 @@ import { buildPrice, drawTemper, economy, manpower, newRealm, frozen } from './r
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { BEATS, declare, peaceCheck, warKey } from './war.js';
 import { campaign, foldArmies, orderArmies, sendHome, warBetween } from './armies.js';
-import { addAuth, alive, bindTo, bump, christen, clamp, crisis, isWinter, newRuler, note, provsOf } from './world.js';
+import { addAuth, alive, bindTo, bump, christen, clamp, crisis, inReach, isWinter, newRuler, note, provsOf } from './world.js';
 import { beginRaise, cannotRaise, demolish, growth, raiseCost, realmFx, startTech, techTurn } from './tech.js';
 
 
@@ -182,6 +182,7 @@ export function warBar(s, r, x) {
   if ((r.rest ?? -1) > s.t) return 'your realm is worn from its last war';
   if (r.over === x.id || x.over === r.id) return 'you are bound to each other';
   if ((s.truce[[r.id, x.id].sort().join('|')] ?? -1) > s.t) return 'a truce holds';
+  if (!inReach(s, r, x, 'war')) return 'they are beyond your reach: no land of yours or your vassals\' within two days\' road';
   return 'it cannot be declared';
 }
 

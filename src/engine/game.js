@@ -14,8 +14,8 @@ import { HARD, HARD_N } from '../data/hard.js';
 import { D } from '../data/tuning.js';
 import { newGame as newWorld, step } from './turn.js';
 import { policy, policyFor, DEFAULT } from './policy.js';
-import { provsOf, alive, boundTo, neighbours, tied } from './world.js';
-import { hops, km } from './geo.js';
+import { provsOf, alive, boundTo, inReach, neighbours, reachOf, tied } from './world.js';
+import { km } from './geo.js';
 import { streamFor } from './rng.js';
 import { newRuler, clamp, isWinter } from './world.js';
 import { tributesOf } from './deals.js';
@@ -165,7 +165,9 @@ function lens(s) {
   for (const [id, list] of influence(s)) for (const [pid, f] of list) (sway[pid] ||= []).push([id, Math.round(100 * f)]);
   for (const pid in sway) sway[pid] = sway[pid].filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 3);
   const holy = s.wars.filter((w) => w.holy).map((w) => ({ faith: w.holy, target: w.target, leader: w.a[0] }));
-  return { sway, holy, call: D.zealCall, loyal: D.boundDefend };
+  const me = s.realms[s.player];
+  const reach = me?.alive ? { envoy: [...reachOf(s, me, 'envoy')], war: [...reachOf(s, me, 'war')], envoyHops: D.reach.envoy, warHops: D.reach.war } : null;
+  return { sway, holy, call: D.zealCall, loyal: D.boundDefend, reach };
 }
 
 /** The turn's choices, each with its price and, when it cannot be taken, why (rule 6).
@@ -181,12 +183,13 @@ function options(s, me) {
     walls: own.filter((p) => s.prov[p].walls < D.wallMax).map((p) => ({ id: p, walls: s.prov[p].walls, ...priced(D.wallCost * (s.prov[p].walls + 1)) })),
     piety: { cost: D.pietyGold, auth: D.pietyAuth, ok: me.gold >= D.pietyGold },
     marry: s.t - (me.wed ?? -99) < 8 ? { why: 'a match was sought in the last four years' } : alive(s)
-      .filter((x) => x.id !== me.id && !tied(me, x) && FAMILY[x.faith] === FAMILY[me.faith] && FAMILY[me.faith] !== 'pagan' && hops(me.capital, x.capital) <= 6)
+      .filter((x) => x.id !== me.id && !tied(me, x) && FAMILY[x.faith] === FAMILY[me.faith] && FAMILY[me.faith] !== 'pagan' && inReach(s, me, x, 'envoy'))
       .map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10 })),
     post: (me.posts || []).length >= maxPosts(s, me) ? { why: `you keep ${maxPosts(s, me)} posts already` }
       : s.order.filter((p) => s.prov[p].hub && canPost(s, me, p)).map((p) => ({ id: p, holder: s.prov[p].owner, ...priced(D.postCost) })),
     war: offensive ? { why: 'you are already waging a war' } : (me.rest ?? -1) > s.t ? { why: `your realm is worn from its last war until ${year(me.rest)}` }
-      : neighbours(s, me).filter((x) => canAttack(s, me, x)).map((x) => ({ id: x.id, power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare, pact: pactWith(s, me.id, x.id)?.kind || null })),
+      : alive(s).filter((x) => x.id !== me.id && inReach(s, me, x, 'war') && canAttack(s, me, x)).map((x) => ({ id: x.id, neighbour: neighbours(s, me).includes(x), power: Math.round(power(s, x) * 10) / 10, tied: tied(me, x), cost: -D.warDeclare, pact: pactWith(s, me.id, x.id)?.kind || null })),
+    warReach: D.reach.war,
     patron: me.faith !== 'latin' ? { why: 'the military orders are latin' } : me.patronOf ? { why: `you are already a patron of the ${me.patronOf}` }
       : s.orders.map((o) => ({ id: o.id, men: Math.round(o.men * 10) / 10, patrons: o.patrons.length, upkeep: D.patronUpkeep, chapter: D.chapterMen, ...priced(D.patronCost) })),
     atWar,

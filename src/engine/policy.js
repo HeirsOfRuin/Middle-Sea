@@ -18,7 +18,7 @@ import { armyOf } from '../data/army.js';
 import { judgement } from './council.js';
 import { streamFor } from './rng.js';
 import { voteFor } from './holywar.js';
-import { alive, boundTo, neighbours, provsOf, tied } from './world.js';
+import { alive, boundTo, inReach, neighbours, provsOf, tied } from './world.js';
 import { gifts, heirOf, lawBar, lawOf, nameBar } from './laws.js';
 import { actBar, captainOf, gone, placed } from './family.js';
 import { marshalMar } from './council.js';
@@ -314,7 +314,7 @@ export function policy(parts = {}) {
         const aims = o.aims === false ? [] : s.objectives?.[r.id] || [];
         const aim = { pids: new Set(aims.filter((a) => a.kind === 'take').flatMap((a) => a.pids)), realms: new Set(aims.filter((a) => a.kind === 'bind').flatMap((a) => a.realms)) };
         let best = null, bestV = 0;
-        for (const x of neighbours(s, r)) {
+        for (const x of alive(s).filter((y) => y.id !== r.id && inReach(s, r, y, 'war'))) {
           // A house keeps its pacts, unless it is a blob (pacts.js).
           if (!canAttack(s, r, x) || (o.respectTies && tied(r, x)) || (o.war !== 'always' && pactWith(s, r.id, x.id))) continue;
           if (power(s, r) / Math.max(1, power(s, x)) < RATIO[o.war]) continue;

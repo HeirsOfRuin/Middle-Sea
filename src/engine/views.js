@@ -21,14 +21,14 @@ import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
 import { legacy, parts, worth } from './legacy.js';
 import { maaMen, priceOf, refillCost, regimentsOf, slots, upkeep } from './army.js';
-import { armyOf, TYPES } from '../data/army.js';
+import { armyOf, troopNames, TYPES } from '../data/army.js';
 import { orderMen } from './holywar.js';
 import { LAWS, OLD, holdOf, lawBar, lawOf, nameBar, risersOf, sharesOf } from './laws.js';
 import { actBar, gone, matchChance, STATS } from './family.js';
 import { nTies } from './diplomacy.js';
 import { appraise, dealBar, itemBar, tributesOf } from './deals.js';
 import { ADJ } from './geo.js';
-import { armyMen, hostOf, judge, mercsFor, reachOf, road } from './armies.js';
+import { armyMen, hostOf, judge, mercKeepOf, mercsFor, reachOf, road } from './armies.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
@@ -54,7 +54,7 @@ export function plan(s, decisions = {}) {
   const st = s.standing || {};
   if (st.hire !== false) {
     const war = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id)), k = war ? mercsFor(s, me, b.left, st.hireKeep) : 0;
-    out.mercs = { war, gold: k > 0.5 ? Math.round(k * D.mercCost) : 0, men: k > 0.5 ? Math.round(k * 10) / 10 : 0, keep: st.hireKeep ?? D.mercKeep };
+    out.mercs = { war, gold: k > 0.5 ? Math.round(k * D.mercCost) : 0, men: k > 0.5 ? Math.round(k * 10) / 10 : 0, keep: Math.round(mercKeepOf(b.left, st.hireKeep)) };
   }
   if (decisions.war) {
     const x = s.realms[decisions.war];
@@ -250,11 +250,13 @@ export function trade(s) {
       // A post grows: post, fondaco, quarter (trade.js postLevel).
       level: postLevel(me, pid), max: D.postLv.cost.length, sway: Math.round(100 * D.postLv.sway[postLevel(me, pid) - 1]),
       grow: { cost: D.postLv.cost[postLevel(me, pid)] ?? null, why: cannotGrowPost(s, me, pid), sway: D.postLv.sway[postLevel(me, pid)] ? Math.round(100 * D.postLv.sway[postLevel(me, pid)]) : null } })),
-    maxPosts: maxPosts(s, me), postCost: D.postCost, laneGuard: Math.round(100 * D.lane.guard),
+    maxPosts: maxPosts(s, me), postCost: D.postCost, postReach: D.postReach, laneGuard: Math.round(100 * D.lane.guard),
     open: s.order.filter((pid) => s.prov[pid].hub && canPost(s, me, pid)).map((pid) => {
       // What it would bring a year as the routes stand, and the years to earn back its price.
       const gain = 2 * postGain(s, me, pid);
-      return { id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid), gain: r1(gain), payback: gain > 0 ? Math.ceil(D.postCost / gain) : null };
+      const near = provsOf(s, me.id).some((q) => hops(q, pid) <= D.postReach);
+      const via = near ? null : (me.posts || []).find((h) => postLevel(me, h) >= D.postAlong && ROUTES.some((rt) => rt.path.includes(h) && rt.path.includes(pid)));
+      return { id: pid, name: placeName(pid), holder: realmName(s, s.prov[pid].owner), rivals: rivalsAt(pid), gain: r1(gain), payback: gain > 0 ? Math.ceil(D.postCost / gain) : null, via: via ? placeName(via) : null };
     }).sort((a, b) => b.gain - a.gain),
     ventures: (me.ventures || []).map((v) => ({ route: ROUTE_NAMES[v.route], gold: v.gold, back: year(v.back) + (v.back % 2 ? ' summer' : ' winter') })),
     stakes: D.stakes, maxVentures: D.maxVentures, ventureYears: D.ventureTurns / 2, piracy: Math.round(D.piracy * 100), ventureCut: Math.round(D.ventureCut * 100),
@@ -428,10 +430,10 @@ export function diplomacy(s) {
       attitude: a.score, why: a.parts, tied: tied(me, x), truce, war: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(x.id)) || (w.d.includes(me.id) && w.a.includes(x.id))),
       vassal: x.over === me.id, pacts, alliance: offer(x, 'alliance'), nap: offer(x, 'nap'), deal: dealOptions(s, me, x),
       tribute: tributesOf(s, me.id).filter((t) => t.from === x.id || t.to === x.id).map((t) => ({ theyPay: t.from === x.id, gold: t.gold, until: yr(t.until) })) };
-  }).filter((x) => x.neighbour || x.pacts.length || x.tied || x.war || x.vassal || x.attitude >= 20)
-    .sort((a, b) => b.pacts.length - a.pacts.length || Number(b.neighbour) - Number(a.neighbour) || b.attitude - a.attitude || (a.id < b.id ? -1 : 1)).slice(0, 20);
+  }).map((x) => ({ ...x, near: !!(x.neighbour || x.pacts.length || x.tied || x.war || x.vassal || x.attitude >= 20) }))
+    .sort((a, b) => Number(b.near) - Number(a.near) || b.pacts.length - a.pacts.length || Number(b.neighbour) - Number(a.neighbour) || b.attitude - a.attitude || (a.id < b.id ? -1 : 1));
   const n = (k) => pactsOf(s, me.id).filter((p) => p.kind === k).length;
-  return { list, alliances: n('alliance'), naps: n('nap'), maxAlliances: D.pact.maxAlliances, maxNaps: D.pact.maxNaps,
+  return { list, reach: D.reach.envoy, alliances: n('alliance'), naps: n('nap'), maxAlliances: D.pact.maxAlliances, maxNaps: D.pact.maxNaps,
     allianceYears: D.pact.allianceTurns / 2, napYears: D.pact.napTurns / 2, breakAuth: D.pact.breakAuth, refuseAuth: D.pact.refuseAuth, broke: me.broke !== undefined && s.t - me.broke < D.pact.brokenTurns ? yr(me.broke + D.pact.brokenTurns) : null };
 }
 
@@ -743,7 +745,7 @@ export function aimView(s, o, r) {
 /** The army (army.js): the levy, each regiment, what can be recruited and at what price. */
 export function army(s) {
   const me = s.realms[s.player];
-  const A = D.army, names = armyOf(me.culture).names, own = armyOf(me.culture).own;
+  const A = D.army, names = troopNames(me), own = armyOf(me.culture).own;
   // The battles a type is made for: its best, and any within a quarter of it.
   const best = (t) => { if (t === 'engineers') return ['siege']; const w = Object.entries(TYPES[t].worth).sort((a, b) => b[1] - a[1]); return w.filter(([, x]) => x >= 0.75 * w[0][1]).map(([k]) => k); };
   const atWar = s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id));

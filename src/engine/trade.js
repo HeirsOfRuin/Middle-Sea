@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
+import { ROUTES } from '../data/trade.js';
 import { authOf } from './authority.js';
 import { ADJ, hops } from './geo.js';
 import { alive, boundTo, provsOf, tied } from './world.js';
@@ -21,13 +22,18 @@ export function cannotGrowPost(s, r, pid) {
 }
 /** How many trading posts abroad a realm can keep: its envoys and its standing. */
 export const maxPosts = (s, r) => (s.opts.noTrade ? 0 : 1 + Math.floor(r.ruler.dip / D.postDip) + Math.floor(authOf(s, r) / D.postAuth));
-/** Can r open a post at hub pid: someone else's hub, at peace with r, within reach of r's land. */
+/** Can r open a post at hub pid: someone else's hub, at peace with r, within D.postReach of r's
+ *  land, or further down a route from one of r's posts of level D.postAlong or more (the author,
+ *  2026-12-07: "trade posts further down the routes should become available to build posts at
+ *  once you have a level 2 post somewhere. As Norway, I was stuck with only 2 posts"). */
 export function canPost(s, r, pid) {
   const p = s.prov[pid], o = s.realms[p.owner];
   if (s.opts.noTrade || !p.hub || !o || o.id === r.id || (r.posts || []).includes(pid)) return false;
   if (s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(o.id)) || (w.d.includes(r.id) && w.a.includes(o.id)))) return false;
-  return provsOf(s, r.id).some((q) => hops(q, pid) <= D.postReach);
+  return provsOf(s, r.id).some((q) => hops(q, pid) <= D.postReach) || alongRoute(r, pid);
 }
+/** Is hub pid on a route that runs through one of r's posts of level D.postAlong or more? */
+export const alongRoute = (r, pid) => (r.posts || []).some((h) => postLevel(r, h) >= D.postAlong && ROUTES.some((rt) => rt.path.includes(h) && rt.path.includes(pid)));
 /** How strongly a realm sways each province not its own or its bound realms': a home hub's
  *  neighbours (only while it trades abroad) 2, a post's hub 2 and its neighbours 1, a married
  *  house's land on its border 1. Sources add up, and are multiplied by the realm's trade

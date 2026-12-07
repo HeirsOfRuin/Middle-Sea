@@ -133,7 +133,7 @@ export const D = {
   raiseSpare: 80,   // gold every realm keeps after raising a building in a slot (policy.js; KILLGATE round 11)
   // Pacts (src/engine/pacts.js; the author, 2026-12-02: "Alliances and pacts"). An alliance lasts
   // allianceTurns, a pact of peace napTurns (half-years); a realm keeps at most maxAlliances and
-  // maxNaps; an alliance reaches reach hops between capitals; a refused offer may be made again
+  // maxNaps; a pact is offered within reach (D.reach.envoy, world.js reachOf); a refused offer may be made again
   // after cooldown turns. The other side takes it with chance 0.5 + (attitude - need) /
   // chanceSpread, at most chanceMax; a pact of peace needs napStronger less from a weaker realm.
   // Breaking a pact costs breakAuth authority and breakInfamy infamy, and every house thinks
@@ -143,7 +143,7 @@ export const D = {
   // neighbour `threat` times its strength (policy.js). Tuned: with an alliance needing 25 and any
   // stronger neighbour a threat, 27 to 30 alliances stood at the end of a century (8 centuries,
   // Castile), nearly every realm in one; with these, 15 to 24.
-  pact: { allianceTurns: 40, napTurns: 20, maxAlliances: 2, maxNaps: 3, reach: 8, cooldown: 8,
+  pact: { allianceTurns: 40, napTurns: 20, maxAlliances: 2, maxNaps: 3, cooldown: 8,
     need: { alliance: 40, nap: 10 }, napStronger: 10, chanceSpread: 40, chanceMax: 0.95, threat: 1.3,
     breakAuth: 10, breakInfamy: 1.5, brokenAtt: 30, brokenTurns: 40, refuseAuth: 6, join: 0.85,
     att: { tie: 25, family: 10, otherFaith: -20, ally: 30, nap: 10, war: -100, truce: -15, infamy: -6, threat: 20, stronger: 10, fear: -10, dip: 3 } },
@@ -158,8 +158,15 @@ export const D = {
   postLv: { cost: [60, 120, 200], sway: [0.5, 1, 1.6], needs: ['fairs', 'commenda', 'credit', 'compass'] },
   lane: { cost: [80, 160], share: [1.25, 1.5], guard: 0.3, piracy: 0.5, cut: 0.75 },
   postCost: 60, postGold: 2, postReach: 4,   // a trading post abroad: price, income a turn, hops from your land
+  postAlong: 2,                              // a post of this level opens the hubs along its routes (trade.js canPost)
   postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
+  // Reach (world.js reachOf; the author, 2026-12-07, "4 hops" and "2 hops"): hops, by land or
+  // sea lane, from a realm's land (and its vassals' land and, for envoys, its trading posts).
+  reach: { envoy: 4, war: 2 },
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
+  // ...or this share of the treasury, whichever is more (the author, 2026-12-07, agreeing: hiring
+  // with all but 10 gold emptied his treasury every half-year at war).
+  mercKeepShare: 1 / 3,
   menPerDev: 0.8, refill: 0.12, upkeep: 0.4,
   horse: { turkic: 2, cuman: 1.5 },   // steppe peoples raise more riders from the same land
 

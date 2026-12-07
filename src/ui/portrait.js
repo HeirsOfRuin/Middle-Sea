@@ -8,7 +8,7 @@ function rand(seed) { let x = hash(seed) || 1; return () => { x ^= x << 13; x ^=
 const pick = (r, list) => list[Math.floor(r() * list.length)];
 
 // Skin and hair by the culture's region, as a range a draw is taken from.
-const NORTH = ['frankish', 'german', 'english', 'norse', 'breton', 'celtic', 'west_slav', 'rus', 'magyar'];
+const NORTH = ['frankish', 'german', 'english', 'norse', 'breton', 'celtic', 'west_slav', 'rus', 'magyar', 'finnic', 'baltic'];
 const SOUTH = ['italian', 'occitan', 'iberian', 'greek', 'south_slav', 'armenian', 'georgian', 'andalusi'];
 const SKIN = { north: ['#f1d3bd', '#ebc7ad', '#e6bfa2'], south: ['#e0b48f', '#d6a882', '#cfa07a'], east: ['#d3a27a', '#c8946b', '#bf8a63'], africa: ['#b98458', '#a8744b', '#8f603d'] };
 const HAIR = { north: ['#3b2a1e', '#6b4a2b', '#8a6239', '#b08a4f', '#9a4f2a'], south: ['#2a1d15', '#3b2a1e', '#4a3322'], east: ['#1f1712', '#2a1d15', '#3b2a1e'], africa: ['#1a1410', '#241b15'] };
