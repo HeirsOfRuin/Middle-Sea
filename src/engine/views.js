@@ -210,6 +210,8 @@ export function successionNow(s) {
     line: heir ? (adult(heir.age) ? 'a child of the ruler' : regent ? 'a child of the ruler, not yet grown; a kinsman would rule as regent' : 'a child of the ruler, not yet grown, with no kinsman to be regent') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
     regent, regency: me.regent ? { until: year(me.regent.until), seize: Math.round(100 * D.regency.seize) } : null,
     mark: auth !== null && lost >= 1,
+    // The short form leads the family page (FRAME-phase3 B); the long one is behind a tap.
+    brief: risk ? `the heir starts at ${Math.round(auth)} authority against a load of ${Math.round(load(s, me))}; loyalty falls ${Math.round(risk.shock)} in every province but the capital; ${risk.rise >= 0.5 ? `about ${Math.round(risk.rise)} ${Math.round(risk.rise) === 1 ? 'province' : 'provinces'} would rise${lost ? `, about ${lost} lost` : ', all put down'}` : 'none would rise'}.` : 'the house would end.',
     words: risk ? `The heir would start with about ${Math.round(auth)} authority against a load of ${Math.round(load(s, me))}, and loyalty in every province but the capital would fall by ${Math.round(risk.shock)}: ${D.shockBase} for any succession, and more because the load would be ${Math.round(risk.ratio * 100)}% of the heir's authority (it starts to cost above ${Math.round(D.shockFrom * 100)}%).${risk.rise >= 0.5 ? ` About ${Math.round(risk.rise)} ${Math.round(risk.rise) === 1 ? 'province' : 'provinces'} would rise; your army could put down ${lost ? `all but about ${lost}` : 'them'}.` : ' No province would rise.'}` : 'The house would end.',
   };
 }

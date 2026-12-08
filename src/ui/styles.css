@@ -118,12 +118,17 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .score { height: 10px; background: #e5ddc4; border-radius: 5px; position: relative; overflow: hidden; margin: 4px 0 8px; }
 .score span { position: absolute; top: 0; bottom: 0; left: var(--l); right: var(--r); background: var(--vermilion); }
 .score::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink); }
-.tabs { grid-template-columns: repeat(6, minmax(0, 1fr)) 36px; }
+.tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tabs button { font-size: .78rem; padding: 6px 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li.heir { font-weight: bold; }
 .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 10px; }
 .tbl th, .tbl td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .hud .chip { background: #e9e0c9; }
+.hud { gap: 6px; padding-left: 10px; padding-right: 10px; }
+.hud .turn { white-space: nowrap; font-size: .95rem; }
+.hud .chip { white-space: nowrap; padding: 4px 8px; }
+.hud .chip.menu { padding: 4px 9px; flex: none; }
+.hud .chip.menu.on { border-color: var(--vermilion); }
 .grip.warn { background: #f0dcab; }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
 
@@ -282,3 +287,15 @@ ul.kv li span { color: var(--ink-2); }
 ul.carry { margin: 4px 0 8px; padding-left: 18px; color: var(--ink-2); }
 ul.carry li { margin: 2px 0; }
 .hud small.neg { color: var(--danger); }
+/* A folded box (FRAME-phase3): its heading is the tap; the body opens below. */
+details.box.fold > summary { cursor: pointer; list-style: none; }
+details.box.fold > summary::-webkit-details-marker { display: none; }
+details.box.fold > summary h3 { display: inline; margin: 0; }
+details.box.fold > summary::after { content: ' ▸'; color: var(--ink-2); }
+details.box.fold[open] > summary::after { content: ' ▾'; }
+details.box.fold[open] > summary { margin-bottom: 8px; }
+details.why > summary { cursor: pointer; list-style: none; margin: 8px 0; }
+details.why > summary::-webkit-details-marker { display: none; }
+details.why > summary::after { content: ' ⓘ'; color: var(--ink-2); }
+details.more > summary { cursor: pointer; color: var(--ink-2); margin: 6px 0; }
+details.seatmore > summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; margin: 4px 0; }

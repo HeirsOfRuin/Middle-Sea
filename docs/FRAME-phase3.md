@@ -1,4 +1,4 @@
-# Frame: Phase 3, calibration (draft 2026-12-08, for the author's approval)
+# Frame: Phase 3, calibration (approved 2026-12-08: "Go with your recommendations on all five, though a quiet year is fine")
 
 The author, after his century as León and Castile (2026-12-06): "It was often surprising when a
 ruler died, cause I don't go to the family page much. Same with the realm page. It is too much
@@ -88,20 +88,28 @@ modes and eight pages in 1150):
   in this run) and Zaragoza and Huesca (the Hudids') are one tone, told apart only by a border. DESIGN §7's tints from each house's arms were never built,
   because the arms were never built (E).
 
-**How many decisions a half-year holds** (`sim/decisions.js`, built with this frame; a first
-look at 2 seeds a house, 12 runs, so read the shape, not the decimals):
+**How many decisions a half-year holds** (`sim/decisions.js`, strategic play through the
+player's verbs, 20 seeds a house, 120 runs; `out/decisions-20.txt`. A first look at 12 runs
+read 0.55 matters, 0.26 cards and 48.8% empty):
 
-| | Per half-year | ±1 SE |
-|---|---|---|
-| New matters at court | 0.55 | 0.06 |
-| Cards that stop the year | 0.26 | 0.03 |
-| Half-years with no matter and no card to answer | **48.8%** | 2.8 |
-| Longest run of such half-years in a century | 9.4 | |
+| House | Half-years played | New matters | Cards | Empty | Longest empty run |
+|---|---|---|---|---|---|
+| Byzantium | 200 | 0.38 ±0.00 | 0.39 ±0.01 | 54.4 ±0.7% | 9.3 |
+| Castile | 111 | 0.67 ±0.04 | 0.25 ±0.01 | 44.1 ±2.2% | 7.7 |
+| Sicily | 186 | 0.44 ±0.02 | 0.21 ±0.01 | 55.7 ±1.3% | 11.8 |
+| Rum | 128 | 0.51 ±0.04 | 0.19 ±0.01 | 54.0 ±2.2% | 9.6 |
+| Jerusalem | 157 | 0.57 ±0.05 | 0.22 ±0.01 | 52.4 ±1.9% | 10.8 |
+| Hungary | 139 | 0.62 ±0.05 | 0.25 ±0.01 | 46.0 ±2.4% | 8.7 |
+| All | 153 | 0.53 ±0.02 | 0.25 ±0.01 | **51.1 ±0.9%** | 9.6 |
 
-DESIGN §4 asked that "a winter with no matter should be rare". About half are. Those
-half-years still hold the plan, the armies and the envoys, but nothing asks him anything. This
-is the largest finding of the prep, and it is a rules question, not a page question: it goes to
-the author before Phase 3 decides how many decisions a winter holds (question 5).
+Matters and cards are per half-year; "empty" is a half-year with no live matter waiting and no
+card; the longest empty run is in half-years, the mean over runs. Half-years played is the mean
+(a run ends when the house falls or the century closes). DESIGN §4 asked that "a winter with no
+matter should be rare". About half are, and the longest quiet stretch is near five years.
+Those half-years still hold the plan, the armies and the envoys. The author's answer (question
+5, 2026-12-08): "a quiet year is fine. Answering something every single of the 200 turns is
+tedious." So this is reported, not tuned. If a five-year silence reads badly in play, it is a
+rules question for its own frame.
 
 ## 3. The design rule
 
@@ -197,7 +205,7 @@ set must not move.
 | The realm sheet reads at a glance | inventory in 1105 and 1150 | under 150 words |
 | The war is on the first screen when at war | inventory in 1150 at war, screenshot | the war's first choice above the fold; under 300 words |
 | The council reads quickly | inventory in 1105 and 1150 | under 250 words |
-| How many decisions a half-year holds | `sim/decisions.js`, 6 houses × 20 seeds | reported; the target is the author's (question 5) |
+| How many decisions a half-year holds | `sim/decisions.js`, 6 houses × 20 seeds | reported, no target: "a quiet year is fine" (the author) |
 | No rule moved | golden set, `test/verbs.test.js` | unchanged by A-F |
 | The look | the baseline sheet against the new one | the author's verdict |
 
@@ -216,6 +224,31 @@ set must not move.
 
 ## Status
 
-Draft, waiting for the author. Prep 1 running (the refit); KILLGATE and DESIGN brought up to
-date. Prep 2 done (five runs). Prep 4 done (`out/baseline/`, three sheets). Prep 3 (decisions
-at full size) and prep 5 (carried faults) wait for the cores.
+Approved 2026-12-08. A-D (density) built; measured with `tools/inventory.mjs` on the bots' own
+saves (castile seed 4, Byzantium seed 4, Jerusalem seed 11; 1105, 1150, 1195; 8 dated states,
+castile ending before 1195), 390 x 844, against the baseline in section 2:
+
+| Claim | Before | After | Pass? |
+|---|---|---|---|
+| Five tabs | 6 and a menu | 5 (Trade is a page of the court; the menu an icon in the top bar) | yes |
+| No page over 2 screens in 1105 | council 2.4-2.6, war 2.2-3.4, family 2.1-2.7, realm sheet up to 2.4, envoys up to 4.9 | at most 1.8 | yes |
+| Family page in 1150: under 150 words, one screen | 248-408 words, 2.1-2.9 screens | 81-161 words, 1.1-1.9 screens | words in 2 of 3; the screen no: the portrait and the children take most of a screen |
+| Realm sheet: under 150 words | 245-601 | 62-104 | yes |
+| At war, the war first, under 300 words | up to 712 words, 4.7 screens, the war below the army | 306-358 words, at most 2.5 screens, the war and "where to strike" on the first screen | the war first yes; the words 6-58 over |
+| Council: under 250 words | 360-435 | 113-165 | yes |
+| Envoys (not in the table; the longest page left after B-D) | up to 500 words, 4.9 screens | 138-187 words, at most 1.4 | |
+| Whole game, words over every page | 3,276-4,837 | 2,541-3,569 (20-27% fewer) | |
+
+The chronicle still grows with the reigns (up to 7.4 screens in 1195); it is a record read
+whole, and stays. What moved, all presentation: explanations behind a tap (the law, kin, the
+abilities, how authority moves, how alliances work, how the plans meet); the army folded while a
+war is on; unaffordable regiments in a fold; the council's orders and candidates in a fold per
+seat, open when a change is planned; at most ten near houses and six hubs in view, the rest
+folded, a planned choice keeping its fold open. No rule changed (the golden set and
+`test/verbs.test.js` pass unchanged).
+
+Prep 3 done: decisions at full size, section 2. F's wording faults are fixed: a realm named
+for its people takes a plural verb ("The Fatimids bargain", "The Fatimids mass on the border"),
+and an event line or card title that opens on "the Empire" is capitalised.
+
+Next: E-F (arms, map tints, portrait variety, the cards). Prep 1 (the refit) still running.
