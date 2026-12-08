@@ -26,7 +26,7 @@ let s = newGame({ seed, start: house, standing: TEMPERS.strategic });
 for (const y of YEARS) {
   while (!s.ended && 1100 + (s.t >> 1) < y) s = advance(s, decide(s, 'strategic')).state;
   if (s.ended) break;
-  const file = `out/baseline/${house}-${y}.save.txt`;
+  const file = `out/baseline/${house}-${seed}-${y}.save.txt`;
   writeFileSync(file, toCode(s));
   states.push({ y, file });
 }

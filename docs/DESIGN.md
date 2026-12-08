@@ -732,3 +732,62 @@ in `authority.js`:
   answers are) and in `gate:check` (each forced answer changes the end state). Twelve strategic
   centuries before the gate: 3.8 succession cards and 2.7 revolt cards a run. Good play rode the
   realm at 40 of 46 successions and put down every revolt.
+
+## 24. Phase 2, the rest (2026-12-05 to 2026-12-07), as built
+
+Everything below came from the author's three centuries on the phone (Hungary, León and Castile,
+Norway). Each has a SPEC row with his words and the numbers; this section says where it lives.
+
+**The century in one sitting** (`docs/FRAME-century.md`, as he revised it). "Wait a year"
+(matters never lapse while waiting; a pact offer stays a card), the realm sheet behind the crown
+in the top bar, the century's tally, and an end screen with the chronicle, the houses and the
+saves still open. A century took him about 30 minutes, so yearly turns were not needed.
+
+**Pages within tabs.** The court has four pages (Matters, Council, Learning, Plan and taxes),
+Trade three (Routes, Posts, Influence), the Houses tab the ledger's four and Envoys, the Family
+tab the family and the chronicle. Measured then at 390 px: the court's first page 1.0 screens
+(4.8 before), trade 1.1 (4.6), envoys 2.1 (6.8).
+
+**The second map** (`docs/FRAME-map2.md`, "Fill and split"). 199 provinces and 101 realms (122
+and 60 before): 54 provinces on land that was grey, each with the realm that held it in 1100,
+and 23 large provinces split. `tools/build-map.mjs` and `src/data/era1100.js`.
+
+**War pace** (`docs/FRAME-pace.md`, "Both"). A realm at war or crowned within two years may refuse
+an ally's call or a liege's summons at no cost. War-weariness (0 to 1) slows the levy's refill and
+lowers every province's loyalty aim; good play starts no war past a set weariness.
+
+**The family, the laws and deals** (`docs/FRAME-envoys.md`, approved in three steps).
+- Laws (`laws.js`): each realm starts with its custom of 1100 (partition, seniority, designation,
+  the eldest son), changeable once a reign at a cost; leaving an old custom needs the crown's
+  hold. Partition gives at most two shares, each a realm bound to the heir.
+- The family's acts (`family.js`): marry a child, a tutor, land to a grown son, the second army,
+  the church. Children have abilities from birth.
+- Deals between houses without dice (`deals.js`): gold, tribute, a province, a child's marriage,
+  a pact, a small house bending the knee; the house sheet says whether they would accept and how
+  much more they want. Gold and tribute on sliders that open at the passing amount. Deals are
+  carried out before any house spends; tribute is paid in summer.
+
+**Rivals as their history leans.** Each great house has its own weighted list of two to four of
+the six temperaments (`era1100.js STYLES`), redrawn at every succession and tilted by the new
+ruler's abilities.
+
+**After the León and Castile century.** The court opens with the house's notices (an old or ill
+ruler, a child heir, a succession that would break provinces away, children with no tutor);
+vassals take half the shock at a succession and hold their homage for five years; a usurping
+regent starts as a grown heir; a new post shows what it would bring and its payback; the
+half-year's gold is shown in the top bar with each line in the treasury.
+
+**After the Norway century** (`281898b`).
+- Reach (`world.js reachOf`, `D.reach`): envoys, pacts, deals, marriages and binding reach any
+  house with land within 4 days' road of the realm's land, its vassals' or its trading posts;
+  war reaches 2. The map has a Reach mode.
+- Posts down the routes (`trade.js canPost`, `D.postAlong`): a post at level 2 opens every hub on
+  the routes through it.
+- Mercenaries keep a third of the treasury (`D.mercKeepShare`).
+- Cultures: name lists for all 26, troops for the Norse, Finns, Balts and Alans, Turcopoles only
+  in the Levant, and Norse, Celtic and pagan-north dress in the portraits.
+
+**Measurement.** Rounds 18 to 20 were started and stopped as the rules moved (KILLGATE R18-R20);
+round 21, on `281898b`, is the first full measurement since round 17. Phase 2's exit (the
+author plays a century on a phone and says what is wrong) is met three times over. Phase 3 is
+framed in `docs/FRAME-phase3.md`.

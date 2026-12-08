@@ -1,17 +1,38 @@
 # Kill gate: results
 
-**Where the build is (2026-12-05):** Stage 4, Phase 1 of the approved
-`docs/DESIGN.md`, rebuilt on one kind of turn (`docs/FRAME-turn.md`, approved): step 1 (the
-court every half-year, the council on judgement, a matters tray), step 2 (armies on the map) and
-step 3 (research and building slots, DESIGN §21) are built, with peace talks, deeper trade,
-diplomacy and the elected holy war. Phase 2 has begun (DESIGN §23: the map's modes and the crown's
-cards) and the century's conveniences (`docs/FRAME-century.md`); the author has played a first
-century (`docs/FRAME-PLAYTEST1.md`). Round 17 (below) is the current measurement; round 18 refits
-Hungary's cut on a finer grid. The model was moved into the engine (`src/engine/`) in Phase 1 and the
-prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
+**Where the build is (2026-12-08):** Stage 4, the end of Phase 2 of the approved
+`docs/DESIGN.md`. The author has played three centuries on the phone (Hungary, León and Castile,
+Norway: "This one went well"), and his notes from all three are built (`281898b`). Phase 3
+(calibration) is framed in `docs/FRAME-phase3.md`, waiting for his approval. **Round 17 (below,
+2026-12-05) is the last complete measurement**, and it is out of date: since it, the map was
+redrawn, and succession laws, the family's acts, deals, house temperaments, reach and posts down
+the routes were added (section R18-R20). Round 21 is the first full measurement since: the house
+cuts are being refitted on `281898b` (`sim/hard.js`, 200 seeds a house), then the founded thrones,
+the core gate and gate:check. The model was moved into the engine (`src/engine/`) in Phase 1 and
+the prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
-on four cores.
+on four cores. The gate has since grown to 252 arms, 50,400 runs, about 24 hours.
+
+## R18-R20 Rounds 18 to 20: started, not finished (2026-12-05 to 2026-12-07)
+
+None of these produced a table. Each was started on a commit and stopped, because the rules it
+measured changed before it ended; the caches are kept in `out/` but measure code that no longer
+exists. No number below round 17 should be read as current.
+
+| Round | Started on | What it was to measure | Why it stopped |
+|---|---|---|---|
+| 18 | `1115ad3` | Every house refitted on a finer grid under 10% (400 seeds), for Hungary at 45.5 ±3.5% in round 17, over the ceiling | The author chose a new map the same day (`8092ea2`: 199 provinces, 101 realms) |
+| 19 | `45ff6b1` | The fit, gate, gate:check and founded houses on the new map with war pace | Succession laws, the family's acts and deals were built next (`5ef348f` to `d20c431`) |
+| 20 | `d20c431`, restarted on `aa8a883` | The gate, gate:check, the fit and the founded houses with deals | The author's León and Castile century changed vassals, deals and rival temperaments (`80e9571`); then his Norway century changed reach, posts and mercenaries (`281898b`) |
+
+What was measured between rounds, on small samples, is in the commit messages and the SPEC rows
+of those dates. The largest: the laws leave the giants of 1150 alone (realms of 8 or more 6.7
+±0.3 with them, 6.5 ±0.3 without, 31 and 34 runs); deals without dice (pacts in force in 1150: 72 ±2 as built against 63 ±2 with
+dice, 30 and 33 runs, passive player); house temperaments (strategic play won 21 of 60 runs with house lists, 8 of
+60 with one list); reach (far vassals 19 of 496 bound houses, 80 of 516 before, 12 runs each).
+The lesson for the gate is in CLAUDE.md: at 24 hours a run, it is started once the rules hold
+still, not after every change.
 
 ## R17 Round 17: the quiet succession's boon (2026-12-05)
 

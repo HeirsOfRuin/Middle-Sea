@@ -9,7 +9,8 @@
   Read `game-building/SKILL.md` before writing game logic. Follow its stages
   and gates; skipping a stage is allowed, skipping it silently is not.
 - The stage this repo is at is written at the top of `docs/DESIGN.md`'s
-  as-built sections. Phase 1 (engine and instruments) is under way.
+  as-built sections. Phase 2 (the first playable) is done; Phase 3 (calibration) is framed in
+  `docs/FRAME-phase3.md` and waits for the author.
 - **The engine is the only model.** The kill-gate prototype was moved into
   `src/engine/` by subject and retired in Phase 1, after 336 runs ended
   byte-identical. The rules are `src/engine/` (one subject a file); the map of
