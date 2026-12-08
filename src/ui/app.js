@@ -258,38 +258,38 @@ const capFirst = (x) => String(x).charAt(0).toUpperCase() + String(x).slice(1);
 const splitWords = (x) => (!x ? '' : [...x.shares.map((s) => `By the law of partition, ${s.name || 'a younger son'} takes ${s.places.join(' and ')}, bound to the crown.`),
   ...x.sons.map((s) => `${s.name || 'A younger son'} rises and takes ${s.place} for himself.`)].map((w) => w + ' ').join(''));
 const CARD = {
-  terms: { title: (c) => `Victory over ${c.foe}`, lede: (c) => (c.haggle ? `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys, or bargain.` : `They sue for peace, too weak to bargain: they give the land you name. The war's score is ${c.score}.`),
+  terms: { ask: (c) => `What do you take for peace?`, title: (c) => `Victory over ${c.foe}`, lede: (c) => (c.haggle ? `They sue for peace. The war's score is ${c.score}: name your terms, and they give what it buys, or bargain.` : `They sue for peace, too weak to bargain: they give the land you name. The war's score is ${c.score}.`),
     answers: { annex: 'Demand the land chosen', bind: 'Make them your vassal', tribute: 'Take tribute', fight: 'Refuse, and fight on' } },
-  demand: { title: (c) => `Defeat by ${c.foe}`,
+  demand: { ask: (c) => `Do you pay their price, buy land back, or fight on?`, title: (c) => `Defeat by ${c.foe}`,
     lede: (c) => (c.terms === 'annex' ? `They demand ${c.land.map((l) => l.name).join(' and ')} as the price of peace. Each can be kept for gold; your treasury holds ${c.gold}.` : `They demand ${c.tribute} gold in tribute as the price of peace.`),
     answers: { accept: 'Give what they ask', ransom: 'Buy back the land chosen', fight: 'Refuse, and fight on' } },
-  haggle: { title: (c) => `${capFirst(c.foe)} ${verb(c.foe, 'bargains', 'bargain')}`,
+  haggle: { ask: (c) => `Do you take what they offer, or fight on?`, title: (c) => `${capFirst(c.foe)} ${verb(c.foe, 'bargains', 'bargain')}`,
     lede: (c) => `You asked for ${c.asked.join(' and ')}, which costs ${c.price} of the war's score; it stands at ${c.score}. They are strong enough to refuse, and offer ${c.given.length ? c.given.join(' and ') : `${c.tribute} gold in tribute`} instead.`,
     answers: { accept: 'Accept their offer', fight: 'Refuse, and fight on' } },
-  counter: { title: (c) => `${capFirst(c.foe)} ${verb(c.foe, 'bargains', 'bargain')}`,
+  counter: { ask: (c) => `The land, or the gold?`, title: (c) => `${capFirst(c.foe)} ${verb(c.foe, 'bargains', 'bargain')}`,
     lede: (c) => `They will give the peace you named, but offer ${c.gold} gold to keep ${c.land.filter((l) => l.offered !== null).map((l) => l.name).join(' and ')}.`,
     answers: { land: 'Take the land', gold: 'Take the gold' } },
-  vote: { title: (c) => `Who leads the ${c.faith === 'sunni' ? 'jihad' : 'crusade'}?`,
+  vote: { ask: (c) => `Whom does your house back to lead it?`, title: (c) => `Who leads the ${c.faith === 'sunni' ? 'jihad' : 'crusade'}?`,
     lede: (c) => `${capFirst(c.preacher)} ${verb(c.preacher, 'has', 'have')} preached it. The faith's four greatest houses (${c.voters.join(', ')}) choose its leader, each vote weighed by the house's influence; yours is ${c.mine}% of the whole. The leader commands the combined host; the rest send their men to it.`,
     answers: (a) => `${a.cand.you ? 'Yourselves' : a.cand.name}` },
-  call: { title: (c) => `A holy war on ${c.on}`, lede: (c) => `${capFirst(c.caller)} ${verb(c.caller, 'has', 'have')} called the faithful against ${c.foe}. Your court waits for your answer.`,
+  call: { ask: (c) => `How many men do you send?`, title: (c) => `A holy war on ${c.on}`, lede: (c) => `${capFirst(c.caller)} ${verb(c.caller, 'has', 'have')} called the faithful against ${c.foe}. Your court waits for your answer.`,
     answers: { half: 'Send half the army', tenth: 'Send a tenth', home: 'Fight our own frontier', refuse: 'Refuse' } },
-  summons: { title: (c) => `${capFirst(c.liege)} ${verb(c.liege, 'summons', 'summon')} you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
+  summons: { ask: (c) => `Do you ride with your liege?`, title: (c) => `${capFirst(c.liege)} ${verb(c.liege, 'summons', 'summon')} you`, lede: (c) => `Your liege goes to war against ${c.foe}, and calls on your house. Your favour with him: ${c.favour}.`,
     answers: { join: 'Answer the summons', refuse: 'Refuse' } },
-  deal: { title: (c) => `${capFirst(c.from)} ${verb(c.from, 'offers', 'offer')} a deal`, lede: (c) => `${c.lines.map((l) => dealWords(l, c.from)).join('; ')}.${c.balance !== null ? ` By their reckoning it is worth ${c.balance >= 0 ? '+' : '−'}${Math.abs(c.balance)} gold to you.` : ''}`,
+  deal: { ask: (c) => `Do you take the deal?`, title: (c) => `${capFirst(c.from)} ${verb(c.from, 'offers', 'offer')} a deal`, lede: (c) => `${c.lines.map((l) => dealWords(l, c.from)).join('; ')}.${c.balance !== null ? ` By their reckoning it is worth ${c.balance >= 0 ? '+' : '−'}${Math.abs(c.balance)} gold to you.` : ''}`,
     answers: { accept: 'Accept the deal', decline: 'Decline' } },
-  pact: { title: (c) => `${capFirst(c.from)} ${verb(c.from, 'offers', 'offer')} ${c.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}`, lede: (c) => `For ${c.years} years, if you accept.`,
+  pact: { ask: () => `Do you bind your house to theirs?`, title: (c) => `${capFirst(c.from)} ${verb(c.from, 'offers', 'offer')} ${c.pact === 'alliance' ? 'an alliance' : 'a pact of peace'}`, lede: (c) => `For ${c.years} years, if you accept.`,
     answers: { accept: 'Accept', decline: 'Decline' } },
-  crown: { title: (c) => (c.usurp ? 'A kinsman takes the throne' : 'The ruler is dead'),
+  crown: { ask: (c) => `How does the new ruler hold the lords?`, title: (c) => (c.usurp ? 'A kinsman takes the throne' : 'The ruler is dead'),
     lede: (c) => `${splitWords(c.split)}${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. The lords wait: loyalty will fall by ${c.shock} everywhere but the capital. ${c.provinces.length ? `Near rising: ${c.provinces.map((p) => `${p.name} ${p.chance}%`).join(', ')}. Your army as it stands would lose about ${c.lost} of the ${c.rise} likely to rise.` : 'No province is near rising.'} Your treasury holds ${c.gold}.`,
     answers: { oaths: 'Buy the oaths', kin: 'Grant land to kin', ride: 'Ride the realm' } },
-  reign: { title: (c) => `${c.name || 'The heir'} is crowned`,
+  reign: { ask: (c) => `Which gift opens the reign?`, title: (c) => `${c.name || 'The heir'} is crowned`,
     lede: (c) => `${splitWords(c.split)}${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. No province is near rising, and the realm passes quietly. A new reign opens with one gift. Your treasury holds ${c.gold}.`,
     answers: { feast: 'A crowning feast', charters: 'Charters for the lords', hoard: "Open the old ruler's hoard" } },
-  revolt: { title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
+  revolt: { ask: (c) => `Do you fight the rising, bargain, or let it go?`, title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
     lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
     answers: (a, c) => ({ down: c.rising.length === 1 ? 'Put it down' : 'Put them down', treat: 'Treat with them', release: c.rising.length === 1 ? 'Release it' : 'Release them' })[a.id] },
-  ally: { title: (c) => c.protector ? `A plea for protection from ${c.asks}` : `A call for help from ${c.asks}`, lede: (c) => c.protector ? `${capFirst(c.foe)}, far stronger than they are, attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${capFirst(c.foe)} attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
+  ally: { ask: (c) => `Do you go to war for them?`, title: (c) => c.protector ? `A plea for protection from ${c.asks}` : `A call for help from ${c.asks}`, lede: (c) => c.protector ? `${capFirst(c.foe)}, far stronger than they are, attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${capFirst(c.foe)} attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
 };
 const openCards = (v) => (v.cards || []).filter((c) => !plan.cards?.[c.key]);
@@ -318,7 +318,7 @@ function cardSheet(v) {
       <li>${k.wars.length ? `At war with ${esc(k.wars.join(', '))}` : 'At peace'}; grip ${k.grip > 0 ? '+' : ''}${k.grip}${k.weary ? `; the realm is ${k.weary}% weary of war` : ''}.</li>
       ${k.odds ? `<li>Their side against the other: ${k.odds.without} to 1 without you, ${k.odds.with} to 1 with you.</li>` : ''}
       ${k.excused ? `<li>Refusing costs nothing: ${esc(k.excused)}.</li>` : ''}</ul>`;
-  return `${c.who ? `<div class="sitter">${pixelFace({ name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, rank: 'ruler', colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }, 1)}<small>${arms(c.who.id, c.who.faith, 16)}${esc(c.who.ruler.name || 'its ruler')}, ${c.who.ruler.age}</small></div>` : ''}<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
+  return `${c.who ? `<div class="sitter">${pixelFace({ name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, rank: 'ruler', colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }, 1)}<small>${arms(c.who.id, c.who.faith, 16)}${esc(c.who.ruler.name || 'its ruler')}, ${c.who.ruler.age}</small></div>` : ''}<h2>${esc(K.title(c))}</h2><p class="ask">${esc(K.ask(c))}</p><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>

@@ -300,5 +300,10 @@ E in part (2026-12-08), presentation only, the golden set unchanged:
   family (`out/look/sisters.png`, not committed).
 - F in part: a card from another house shows its ruler's portrait and arms beside the title.
 
-Not yet: the manuscript pass (type, ground, sea), and F's "one line of what is asked, the answers
-with what each costs" on every card.
+- F done (2026-12-08): every card from the turn (peace terms, demands, bargains, the holy-war
+  call and vote, summons, deals, pacts, the crown, risings, allies' calls) carries one line of
+  what is asked under its title. Every answer already showed its cost; declining a pact or a
+  deal now says it costs nothing, which is what the engine does (a line in the log, no more).
+  The court's matters had their line and priced answers from Step 1. Display only.
+
+Not yet: the manuscript pass (type, ground, sea).

@@ -309,3 +309,4 @@ table.ledger th.house svg.arms { float: left; margin: .25em .35em 0 0; }
 .sitter img { display: block; margin: 0 auto 2px; border-radius: 3px; }
 .sitter small { display: block; font-size: .72rem; line-height: 1.2; color: var(--ink-2); }
 .sitter small svg.arms { margin-right: .2em; }
+.sheet p.ask, p.ask { font-weight: 600; margin: .2em 0 .4em; }

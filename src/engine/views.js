@@ -684,7 +684,7 @@ export function cards(s) {
       return { key: c.key, who: whoOf(s, c.from), kind: 'pact', from: realmName(s, c.from), pact: c.pact, years: (c.pact === 'alliance' ? D.pact.allianceTurns : D.pact.napTurns) / 2,
         answers: [
           { id: 'accept', ok: !!x?.alive, why: x?.alive ? '' : 'that house is gone', note: c.pact === 'alliance' ? 'each of you joins when the other is attacked' : 'no war between you while it lasts' },
-          { id: 'decline', ok: true },
+          { id: 'decline', ok: true, note: 'it costs you nothing' },
         ] };
     }
     if (c.kind === 'deal') {
@@ -692,7 +692,7 @@ export function cards(s) {
       const x = s.realms[c.from], v = x?.alive ? appraise(s, x, me, { items: c.items }, false) : null;
       return { key: c.key, who: whoOf(s, c.from), kind: 'deal', from: realmName(s, c.from), lines: (v?.lines || []).map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth, yours: l.it.from === me.id })),
         balance: v?.bar ? null : Math.round((v?.lines || []).reduce((a, l) => a + l.worth, 0)),
-        answers: [{ id: 'accept', ok: !!v && !v.bar, why: !x?.alive ? 'that house is gone' : v?.bar || '' }, { id: 'decline', ok: true }] };
+        answers: [{ id: 'accept', ok: !!v && !v.bar, why: !x?.alive ? 'that house is gone' : v?.bar || '' }, { id: 'decline', ok: true, note: 'it costs you nothing' }] };
     }
     if (c.kind === 'summons') {
       const ex = excuse(s, me);
