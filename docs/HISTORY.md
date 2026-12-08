@@ -36,8 +36,13 @@ Status:
 | Jerusalem | Married to Arda of Armenia; no children by any wife | checked | [Wikipedia, Arda of Armenia](https://en.wikipedia.org/wiki/Arda_of_Armenia) | no |
 | Hungary | Coloman, b. c. 1070: 30; married Felicia of Sicily (b. c. 1078) in 1097; Stephen II born 1101 | checked | [Wikipedia, Coloman](https://en.wikipedia.org/wiki/Coloman,_King_of_Hungary), [Stephen II](https://en.wikipedia.org/wiki/Stephen_II_of_Hungary) | queen 20 → 22 |
 
+| England (playable from 2026-12-08) | Henry I, b. late 1068 or 1069: 31; crowned 5 Aug 1100 on William II's death | checked; Britannica gives 1069, Westminster Abbey late 1068 | [Westminster Abbey, Henry I](https://www.westminster-abbey.org/abbey-commemorations/royals/henry-i), [Britannica](https://www.britannica.com/biography/Henry-I-king-of-England) | new |
+| England | Married Matilda (Edith) of Scotland, daughter of Malcolm III, b. c. 1080, on 11 Nov 1100; no children in 1100 (Matilda b. 1102, William b. 1103) | checked for the marriage; her birth year and the children's from memory | [Westminster Abbey, Matilda](https://www.westminster-abbey.org/abbey-commemorations/royals/matilda-maud-wife-of-henry-i), [Wikipedia, 1100s in England](https://en.wikipedia.org/wiki/1100s_in_England) | new |
+| The Fatimids (playable from 2026-12-08) | al-Musta'li, b. Sept 1074: 25; caliph 1094 to Dec 1101; the vizier al-Afdal, his brother-in-law, ruled in fact | checked | [Wikipedia, al-Musta'li](https://en.wikipedia.org/wiki/Al-Musta%27li), [al-Afdal Shahanshah](https://en.wikipedia.org/wiki/Al-Afdal_Shahanshah) | new |
+| The Fatimids | His son al-Amir, b. Dec 1096 (3), caliph at five; the mother's name and age unresolved (the model's 22 is a guess) | checked for al-Amir | [Wikipedia, al-Amir](https://en.wikipedia.org/wiki/Al-Amir_bi-Ahkam_Allah) | new |
+
 Rulers' martial, stewardship and diplomacy scores are **judgement**, as are the
-starting authority figures.
+starting authority figures. The Fatimid caliph's abilities stand for al-Afdal's government.
 
 ## 2. Who held what in 1100
 
@@ -134,6 +139,23 @@ the line is called history. The aims themselves are judgement (`FRAME-objectives
 | Jerusalem | An order | the Templars, c. 1119 | unchecked |
 | Hungary | Dalmatia; Croatia | Coloman crowned King of Croatia 1102; the towns 1105 | unchecked |
 | Hungary | Galicia | campaigns for Halych from 1188 | unchecked |
+
+### The objectives of England and the Fatimids (added 2026-12-08)
+
+| House | Aim | Points to | Status |
+|---|---|---|---|
+| England | Take Normandy | Tinchebray, 28 Sept 1106 | checked ([Wikipedia, Battle of Tinchebray](https://en.wikipedia.org/wiki/Battle_of_Tinchebray)) |
+| England | Hold London and York | the Anarchy, 1135 to 1153 | unchecked |
+| England | The Welsh princes | Henry I's campaigns, 1114 and 1121 | unchecked |
+| England | A Scottish marriage | Henry I and Matilda, 1100 | checked (above) |
+| England | Aquitaine | Henry II married Eleanor, 1152 | unchecked |
+| England | Ireland | Strongbow in Leinster 1170; Henry II 1171 | unchecked |
+| The Fatimids | Retake Jerusalem | lost 1099; Ramla 1101, 1102, 1105 | unchecked |
+| The Fatimids | Hold Ascalon | fell 1153 | unchecked |
+| The Fatimids | Keep Tyre and Acre | Acre fell 1104, Tyre 1124 | Tyre checked ([Wikipedia, Venetian Crusade](https://wikipedia.com/wiki/Venetian_Crusade)); Acre unchecked |
+| The Fatimids | Hold Cairo and Alexandria | Saladin ended the caliphate, 1171 | unchecked |
+| The Fatimids | The Zirids | renounced the Fatimids c. 1048 | unchecked |
+| The Fatimids | Three posts | the Red Sea and Indian trade | judgement |
 
 ## 5. Dress in the portraits (`src/ui/pixel.js`), unchecked
 

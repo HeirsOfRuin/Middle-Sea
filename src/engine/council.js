@@ -114,7 +114,21 @@ function yearOf(s, r, rng) {
   {
     // Candidates: one or two a year, a pool of at most four (the player's are shown).
     r.pool = (r.pool || []).filter((p) => p.age < 70);
-    for (let k = 0; k < (rng.chance(0.5) ? 2 : 1); k++) if (r.pool.length < C().pool) r.pool.push(candidate(s, r, rng, rng.pick(SEATS)));
+    // An empty seat with no one waiting for it draws the next arrival, and makes room in a full
+    // pool: the oldest of a seat with the most waiting leaves. The author, 2026-12-08: "If the
+    // council dies, there can be times where I have no one to replace them. And sometimes for
+    // years." Each arrival came for a seat at random into a pool of four, so a pool full of other
+    // seats' men kept an empty seat empty until they aged out at 70.
+    for (let k = 0, n = rng.chance(0.5) ? 2 : 1; k < n; k++) {
+      const want = SEATS.find((x) => !r.council[x] && !r.pool.some((p) => p.seat === x));
+      if (r.pool.length >= C().pool) {
+        if (!want) continue;
+        const most = SEATS.map((x) => [x, r.pool.filter((p) => p.seat === x).length]).sort((a, b) => b[1] - a[1])[0][0];
+        const old = r.pool.filter((p) => p.seat === most).sort((a, b) => b.age - a.age || (a.id < b.id ? -1 : 1))[0];
+        r.pool.splice(r.pool.indexOf(old), 1);
+      }
+      r.pool.push(candidate(s, r, rng, want || rng.pick(SEATS)));
+    }
     for (const p of r.pool) p.age += 1;
     // Councillors age, may die, and their loyalty drifts toward what the realm gives them.
     for (const seat of SEATS) {
@@ -183,12 +197,22 @@ export function orderDone(s, r, t) {
   }
 }
 
-/** Appointments and tasks: { appoint: { seat: candidateId | 'heir' | null }, tasks: { seat: { id, at } } }. */
+/** Appointments and tasks: { appoint: { seat: candidateId | 'heir' | 'any' | null }, tasks: { seat: { id, at } } }.
+ *  'any' seats someone found at court, drawn as a candidate is, in an empty seat no candidate
+ *  waits for (the author, 2026-12-08: "a button for a random councilor if no named ones are
+ *  available"). */
 function applyOrders(s, r, o) {
   for (const [seat, who] of Object.entries(o.appoint || {})) {
     if (!SEATS.includes(seat)) continue;
     const old = r.council[seat];
     if (who === null) { if (old) dismiss(s, r, seat, old); r.council[seat] = null; continue; }
+    if (who === 'any') {
+      if (old || (r.pool || []).some((p) => p.seat === seat)) { note(s, r, 'refused', { what: 'appoint', why: old ? 'the seat is held' : 'a candidate waits for that seat' }); continue; }
+      const p = candidate(s, r, streamFor(s.seed, s.t, 'any:' + r.id + ':' + seat), seat);
+      r.council[seat] = p;
+      note(s, r, 'seated', { seat, name: p.name || null });
+      continue;
+    }
     if (who === 'heir') {
       const h = heirOf(r);
       if (!h || !adult(h.age)) { note(s, r, 'refused', { what: 'appoint', why: 'there is no grown heir' }); continue; }

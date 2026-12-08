@@ -158,7 +158,7 @@ function said(e, name) {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];
       if (e.outcome === 'won') return [`Peace with ${name(e.foe)}, and the war is won.`, 'good'];
       if (e.outcome === 'lost') return [`Peace with ${name(e.foe)}, and the war is lost.`, 'bad'];
-      return [`The war with ${name(e.foe)} is over: a side no longer stands.`, ''];
+      return [e.foe ? `The war with ${name(e.foe)} is over: a side no longer stands.` : 'A war is over: no one is left on the other side.', ''];
     }
     case 'sued': return [`You sue for peace with ${name(e.foe)}.`, ''];
     case 'fight on': return [`You refuse ${name(e.foe)}'s peace. The war goes on.`, 'war'];
@@ -179,6 +179,7 @@ function said(e, name) {
     case 'dismissed': return [`${e.name || 'A councillor'} is dismissed from the council${e.origin === 'vassal' && e.from ? `, and ${name(e.from)} ${v(e.from, 'takes', 'take')} offence` : ''}.`, ''];
     case 'order done': return [`${e.name || 'A councillor'} has done what was ordered (${TASK_DONE[e.task] || e.task}${e.at ? `: ${name(e.at) || placeName(e.at)}` : ''}) and goes back to their own judgement.`, 'good'];
     case 'matter lapsed': { const m = MATTER[e.matter]; return [`No answer was given: ${m ? fill(m.title, e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : '') : e.matter}.`, '']; }
+    case 'seated': return [`${e.name || 'Someone from the court'} takes the empty ${e.seat}'s seat.`, ''];
     case 'councillor died': return [`${e.name || 'A councillor'} has died; the ${e.seat}'s seat is empty.`, ''];
     case 'betrayed': return [e.kind === 'embezzle' ? `${e.name || 'A councillor'} has fled with ${e.gold} gold from the treasury.` : e.kind === 'leak' ? `${e.name || 'A councillor'} sold your war plans to the enemy, and fled.` : `${e.name || 'A councillor'} went over to ${e.from ? name(e.from) : 'your enemies'}, and fled.`, 'bad'];
     case 'converted': return [`${at(e.at)} has come over to your faith.`, 'good'];

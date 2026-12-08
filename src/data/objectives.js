@@ -1,4 +1,4 @@
-// Objectives for the six houses of 1100 (docs/FRAME-objectives.md, approved 2026-11-29). The
+// Objectives for the playable houses of 1100 (docs/FRAME-objectives.md, approved 2026-11-29). The
 // author: "they should be presented with a list of historically plausible objectives for their
 // realm." Each house chooses three. JUDGEMENT: these are aims a ruler of 1100 plausibly held,
 // written from memory of what each house went on to attempt (the year in a comment); they are
@@ -64,5 +64,21 @@ export const HISTORIC = {
     { id: 'hun-serbia', kind: 'bind', realms: ['serbia'], n: 1, text: 'Bring Serbia into the Hungarian orbit', why: 'Contested with Byzantium through the century.' },
     { id: 'hun-galicia', kind: 'take', pids: ['galicia'], n: 1, text: 'Take Galicia', why: 'Hungarian kings fought for Halych from 1188.' },
     { id: 'hun-byz', kind: 'tie', realms: ['byz'], text: 'A marriage with the Komnenoi', why: 'Piroska married John II, c. 1105.' },
+  ],
+  england: [
+    { id: 'eng-normandy', kind: 'take', pids: ['normandy'], n: 1, text: 'Take Normandy from your brother', why: 'Henry I beat Robert at Tinchebray in 1106 and held the duchy.' },
+    { id: 'eng-keep', kind: 'keep', pids: ['london', 'york'], text: 'Hold London and York all century', why: 'Both were fought over in the Anarchy, 1135 to 1153.' },
+    { id: 'eng-wales', kind: 'bind', realms: ['wales', 'gwynedd'], n: 1, text: 'Bring the Welsh princes to heel', why: 'Henry I led armies into Wales in 1114 and 1121.' },
+    { id: 'eng-scots', kind: 'tie', realms: ['scotland'], text: 'A marriage with the Scottish kings', why: 'Henry I married Matilda, daughter of Malcolm III, in 1100.' },
+    { id: 'eng-aquitaine', kind: 'bind', realms: ['aquitaine'], n: 1, text: 'The lands of Aquitaine', why: 'Henry II won them by marrying Eleanor in 1152.' },
+    { id: 'eng-ireland', kind: 'take', pids: ['dublin', 'leinster'], n: 1, text: 'A foothold in Ireland', why: 'Strongbow landed in Leinster in 1170; Henry II followed in 1171.' },
+  ],
+  fatimid: [
+    { id: 'fat-jerusalem', kind: 'take', pids: ['jerusalem'], n: 1, text: 'Retake Jerusalem', why: 'Lost to the crusaders in 1099; al-Afdal\'s armies tried and failed at Ramla in 1101, 1102 and 1105.' },
+    { id: 'fat-ascalon', kind: 'keep', pids: ['ascalon'], text: 'Hold Ascalon all century', why: 'The last Fatimid fortress in Palestine; it fell in 1153.' },
+    { id: 'fat-tyre', kind: 'take', pids: ['tyre', 'acre'], n: 2, text: 'Keep Tyre and Acre', why: 'Acre fell to the crusaders in 1104, Tyre in 1124.' },
+    { id: 'fat-egypt', kind: 'keep', pids: ['cairo', 'alexandria'], text: 'Hold Cairo and Alexandria all century', why: 'Saladin ended the caliphate in 1171.' },
+    { id: 'fat-zirids', kind: 'bind', realms: ['zirid'], n: 1, text: 'Bring the Zirids back to the caliph', why: 'They had renounced the Fatimids around 1048.' },
+    { id: 'fat-trade', kind: 'posts', n: 3, text: 'Three trading posts abroad', why: 'Alexandria and the Red Sea ports carried the Indian trade.' },
   ],
 };

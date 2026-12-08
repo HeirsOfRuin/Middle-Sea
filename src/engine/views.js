@@ -398,6 +398,10 @@ export function notices(s) {
   else if (heir && !adult(heir.age)) out.push({ kind: 'child heir', name: heir.name || null, age: Math.floor(heir.age), regent: !!regent, years: Math.ceil(D.adult - heir.age) });
   if (risk && Math.round(risk.lost) >= 1) out.push({ kind: 'crown', lost: Math.round(risk.lost), auth: Math.round(auth) });
   const untaught = ru.kids.map((k, i) => ({ k, i })).filter(({ k, i }) => k.age >= D.notice.tutorFrom && !k.tutor && !actBar(s, me, i, 'tutor', 'dip'));
+  // An empty council seat does nothing (the author, 2026-12-08: "There should be a notification
+  // to replace it"): which seats, and how many wait for each.
+  const empty = Object.entries(me.council || {}).filter(([, p]) => !p).map(([seat]) => ({ seat, waiting: (me.pool || []).filter((p) => p.seat === seat).length }));
+  if (empty.length) out.push({ kind: 'seat', seats: empty });
   if (untaught.length) out.push({ kind: 'tutor', kids: untaught.map(({ k, i }) => ({ i, name: k.name || null, age: Math.floor(k.age) })) });
   return out;
 }

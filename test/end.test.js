@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { policy, TEMPERS } from '../src/engine/policy.js';
 import { newGame, advance, view } from '../src/engine/game.js';
 
-for (const [start, seed, why] of [['sicily', 15939, 'era'], ['jerusalem', 1, 'capital']]) {
+for (const [start, seed, why] of [['sicily', 15939, 'era'], ['jerusalem', 2, 'capital']]) {
   test(`${start}: the end screen has its numbers (${why})`, () => {
     const bot = policy(TEMPERS.strategic);
     let s = newGame({ seed, start, standing: TEMPERS.strategic });

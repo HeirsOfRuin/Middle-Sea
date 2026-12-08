@@ -227,7 +227,7 @@ export function peaceCheck(s, w, sue = false) {
   if (!forced && !byScore) return;
   const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
-  const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0], outcome, ...extra }); };
+  const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0] ?? null, outcome, ...extra }); };   // foe null: no one is left on that side (undefined does not survive a save)
   if (!live) { endWar(s, w); told('ended'); return holyFailed(); }
   const A = s.realms[w.a[0]], Dd = s.realms[w.d[0]];
   const winnerSide = ahead(oa, od, sa, sd);

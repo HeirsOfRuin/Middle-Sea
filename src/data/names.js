@@ -7,6 +7,7 @@
 /** The ruling house's name, for the dynasty page. */
 export const HOUSES = {
   byz: 'Komnenos', castile: 'Jiménez', sicily: 'Hauteville', rum: 'Seljuk', jerusalem: 'Boulogne', hungary: 'Árpád',
+  england: 'Normandy', fatimid: 'Fatimid',
 };
 
 /** The families of 1100 as they were: ruler, spouse, children in the order of era1100.js. A null
@@ -18,6 +19,8 @@ export const FAMILIES = {
   rum: { ruler: 'Kilij Arslan', spouse: null, kids: [null] },
   jerusalem: { ruler: 'Baldwin', spouse: 'Arda', kids: [] },
   hungary: { ruler: 'Coloman', spouse: 'Felicia', kids: [] },
+  england: { ruler: 'Henry', spouse: 'Matilda', kids: [] },
+  fatimid: { ruler: 'al-Musta‘li', spouse: null, kids: ['al-Amir'] },
 };
 
 const LATIN = {

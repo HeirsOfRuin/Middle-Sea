@@ -536,6 +536,12 @@ export function councilChoice(o, s, r) {
     const cur = r.council[seat];
     const best = (r.pool || []).filter((p) => p.seat === seat && p.loy >= 40).sort((a, b) => b.skill - a.skill || (a.id < b.id ? -1 : 1))[0];
     if (best && (!cur || best.skill >= cur.skill + 2)) appoint[seat] = best.id;
+    // An empty seat does nothing: seat the best who waits, however loyal; if no one waits,
+    // whoever is at court (council.js 'any').
+    else if (!cur) {
+      const any = (r.pool || []).filter((p) => p.seat === seat).sort((a, b) => b.skill - a.skill || (a.id < b.id ? -1 : 1))[0];
+      appoint[seat] = any ? any.id : 'any';
+    }
   }
   const { tasks, aims: { own, shaky, prey, match, restless, cheap, other } } = judgement(s, r, o);
   if (o.council === 'none') return { appoint, tasks: {} };

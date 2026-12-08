@@ -88,10 +88,10 @@ function title() {
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
 }
-const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house' };
-const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem' };
+const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house', england: 'Hard', fatimid: 'Hard' };
+const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
 function picker() {
-  const order = ['sicily', 'byz', 'castile', 'hungary', 'rum', 'jerusalem'];
+  const order = ['sicily', 'byz', 'england', 'castile', 'hungary', 'fatimid', 'rum', 'jerusalem'];
   const all = starts();
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}"><strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
@@ -117,7 +117,7 @@ function hardSeg() {
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">
-    <button data-act="choose"><strong>A house of 1100</strong> <small>Rule a real family of the age: Byzantium, Castile, Sicily, Hungary, Rum or Jerusalem.</small></button>
+    <button data-act="choose"><strong>A house of 1100</strong> <small>Rule a real family of the age: Byzantium, England, Castile, Sicily, Hungary, the Fatimids, Rum or Jerusalem.</small></button>
     <button data-act="create"><strong>Found your own house</strong> <small>Name it, shape its founder, and take any throne of 1100 bound to no one.</small></button>
   </div><button data-act="close">Back</button>`;
 }
@@ -462,6 +462,7 @@ function councilBox(v) {
     const open = given !== undefined || chosen !== undefined || (tdef?.aim && !task?.at);
     return `<div class="seatcard">
       <div class="person">${p ? face(p, st.seat) : '<div class="emptyseat"></div>'}<span><b>${seatTitle(st.seat)}</b>${p ? `<br>${esc(p.name || (p.heir ? 'your heir' : 'unnamed'))}${p.heir ? ' <span class="tag">heir</span>' : ''}<small>skill ${p.skill} · ${loyWord(p.loy)} · ${esc(p.heir ? 'learning the seat' : `${ORIGIN[p.origin]}${p.from ? ` (${p.from})` : ''}`)}${p.rumoured ? ' · <span class="bad">rumours</span>' : ''}</small>` : '<small>empty: the seat does nothing</small>'}<small>${esc(st.bonus)}</small></span></div>
+      ${!p && !cands.length ? `<button data-act="appoint" data-seat="${st.seat}" data-id="any" class="${chosen === 'any' ? 'on' : ''}">${chosen === 'any' ? '✓ ' : ''}Seat someone at court<small>no one waits for this seat; whoever comes is drawn as any candidate is, and you see them once seated</small></button>` : ''}
       ${p ? doing : ''}<details class="seatmore"${open ? ' open' : ''}><summary>${p ? 'Give an order, or change who sits' : 'Choose who sits'}</summary>
       ${p ? `<div class="seg tasks">${st.tasks.map((t) => `<button data-act="ctask" data-seat="${st.seat}" data-id="${t.id}" class="${task?.id === t.id ? (ordered ? 'on' : 'judged') : ''}">${TASK[t.id](c.numbers)[0]}<small>${esc(TASK[t.id](c.numbers)[1])}</small></button>`).join('')}</div>
         ${ordered ? `<button class="chip small" data-act="cjudge" data-seat="${st.seat}">Leave it to their judgement</button>` : ''}
@@ -741,9 +742,11 @@ function houseNotices(v) {
     : n.kind === 'no heir' ? 'There is no heir and no kinsman: if the ruler dies, the house ends.'
     : n.kind === 'child heir' ? `The heir, ${nm(n, 'a child')}, is ${n.age}: ${n.years} ${n.years === 1 ? 'year' : 'years'} from ruling alone.${n.regent ? ' A regent would rule for them.' : ' No kinsman could stand regent.'}`
     : n.kind === 'crown' ? `A succession now would start at ${n.auth} authority and lose about ${n.lost} ${n.lost === 1 ? 'province' : 'provinces'}.`
-    : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.` : '';
+    : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.`
+    : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${n.seats.map((x) => x.waiting ? `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${seatTitle(x.seat).toLowerCase()}'s` : `no one waits for the ${seatTitle(x.seat).toLowerCase()}'s, but you can seat someone at court`).join('; ')}.` : '';
+  const seat = N.some((n) => n.kind === 'seat'), house = N.some((n) => n.kind !== 'seat');
   return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
-    <button class="chip small" data-tab="family">The family</button></section>`;
+    ${house ? '<button class="chip small" data-tab="family">The family</button>' : ''}${seat ? ' <button class="chip small" data-tab="court" data-page="council">The council</button>' : ''}</section>`;
 }
 function courtTab(v, p) {
   const r = v.realm;

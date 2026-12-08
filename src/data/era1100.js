@@ -353,7 +353,11 @@ export const REALMS = {
   capua: { faith: 'latin', culture: 'frankish', capital: 'naples' },
   provence: { faith: 'latin', culture: 'occitan', capital: 'provence' },
   zirid: { faith: 'sunni', culture: 'arab', capital: 'mahdia' },
-  fatimid: { faith: 'shia', culture: 'arab', capital: 'cairo', auth: 40 },
+  // Playable from 2026-12-08 (the author: "I want 2 more houses added to the main group").
+  // al-Musta'li, b. Sept 1074 (25); the vizier al-Afdal ruled for him, and his abilities here are
+  // that government's (JUDGEMENT). The son al-Amir, b. Dec 1096, caliph at five in 1101.
+  fatimid: { faith: 'shia', culture: 'arab', capital: 'cairo', auth: 40,
+    ruler: [25, 4, 6, 5], spouse: 22, kids: [[3, 'm']], kin: 1 },
   ammar: { faith: 'shia', culture: 'arab', capital: 'tripoli' },
   damascus: { faith: 'sunni', culture: 'turkic', capital: 'damascus' },
   aleppo: { faith: 'sunni', culture: 'turkic', capital: 'aleppo' },
@@ -381,7 +385,11 @@ export const REALMS = {
   burgundy: { faith: 'latin', culture: 'frankish', capital: 'burgundy', over: 'france' },
   aquitaine: { faith: 'latin', culture: 'occitan', capital: 'aquitaine', over: 'france' },
   toulouse: { faith: 'latin', culture: 'occitan', capital: 'toulouse', over: 'france' },
-  england: { faith: 'latin', culture: 'english', capital: 'london' },
+  // Playable from 2026-12-08. Henry I, b. 1068/9, crowned 5 Aug 1100, married Matilda of
+  // Scotland (b. c. 1080) on 11 Nov 1100; no children yet. His brother Robert holds Normandy.
+  // Abilities JUDGEMENT ("the Lion of Justice": an administrator first).
+  england: { faith: 'latin', culture: 'english', capital: 'london', auth: 55,
+    ruler: [31, 6, 8, 7], spouse: 20, kids: [], kin: 1 },
   wales: { faith: 'latin', culture: 'celtic', capital: 'wales' },
   scotland: { faith: 'latin', culture: 'celtic', capital: 'scotland' },
   bohemia: { faith: 'latin', culture: 'west_slav', capital: 'bohemia', over: 'hre' },
@@ -440,7 +448,7 @@ export const REALMS = {
   sami: { faith: 'pagan', culture: 'finnic', capital: 'sapmi' },
 };
 
-export const PLAYABLE = ['byz', 'castile', 'sicily', 'rum', 'jerusalem', 'hungary'];
+export const PLAYABLE = ['byz', 'castile', 'sicily', 'rum', 'jerusalem', 'hungary', 'england', 'fatimid'];
 
 // Faiths that marry each other's houses.
 export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'muslim', shia: 'muslim', pagan: 'pagan' };

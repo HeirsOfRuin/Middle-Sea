@@ -222,6 +222,36 @@ set must not move.
    welcome when the realm is at peace? Default: measure at full size first, then a frame of
    its own; no change to the matters' rules inside Phase 3 without his word.
 
+## 9. Calibrating against real play (approved 2026-12-08)
+
+The author, asked whether Phase 3 should calibrate difficulty against his play as well as the
+bot's: "Yes it should. I will continue play testing when I have time."
+
+**Why.** Every level was sized on the strategic bot (`sim/hard.js`: about 30% wins at the
+standard level). The author's first finished century beat that by a distance:
+
+| Century | Level | Legacy (win needs 1.1) | Rung | Bot's win at that level |
+|---|---|---|---|---|
+| Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) |
+
+One century is one draw, not a rate. It says the bot is a floor under a person, not by how
+much.
+
+**How.** Each century the author sends is read by `tools/century.mjs` (house, level, Legacy,
+rung, idle gold, years at the authority cap, wars, reigns, objectives) and added to the table
+above, here and in KILLGATE. The bot's runs at the same house and level give the comparison: the
+share of its runs that end below his Legacy.
+
+**The rule, proposed.** After three centuries on three houses: if every one ends above nine in
+ten of the bot's runs at that level, a person's standard level is too easy, and the standard
+level moves up to the bot's next (today's "hard" becomes the standard; the levels are refitted
+under it). If they scatter, nothing moves and more centuries are asked for. The author decides
+the move; this frame only says when to bring it to him.
+
+**What his play also shows,** set against the carried faults (section 4, prep 5): 2,104 gold
+unspent at the end (the trade hoard), Baghdad and Mosul bound to Konya (far vassals). These
+are measured with the bot first, then checked against his next centuries.
+
 ## Status
 
 Approved 2026-12-08. A-D (density) built; measured with `tools/inventory.mjs` on the bots' own
