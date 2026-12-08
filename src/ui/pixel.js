@@ -49,12 +49,27 @@ export function genesFrom(seed) {
 export function inherit(seed, a, b) { const r = rng(seed), out = {}; for (const k of Object.keys(a)) out[k] = r() < 0.08 ? genesFrom(seed + k)[k] : (r() < 0.5 ? a : b)[k]; return out; }
 
 /** Who is drawn, read once: faith, culture, age and sex, and the colour ramps. */
+// One's own, on top of the family's genes (FRAME-phase3 E: "three sisters should not read as one
+// woman"): each face's proportions shift a little and the dress takes a dye of its own beside the
+// house colour, both from the sitter's name, so a person looks the same every time and a family
+// still shares its looks. Display only: the genes in the save are untouched.
+const DYES = ['#8e2f2a', '#2f4f7e', '#b8963a', '#5a4632', '#3f6a45', '#6a3f6a'];
+const OWN = ['width', 'jaw', 'eyes', 'nose', 'noseLen', 'mouth', 'brow'];
+function own(p, g) {
+  if (!p.name || !p.genes) return { g, dye: null, hair: 0 };
+  const r = rng(p.name + ':own:' + p.sex), out = { ...g };
+  for (const k of OWN) out[k] = Math.min(1, Math.max(0, g[k] + (r() - 0.5) * 0.36));
+  const dye = DYES[Math.floor(r() * DYES.length)], dyeAmt = 0.3 + r() * 0.25, hair = (r() < 0.5 ? -1 : 1) * (0.1 + r() * 0.2);
+  return { g: out, dye, dyeAmt, hair };
+}
 export function sitter(p) {
-  const g = p.genes || genesFrom(p.seed || p.name || 'x');
+  const mine = own(p, p.genes || genesFrom(p.seed || p.name || 'x'));
+  const g = mine.g;
   const reg = region(p.culture);
   const f = { g, reg, muslim: p.faith === 'sunni' || p.faith === 'shia', greek: p.culture === 'greek', child: p.age < 14, adult: p.age >= 16, old: p.age >= 50, aged: p.age >= 63, male: p.sex !== 'f', rank: p.rank };
-  const hairBase = f.aged ? '#bcbab8' : f.old ? mixc(HAIR[reg][g.hair % HAIR[reg].length], '#b4b2b0', 0.5) : HAIR[reg][g.hair % HAIR[reg].length];
-  const robe = p.rank === 'cleric' ? '#33292e' : p.colour || '#6b5f55';   // a churchman wears the dark robe of his order
+  const hair0 = mine.hair ? mixc(HAIR[reg][g.hair % HAIR[reg].length], mine.hair > 0 ? '#c8a878' : '#0e0a08', Math.abs(mine.hair)) : HAIR[reg][g.hair % HAIR[reg].length];
+  const hairBase = f.aged ? '#bcbab8' : f.old ? mixc(hair0, '#b4b2b0', 0.5) : hair0;
+  const robe = p.rank === 'cleric' ? '#33292e' : p.colour && mine.dye ? mixc(p.colour, mine.dye, mine.dyeAmt) : p.colour || '#6b5f55';   // a churchman wears the dark robe of his order
   f.skin = SKIN[reg][g.skin % SKIN[reg].length];
   f.hairBase = hairBase;
   f.iris = EYES[reg][g.eye % EYES[reg].length];

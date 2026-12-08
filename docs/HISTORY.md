@@ -105,7 +105,16 @@ either.
   number in them is sourced.
 - **Each house's colour** (`src/data/colours.js`): the convention a modern
   reader knows it by, its later arms, or a shade of its kin's. Heraldry is
-  younger than 1100 for nearly every house here.
+  younger than 1100 for nearly every house here. The 41 realms with no
+  colour a reader would know are given muted tints by tool, set apart from
+  their neighbours (2026-12-08): judgement, no source.
+- **Arms** (`src/ui/arms.js`): generated from a small grammar on the house's
+  map colour, a shield for the Latin houses and a plain banner for the rest
+  (no cross or saltire). The eight playable houses are set by hand: their
+  later arms where the grammar can draw them (Jerusalem's gold cross on
+  silver, the Árpád bars, Castile and León quartered), their colours where it
+  cannot (England's gold on red for its later lions; the Fatimids' green and
+  white). No house here bore arms in 1100; these are signs, not history.
 
 ## 4. The objectives of the six houses (`src/data/objectives.js`)
 

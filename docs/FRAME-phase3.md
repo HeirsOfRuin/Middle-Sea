@@ -281,4 +281,24 @@ Prep 3 done: decisions at full size, section 2. F's wording faults are fixed: a 
 for its people takes a plural verb ("The Fatimids bargain", "The Fatimids mass on the border"),
 and an event line or card title that opens on "the Empire" is capitalised.
 
-Next: E-F (arms, map tints, portrait variety, the cards). Prep 1 (the refit) still running.
+E in part (2026-12-08), presentation only, the golden set unchanged:
+
+- Arms for every house (`src/ui/arms.js`), beside its name in the house picker, the ledger,
+  the house sheet and the title of any card from another house, and above each capital on
+  the map when zoomed in close enough to read them.
+- Map tints: the 41 realms of 1100 without a set colour get a muted tint chosen by tool
+  against their neighbours and their neighbours' neighbours, and nine set colours were
+  lightened. Of the 320 pairs of neighbouring realms, none are closer than ΔE 15 (CIE76); the
+  generated tints sit at least 26 from any neighbour.
+- An aim's note reads "In history: ...", so "Antalya was taken in 1207" is not read as a thing
+  that happened in the player's run.
+
+- Portraits within one family vary: each face's proportions shift a little from the family's
+  genes, the hair a shade lighter or darker, and the dress takes one of six dyes over the house
+  colour, all from the sitter's name, so a person looks the same every time. Display only: the
+  genes in the save are untouched. Checked by eye on five siblings of one Greek and one Castilian
+  family (`out/look/sisters.png`, not committed).
+- F in part: a card from another house shows its ruler's portrait and arms beside the title.
+
+Not yet: the manuscript pass (type, ground, sea), and F's "one line of what is asked, the answers
+with what each costs" on every card.

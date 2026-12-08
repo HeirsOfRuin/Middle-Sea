@@ -299,3 +299,13 @@ details.why > summary::-webkit-details-marker { display: none; }
 details.why > summary::after { content: ' ⓘ'; color: var(--ink-2); }
 details.more > summary { cursor: pointer; color: var(--ink-2); margin: 6px 0; }
 details.seatmore > summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; margin: 4px 0; }
+/* Arms beside a house's name (src/ui/arms.js). */
+svg.arms { vertical-align: -0.2em; margin-right: .35em; flex: none; color: var(--ink); }
+h2 svg.arms { vertical-align: -0.25em; }
+.stack button svg.arms { vertical-align: -0.3em; }
+table.ledger th.house svg.arms { float: left; margin: .25em .35em 0 0; }
+/* A card from another house: its ruler and arms, to the right of the title (F). */
+.sitter { float: right; margin: 0 0 6px 10px; text-align: center; width: 84px; }
+.sitter img { display: block; margin: 0 auto 2px; border-radius: 3px; }
+.sitter small { display: block; font-size: .72rem; line-height: 1.2; color: var(--ink-2); }
+.sitter small svg.arms { margin-right: .2em; }

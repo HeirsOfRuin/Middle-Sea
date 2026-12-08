@@ -17,6 +17,7 @@ import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
 import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
+import { armsOf, armsSvg } from './arms.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { cloudReady, cloudOn, cloudPut, cloudList, cloudError, hostSave, SLOTS } from './cloud.js';
 import { registerSW, installPrompt } from './sw-register.js';
@@ -89,12 +90,15 @@ function title() {
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
 }
 const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house', england: 'Hard', fatimid: 'Hard' };
+/** An aim's note is what happened in the real century, not in this game: say so, or "Antalya
+ *  was taken in 1207" reads as a thing that happened in the player's run. */
+const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
 function picker() {
   const order = ['sicily', 'byz', 'england', 'castile', 'hungary', 'fatimid', 'rum', 'jerusalem'];
   const all = starts();
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
-    <button data-act="pick" data-house="${h.id}"><strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
+    <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 22, uid: 'p' + h.id })}<strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <p class="hint">Every house can be played harder: the choice comes with your aims.</p>
     <button data-act="close">Back</button>`;
 }
@@ -103,7 +107,7 @@ function aimsSheet() {
   const list = aimsFor(pending);
   const n = pending.aims.length;
   return `<h2>Your aims for the century</h2><p class="hint">Choose three. Each one met by 1200 adds to your Legacy. They do not win by themselves.</p>
-    <div class="acts">${list.map((o) => { const on = pending.aims.includes(o.id); return `<button data-act="aim-pick" data-id="${o.id}" class="${on ? 'on' : ''}" ${!on && n >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(o.text)}<small>${esc(o.why)}</small></button>`; }).join('')}</div>
+    <div class="acts">${list.map((o) => { const on = pending.aims.includes(o.id); return `<button data-act="aim-pick" data-id="${o.id}" class="${on ? 'on' : ''}" ${!on && n >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(o.text)}<small>${esc(inHistory(o.why))}</small></button>`; }).join('')}</div>
     ${hardSeg()}
     <div class="stack"><button class="primary" data-act="begin" ${n === 3 ? '' : 'disabled'}>${n === 3 ? 'Begin' : `Choose ${3 - n} more`}</button><button data-act="newgame">Back</button></div>`;
 }
@@ -314,7 +318,7 @@ function cardSheet(v) {
       <li>${k.wars.length ? `At war with ${esc(k.wars.join(', '))}` : 'At peace'}; grip ${k.grip > 0 ? '+' : ''}${k.grip}${k.weary ? `; the realm is ${k.weary}% weary of war` : ''}.</li>
       ${k.odds ? `<li>Their side against the other: ${k.odds.without} to 1 without you, ${k.odds.with} to 1 with you.</li>` : ''}
       ${k.excused ? `<li>Refusing costs nothing: ${esc(k.excused)}.</li>` : ''}</ul>`;
-  return `<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
+  return `${c.who ? `<div class="sitter">${pixelFace({ name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, rank: 'ruler', colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }, 1)}<small>${arms(c.who.id, c.who.faith, 16)}${esc(c.who.ruler.name || 'its ruler')}, ${c.who.ruler.age}</small></div>` : ''}<h2>${esc(K.title(c))}</h2><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
@@ -545,6 +549,21 @@ function colourOf(id) {
   const base = HOUSE_COLOURS[from] || TINTS[hash(String(id)) % TINTS.length];
   return mix(base, hash(String(id)) % 2 ? '#f6f0e2' : '#2a2420', 0.3);
 }
+/** A house's arms beside its name: its own map colour for a field (src/ui/arms.js). */
+let armsUid = 0;
+const arms = (id, faith, size = 18) => (id ? armsSvg(armsOf(id, colourOf(id), faith), { size, uid: 'u' + armsUid++ }) : '');
+/** The arms as an image for the map's capitals, made once per house and colour. */
+const ARMS_IMG = new Map();
+function armsImage(id, faith) {
+  const key = id + colourOf(id);
+  if (!ARMS_IMG.has(key)) {
+    const img = new Image();
+    img.onload = () => { if (mapView && tab === 'map') mapView.draw(); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(armsSvg(armsOf(id, colourOf(id), faith), { size: 40, uid: 'm' }).replaceAll('currentColor', '#2a2118'));
+    ARMS_IMG.set(key, img);
+  }
+  return ARMS_IMG.get(key);
+}
 const WAVER = '#c98a6a';
 const ZEAL_OF = { latin: 'latin', sunni: 'sunni' };
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
@@ -616,7 +635,7 @@ function paintMap(v) {
     if (mode === 'trade' && p.hub) marks.push({ pid: p.id, kind: (state.realms[me]?.posts || []).includes(p.id) ? 'post' : 'hub' });
   }
   for (const r of Object.values(state.realms)) if (r.alive) {
-    marks.push({ pid: r.capital, kind: 'capital', mine: r.id === me });
+    marks.push({ pid: r.capital, kind: 'capital', mine: r.id === me, arms: armsImage(r.id, r.faith) });
     const ps = Object.values(state.prov).filter((p) => p.owner === r.id).map((p) => middleOf(p.id)).filter(Boolean);
     if (ps.length >= 2 || r.id === me) {
       const cx = ps.reduce((a, t) => a + t[0], 0) / ps.length, cy = ps.reduce((a, t) => a + t[1], 0) / ps.length;
@@ -1060,7 +1079,7 @@ function housesTab(v) {
     ${ledgerPage === 'standing' ? `<p class="hint">A win needs Legacy ${L.winLegacy} or more at 1200 and a rung in the top ${L.winRung} of ${L.of}. Weight is what a house holds, binds and sways now; the line is its weight every ${L.every} years since 1100.</p>` : ''}
     <div class="ledger-wrap"><table class="ledger">
       <thead><tr><th class="house">House</th>${P.cols.map((c) => `<th><button data-act="lsort" data-id="${c[0]}" class="${c[0] === key ? 'on' : ''}">${c[1]}${c[0] === key ? (asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
-      <tbody>${rows.map((r) => `<tr class="${r.you ? 'you' : ''}" data-act="lhouse" data-id="${r.id}"><th class="house">${esc(r.name)}${r.over ? `<small>bound to ${esc(r.over)}</small>` : ''}</th>${P.cols.map((c) => `<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
+      <tbody>${rows.map((r) => `<tr class="${r.you ? 'you' : ''}" data-act="lhouse" data-id="${r.id}"><th class="house">${arms(r.id, r.faith, 14)}${esc(r.name)}${r.over ? `<small>bound to ${esc(r.over)}</small>` : ''}</th>${P.cols.map((c) => `<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>
     <p class="hint">${rows.length} ${rows.length === 1 ? 'house' : 'houses'}. Tap a column to sort by it, a house to open it.</p>`;
 }
@@ -1071,8 +1090,8 @@ function houseSheet(v, id) {
   if (!r) return null;
   const d = v.diplomacy.list.find((x) => x.id === id);
   const line = (P) => LEDGER[P].cols.filter((c) => c[0] !== 'trend').map((c) => `<li><span>${c[1]}</span><b>${c[2](r) === '' ? '–' : c[2](r)}</b></li>`).join('');
-  return `<h2>${esc(r.name)}${r.you ? ' <small>your house</small>' : ''}</h2>
-    <p class="hint">${[r.faith, r.over && `bound to ${esc(r.over)}`, r.bound && `${r.bound} ${r.bound === 1 ? 'house' : 'houses'} bound to it`, r.neighbour && 'your neighbour'].filter(Boolean).join(' · ')}</p>
+  return `<h2>${arms(r.id, r.faith, 24)}${esc(r.name)}${r.you ? ' <small>your house</small>' : ''}</h2>
+    <p class="hint">${[FAITHS[r.faith] || r.faith, r.over && `bound to ${esc(r.over)}`, r.bound && `${r.bound} ${r.bound === 1 ? 'house' : 'houses'} bound to it`, r.neighbour && 'your neighbour'].filter(Boolean).join(' · ')}</p>
     ${r.standing.trend.length > 1 ? `<p>${spark(r.standing.trend)} <small>its weight every ${v.ledger.every} years: ${r.standing.trend[0]} in 1100, ${r.standing.weight} now</small></p>` : ''}
     <div class="house-grid">${Object.keys(LEDGER).map((P) => `<section><h4>${LEDGER[P].name}</h4><ul class="kv">${line(P)}</ul></section>`).join('')}</div>
     ${d ? `<h4>Toward you</h4><p>They are <b>${MOOD(d.attitude)}</b> (${d.attitude > 0 ? '+' : ''}${d.attitude}) <small>${d.why.map((w) => `${esc(w.why)} ${w.v > 0 ? '+' : ''}${w.v}`).join(' · ')}</small></p>
@@ -1217,7 +1236,7 @@ function aimsBox(v) {
   if (!v.objectives?.length) return '';
   // After the century an aim is met or it is not; before, an unmet one is still open.
   const done = !!v.ended;
-  return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => { const lost = o.failed || (done && !o.met); return `<li class="${o.met ? 'good' : lost ? 'bad' : ''}">${o.met ? '✓' : lost ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? (done ? `met: +${o.legacy} Legacy` : `met as things stand: +${o.legacy} Legacy at the end`) : done ? `not met. ${esc(o.why)}` : esc(o.why)}</small></li>`; }).join('')}</ul></section>`;
+  return `<section class="box"><h3>Your aims</h3><ul class="aims">${v.objectives.map((o) => { const lost = o.failed || (done && !o.met); return `<li class="${o.met ? 'good' : lost ? 'bad' : ''}">${o.met ? '✓' : lost ? '✗' : '○'} ${esc(o.text)}<small>${o.failed ? 'lost: it was not held all century' : o.met ? (done ? `met: +${o.legacy} Legacy` : `met as things stand: +${o.legacy} Legacy at the end`) : done ? `not met. ${esc(inHistory(o.why))}` : esc(inHistory(o.why))}</small></li>`; }).join('')}</ul></section>`;
 }
 // The century's tally (FRAME-century D), for the author's report: kept beside the save on this
 // device, never in the game's state, so no rule or number moves. A sitting starts when a season

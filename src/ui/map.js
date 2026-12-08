@@ -182,6 +182,8 @@ export class MapView {
       if (x < -20 || y < -20 || x > this.w + 20 || y > this.h + 20) continue;
       g.lineWidth = 1.5;
       if (m.kind === 'capital') { g.fillStyle = m.mine ? css('--vermilion') : css('--ink'); g.strokeStyle = css('--card'); g.beginPath(); g.arc(x, y, m.mine ? sz * 0.7 : sz * 0.45, 0, 7); g.fill(); g.stroke(); }
+      // Close in, a capital wears its house's arms above it (src/ui/arms.js).
+      if (m.kind === 'capital' && m.arms?.complete && m.arms.naturalWidth && px >= 7) { const w = Math.min(22, px * 1.6), h = w * 1.2; g.drawImage(m.arms, x - w / 2, y - sz * 0.6 - h, w, h); }
       if (m.kind === 'siege') { g.strokeStyle = css('--danger'); g.lineWidth = 3; g.beginPath(); g.arc(x, y, sz * 1.1, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * Math.max(0.08, m.p)); g.stroke(); }
       if (m.kind === 'occupied') { g.strokeStyle = css('--danger'); g.lineWidth = 2; g.beginPath(); g.moveTo(x - sz, y - sz); g.lineTo(x + sz, y + sz); g.moveTo(x + sz, y - sz); g.lineTo(x - sz, y + sz); g.stroke(); }
       if (m.kind === 'post' || m.kind === 'hub') { g.fillStyle = m.kind === 'post' ? css('--gold') : 'rgba(184,144,47,.35)'; g.strokeStyle = css('--ink'); g.lineWidth = 1; g.beginPath(); g.moveTo(x, y - sz * 0.8); g.lineTo(x + sz * 0.8, y); g.lineTo(x, y + sz * 0.8); g.lineTo(x - sz * 0.8, y); g.closePath(); g.fill(); g.stroke(); }

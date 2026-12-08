@@ -43,6 +43,10 @@ export const realmName = (s, id) => REALM_NAMES[id] || (s.realms[id] ? placeName
 
 /** The plan as chosen so far: what each purchase costs, which can be paid, and the gold left.
  *  The engine pays in this order and refuses the rest with the same reasons. */
+/** The other house on a card, for its arms beside the title. */
+const whoOf = (s, id) => { const r = s.realms[id]; if (!r) return null;
+  return { id, faith: r.faith, culture: r.culture, ruler: { name: r.ruler.name || null, sex: r.ruler.sex || 'm', age: Math.floor(r.ruler.age), from: r.ruler.from ?? 0 } }; };
+
 export function plan(s, decisions = {}) {
   const me = s.realms[s.player];
   // The matters are answered first; what they bring in or cost is in the gold the plan spends.
@@ -553,7 +557,7 @@ export function cards(s) {
       // would give for any demand (counter) is asked of the engine by the screen (game.js counter).
       const L = s.realms[c.foe];
       const pct = (x) => Math.round(100 * x);
-      return { key: c.key, kind: 'terms', foe: realmName(s, c.foe), max: c.max, score: pct(c.lead), haggle: c.haggle !== false,
+      return { key: c.key, who: whoOf(s, c.foe), kind: 'terms', foe: realmName(s, c.foe), max: c.max, score: pct(c.lead), haggle: c.haggle !== false,
         land: c.land.map((l) => ({ id: l.id, name: placeName(l.id), wealth: s.prov[l.id].dev, state: l.state, siege: l.siege, price: pct(l.price), chosen: c.best.includes(l.id), cost: r1(cost(s, me, l.id)) })),
         answers: [
           { id: 'annex', ok: c.land.length > 0, why: c.land.length ? '' : 'none of their land is within reach', auth: D.annexAuth, warier: true },
@@ -577,7 +581,7 @@ export function cards(s) {
     }
     if (c.kind === 'counter') {
       // A beaten rival's counter-offer (war.js resolveCounter): gold for some of the land asked.
-      return { key: c.key, kind: 'counter', foe: realmName(s, c.foe), gold: c.gold,
+      return { key: c.key, who: whoOf(s, c.foe), kind: 'counter', foe: realmName(s, c.foe), gold: c.gold,
         land: c.take.map((id) => ({ id, name: placeName(id), wealth: s.prov[id].dev, offered: c.offer.find((x) => x.id === id)?.gold ?? null })),
         answers: [
           { id: 'land', ok: true, note: 'you take all the land you asked for' },
@@ -587,7 +591,7 @@ export function cards(s) {
     if (c.kind === 'haggle') {
       // A beaten realm strong enough to bargain (war.js resolveHaggle): what it offers for the land asked.
       const names = (ids) => ids.map(placeName);
-      return { key: c.key, kind: 'haggle', foe: realmName(s, c.foe), asked: names(c.asked), given: names(c.given), tribute: c.tribute,
+      return { key: c.key, who: whoOf(s, c.foe), kind: 'haggle', foe: realmName(s, c.foe), asked: names(c.asked), given: names(c.given), tribute: c.tribute,
         score: Math.round(100 * c.lead), price: Math.round(100 * c.price),
         answers: [
           { id: 'accept', ok: true, note: c.given.length ? `you take ${names(c.given).join(' and ')}` : 'you take tribute', gold: c.given.length ? 0 : c.tribute },
@@ -653,7 +657,7 @@ export function cards(s) {
     }
     if (c.kind === 'call') {
       const shame = Math.round(c.zeal * D.refuseShame);
-      return { key: c.key, kind: 'call', faith: c.faith, on: placeName(c.on), caller: realmName(s, c.caller), foe: realmName(s, c.foe),
+      return { key: c.key, who: whoOf(s, c.caller), kind: 'call', faith: c.faith, on: placeName(c.on), caller: realmName(s, c.caller), foe: realmName(s, c.foe),
         answers: [
           { id: 'half', ok: !atWarNow, why: atWarNow ? 'at war already: you can send a tenth at most' : '', auth: D.answerHalf, gold: -D.roadGold, share: 50 },
           { id: 'tenth', ok: true, auth: D.answerTenth, gold: -Math.round(D.roadGold / 3), share: 10 },
@@ -663,12 +667,12 @@ export function cards(s) {
     }
     if (c.kind === 'ally') {
       const ex = excuse(s, me);
-      if (ex && !c.protector) return { key: c.key, kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege, carry: carryOf(c, 'd'),
+      if (ex && !c.protector) return { key: c.key, who: whoOf(s, c.asks), kind: 'ally', asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege, carry: carryOf(c, 'd'),
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
           { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' },
         ], alliance: !!c.alliance, protector: false };
-      return { key: c.key, kind: 'ally', carry: carryOf(c, 'd'), asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
+      return { key: c.key, who: whoOf(s, c.asks), kind: 'ally', carry: carryOf(c, 'd'), asks: realmName(s, c.asks), foe: realmName(s, c.foe), liege: c.liege,
         answers: [
           { id: 'join', ok: true, note: 'you join the war on their side' },
           c.protector ? { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' }
@@ -677,7 +681,7 @@ export function cards(s) {
     }
     if (c.kind === 'pact') {
       const x = s.realms[c.from];
-      return { key: c.key, kind: 'pact', from: realmName(s, c.from), pact: c.pact, years: (c.pact === 'alliance' ? D.pact.allianceTurns : D.pact.napTurns) / 2,
+      return { key: c.key, who: whoOf(s, c.from), kind: 'pact', from: realmName(s, c.from), pact: c.pact, years: (c.pact === 'alliance' ? D.pact.allianceTurns : D.pact.napTurns) / 2,
         answers: [
           { id: 'accept', ok: !!x?.alive, why: x?.alive ? '' : 'that house is gone', note: c.pact === 'alliance' ? 'each of you joins when the other is attacked' : 'no war between you while it lasts' },
           { id: 'decline', ok: true },
@@ -686,7 +690,7 @@ export function cards(s) {
     if (c.kind === 'deal') {
       // What each item is worth to you, by the reckoning a house makes (deals.js).
       const x = s.realms[c.from], v = x?.alive ? appraise(s, x, me, { items: c.items }, false) : null;
-      return { key: c.key, kind: 'deal', from: realmName(s, c.from), lines: (v?.lines || []).map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth, yours: l.it.from === me.id })),
+      return { key: c.key, who: whoOf(s, c.from), kind: 'deal', from: realmName(s, c.from), lines: (v?.lines || []).map((l) => ({ ...l.it, ...dealLabel(s, l.it), worth: l.worth, yours: l.it.from === me.id })),
         balance: v?.bar ? null : Math.round((v?.lines || []).reduce((a, l) => a + l.worth, 0)),
         answers: [{ id: 'accept', ok: !!v && !v.bar, why: !x?.alive ? 'that house is gone' : v?.bar || '' }, { id: 'decline', ok: true }] };
     }
