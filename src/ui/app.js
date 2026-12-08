@@ -89,13 +89,13 @@ function title() {
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
 }
-const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house', england: 'Hard', fatimid: 'Hard' };
+const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house', england: 'Easier', fatimid: 'Easier' };
 /** An aim's note is what happened in the real century, not in this game: say so, or "Antalya
  *  was taken in 1207" reads as a thing that happened in the player's run. */
 const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
 function picker() {
-  const order = ['sicily', 'byz', 'england', 'castile', 'hungary', 'fatimid', 'rum', 'jerusalem'];
+  const order = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
   const all = starts();
   return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 22, uid: 'p' + h.id })}<strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
