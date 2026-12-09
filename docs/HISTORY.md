@@ -361,18 +361,19 @@ one the model would take.
 | The Mamluks (al-Nasir Hasan, a boy) | alexandria, cairo, qus, ascalon, jerusalem, jaffa, acre, tyre, tripoli, damascus, homs, shaizar, aleppo, antioch, malatya; medina as a sharif's vassal | from memory, sure for Egypt and Syria | edessa (Urfa) and malatya unsure |
 | Armenian Cilicia (Constantine) | cilicia | from memory | |
 | Cyprus (Hugh IV, Lusignan) | cyprus | from memory, sure | |
-| The Jalayirids (Hasan Buzurg) | baghdad, mosul, basra, khuzestan | checked for Baghdad (held against the Chobanids in 1347); the rest from memory | |
-| The Chobanids (Malek Ashraf) | tabriz, hamadan, rayy, ganja, ani, ahlat, erzurum | checked for Tabriz; the rest from memory, unsure | |
+| The Jalayirids (Hasan Buzurg) | baghdad, khuzestan, mosul, basra | checked for Baghdad (capital 1335-1358; held against the Chobanids in 1347) and Khuzestan (kept Iraq, Khuzestan and Diyar Bakr after 1338); Mosul and Basra not found, taken as Jalayirid because Iraq and Diyar Bakr were | [Wikipedia, Hasan Buzurg](https://en.wikipedia.org/wiki/Hasan_Buzurg), [Jalayirid Sultanate](https://en.wikipedia.org/wiki/Jalayirid_Sultanate) |
+| The Chobanids (Malek Ashraf) | tabriz, ganja, hamadan, rayy, ani, ahlat | checked for Tabriz and Arran (Malek Ashraf master of the Chobanid lands by the end of 1344, a puppet khan in Arran, in Tabriz in 1346); Hamadan, Rayy, Ani and Ahlat not found, still from memory | [Wikipedia, Malek Ashraf](https://en.wikipedia.org/wiki/Malek_Ashraf), [Chobanids](https://en.wikipedia.org/wiki/Chobanids). Erzurum moved to the Eretnids |
 | The Injuids (Abu Ishaq) | isfahan, fars | checked: Isfahan from 1342; war with the Muzaffarids from 1347 | The Muzaffarids (Yazd, Kerman) are off this map |
-| Shirvan (the Shirvanshahs) | shirvan, derbent | from memory, unsure | |
+| Shirvan (the Shirvanshahs) | shirvan, derbent | checked in part: Kavus rules from 1348 (in his father's name at first), allies with Jani Beg and helps the Horde take Tabriz in 1357; Derbent not found | [Wikipedia, Kavus I](https://en.wikipedia.org/wiki/Kavus_I), [Jani Beg](https://en.wikipedia.org/wiki/Jani_Beg) |
 | Georgia (David IX, from 1346) | tbilisi, kutaisi | from memory | George V "the Brilliant" died 1346 |
 | Trebizond (Michael) | trebizond | from memory | |
-| The Eretnids (Eretna) | caesarea, sivas, erzincan, ancyra, konya | checked in part: Eretna independent 1343, Sivas then Kayseri, at times Konya; Ankara possibly held by the Ahis | Konya is disputed with the Karamanids |
-| The Karamanids | aksaray | from memory, unsure | Their seat Larende is not on the map |
-| Germiyan | amorium | from memory, unsure | |
-| The Candarids | paphlagonia | from memory | |
+| The Eretnids (Eretna) | caesarea, sivas, erzincan, erzurum | checked: Eretna sultan from 1343 (d. 1352), capital Sivas then Kayseri; after his victory at Karanbük (1343) his border ran beyond Erzurum, though Hasan Kuchak had taken Erzurum earlier | [Wikipedia, Eretnid dynasty](https://en.wikipedia.org/wiki/Eretnid_dynasty). Konya and Ankara moved out (below) |
+| The Karamanids (Ibrahim I, 1340-1349) | konya, aksaray | checked: Konya a Karamanid seat 1307-1468, lost at times to Ilkhanid governors and to Eretna; their first seats Larende and Ermenek are not on the map | [Wikipedia, Karamanids](https://en.wikipedia.org/wiki/Karamanids) |
+| Germiyan (Mehmed, 1340-1361) | amorium | checked: Kütahya their capital | [Wikipedia, Germiyanids](https://en.wikipedia.org/wiki/Germiyanids) |
+| The Candarids (Adil, 1346-1361) | paphlagonia | checked: Kastamonu their capital 1309-1398 | [Isfendiyarids](https://www.detailedpedia.com/wiki-Candaro%C4%9Fullar%C4%B1) |
+| The Ahis of Ankara (a brotherhood ruling the city) | ancyra | checked: the Ahis held Ankara c. 1330-1362; Orhan took it briefly in 1354 or 1356; Murad I ended their rule in 1362 | [Wikipedia, Ahis](https://en.Wikipedia.com/wiki/Ahis), [Timeline of Ankara](https://en.wikipedia.org/wiki/Timeline_of_Ankara) |
 | Aydin (Umur, killed at Smyrna 1348) | smyrna | checked: the harbour castle held by the crusaders since 1344, the upper town by Aydin | Model: Aydin, with a Latin garrison |
-| Teke | attaleia | from memory | Cyprus takes Antalya in 1361 |
+| Teke (a Hamidid branch, from 1321) | attaleia | checked: Antalya Teke's; Peter I of Cyprus took it 24 Aug 1361, Teke took it back in 1373 | [Wikipedia, Beylik of Teke](https://en.wikipedia.org/wiki/Beylik_of_Teke), [Peter I of Cyprus](https://en.wikipedia.org/wiki/Peter_I_of_Cyprus) |
 | The Ottomans (Orhan) | nicaea | from memory, sure (Nicaea 1331) | Karasi, absorbed in the 1340s, is not on the map |
 | Byzantium (John VI and John V) | constantinople, adrianople, peloponnese | checked for the Morea (Mystras, Manuel despot from 1349); the rest from memory | Achaea holds the north-west of the Morea |
 | The Zealots of Thessalonica (1342-1350) | thessalonica | from memory | A city republic in revolt against John VI |
@@ -409,15 +410,22 @@ one the model would take.
 | Hainaut-Holland (Margaret II) | holland | from memory | |
 | Poland (Casimir III) | krakow, greater_poland, galicia | checked: Lviv taken 1340; Galicia conquered outright 1349 | Galicia contested with Lithuania until 1349 |
 | Lithuania (Algirdas, pagan) | lithuania, polotsk, turov, volhynia | volhynia checked (Lubart) | |
-| The Golden Horde (Jani Beg) | crimea, kiev, chernigov, pereyaslavl, cumania, lukomorye, don_steppe, volga_steppe, volga_bulgaria, mordvinia, bashkiria, alania | from memory | Kiev under the Horde until Blue Waters (1362): unchecked |
-| Smolensk | smolensk | from memory, unsure | |
-| Moscow (Simeon the Proud, grand prince of Vladimir) | suzdal, murom | from memory, unsure | |
-| Novgorod | novgorod, pskov, karelia, zavolochye, dvina, perm, pechora | from memory | Pskov independent from 1348 |
+| The Golden Horde (Jani Beg, 1342-1357) | crimea, chernigov, pereyaslavl, cumania, lukomorye, don_steppe, volga_steppe, volga_bulgaria, mordvinia, bashkiria, alania | checked for Chernigov (a Horde vassal 1245-1362) and Pereyaslavl (a tributary; Algirdas took it with Chernigov and Kiev about 1360); the steppe from memory | [Wikipedia, Principality of Chernigov](https://en.wikipedia.org/wiki/Principality_of_Chernigov), [Principality of Pereyaslavl](https://en.wikipedia.org/wiki/Principality_of_Pereyaslavl) |
+| Kiev (Prince Fyodor, 1331-1362), a vassal of the Horde | kiev | checked: a Horde vassal 1301-1362; Lithuania took it after Blue Waters (1362 or 1363) and set Algirdas's son Vladimir there | [Wikipedia, Principality of Kiev](https://en.wikipedia.org/wiki/Principality_of_Kiev), [Fiodor of Kiev](https://en.wikipedia.org/wiki/Fiodor_of_Kiev), [Blue Waters](https://en.wikipedia.org/wiki/Battle_of_Blue_Waters) |
+| Smolensk (Ivan Aleksandrovich, 1313-1359) | smolensk | checked: under Lithuanian influence from about 1339 and paying the Horde; Algirdas took Smolensk and Bryansk in 1356 (one source); part of Lithuania from 1404 | [Wikipedia, Principality of Smolensk](https://en.wikipedia.org/wiki/Principality_of_Smolensk) |
+| Moscow (Simeon the Proud, grand prince of Vladimir 1340-1353) | suzdal | checked: Simeon died of the plague in 1353 with his sons. Suzdal town itself belongs to Suzdal-Nizhny Novgorod (Konstantin, 1341-1355); the province stands for the grand principality of Vladimir | [Wikipedia, Simeon of Moscow](https://en.wikipedia.org/wiki/Simeon_of_Moscow), [Nizhny Novgorod-Suzdal](https://en.wikipedia.org/wiki/Principality_of_Nizhny_Novgorod-Suzdal) |
+| Murom (Iurii Iaroslavich, 1344/48-1353) | murom | checked: a princely line again from the mid-14th century; into Moscow's lands by the century's end | [Wikipedia, Principality of Murom](https://en.wikipedia.org/wiki/Principality_of_Murom) |
+| Novgorod | novgorod, pskov, karelia, zavolochye, dvina, perm, pechora | pskov checked: free of Novgorod by the treaty of Bolotovo, dated 1348 by the chronicle (scholars put it 1329-1342), and in Lithuania's sphere after; the north from memory | [Wikipedia, Pskov Republic](https://en.wikipedia.org/wiki/Pskov_Republic), [Treaty of Bolotovo](https://en.wikipedia.org/wiki/Treaty_of_Bolotovo) |
 | Unruled peoples | sapmi, al_ahsa | from memory, unsure | |
 
 **What the 1100 map lacks for 1347**, to be added by `tools/build-map.mjs` for the new era:
 Thessaly and Epirus (Serbia's conquests of 1347-48), Bosnia, Moldavia, Rhodes (the Hospitallers
 from 1310), Chios, Caffa and Pera (Genoa's trade posts, and the plague's door), Ragusa (the first
 quarantine, 1377), Gibraltar, Calais, Gallipoli (the Ottoman crossing of 1354), Karasi, Saruhan and
-Menteshe, Larende (Karaman), Brandenburg, Silesia, Muscovy apart from Suzdal. That is about 18
-provinces; the era would have about 230.
+Menteshe, Larende (Karaman), Brandenburg, Silesia, Moscow apart from Vladimir-Suzdal, Nizhny
+Novgorod (Konstantin's seat from 1350). That is about 19 provinces; the era would have about 230.
+
+**Second pass, 2026-12-09:** the weak rows (Anatolia, Persia, the Rus and the Horde) checked.
+Moved: Konya to the Karamanids, Ankara to the Ahis (a new holder), Erzurum to the Eretnids, Kiev
+and Murom to their own princes. Still not found: Hamadan, Rayy, Ani, Ahlat, Mosul, Basra,
+Derbent. Those seven, North Africa's local holders and Ireland are what is left to check.

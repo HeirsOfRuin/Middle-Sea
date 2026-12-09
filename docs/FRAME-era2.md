@@ -188,6 +188,13 @@ What it found that bears on the design:
 - **About 18 provinces are missing** for 1347 (Thessaly, Epirus, Rhodes, Caffa, Ragusa,
   Gallipoli, Calais and others, §11). Caffa matters most: it is where the plague enters.
 
-Next: check the draft map's unchecked rows (the Anatolian beyliks, Persia, the Rus and the
-Horde first, where memory is weakest). After Phase 3: the seam (piece A). After Phase 4: the era
+Second pass, the same day: the weak rows of the draft map checked (`HISTORY.md` §11). Five
+holders moved (Konya, Ankara, Erzurum, Kiev, Murom). One finding bears on the design: **the plague
+killed rulers and whole lines, by history.** Alfonso XI (1350); Simeon of Moscow with his sons
+(1353), which put Moscow in his brother's hands; Edward III's daughter Joan (1348); Philip VI's
+queen (1349, one source). The plague's frame should make a ruler's or an heir's death in a wave
+real but rare, and measure how often it changes a house's line.
+
+Next: the seven rows still not found (Hamadan, Rayy, Ani, Ahlat, Mosul, Basra, Derbent), North
+Africa's local holders and Ireland. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.
