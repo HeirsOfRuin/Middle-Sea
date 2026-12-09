@@ -1,9 +1,11 @@
-# Frame: the Pestilence, the second era's major mechanic (draft for the author, 2026-12-09)
+# Frame: the Pestilence, the second era's major mechanic (approved 2026-12-09, at its defaults)
 
 The author approved the second era as the Pestilence, 1347 to 1453, with the plague as its one
 major mechanic (`docs/FRAME-era2.md`, 2026-12-09). This frame proposes what the plague does. It is
 built after Phase 4 with the rest of the era; it is drafted now so the decisions are made early.
-Nothing here is approved. Every number is a starting value to be measured, not tuned.
+Approved 2026-12-09 (SPEC decisions): option B and the first wave from history, by default;
+persecution out entirely, by the author's word. Every number is a starting value to be measured,
+not tuned.
 
 ## The problem with what exists
 
@@ -60,9 +62,8 @@ all realms, and it is measured.
 | The labourers ask for higher wages | **Hold wages by law** (the English Ordinance of Labourers, 1349, from memory): tax kept; loyalty falls, revolt risk for the next years. **Let wages rise**: tax falls further for the wave's term; loyalty rises. **Grant freedoms for service**: the levy refills at full speed; income lower for ten years |
 | Penitents fill the roads | **Lead the processions**: piety and authority rise; the wave's chance to spread from this province rises. **Forbid them**: the spread risk is kept low; piety falls |
 
-**Left out on purpose:** the persecution of Jews in the plague years (Strasbourg, 1349, from
-memory). It is history, and the game's notes will say so plainly; it is not offered as a choice
-that pays. **The author's word is asked** (question 3).
+**Not in the game** (the author, 2026-12-09): the persecutions of the plague years. No choice,
+no chronicle line, no note.
 
 **5. One rule for the player and every rival.** Rivals are struck by the same waves and answer
 the same matters through the same policy parts; `test/verbs.test.js` holds it as it does now.
@@ -84,9 +85,7 @@ by the plague and made harder by the player's own answer.
 1. **The option:** B, waves on the map (default); A; or C.
 2. **The first wave from history** (Caffa, summer 1347) and the later ones random (default), or
    every wave random.
-3. **Persecution** is left out as a choice and told plainly in the notes (default), or shown as a
-   chronicle event with no choice, or offered as a choice with its cost.
-4. **Starting values** as above, then tuned by the gate (default).
+3. **Starting values** as above, then tuned by the gate (default).
 
 ## What will be measured
 
@@ -101,4 +100,4 @@ by the plague and made harder by the player's own answer.
 
 ## Status
 
-Draft, 2026-12-09. Nothing built; building waits for Phase 4 (FRAME-era2 §1).
+Approved 2026-12-09. Nothing built; building waits for Phase 4 (FRAME-era2 §1).

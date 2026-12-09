@@ -437,3 +437,17 @@ sourced. Nine rows are **judgement after two searches each** and the search stop
 Rayy, Ahlat, Mosul, Basra, Derbent, Algiers, Fezzan, Barqa. All are border provinces of
 non-playable realms; a scholarly atlas of 1350 would settle them, and the author's own reading may
 too. Of the 212 provinces, every holder is now either sourced or marked judgement.
+
+## 12. Rulers taken in battle (`docs/FRAME-captive.md`), 2026-12-09
+
+| Claim | Status | Source |
+|---|---|---|
+| John II of France taken at Poitiers by the Black Prince's army, 19 Sept 1356. The ransom set at three million écus by the treaty of Brétigny (1360; four million in the London treaty of 1358), released after the first million, with land ceded; John died in London 8 Apr 1364 | checked; the sums and the treaty's day differ between sources | [Wikipedia, Ransom of John II](https://en.wikipedia.org/wiki/Ransom_of_John_II_of_France), [Treaty of Brétigny](https://en.wikipedia.org/wiki/Treaty_of_Br%C3%A9tigny), [Britannica, John II](https://www.britannica.com/EBchecked/topic/304699/John-II) |
+| The Dauphin Charles governed in his father's captivity and ratified Brétigny | checked for the ratification; the regency in detail from memory | [Wikipedia, Treaty of Brétigny](https://en.wikipedia.org/wiki/Treaty_of_Br%C3%A9tigny) |
+| Bohemond I of Antioch taken by the Danishmendid Gazi Gümüshtigin in 1100 (Melitene); released May 1103 for 100,000 bezants raised with his allies' help | checked | [Wikipedia, Battle of Melitene](https://en.wikipedia.org/wiki/Battle_of_Melitene), [Gazi Gümüshtigin](https://en.wikipedia.org/wiki/Gazi_G%C3%BCm%C3%BCshtigin) |
+| Baldwin of Bourcq (count of Edessa, later Baldwin II of Jerusalem) and Joscelin taken at Harran, 1104; a ransom paid, Joscelin freed before 1108, Baldwin by 1108 or 1109 | checked | [Wikipedia, Battle of Harran](https://en.wikipedia.com/wiki/Battle_of_Harran) |
+| Baldwin II of Jerusalem taken by Balak in 1123, freed 1124 after Balak's death | unchecked: one index entry without dates | |
+
+**For the model:** the map of 1100 starts Bohemond free in Antioch. He was a prisoner from the
+summer of 1100 (Tancred governed). If the capture rule comes to the first era, Antioch starts
+with its prince held by the Danishmendids.

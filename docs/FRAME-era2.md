@@ -198,11 +198,12 @@ real but rare, and measure how often it changes a house's line.
 Third pass, the same day: every one of the 212 provinces now has a holder that is either sourced
 or marked judgement (nine border provinces, after two searches each; `HISTORY.md` §11).
 
-**The plague's frame is drafted** (`docs/FRAME-plague.md`, for the author): waves spreading along
+**The plague's frame is approved** (`docs/FRAME-plague.md`, 2026-12-09): waves spreading along
 sea lanes and routes; levy and tax cut, never the wealth Legacy counts; deaths in the ruling family
-at raised odds; four matters to answer it. Four questions there.
+at raised odds; four matters to answer it. The persecutions are not in the game (the author).
 
-**Two decisions the history raised for piece B**, with the recommendation:
+**Two decisions the history raised for piece B**, both taken 2026-12-09 as recommended (SPEC
+decisions); the captive king widened by the author to capture in battle (`docs/FRAME-captive.md`):
 - **A captive king** (Scotland: David II held in England 1346-1357). Recommended: a captive ruler
   stays ruler; a regent governs with the regency rule already built for a child heir; his ransom
   is a matter for his realm and a price his captor names (the peace talks' ransom rule).
