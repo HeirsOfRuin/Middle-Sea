@@ -201,6 +201,19 @@ neighbours share one. Type: a book face with small capitals for headings, and a
 plain face with tabular figures for numbers. No pixel art in the prototype: tinted
 provinces, generated arms, and the map's own coastlines carry the look.
 
+**By night (dark mode, 2026-12-09).** The author: "Begin working on the dark mode". The
+page follows the phone's setting; the menu's "The page" fixes it light or dark on this device
+(`src/ui/theme.js`, localStorage `middlesea.theme`, never in a save). Every colour on the
+screens is a token in `styles.css`; `:root[data-theme="dark"]` is the night set: an oak-brown
+ground (`--vellum` `#1D1915`, `--card` `#29231D`), ink the colour of the day's vellum
+(`#E9DFCB`), red, gold and lapis lifted to read on it (WCAG on a card: ink 11.7:1, ink-2
+5.9:1, vermilion 4.6:1). The map's colours are worked out for the day page (a realm's shade
+is its house colour mixed toward the parchment); by night `tone()` folds every colour paler
+than OKLab lightness 0.56 down toward the ground and leaves stronger ones alone, so the order
+holds: your realm in its own colour (lifted to 0.5 if darker), other realms in muted shades,
+land no one holds nearest the ground. The enemy on the war map is the one colour chosen apart:
+dark by day, pale by night. Portraits and arms are pictures and are the same either way.
+
 ## 8. Saves
 
 - Key `middlesea.save` (a contract, never renamed). Payload `{ v, state }`,

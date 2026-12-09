@@ -65,14 +65,17 @@ function chainPath(chains, step = 1) {
 
 // Textures, made once: the sea's small waves, the hatching of land no one holds, the grain of
 // the page. Each is a tile drawn with a fixed seed, so the map looks the same every time.
+// Made again when the page turns from day to night: their inks are the theme's.
 let TEX = null;
 function textures() {
-  if (TEX) return TEX;
+  const key = css('--map-wave') + css('--map-grain');
+  if (TEX?.key === key) return TEX;
+  const wave = css('--map-wave'), ink = css('--map-ink'), dark = css('--map-grain'), glint = css('--map-glint');
   const tile = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); return c; };
   let seed = 1234567;
   const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 4294967296);
   const waves = tile(96, (g, n) => {
-    g.strokeStyle = 'rgba(52,78,86,.16)'; g.lineWidth = 1; g.lineCap = 'round';
+    g.strokeStyle = `rgba(${wave},.16)`; g.lineWidth = 1; g.lineCap = 'round';
     for (let i = 0; i < 9; i++) {
       const x = rnd() * n, y = rnd() * n, w = 5 + rnd() * 5;
       for (const dx of [0, -n, n]) for (const dy of [0, -n, n]) {
@@ -80,11 +83,11 @@ function textures() {
       }
     }
   });
-  const hatch = tile(8, (g) => { g.strokeStyle = 'rgba(42,36,32,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1, 9); g.lineTo(9, -1); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(7, 9); g.lineTo(9, 7); g.stroke(); });
+  const hatch = tile(8, (g) => { g.strokeStyle = `rgba(${ink},.22)`; g.lineWidth = 1; g.beginPath(); g.moveTo(-1, 9); g.lineTo(9, -1); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(7, 9); g.lineTo(9, 7); g.stroke(); });
   const grain = tile(128, (g, n) => {
-    for (let i = 0; i < 1400; i++) { const a = rnd() * 0.07; g.fillStyle = rnd() < 0.5 ? `rgba(90,70,40,${a})` : `rgba(255,250,235,${a * 1.4})`; g.fillRect(Math.floor(rnd() * n), Math.floor(rnd() * n), 1 + (rnd() < 0.2 ? 1 : 0), 1); }
+    for (let i = 0; i < 1400; i++) { const a = rnd() * 0.07; g.fillStyle = rnd() < 0.5 ? `rgba(${dark},${a})` : `rgba(${glint},${a * 1.4})`; g.fillRect(Math.floor(rnd() * n), Math.floor(rnd() * n), 1 + (rnd() < 0.2 ? 1 : 0), 1); }
   });
-  TEX = { waves, hatch, grain };
+  TEX = { key, waves, hatch, grain };
   return TEX;
 }
 
@@ -103,7 +106,7 @@ export function drawThumb(canvas, colour) {
     g.fillStyle = held.has(l) ? colour : bound.has(l) ? colour + '88' : l === 'wild' ? wild : land;
     g.fill(p, 'evenodd');
   }
-  g.strokeStyle = 'rgba(42,36,32,.55)'; g.lineWidth = 0.5;
+  g.strokeStyle = `rgba(${css('--map-ink')},.55)`; g.lineWidth = 0.5;
   g.stroke(chainPath(G.chains.filter((c) => c.a === 'sea' || c.b === 'sea')));
 }
 
@@ -203,7 +206,7 @@ export class MapView {
     const g = c.getContext('2d');
     const screen = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const world = () => g.setTransform(dpr * px, 0, 0, dpr * px, dpr * ox, dpr * oy);
-    const sea = css('--sea'), wild = css('--wild');
+    const sea = css('--sea'), wild = css('--wild'), wave = css('--map-wave'), ink = css('--map-ink');
     // The sea: a wash and small waves that move with the map.
     screen();
     g.fillStyle = sea; g.fillRect(0, 0, w, h);
@@ -221,7 +224,7 @@ export class MapView {
       const s = Math.max(0.7, Math.min(1.8, px / 6));
       g.lineJoin = 'bevel';
       for (const [off, a] of [[13, 0.10], [8, 0.16], [4, 0.24]]) {
-        g.lineWidth = (2 * off * s) / px; g.strokeStyle = `rgba(52,78,86,${a})`; g.stroke(this.lines.ripple);
+        g.lineWidth = (2 * off * s) / px; g.strokeStyle = `rgba(${wave},${a})`; g.stroke(this.lines.ripple);
         g.lineWidth = (2 * off * s - 1.3) / px; g.strokeStyle = sea; g.stroke(this.lines.ripple);
       }
       g.lineJoin = 'round';
@@ -247,10 +250,10 @@ export class MapView {
     // Borders: dotted between provinces, inked between realms, the coast firm, yours in red.
     world();
     if (this.lines) {
-      if (px >= 5) { g.setLineDash([1.2 / px, 3 / px]); g.lineWidth = 1 / px; g.strokeStyle = 'rgba(42,36,32,.42)'; g.stroke(this.lines.prov); g.setLineDash([]); }
-      g.lineWidth = Math.max(0.8, Math.min(1.6, px / 6)) / px; g.strokeStyle = 'rgba(42,36,32,.62)'; g.stroke(this.lines.realm);
-      g.lineWidth = Math.max(1, Math.min(1.8, px / 5)) / px; g.strokeStyle = 'rgba(42,36,32,.85)'; g.stroke(this.lines.coast);
-      g.lineWidth = Math.max(2, Math.min(3.2, px / 3)) / px; g.strokeStyle = 'rgba(122,32,22,.9)'; g.stroke(this.lines.mine);
+      if (px >= 5) { g.setLineDash([1.2 / px, 3 / px]); g.lineWidth = 1 / px; g.strokeStyle = `rgba(${ink},.42)`; g.stroke(this.lines.prov); g.setLineDash([]); }
+      g.lineWidth = Math.max(0.8, Math.min(1.6, px / 6)) / px; g.strokeStyle = `rgba(${ink},.62)`; g.stroke(this.lines.realm);
+      g.lineWidth = Math.max(1, Math.min(1.8, px / 5)) / px; g.strokeStyle = `rgba(${ink},.85)`; g.stroke(this.lines.coast);
+      g.lineWidth = Math.max(2, Math.min(3.2, px / 3)) / px; g.strokeStyle = css('--map-mine'); g.stroke(this.lines.mine);
     }
     return { canvas: c, k: this.k, ox, oy, w, h };
   }
@@ -269,7 +272,7 @@ export class MapView {
     const px = B * this.k, dpr = this.dpr;   // screen pixels a tile
     const screen = () => g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const world = () => g.setTransform(dpr * px, 0, 0, dpr * px, dpr * this.x, dpr * this.y);
-    const ink = css('--ink');
+    const ink = css('--ink'), mink = css('--map-ink'), halo = css('--map-halo');
     let b = this.base;
     const f = b ? this.k / b.k : 1, dx = b ? this.x - b.ox * f : 0, dy = b ? this.y - b.oy * f : 0;
     const covers = b && f === 1 && dx <= 0 && dy <= 0 && dx + b.w >= this.w && dy + b.h >= this.h;
@@ -289,7 +292,7 @@ export class MapView {
     // The selected province, lit and outlined.
     const sel = this.layer.selected;
     if (sel && G.shape[sel]) {
-      g.fillStyle = 'rgba(255,248,230,.38)'; g.fill(G.shape[sel], 'evenodd');
+      g.fillStyle = css('--map-lit'); g.fill(G.shape[sel], 'evenodd');
       g.lineWidth = 2.4 / px; g.strokeStyle = ink; g.stroke(G.shape[sel]);
     }
     screen();
@@ -300,8 +303,8 @@ export class MapView {
       const pts = rt.path.map((pid) => MID[pid]).filter(Boolean).map(at);
       if (pts.length < 2) continue;
       g.setLineDash(rt.cut ? [6, 5] : []);
-      g.lineWidth = rt.mine ? 4 : 2.5; g.strokeStyle = rt.cut ? 'rgba(140,28,28,.7)' : rt.mine ? 'rgba(184,144,47,.95)' : 'rgba(46,74,125,.55)';
-      g.beginPath(); curve(g, pts); g.stroke();
+      g.lineWidth = rt.mine ? 4 : 2.5; g.strokeStyle = css(rt.cut ? '--danger' : rt.mine ? '--gold' : '--lapis'); g.globalAlpha = rt.cut ? 0.7 : rt.mine ? 0.95 : 0.55;
+      g.beginPath(); curve(g, pts); g.stroke(); g.globalAlpha = 1;
     }
     g.setLineDash([]);
     // Markers: capitals, sieges, occupation, posts, war targets, contested influence.
@@ -331,7 +334,7 @@ export class MapView {
     for (const rd of this.layer.roads || []) {
       const pts = rd.path.map((pid) => MID[pid]).filter(Boolean).map(at);
       if (pts.length < 2) continue;
-      g.setLineDash([5, 4]); g.lineWidth = rd.selected ? 3.5 : 2; g.strokeStyle = rd.selected ? css('--vermilion') : 'rgba(42,33,24,.55)';
+      g.setLineDash([5, 4]); g.lineWidth = rd.selected ? 3.5 : 2; g.strokeStyle = rd.selected ? css('--vermilion') : `rgba(${mink},.55)`;
       g.beginPath(); curve(g, pts); g.stroke();
       const [ex, ey] = pts[pts.length - 1];
       g.setLineDash([]); g.beginPath(); g.arc(ex, ey, rd.selected ? 5 : 3.5, 0, 7); g.fillStyle = g.strokeStyle; g.fill();
@@ -348,13 +351,13 @@ export class MapView {
         const w = a.mine ? 26 : 22, h = a.mine ? 17 : 15;
         const x = x0 - (list.length * (w + 3)) / 2 + i * (w + 3), y = y0 - h - sz - 2;
         if (x < -40 || y < -40 || x > this.w + 40 || y > this.h + 40) return;
-        g.save(); g.shadowColor = 'rgba(42,36,32,.35)'; g.shadowBlur = 3; g.shadowOffsetY = 1;
+        g.save(); g.shadowColor = `rgba(${css('--umbra')},.35)`; g.shadowBlur = 3; g.shadowOffsetY = 1;
         g.fillStyle = a.colour; g.strokeStyle = a.foe ? css('--danger') : ink; g.lineWidth = a.foe ? 2 : 1.2;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x + w / 2, y + h + 5); g.lineTo(x, y + h); g.closePath(); g.fill(); g.restore(); g.stroke();
         g.beginPath(); g.moveTo(x, y - 2); g.lineTo(x, y + h + 9); g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
         if (a.selected) { g.strokeStyle = css('--vermilion'); g.lineWidth = 2.5; g.strokeRect(x - 3, y - 3, w + 6, h + 11); }
         g.font = `600 ${a.mine ? 12 : 11}px ${FONT_BODY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.lineWidth = 2.5; g.strokeStyle = 'rgba(246,240,226,.9)'; g.strokeText(a.label, x + w / 2, y + h / 2 + 1);
+        g.lineWidth = 2.5; g.strokeStyle = `rgba(${halo},.9)`; g.strokeText(a.label, x + w / 2, y + h / 2 + 1);
         g.fillStyle = ink; g.fillText(a.label, x + w / 2, y + h / 2 + 1);
       });
     }
@@ -369,7 +372,7 @@ export class MapView {
         const [x, y] = at(l.at), size = Math.max(13, Math.min(20, px * 4));
         g.font = `italic ${size}px ${FONT_BODY}`;
         if ('letterSpacing' in g) g.letterSpacing = `${(size * 0.2).toFixed(1)}px`;
-        g.fillStyle = 'rgba(38, 60, 78, .5)'; g.fillText(l.text, x, y);
+        g.fillStyle = css('--map-sea-name'); g.fillText(l.text, x, y);
         continue;
       }
       if (l.big === near) continue;
@@ -383,8 +386,8 @@ export class MapView {
       const box = [x - w / 2, ly - h / 2, x + w / 2, ly + h / 2];
       if (taken.some((t) => box[0] < t[2] && box[2] > t[0] && box[1] < t[3] && box[3] > t[1])) continue;
       taken.push(box);
-      g.lineWidth = 3.2; g.strokeStyle = 'rgba(246,240,226,.88)'; g.strokeText(l.text, x, ly);
-      g.fillStyle = l.big ? 'rgba(42,36,32,.88)' : ink; g.fillText(l.text, x, ly);
+      g.lineWidth = 3.2; g.strokeStyle = `rgba(${halo},.88)`; g.strokeText(l.text, x, ly);
+      g.fillStyle = l.big ? `rgba(${mink},.88)` : ink; g.fillText(l.text, x, ly);
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
