@@ -72,8 +72,8 @@ function title() {
   const saved = newest();
   app.innerHTML = `
     <main class="title">
-      <h1>Middle Sea</h1>
-      <p class="lede">A dynasty on the map of Europe and the Middle East, 1100 to 1200.</p>
+      <h1>Borrowed Crowns</h1>
+      <p class="lede">The Crusades, 1100 to 1200: a dynasty on the map of Europe and the Middle East.</p>
       <p class="hint">A working prototype. The rules are whole; the look is plain.</p>
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}

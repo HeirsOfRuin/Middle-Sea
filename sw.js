@@ -1,4 +1,4 @@
-// Service worker for Middle Sea. Offline play for an installed, backend-free game.
+// Service worker for Borrowed Crowns (formerly Middle Sea; its cache keeps the middle-sea- prefix). Offline play for an installed, backend-free game.
 //
 // One design for every shape (decided 2026-10-26 from nine builds):
 //  - The cache is named by the BUILD ID, which the build writes in place of the

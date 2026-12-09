@@ -1,10 +1,11 @@
-# Frame: the second era, and the game's title (draft for the author, 2026-12-09)
+# Frame: the second era, and the game's title (approved 2026-12-09: "I agree, and go to 1453")
 
 The author, 2026-12-09: "Next let's begin outlying our next era for middle Sea... Though I would
 like to improve the title, I'm not a huge fan of it"
 
-Nothing here is approved. All history below is from memory and **unchecked**: no ruler, date or
-border goes into the game until `docs/HISTORY.md` holds it with a source.
+Approved as recommended, except the span: the era runs to 1453 (section 4). The seven rulers
+and the era's bounds are checked in `docs/HISTORY.md` §9; everything else below is from memory
+and **unchecked**: no ruler, date or border goes into the game until `HISTORY.md` holds it.
 
 ## 1. Where this sits
 
@@ -78,10 +79,14 @@ peace, a Church split between two popes, and bombards that make walls a poor bet
 
 ## 4. The recommended era, outlined (unchecked)
 
-**Span: 1347 to 1447, 200 turns.** The same budget as 1100, so a century is the same three or
-four sessions and the gate stays comparable. The alternative is 1347 to 1453 (212 turns) to end
-on Constantinople; the recommendation is that the fall of Constantinople be something that can
-happen in play, not the clock.
+**Span: winter 1347 to 1453, 212 turns** (the author's choice; the recommendation was 1347 to
+1447, 200 turns). What the longer span changes:
+- a game is 6% longer than a century of 1100, about a quarter of a session more;
+- the era's gate runs 6% longer, and its tables are compared within the era, not with 1100's;
+- the year is worked from the era's start (`1347 + t/2`), and the era's end is a number in its
+  data, not 200 turns in the engine (the seam, piece A);
+- the end falls on the fall of Constantinople. It is still not scripted: whether the city falls,
+  and to whom, is played.
 
 **A first seven houses**, chosen as 1100's were: one easy start, one hardest, spread over the map.
 
@@ -158,4 +163,14 @@ the repository's name.
 
 ## Status
 
-Draft, 2026-12-09. Nothing built. Next: the author's answers to section 6.
+Approved 2026-12-09 (SPEC decisions). Answers: (1) the Pestilence; (2) to 1453; (3) the
+default order; (4) Borrowed Crowns; (5) the seven houses.
+
+Done the same day: the rename of every name a player reads (title page, page title, installed
+app's name); the internal names stay `middle-sea` so saves and installs carry over. The seven
+rulers and the era's bounds checked into `HISTORY.md` §9. Three of the seven die by 1355
+(Philip VI and Alfonso XI in 1350, Dušan in 1355): the era tests the heir early, by history.
+
+Next, now: the map of 1347 and the families of the seven houses, checked into `HISTORY.md`.
+After Phase 3: the seam (piece A). After Phase 4: the era (pieces B to D), the plague with its
+own frame first.
