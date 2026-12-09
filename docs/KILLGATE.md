@@ -2,7 +2,9 @@
 
 **Where the build is (2026-12-09):** Stage 4, Phase 3 (calibration) of the approved
 `docs/DESIGN.md`, framed in `docs/FRAME-phase3.md` and approved by the author on 2026-12-08. The
-author has played three centuries on the phone (Hungary, León and Castile, Norway). England and the
+author has played five centuries on the phone (Hungary, León and Castile, Norway, Rum, Jerusalem);
+the last two, read against the bot, ended above 99 of every 100 strategic runs at the same level
+(`docs/FRAME-phase3.md` section 9). England and the
 Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the first measurement
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
 seeds a house, 18,400 runs), and the core of the gate (8 houses × 8 styles, and authority taken

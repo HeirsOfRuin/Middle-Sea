@@ -114,7 +114,21 @@ function swap(html, swaps, what) {
 }
 
 const html = await readFile(join(ROOT, 'index.html'), 'utf8');
-const css = await readFile(join(ROOT, STYLES), 'utf8');
+// The book faces travel inside the page: the game opens from a phone's downloads folder, where
+// there is no server to fetch them from. Every font url in the stylesheet becomes a data URI, and
+// the build fails if one is missing or none was found.
+const css = await (async () => {
+  const raw = await readFile(join(ROOT, STYLES), 'utf8');
+  const urls = [...raw.matchAll(/url\('\.\.\/\.\.\/(assets\/fonts\/[a-z0-9-]+\.woff2)'\)/g)];
+  if (!urls.length) throw new Error('styles.css: no font url found to inline');
+  let out = raw;
+  for (const [whole, rel] of urls) {
+    const uri = `url('data:font/woff2;base64,${(await readFile(join(ROOT, rel))).toString('base64')}')`;
+    out = out.split(whole).join(uri);
+  }
+  if (out.includes('../../assets/')) throw new Error('styles.css: a path to assets/ was left in the bundle');
+  return out;
+})();
 await load(ENTRY);
 const parts = ['const __m = {}; const __links = [];'];
 for (const p of order()) {

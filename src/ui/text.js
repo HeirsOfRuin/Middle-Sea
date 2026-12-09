@@ -118,9 +118,22 @@ export function effects(a) {
 
 const WHAT = { deal: 'The deal', law: 'The change of law', name: 'Naming the heir', family: 'Placing a child', pact: 'The pact', lane: 'Ships or caravans', raise: 'Raising a building', recruit: 'Recruiting', refill: 'Refilling', rebel: 'The rising', venture: 'The venture', charter: 'The charter', appoint: 'The appointment', answer: 'Your answer at court', build: 'Building', walls: 'Raising walls', piety: 'Gifts and piety', post: 'The trading post', patron: 'Patronage', war: 'War', marry: 'The marriage', vassalize: 'The offer of vassalage', integrate: 'Folding in', peace: 'Peace' };
 const ANSWER = { half: 'sent half your army', tenth: 'sent a tenth of your army', refuse: 'refused, and your authority suffered for it', home: 'fought your own frontier under the banner instead', auto: 'answered' };
-const FAITH = { latin: 'latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
+const FAITH = { latin: 'Latin Christendom', sunni: 'the Sunni princes', orthodox: 'Byzantium', shia: 'the Shia' };
 
 const TASK_DONE = { court: 'courting a house', calm: 'calming a vassal', claim: 'pressing a claim', drill: 'drilling the levy', scout: 'scouting', lead: 'leading the army', collect: 'collecting', build: 'overseeing building', settle: 'settling a province', preach: 'preaching', clergy: 'winning the clergy', ease: 'easing a province' };
+/** A season's events as the report reads them: a matter left unanswered and the answer then
+ *  taken for it are one line, not two ("No answer was given: Serbia wavers." then "Serbia
+ *  wavers: Ignore it." read as two things that happened). */
+export function fold(evs) {
+  const out = [];
+  for (let i = 0; i < evs.length; i++) {
+    const e = evs[i], n = evs[i + 1];
+    if (e.kind === 'matter lapsed' && n?.kind === 'matter' && n.matter === e.matter && n.at === e.at) { out.push({ ...n, lapsed: true }); i++; } else out.push(e);
+  }
+  return out;
+}
+const WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const many = (n, one, more) => `${WORD[n] ?? n} ${n === 1 ? one : more}`;
 /** One sentence for one event. name(id) gives a realm's name. Returns [text, tone]. */
 export function say(e, name) {
   const [t, tone] = said(e, name);
@@ -141,7 +154,7 @@ function said(e, name) {
       if (e.plunder !== undefined) return [`${at(e.at)}: ${e.by === e.foe ? 'they raided it' : 'your raid'}${e.battle ? (e.won ? ' and won the fight' : ', but was caught and beaten') : ''}; ${e.plunder} gold taken.${plans}${raided}`, e.won ? 'good' : 'bad'];
       const ours = e.by !== e.foe;
       const k = (x) => `${Math.round(x * 1000).toLocaleString('en')}`;
-      const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'no battle; your army went to work unopposed' : 'no battle; theirs went to work unopposed'}`;
+      const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'your army met no one in the field' : 'their army met no one in the field'}`;
       const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)})` : '';
       const why = [];
       if (e.battle && !e.won && e.mine > e.theirs) why.push(e.home === 'theirs' ? (e.last ? 'they held their capital' : 'they fought at home') : 'luck was against you');
@@ -164,20 +177,25 @@ function said(e, name) {
     case 'fight on': return [`You refuse ${name(e.foe)}'s peace. The war goes on.`, 'war'];
     case 'refused terms': return [`You refuse ${name(e.foe)}'s terms. The war goes on.`, 'war'];
     case 'terms refused': return [`${name(e.foe)} ${v(e.foe, 'refuses', 'refuse')} your terms and ${v(e.foe, 'fights', 'fight')} on. They will be asked again when you lead by more.`, 'war'];
-    case 'sold back': return [`${name(e.foe)} ${v(e.foe, 'pays', 'pay')} ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} you asked for.`, ''];
-    case 'bought back': return [`${name(e.who)} ${v(e.who, 'pays', 'pay')} ${name(e.from)} ${e.gold} gold to keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} at the peace.`, ''];
-    case 'ransomed': return [`You keep ${e.n} ${e.n === 1 ? 'province' : 'provinces'} ${name(e.foe)} asked for, for ${e.gold} gold.`, ''];
+    case 'sold back': return [`${name(e.foe)} ${v(e.foe, 'pays', 'pay')} ${e.gold} gold to keep ${many(e.n, 'province', 'provinces')} you asked for.`, ''];
+    case 'bought back': return [`${name(e.who)} ${v(e.who, 'pays', 'pay')} ${name(e.from)} ${e.gold} gold at the peace to keep ${many(e.n, 'province', 'provinces')}.`, ''];
+    case 'ransomed': return [`You keep ${many(e.n, 'province', 'provinces')} ${name(e.foe)} asked for, for ${e.gold} gold.`, ''];
     case 'bargain refused': return [`You turn down ${name(e.foe)}'s offer. The war goes on, and they will sue again when you lead by more.`, 'war'];
     case 'countered': return [`${name(e.foe)} would not give all you asked: ${e.given ? `${e.given} of ${e.asked} ${e.asked === 1 ? 'province' : 'provinces'}` : 'tribute instead'}.`, ''];
     case 'withdrew': return [`You left the war against ${name(e.foe)}.`, ''];
     case 'refused': return [`${WHAT[e.what] || e.what}${e.at ? ` (${e.what === 'build' || e.what === 'walls' || e.what === 'post' ? at(e.at) : name(e.at)})` : ''} did not happen: ${e.why}.`, 'bad'];
     case 'marriage': return [`A marriage ties your house to ${name(e.with)}.`, 'good'];
     case 'bound': return [`${name(e.who)} ${v(e.who, 'is', 'are')} bound to you.`, 'good'];
-    case 'annex': return [`You took ${e.n} ${e.n === 1 ? 'province' : 'provinces'} from ${name(e.from)}.`, 'good'];
-    case 'integrate': return [`${name(e.who)} ${v(e.who, 'is', 'are')} folded into the crown: ${e.n} ${e.n === 1 ? 'province' : 'provinces'}.`, 'good'];
-    case 'matter': { const m = MATTER[e.matter]; return m ? [`${cap(fill(m.title, e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : ''))}: ${m.answers[e.answer] || e.answer}.`, ''] : [e.matter, '']; }
+    case 'annex': return [`You took ${many(e.n, 'province', 'provinces')} from ${name(e.from)}.`, 'good'];
+    case 'integrate': return [`${name(e.who)} ${v(e.who, 'is', 'are')} folded into the crown: ${many(e.n, 'province', 'provinces')}.`, 'good'];
+    case 'matter': {
+      const m = MATTER[e.matter];
+      if (!m) return [e.matter, ''];
+      const title = cap(fill(m.title, e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : '')), ans = m.answers[e.answer] || e.answer;
+      return [e.lapsed ? `${title}: no answer came, so the marked one stood, “${ans}.”` : `${title}: you answered, “${ans}.”`, ''];
+    }
     case 'dismissed': return [`${e.name || 'A councillor'} is dismissed from the council${e.origin === 'vassal' && e.from ? `, and ${name(e.from)} ${v(e.from, 'takes', 'take')} offence` : ''}.`, ''];
-    case 'order done': return [`${e.name || 'A councillor'} has done what was ordered (${TASK_DONE[e.task] || e.task}${e.at ? `: ${name(e.at) || placeName(e.at)}` : ''}) and goes back to their own judgement.`, 'good'];
+    case 'order done': return [`${e.name || 'A councillor'} has finished ${TASK_DONE[e.task] || e.task}${e.at ? ` (${name(e.at) || placeName(e.at)})` : ''} and goes back to their own judgement.`, 'good'];
     case 'matter lapsed': { const m = MATTER[e.matter]; return [`No answer was given: ${m ? fill(m.title, e.at ? ORDER[e.at] || name(e.at) || placeName(e.at) : '') : e.matter}.`, '']; }
     case 'seated': return [`${e.name || 'Someone from the court'} takes the empty ${e.seat}'s seat.`, ''];
     case 'councillor died': return [`${e.name || 'A councillor'} has died; the ${e.seat}'s seat is empty.`, ''];
@@ -189,7 +207,7 @@ function said(e, name) {
     case 'granted': return [`${name(e.by)} ${v(e.by, 'grants', 'grant')} your house ${at(e.at)} for its service.`, 'good'];
     case 'rebelled': return [`You rise against ${name(e.against)}. The bond is broken.`, 'war'];
     case 'answered summons': return [`You answer ${name(e.liege)}'s summons against ${name(e.foe)}.`, 'war'];
-    case 'refused summons': return [`You refuse ${name(e.liege)}'s summons. His favour cools.`, 'bad'];
+    case 'refused summons': return [`You refuse ${name(e.liege)}'s summons, and lose favour with your liege.`, 'bad'];
     case 'recruited': return ['A regiment of men-at-arms is raised.', 'good'];
     case 'regiment disbanded': return ['A regiment went unpaid and has disbanded.', 'bad'];
     case 'tribute': return [`${name(e.who)} ${v(e.who, 'pays', 'pay')} you ${e.gold} gold in tribute.`, 'good'];

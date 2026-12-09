@@ -1,13 +1,26 @@
 /* Phone first. The manuscript palette (docs/DESIGN.md §7, approved): every colour is a token,
-   so the look is one block. 44px touch targets; safe-area insets through tokens. */
+   so the look is one block. 44px touch targets; safe-area insets through tokens.
+
+   The faces travel inside the game (assets/fonts, SIL Open Font Licence; tools/bundle.js inlines
+   them, since the game opens from a phone's downloads with no server): EB Garamond, a book face,
+   for reading, and IM Fell English SC, cut for the Oxford press in the 1670s, for headings and
+   names. Georgia stands in until they load. */
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../assets/fonts/eb-garamond-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../assets/fonts/eb-garamond-latin-ext-400-normal.woff2') format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: 'EB Garamond'; font-style: italic; font-weight: 400; font-display: swap; src: url('../../assets/fonts/eb-garamond-latin-400-italic.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: 'EB Garamond'; font-style: normal; font-weight: 600 700; font-display: swap; src: url('../../assets/fonts/eb-garamond-latin-600-normal.woff2') format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* The Fell face's figures are old-style and set a year like 1103 as 'IIO3': its digits are left out,
+   so a heading's numbers come from Garamond. */
+@font-face { font-family: 'IM Fell English SC'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../assets/fonts/im-fell-english-sc-latin-400-normal.woff2') format('woff2'); unicode-range: U+0000-002F, U+003A-00FF, U+2000-206F; }
 
 :root {
   --vellum: #EFE6D2;
   --card: #F6F0E2;
-  --sea: #C9D3CF;
+  --sea: #C3D0CC;
   --wild: #ECE6D8;
   --ink: #2A2420;
   --ink-2: #6B5F55;
+  --rubric: #9A3324;
   --vermilion: #B8432F;
   --gold: #B8902F;
   --lapis: #2E4A7D;
@@ -15,6 +28,10 @@
   --malachite: #2F6B4F;
   --danger: #8C1C1C;
   --line: #D6CAB0;
+  --rule: rgba(110, 84, 50, .32);
+  --shade: 0 1px 2px rgba(60, 40, 20, .10), 0 2px 8px rgba(60, 40, 20, .05);
+  --font-body: 'EB Garamond', Georgia, 'Iowan Old Style', 'Palatino Linotype', serif;
+  --font-caps: 'IM Fell English SC', 'EB Garamond', Georgia, serif;
   --sa-top: env(safe-area-inset-top, 0px);
   --sa-bottom: env(safe-area-inset-bottom, 0px);
   --tap: 44px;
@@ -22,43 +39,89 @@
 }
 
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--vellum); color: var(--ink); }
-body { font: 16px/1.45 Georgia, "Iowan Old Style", "Palatino Linotype", serif; overscroll-behavior-y: none; }
+/* The page: vellum, a little uneven, with a fine grain. Two layers of noise drawn by the browser,
+   so nothing is downloaded. */
+html { background: var(--vellum); }
+body { margin: 0; color: var(--ink); font: 17.5px/1.45 var(--font-body); font-variant-numeric: tabular-nums; overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  background-color: var(--vellum);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .33 0 0 0 0 .25 0 0 0 0 .14 0 0 0 .075 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='700' height='700'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.006' numOctaves='3' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .22 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+}
 #app { max-width: 600px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
 
-h1, h2 { line-height: 1.15; margin: 0 0 .5em; font-variant: small-caps; letter-spacing: .02em; }
-h1 { font-size: 2.2rem; color: var(--vermilion); }
-h2 { font-size: 1.25rem; }
+/* Headings are set in the Fell capitals; a heading in a box is rubricated (red ink), as a
+   scribe set off a new matter. */
+h1, h2, h3, h4 { font-family: var(--font-caps); font-weight: 400; font-variant: normal; letter-spacing: .03em; line-height: 1.15; }
+h1 { font-size: 2.4rem; color: var(--rubric); margin: 0 0 .4em; }
+h2 { font-size: 1.45rem; margin: 0 0 .55em; }
+h2::after { content: ''; display: block; height: 8px; margin-top: 5px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M1 4 L4.5 .5 L8 4 L4.5 7.5Z' fill='%239A3324'/><path d='M12 4 H320' stroke='%236B5F55' stroke-opacity='.4'/></svg>") left center / auto 8px no-repeat; }
+.sheet h2::after, .finale h2::after, .title h1 + h2::after { display: none; }
 p { margin: 0 0 .8em; }
 ul { margin: 0 0 .8em; padding-left: 1.2em; }
+b, strong { font-weight: 600; }
 
-button { min-height: var(--tap); padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
-button.primary { background: var(--vermilion); border-color: var(--vermilion); color: #fff; text-align: center; }
+/* Buttons: a pressed leaf of vellum, ink-ruled; the one that ends the turn in vermilion with a
+   gilt edge. */
+button { min-height: var(--tap); padding: 8px 14px; border: 1px solid rgba(90, 66, 38, .3); border-radius: 4px; color: var(--ink); font: inherit; text-align: left; cursor: pointer;
+  background: linear-gradient(#FAF5EA, #F1E8D5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 1px 0 rgba(60, 40, 20, .08);
+  transition: background-color .15s, box-shadow .15s, transform .05s; -webkit-tap-highlight-color: transparent; }
+button:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 2px rgba(60, 40, 20, .15); }
+button:focus-visible { outline: 2px solid var(--lapis); outline-offset: 2px; }
+button.primary { background: linear-gradient(#C24D36, #A63B27); border-color: #84301F; color: #FFF8EC; text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(236, 200, 120, .45), inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(80, 30, 15, .3); }
+button.primary:active:not(:disabled) { box-shadow: inset 0 0 0 1px rgba(236, 200, 120, .45), inset 0 2px 3px rgba(60, 15, 5, .3); }
 button:disabled { opacity: .5; cursor: default; }
 button small { display: block; color: var(--ink-2); }
 /* The line under a red button's label was the card's grey-brown on vermilion and could not be read
    (the author's title page, 2026-12-05: "it's impossible to read it"). It is white, a little softer. */
-button.primary small { color: rgba(255, 255, 255, .9); }
+button.primary small { color: rgba(255, 248, 236, .9); }
 .stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
 
-.title { padding: calc(48px + var(--sa-top)) 20px 24px; }
-.lede { font-size: 1.1rem; }
-.hint, .empty { color: var(--ink-2); font-size: .92rem; }
-.warn, .banner { background: #f3dcd3; border: 1px solid var(--danger); border-radius: 8px; padding: 8px 12px; }
+/* The title: the sea itself, fading into the page, the name over it, the houses' arms under it. */
+.title { padding: 0 0 calc(24px + var(--sa-bottom)); }
+.title .vignette { position: relative; height: min(46dvh, 400px); margin-bottom: -64px; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+.title .vignette canvas { position: absolute; inset: 0; display: block; }
+.title .masthead { position: relative; text-align: center; padding: 0 20px; }
+.title h1 { font-size: clamp(2.6rem, 13vw, 3.6rem); margin: 0; letter-spacing: .05em; color: var(--rubric);
+  text-shadow: 0 0 18px var(--vellum), 0 0 6px var(--vellum), 0 1px 0 rgba(255, 255, 255, .6); }
+.title .motto { font-style: italic; color: var(--ink-2); margin: .1em auto .7em; max-width: 22em; font-size: 1.05rem; line-height: 1.35; }
+.title .motto::before, .title .motto::after { content: ''; display: block; width: 120px; height: 8px; margin: 6px auto;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='8'><path d='M0 4 H50 M70 4 H120' stroke='%236B5F55' stroke-opacity='.45'/><path d='M56 4 L60 .5 L64 4 L60 7.5Z' fill='%239A3324'/></svg>") center / contain no-repeat; }
+.title .motto::before { display: none; }
+.title .armsrow { display: flex; justify-content: center; gap: 6px; margin: 0 0 18px; flex-wrap: wrap; }
+.title .armsrow svg.arms { margin: 0; filter: drop-shadow(0 1px 1px rgba(42, 36, 32, .25)); }
+.title .stack, .title > .warn { margin-left: 20px; margin-right: 20px; }
+.title .stack button.primary { font-family: var(--font-caps); font-size: 1.25rem; letter-spacing: .04em; padding: 10px 14px; }
+.title .stack button.primary small { font-family: var(--font-body); font-size: .95rem; letter-spacing: 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair button { text-align: center; font-size: .95rem; }
+.lede { font-size: 1.12rem; }
+.hint, .empty { color: var(--ink-2); font-size: .95rem; }
+.warn, .banner { background: #F3DCD3; border: 1px solid var(--danger); border-radius: 4px; padding: 8px 12px; }
 
-.hud { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: calc(8px + var(--sa-top)) 14px 8px; background: var(--card); border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-.hud .turn { font-weight: bold; font-variant: small-caps; }
-.grip { padding: 2px 8px; border-radius: 6px; background: #e5ddc4; }
-.grip.warn { background: #f0dcab; }
-.grip.bad { background: #f0c4b8; color: var(--danger); }
+/* The top bar: the year in the Fell capitals, and the three counts that rule a turn. */
+.hud { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: calc(8px + var(--sa-top)) 14px 8px;
+  background: linear-gradient(#F7F1E3, #EFE6D2); border-bottom: 1px solid var(--rule); box-shadow: 0 1px 0 rgba(255, 255, 255, .6), 0 2px 6px rgba(60, 40, 20, .08); }
+.hud .turn { font-family: var(--font-caps); font-weight: 400; letter-spacing: .03em; }
+.grip { padding: 2px 8px; border-radius: 6px; background: #E5DDC4; }
+.grip.warn { background: #F0DCAB; }
+.grip.bad { background: #F0C4B8; color: var(--danger); }
 .grip.risk { position: relative; box-shadow: 0 0 0 2px var(--danger); }
 .grip.risk::after { content: '!'; position: absolute; top: -6px; right: -6px; width: 14px; height: 14px; border-radius: 7px; background: var(--danger); color: #fff; font: bold 10px/14px sans-serif; text-align: center; }
 .box.risk { border-color: var(--danger); }
 
 .panel { flex: 1; padding: 14px; }
-.tabs { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 6px 6px calc(6px + var(--sa-bottom)); background: var(--card); border-top: 1px solid var(--line); }
-.tabs button { text-align: center; padding: 6px 4px; }
-.tabs button.on { border-color: var(--vermilion); color: var(--vermilion); font-weight: bold; }
+/* The tabs: a mark and a word each, the open one inked in vermilion with a rule over it. */
+.tabs { position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; padding: 4px 6px calc(4px + var(--sa-bottom));
+  background: linear-gradient(#F3EBD9, #EAE0C9); border-top: 1px solid var(--rule); box-shadow: 0 -2px 6px rgba(60, 40, 20, .07); }
+.tabs button { text-align: center; padding: 6px 2px 4px; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; gap: 1px; position: relative; }
+.tabs button svg.tabic { width: 22px; height: 22px; }
+.tabs button span { font-family: var(--font-caps); font-size: .82rem; letter-spacing: .03em; line-height: 1.1; }
+.tabs button.on { color: var(--rubric); }
+.tabs button.on::before { content: ''; position: absolute; top: -4px; left: 22%; right: 22%; height: 2px; background: var(--vermilion); border-radius: 1px; }
 
 .form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-variant: small-caps; }
@@ -66,19 +129,25 @@ button.primary small { color: rgba(255, 255, 255, .9); }
 .form select { min-height: var(--tap); width: 100%; font: inherit; font-variant: normal; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
 .why { color: var(--ink-2); font-variant: normal; }
 
-.mapwrap { width: 100%; overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: var(--sea); }
+.mapwrap { width: 100%; overflow: hidden; border: 1px solid var(--rule); border-radius: 4px; background: var(--sea); }
 .mapwrap canvas { display: block; touch-action: manipulation; }
 
-.scrim { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(42,36,32,.35); }
-.sheet { width: 100%; max-width: 600px; max-height: 85dvh; overflow: auto; padding: 18px 16px calc(18px + var(--sa-bottom)); background: var(--card); border-radius: 14px 14px 0 0; }
+.scrim { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; background: rgba(42,36,32,.38); animation: fadein .18s ease-out; }
+/* A sheet: a leaf laid over the page, ruled twice at its head, with a grip to pull it down. */
+.sheet { width: 100%; max-width: 600px; max-height: 85dvh; overflow: auto; padding: 22px 16px calc(18px + var(--sa-bottom)); background: var(--card); border-radius: 12px 12px 0 0; position: relative;
+  box-shadow: inset 0 3px 0 var(--card), inset 0 4px 0 var(--rule), 0 -6px 24px rgba(42, 36, 32, .25); animation: rise .22s cubic-bezier(.2, .8, .25, 1); }
+.sheet::before { content: ''; position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 2px; background: rgba(90, 66, 38, .22); }
+@keyframes rise { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sheet, .scrim { animation: none; } }
 textarea { width: 100%; font: 13px/1.3 ui-monospace, monospace; }
 
 /* Playtest 1: the map is the main screen. */
-h3 { font-size: 1.05rem; margin: .2em 0 .4em; font-variant: small-caps; }
-h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: small-caps; }
-.chip { min-height: 36px; padding: 4px 10px; border-radius: 18px; text-align: center; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1.15rem; margin: .2em 0 .45em; color: var(--rubric); }
+h4 { font-size: 1rem; margin: .8em 0 .3em; color: var(--ink-2); }
+.chip { min-height: 36px; padding: 4px 11px; border-radius: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .chip small { display: inline; }
-.chip.on, .seg button.on, .acts button.on { border-color: var(--vermilion); background: #f6e1d9; color: var(--ink); font-weight: bold; }
+.chip.on, .seg button.on, .acts button.on { border-color: var(--vermilion); background: linear-gradient(#FBEAE2, #F3D9CE); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(184, 67, 47, .35); }
 .slide { margin: 6px 0 10px; } .slide label { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .slide input[type=range] { width: 100%; min-height: 36px; accent-color: var(--vermilion); }
 .seg button.judged { border-style: dashed; border-color: var(--vermilion); background: #faf3ea; }
 .hint.due { color: var(--vermilion); }
@@ -88,12 +157,12 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .mapmode .mapwrap { position: relative; flex: 1; min-height: 52dvh; border: 0; border-radius: 0; }
 .mapmode .mapwrap canvas { position: absolute; inset: 0; touch-action: none; }
 .modes { position: absolute; top: 8px; left: 8px; right: 56px; display: flex; gap: 4px; flex-wrap: wrap; }
-.modes .chip { flex: none; min-height: 32px; padding: 4px 9px; font-size: .82rem; }
+.modes .chip { flex: none; min-height: 32px; padding: 3px 10px; font-size: .86rem; background: rgba(250, 245, 234, .93); box-shadow: 0 1px 3px rgba(42, 36, 32, .18); }
 .zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
-.zoom .chip { width: 40px; font-size: 1.1rem; }
-.legend { position: absolute; bottom: 6px; left: 8px; display: flex; gap: 8px; flex-wrap: wrap; font-size: .78rem; background: rgba(246,240,226,.85); padding: 2px 8px; border-radius: 6px; }
+.zoom .chip { width: 40px; font-size: 1.15rem; background: rgba(250, 245, 234, .93); box-shadow: 0 1px 3px rgba(42, 36, 32, .18); }
+.legend { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 8px; flex-wrap: wrap; font-size: .84rem; background: rgba(250, 245, 234, .9); padding: 3px 9px; border-radius: 4px; border: 1px solid var(--rule); box-shadow: 0 1px 3px rgba(42, 36, 32, .12); }
 .legend i { display: inline-block; width: 10px; height: 10px; border: 1px solid var(--ink-2); margin-right: 3px; vertical-align: -1px; }
-.dock, .card { padding: 10px 14px; background: var(--card); border-top: 1px solid var(--line); }
+.dock, .card { padding: 12px 14px; background: var(--card); border-top: 1px solid var(--rule); box-shadow: 0 -3px 10px rgba(42, 36, 32, .08); position: relative; z-index: 1; }
 .card { max-height: 48dvh; overflow: auto; }
 .cardhead { display: flex; justify-content: space-between; align-items: center; }
 .facts { font-size: .95rem; }
@@ -105,7 +174,9 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .end.wait small { color: var(--ink-2); }
 .tbl.realm td small { display: block; }
 .tbl.realm tr.risk td:first-child { box-shadow: inset 3px 0 0 var(--danger); }
-.box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px; }
+/* A box: a leaf ruled twice inside its edge, as a scribe ruled a panel before writing in it. */
+.box { background: var(--card); border: 1px solid rgba(110, 84, 50, .28); border-radius: 4px; padding: 12px 14px; margin: 0 0 12px;
+  box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(110, 84, 50, .14), var(--shade); }
 .seg { display: flex; gap: 4px; flex-wrap: wrap; margin: 4px 0 8px; }
 .seg button { flex: 1 1 0; min-width: 72px; text-align: center; padding: 6px; }
 .seg button small { font-size: .75rem; }
@@ -119,7 +190,8 @@ h4 { font-size: .95rem; margin: .8em 0 .3em; color: var(--ink-2); font-variant: 
 .score span { position: absolute; top: 0; bottom: 0; left: var(--l); right: var(--r); background: var(--vermilion); }
 .score::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--ink); }
 .tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.tabs button { font-size: .78rem; padding: 6px 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tabs button { overflow: hidden; }
+.tabs button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 li.heir { font-weight: bold; }
 .tbl { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 10px; }
 .tbl th, .tbl td { text-align: left; padding: 3px 4px; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -137,7 +209,9 @@ li.heir { font-weight: bold; }
 .matter { padding: 6px 0 4px; border-bottom: 1px dotted var(--line); }
 .matter:last-child { border-bottom: 0; }
 .matter .line { font-style: italic; }
-.matters-call { width: 100%; margin-bottom: 6px; border-color: var(--gold); background: #f3e7c4; }
+/* Each matter's first letter rubricated, as a scribe marked a new entry. */
+.matter .line::first-letter { font-family: var(--font-caps); font-style: normal; color: var(--rubric); font-size: 1.35em; line-height: 1; }
+.matters-call { width: 100%; margin-bottom: 6px; border-color: #B8902F; background: linear-gradient(#F8EDCB, #F0E0B2); box-shadow: inset 0 0 0 1px rgba(255, 250, 230, .7), 0 1px 2px rgba(110, 84, 20, .18); }
 .end small { display: block; color: #fde9e2; font-size: .78rem; }
 
 .ic { width: 1em; height: 1em; vertical-align: -.15em; margin-right: .15em; display: inline-block; }
@@ -146,7 +220,7 @@ li.heir { font-weight: bold; }
 .person small { display: block; color: var(--ink-2); }
 .person.big h3 { margin: 0; }
 .people { list-style: none; padding: 0; margin: 0; }
-.tag { display: inline-block; margin-top: 2px; padding: 0 6px; border-radius: 8px; background: #f3e7c4; font-size: .78rem; }
+.tag { display: inline-block; margin-top: 2px; padding: 0 7px; border-radius: 3px; background: #F3E7C4; border: 1px solid rgba(184, 144, 47, .45); font-size: .82rem; font-family: var(--font-caps); letter-spacing: .03em; }
 .portrait { flex: none; }
 .founder { display: flex; gap: 12px; align-items: flex-start; }
 .founder > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 6px; }
@@ -186,11 +260,14 @@ details.route[open] .rhead b::before { content: '▾ '; }
 .regs small { display: block; color: var(--ink-2); }
 .regacts { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 
-.guide { background: #eef1f6; border: 1px solid var(--lapis); border-radius: 10px; padding: 8px 12px; margin: 0 0 8px; }
+/* The guide: a note in the margin, in lapis. */
+.guide { background: linear-gradient(90deg, rgba(46, 74, 125, .08), rgba(46, 74, 125, .03)); border: 0; border-left: 3px solid var(--lapis); border-radius: 0 4px 4px 0; padding: 8px 12px; margin: 0 0 10px; }
+.guide > b { font-family: var(--font-caps); font-weight: 400; color: var(--lapis); font-size: 1.05rem; letter-spacing: .02em; }
 .guide p { margin: 4px 0 6px; font-size: .92rem; }
 .guideacts { display: flex; gap: 6px; flex-wrap: wrap; }
 
-img.portrait.pixel { image-rendering: pixelated; image-rendering: crisp-edges; flex: none; border-radius: 2px; }
+/* A portrait hangs in a thin gilt frame. */
+img.portrait.pixel { image-rendering: pixelated; image-rendering: crisp-edges; flex: none; border-radius: 2px; box-shadow: 0 0 0 1px #8A6A24, 0 0 0 3px #E2C77A, 0 0 0 4px #8A6A24, 0 2px 6px rgba(42, 36, 32, .25); margin: 4px; }
 .looks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin: 8px 0; }
 .looks + .hint { margin-top: 0; }
 .look { display: flex; align-items: center; justify-content: space-between; gap: 2px; }
@@ -246,12 +323,12 @@ ul.kv li span { color: var(--ink-2); }
 
 /* The chronicle: a reign a card, its map pixel for pixel. */
 .chronicle { display: grid; gap: 12px; }
-.reign { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
+.reign { background: var(--card); border: 1px solid rgba(110, 84, 50, .28); border-radius: 4px; padding: 12px 14px; box-shadow: inset 0 0 0 3px var(--card), inset 0 0 0 4px rgba(110, 84, 50, .14), var(--shade); }
 .reign header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .reign header h3 { margin: 0; }
 .reign header small { color: var(--ink-2); }
 .reign figure { margin: 8px 0; }
-.reign canvas.thumb { width: 100%; max-width: 446px; height: auto; aspect-ratio: 223 / 191; image-rendering: pixelated; border: 1px solid var(--line); border-radius: 4px; display: block; }
+.reign canvas.thumb { width: 100%; max-width: 446px; height: auto; aspect-ratio: 223 / 191; border: 1px solid var(--rule); border-radius: 3px; display: block; }
 .reign figcaption { font-size: 0.85em; color: var(--ink-2); margin-top: 4px; }
 
 /* The end of the century (the author, 2026-12-05: "a fanfare and congratulatory screen"). */
@@ -262,7 +339,7 @@ ul.kv li span { color: var(--ink-2); }
 .finale.won h2 { color: var(--vermilion); animation: herald 1.2s ease-out both; }
 .finale .lede { margin: 0 auto 12px; max-width: 34em; }
 .finale-map { margin: 0 0 12px; }
-.finale-map canvas.thumb { width: 100%; max-width: 520px; height: auto; aspect-ratio: 223 / 191; image-rendering: pixelated; border: 2px solid var(--gold); border-radius: 6px; display: block; margin: 0 auto; }
+.finale-map canvas.thumb { width: 100%; max-width: 520px; height: auto; aspect-ratio: 223 / 191; border: 2px solid var(--gold); border-radius: 6px; display: block; margin: 0 auto; }
 .finale.lost .finale-map canvas.thumb { border-color: var(--line); filter: saturate(.6); }
 .finale-map figcaption { font-size: .9rem; color: var(--ink-2); margin-top: 4px; }
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; text-align: left; }
@@ -310,3 +387,13 @@ table.ledger th.house svg.arms { float: left; margin: .25em .35em 0 0; }
 .sitter small { display: block; font-size: .72rem; line-height: 1.2; color: var(--ink-2); }
 .sitter small svg.arms { margin-right: .2em; }
 .sheet p.ask, p.ask { font-weight: 600; margin: .2em 0 .4em; }
+
+/* The house picker: arms, the house and its capital, and how hard it is in lozenges (one to four). */
+.houses { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.houses button { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 4px 12px; padding: 10px 12px; }
+.houses button svg.arms { margin: 0; grid-row: span 2; filter: drop-shadow(0 1px 1px rgba(42, 36, 32, .2)); }
+.houses button strong { font-family: var(--font-caps); font-weight: 400; font-size: 1.2rem; letter-spacing: .02em; line-height: 1.1; }
+.houses button small { grid-column: 2 / 4; line-height: 1.3; }
+.houses .hard { grid-row: 1; grid-column: 3; display: flex; gap: 3px; align-items: center; }
+.houses .hard i { width: 8px; height: 8px; transform: rotate(45deg); border: 1px solid var(--rubric); }
+.houses .hard i.on { background: var(--rubric); }

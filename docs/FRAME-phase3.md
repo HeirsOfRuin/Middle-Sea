@@ -230,12 +230,21 @@ bot's: "Yes it should. I will continue play testing when I have time."
 **Why.** Every level was sized on the strategic bot (`sim/hard.js`: about 30% wins at the
 standard level). The author's first finished century beat that by a distance:
 
-| Century | Level | Legacy (win needs 1.1) | Rung | Bot's win at that level |
-|---|---|---|---|---|
-| Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) |
+| Century | Level | Legacy (win needs 1.1) | Rung | Bot's win at that level | Bot's runs below his Legacy |
+|---|---|---|---|---|---|
+| Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) | 99.0 ±0.7% (bot median 0.72) |
+| Jerusalem, to 1200 (2026-12-09) | standard, cut 0 | **4.42** | 1 of 22 | 19% (200 runs) | 99.0 ±0.7% (bot median 0.89) |
 
-One century is one draw, not a rate. It says the bot is a floor under a person, not by how
-much.
+The last column is the round-21 gate's strategic arm for that house (200 runs, cut 0, the code
+of 2026-12-09). Rum's century was played at the old standard (cut 0.11), harder than today's,
+so its comparison flatters the bot. Jerusalem, the hardest house: 2 provinces to 9 (most 12),
+the three objectives met (a port, Ascalon, Damascus), 11 wars declared, 8 won and 1 lost,
+battles 19 won and 3 lost, three successions none lost, 1,262 gold unspent at the end,
+authority never at its cap.
+
+One century is one draw, not a rate. Two on two houses both beat 99 of every 100 bot runs:
+the bot is a floor under a person, and so far a low one. One more century on a third house
+completes the rule below.
 
 **How.** Each century the author sends is read by `tools/century.mjs` (house, level, Legacy,
 rung, idle gold, years at the authority cap, wars, reigns, objectives) and added to the table
@@ -249,7 +258,8 @@ under it). If they scatter, nothing moves and more centuries are asked for. The 
 the move; this frame only says when to bring it to him.
 
 **What his play also shows,** set against the carried faults (section 4, prep 5): 2,104 gold
-unspent at the end (the trade hoard), Baghdad and Mosul bound to Konya (far vassals). These
+unspent at the end of Rum and 1,262 at the end of Jerusalem (the trade hoard, twice), Baghdad
+and Mosul bound to Konya (far vassals). These
 are measured with the bot first, then checked against his next centuries.
 
 ## Status
@@ -306,4 +316,34 @@ E in part (2026-12-08), presentation only, the golden set unchanged:
   deal now says it costs nothing, which is what the engine does (a line in the log, no more).
   The court's matters had their line and priced answers from Step 1. Display only.
 
-Not yet: the manuscript pass (type, ground, sea).
+The manuscript pass (2026-12-09), at the author's word: "I want the polish of the screens, art,
+prose, title menu, and map to be improved! High standards my friend". Display only; nothing
+under `src/engine`, `src/data` or `sim` changed (the round-21 gate was running on them), and the
+golden set passes unchanged.
+
+- **Type and ground.** Two book faces, bundled into the single file so it works offline from a
+  phone's downloads: EB Garamond for reading, IM Fell English SC for headings (both OFL, licences
+  in `assets/fonts/`). Fell's old-style figures set "1103" as "IIO3", so its digits are taken
+  from Garamond. The page is vellum: two noise layers, a rubric red for headings, ruled boxes,
+  buttons with a pressed edge, the primary in vermilion. The five tabs carry drawn marks.
+- **The map** is drawn from outlines, not tiles (`src/ui/mapgeo.js`): every border between two
+  provinces is one smoothed line shared by both, so neighbours meet exactly; the coast is
+  roughened a little and ringed by three ripple lines; unclaimed land is hatched; the sea carries
+  small waves and its name in italic. Drawn naively it was slow: the first frame of the map took
+  9.3 s in the phone smoke's browser and every move of a finger redrew all of it. The map is now
+  drawn once into a picture a margin larger than the screen; a pan moves the picture, a pinch
+  scales it until the fingers rest, and it is redrawn when the zoom settles or the colours
+  change. The ripples are drawn from every fourth point with bevelled joins. Measured: tap to
+  the map 0.6 s (was 9.3), a frame while panning 23 ms, while zooming 30 ms.
+- **The title** is the map of 1100 itself, faded into the page, each house's capital marked, the
+  arms of the eight houses under the name. The picker lists the houses with their arms and a
+  row of lozenges for how hard each is.
+- **Prose.** The guide's ten notes rewritten shorter with the same facts. The season's report:
+  an unanswered matter and the answer then taken are one line ("Serbia wavers: no answer came,
+  so the marked one stood, “Ignore it.”"), where they were two that read as separate events; an
+  answered one reads "you answered, “Endow them.”"; small counts are words ("one province");
+  "no battle; theirs went to work unopposed" is "their army met no one in the field"; the
+  report is titled "Winter 1102".
+
+Waiting on the gate: the matters' own lines (`src/data/matters.text.js`) are read for the same
+standard after the gate finishes, since that file is under the gate's hash.

@@ -15,8 +15,9 @@ import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
-import { say, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
+import { say, fold, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
+import { PROVINCES, REALMS } from '../data/era1100.js';
 import { armsOf, armsSvg } from './arms.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { cloudReady, cloudOn, cloudPut, cloudList, cloudError, hostSave, SLOTS } from './cloud.js';
@@ -44,6 +45,18 @@ const ICONS = {
   flag: '<svg viewBox="0 0 16 16" class="ic"><path d="M4 14 L4 2 M4 2 L12 4 L4 7" stroke="#2a2420" stroke-width="1.4" fill="#b8432f"/></svg>',
 };
 const icon = (k) => ICONS[k] || '';
+// The tabs' marks: drawn in the ink of the label (currentColor), so the open tab's turns red with it.
+const TAB_MARK = {
+  map: '<circle cx="12" cy="12" r="8.5"/><path d="M12 2.5 L13.9 10.1 L21.5 12 L13.9 13.9 L12 21.5 L10.1 13.9 L2.5 12 L10.1 10.1 Z" fill="currentColor" fill-opacity=".18"/>',
+  court: '<path d="M3 20.5 H21 M4.5 18 H19.5 M6 18 V10.5 M10 18 V10.5 M14 18 V10.5 M18 18 V10.5 M4 10.5 H20 L12 4 Z"/>',
+  war: '<path d="M4 4 L15 15 M4 4 L4.5 7 M4 4 L7 4.5 M20 4 L9 15 M20 4 L19.5 7 M20 4 L17 4.5 M13 17 L17 13 M11 13 L7 17 M15.5 15.5 L19 19 M8.5 15.5 L5 19"/>',
+  diplo: '<path d="M12 3 L19.5 5.5 V11.5 C19.5 16 16 19.2 12 21 C8 19.2 4.5 16 4.5 11.5 V5.5 Z"/><path d="M6 13.5 L12 8.5 L18 13.5"/>',
+  family: '<circle cx="12" cy="5.5" r="2.6"/><circle cx="6" cy="17.5" r="2.6"/><circle cx="18" cy="17.5" r="2.6"/><path d="M12 8.1 V12 M6 14.9 V12 H18 V14.9"/>',
+  end: '<path d="M6 4 H17 C18.7 4 19 5.5 19 6.5 H8 M8 6.5 V18 C8 19.5 7 20.5 5.5 20.5 H16 C17.5 20.5 18 19.5 18 18 V6.5 M5.5 20.5 C4 20.5 3.5 19.3 3.5 18 H8 M11 10.5 H15 M11 13.5 H15"/>',
+  chronicle: '<path d="M4 5.5 C7 4.2 9.5 4.2 12 6 C14.5 4.2 17 4.2 20 5.5 V19 C17 17.8 14.5 17.8 12 19.5 C9.5 17.8 7 17.8 4 19 Z M12 6 V19.5"/>',
+  menu: '<path d="M5 7 H19 M5 12 H19 M5 17 H19"/>',
+};
+const tabMark = (id) => `<svg class="tabic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${TAB_MARK[id] || ''}</svg>`;
 
 // Saves: in this browser (SAVE_KEY, a contract), and on claude.ai also in the player's account
 // (cloud.js): the autosave every turn and three slots by hand.
@@ -70,11 +83,17 @@ function load() {
 // The title.
 function title() {
   const saved = newest();
+  // The eight houses that can be played, their arms in a row under the title.
+  const houses = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
+  const faithOf = Object.fromEntries(starts().map((h) => [h.id, h.faith]));
   app.innerHTML = `
     <main class="title">
-      <h1>Middle Sea</h1>
-      <p class="lede">A dynasty on the map of Europe and the Middle East, 1100 to 1200.</p>
-      <p class="hint">A working prototype. The rules are whole; the look is plain.</p>
+      <div class="vignette" aria-hidden="true"><canvas id="titlemap"></canvas></div>
+      <header class="masthead">
+        <h1>Middle Sea</h1>
+        <p class="motto">A dynasty on the map of Europe and the Middle East, from 1100 to 1200</p>
+        <div class="armsrow" aria-hidden="true">${houses.map((id) => armsSvg(armsOf(id, colourOfId(id), faithOf[id]), { size: 26, uid: 't' + id })).join('')}</div>
+      </header>
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}
       <div class="stack">
@@ -82,12 +101,28 @@ function title() {
         <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
         <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>
         ${cloudSaves.length ? '<button data-act="saves">Saved games <small>in your account</small></button>' : ''}
-        <button data-act="load-file">Load a save file</button>
-        <button data-act="load-code">Paste a save code</button>
+        <div class="pair"><button data-act="load-file">Load a save file</button><button data-act="load-code">Paste a save code</button></div>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
       </div>
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
+  paintTitleMap();
+}
+/** The title's map: the sea of the title as it stood in 1100, every realm in the faded shade it
+ *  wears on the Realms map, the eight houses' capitals marked, and the sea named as the maps of
+ *  the age named it. Drawn by the map itself; it takes no taps. */
+function paintTitleMap() {
+  const c = document.getElementById('titlemap');
+  if (!c) return;
+  const mv = new MapView(c, () => {});
+  mv.size();
+  // The middle of the sea, about lon 17, lat 38.5, with about 150 tiles across.
+  mv.centre([(17 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 38.5) / MAP.dLat], 150);
+  const fills = {}, owner = {};
+  for (const [id, , , own] of PROVINCES) { owner[id] = own; fills[id] = fade(colourOfId(own), 0.58); }
+  const marks = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'].map((id) => ({ pid: REALMS[id].capital, kind: 'capital' }));
+  const labels = [{ at: [(21 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 34.1) / MAP.dLat], text: 'Mare Mediterraneum', sea: true }];
+  mv.paint({ fills, owner, marks, labels, selected: null, mine: null });
 }
 const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easier', castile: 'Hard', hungary: 'Hard', rum: 'Hard', jerusalem: 'The hardest house', england: 'Easier', fatimid: 'Easier' };
 /** An aim's note is what happened in the real century, not in this game: say so, or "Antalya
@@ -97,8 +132,10 @@ const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Cast
 function picker() {
   const order = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
   const all = starts();
-  return `<h2>Choose your house</h2><div class="stack">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
-    <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 22, uid: 'p' + h.id })}<strong>${esc(STARTNAME[h.id])}</strong> <small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
+  // How hard, in lozenges: the tutorial's house one, the easier houses two, the hard three, the hardest four.
+  const pips = (id) => { const n = id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  return `<h2>Choose your house</h2><div class="houses">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
+    <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(STARTNAME[h.id])}</strong>${pips(h.id)}<small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <p class="hint">Every house can be played harder: the choice comes with your aims.</p>
     <button data-act="close">Back</button>`;
 }
@@ -195,7 +232,7 @@ function render() {
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
     <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? (tab === 'family' ? `<h2>The chronicle</h2>${chronicleTab(v)}` : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) :  tab === 'diplo' ? housesTab(v) : menuTab()}</main>
-    <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${label}</button>`).join('')}</nav>
+    <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${tabMark(v.ended && id === 'map' ? 'end' : v.ended && id === 'family' ? 'chronicle' : id)}${id === 'menu' ? '' : `<span>${label}</span>`}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
   for (const c of app.querySelectorAll('canvas.thumb')) drawThumb(c, colourOf(state.player));
@@ -1278,7 +1315,7 @@ function menuTab() {
 function reportList(rec) {
   const evs = rec.events;
   if (!evs.length) return '<p class="empty">A quiet season.</p>';
-  return `<ul class="report">${evs.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone}${e.news ? ' news' : ''}">${esc(t)}</li>`; }).join('')}</ul>`;
+  return `<ul class="report">${fold(evs).map((e) => { const [t, tone] = say(e, name); return `<li class="${tone}${e.news ? ' news' : ''}">${esc(t)}</li>`; }).join('')}</ul>`;
 }
 /** What stopped a year's wait, in words (FRAME-century B). */
 function stopWords(a) {
@@ -1288,14 +1325,14 @@ function stopWords(a) {
   return a.held ? `${a.name} is held by ${a.held}.` : `${a.name} is under siege.`;
 }
 function waitReport(recs, stop, gold) {
-  const when = (rec) => `${1100 + Math.floor(rec.t / 2)} ${rec.t % 2 ? 'summer' : 'winter'}`;
+  const when = (rec) => `${rec.t % 2 ? 'Summer' : 'Winter'} ${1100 + Math.floor(rec.t / 2)}`;
   return `<h2>${stop ? 'Stopped after one season' : 'A year passes'}</h2>${stop ? `<p class="warn">${esc(stopWords(stop))}</p>` : ''}
     ${recs.map((r) => `<h3>${when(r)}</h3>${reportList(r)}`).join('')}
     ${gold ? `<p>Treasury: ${gold[0]} gold, now ${gold[1]}.</p>` : ''}
     <button class="primary" data-act="close">${stop ? 'See to it' : 'Continue'}</button>`;
 }
 function report(rec) {
-  return `<h2>${1100 + Math.floor(rec.t / 2)} ${rec.t % 2 ? 'summer' : 'winter'}</h2>${reportList(rec)}<button class="primary" data-act="close">Continue</button>`;
+  return `<h2>${rec.t % 2 ? 'Summer' : 'Winter'} ${1100 + Math.floor(rec.t / 2)}</h2>${reportList(rec)}<button class="primary" data-act="close">Continue</button>`;
 }
 function fail(err) {
   console.error(err);
