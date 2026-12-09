@@ -1,10 +1,10 @@
-# Frame: a ruler taken in battle, and a captive ruler (draft for the author, 2026-12-09)
+# Frame: a ruler taken in battle, and a captive ruler (approved 2026-12-09: "I agree")
 
 The author, 2026-12-09, on a captive king (FRAME-era2): "Yes, and make this an event that can
 happen, instead of a king dying in battle, he can also be captured, like at Poitiers".
 
-Approved in principle (the line above); this frame proposes how it works, for the author's word
-before building. Every number is a starting value to be measured. Building waits until the
+Approved as written, at the defaults of its three questions (SPEC decisions, 2026-12-09): both
+eras, 6% taken, the heir may be crowned after four years. Every number is a starting value to be measured. Building waits until the
 round-21 gate is done, and it changes the engine's numbers, so it re-runs the golden set and
 the gate.
 
@@ -94,4 +94,9 @@ the Jacquerie of 1358, from memory, is the kind of rising the rules already prod
 
 ## Status
 
-Draft, 2026-12-09. Nothing built.
+Approved 2026-12-09. Nothing built. Order of work, once the round-21 gate is done:
+1. the rule in the engine (`armies.js` beside the battle death; a captive's state; the two cards
+   in the matters), with Bohemond held at the 1100 start (`era1100.js`);
+2. `test/verbs.test.js` and a test of each card's answers; the golden set re-written, the commit
+   saying so;
+3. `npm run gate` and `npm run gate:check` re-run, the numbers in the commit with run counts.
