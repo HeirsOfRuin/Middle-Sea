@@ -90,8 +90,9 @@ function title() {
     <main class="title">
       <div class="vignette" aria-hidden="true"><canvas id="titlemap"></canvas></div>
       <header class="masthead">
-        <h1>Middle Sea</h1>
-        <p class="motto">A dynasty on the map of Europe and the Middle East, from 1100 to 1200</p>
+        <h1>Borrowed Crowns</h1>
+        <p class="era">The Crusades, 1100</p>
+        <p class="motto">A dynasty on the map of Europe and the Middle East, for a hundred years</p>
         <div class="armsrow" aria-hidden="true">${houses.map((id) => armsSvg(armsOf(id, colourOfId(id), faithOf[id]), { size: 26, uid: 't' + id })).join('')}</div>
       </header>
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
@@ -1543,7 +1544,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'export') { later(async () => { const code = await toCodeZ(state); modal = `<h2>Save code</h2><p class="hint">${code.length.toLocaleString()} characters. A chat may cut a long code short; a save file cannot be.</p><textarea readonly rows="5">${esc(code)}</textarea><div class="stack"><button class="primary" data-act="copy-code">Copy it</button><button data-act="close">Done</button></div>`; }); }
       else if (act === 'copy-code') { const t = app.querySelector('.sheet textarea'); later(async () => { try { await navigator.clipboard.writeText(t.value); banner = 'The save code is copied.'; } catch { t.select(); banner = 'Select the code and copy it: this browser would not copy it for you.'; } }); }
       else if (act === 'save-file') { const name = saveName(); later(async () => { const code = await toCodeZ(state); let viaHost = false; try { viaHost = await hostSave(name, code); } catch (err) { if (err?.code === 'declined') { banner = 'Not saved.'; return; } } if (!viaHost) download(name, code); banner = `Saved as ${name}.`; }); }
-      else if (act === 'share-file') { later(async () => { const f = new File([await toCodeZ(state)], saveName(), { type: 'text/plain' }); try { await navigator.share({ files: [f], title: 'Middle Sea save' }); } catch (err) { if (err?.name !== 'AbortError') banner = 'This device would not share the file; save it to a file instead.'; } }); }
+      else if (act === 'share-file') { later(async () => { const f = new File([await toCodeZ(state)], saveName(), { type: 'text/plain' }); try { await navigator.share({ files: [f], title: 'Borrowed Crowns save' }); } catch (err) { if (err?.name !== 'AbortError') banner = 'This device would not share the file; save it to a file instead.'; } }); }
       else if (act === 'load-file') { pickFile(); }
       // No prompt(): a page on claude.ai cannot show one (it returns null at once).
       else if (act === 'load-code') { modal = '<h2>Paste a save code</h2><p class="hint">A code starts with MSEA. Line breaks from a chat do no harm.</p><textarea id="paste-code" rows="6" placeholder="MSEA2."></textarea><div class="stack"><button class="primary" data-act="load-pasted">Load it</button><button data-act="close">Cancel</button></div>'; }

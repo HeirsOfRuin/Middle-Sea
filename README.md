@@ -1,4 +1,4 @@
-# Middle Sea (working title)
+# Borrowed Crowns (formerly Middle Sea)
 
 A grand strategy game on a real map of Europe and the Middle East. You are a
 dynasty ruling a state, era by era between 1000 BCE and 1600 CE. Each

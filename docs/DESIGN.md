@@ -1,4 +1,4 @@
-# Middle Sea: Phase 0 design proposal
+# Borrowed Crowns (formerly Middle Sea): Phase 0 design proposal
 
 Stage 3 of the workflow. It covers the stack, the architecture, the screens,
 the look and the build plan. **Approved by the author, 2026-11-29**, with two

@@ -1,4 +1,4 @@
-# Middle Sea (working title): working rules
+# Borrowed Crowns (formerly Middle Sea): working rules
 
 - Read `docs/SPEC.md` first in every new session (the design and every decision
   in the author's words), then `docs/DESIGN.md` (approved: the architecture,
@@ -11,6 +11,11 @@
 - The stage this repo is at is written at the top of `docs/DESIGN.md`'s
   as-built sections. Phase 2 (the first playable) is done; Phase 3 (calibration) is framed in
   `docs/FRAME-phase3.md` and waits for the author.
+- **The second era is decided** (`docs/FRAME-era2.md`, 2026-12-09): the
+  Pestilence, winter 1347 to 1453. Its history is checked now; the seam that
+  lets the engine run more than one era is built after Phase 3; the era after
+  Phase 4. The game is called Borrowed Crowns; every internal name (storage
+  keys, the app id, file names, the repo) stays `middle-sea` on purpose.
 - **The engine is the only model.** The kill-gate prototype was moved into
   `src/engine/` by subject and retired in Phase 1, after 336 runs ended
   byte-identical. The rules are `src/engine/` (one subject a file); the map of

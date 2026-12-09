@@ -1,8 +1,8 @@
 {
   "id": "/middle-sea/",
-  "name": "Middle Sea",
-  "short_name": "Middle Sea",
-  "description": "A dynasty on the map of Europe and the Middle East, 1100 to 1200.",
+  "name": "Borrowed Crowns",
+  "short_name": "Borrowed Crowns",
+  "description": "The Crusades, 1100 to 1200: a dynasty on the map of Europe and the Middle East.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

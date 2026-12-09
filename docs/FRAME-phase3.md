@@ -336,7 +336,9 @@ golden set passes unchanged.
   change. The ripples are drawn from every fourth point with bevelled joins. Measured: tap to
   the map 0.6 s (was 9.3), a frame while panning 23 ms, while zooming 30 ms.
 - **The title** is the map of 1100 itself, faded into the page, each house's capital marked, the
-  arms of the eight houses under the name. The picker lists the houses with their arms and a
+  arms of the eight houses under the name. It carries the author's new name and the era as its
+  subtitle (SPEC, 2026-12-09): "Borrowed Crowns", "The Crusades, 1100". The fade ends above
+  the southern edge of the map's data, which showed as a hard line across the Sahara. The picker lists the houses with their arms and a
   row of lozenges for how hard each is.
 - **Prose.** The guide's ten notes rewritten shorter with the same facts. The season's report:
   an unanswered matter and the answer then taken are one line ("Serbia wavers: no answer came,

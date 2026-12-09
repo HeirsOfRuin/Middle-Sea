@@ -82,11 +82,12 @@ button.primary small { color: rgba(255, 248, 236, .9); }
 /* The title: the sea itself, fading into the page, the name over it, the houses' arms under it. */
 .title { padding: 0 0 calc(24px + var(--sa-bottom)); }
 .title .vignette { position: relative; height: min(46dvh, 400px); margin-bottom: -64px; pointer-events: none;
-  -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+  -webkit-mask-image: linear-gradient(#000 50%, transparent 91%); mask-image: linear-gradient(#000 50%, transparent 91%); }
 .title .vignette canvas { position: absolute; inset: 0; display: block; }
 .title .masthead { position: relative; text-align: center; padding: 0 20px; }
-.title h1 { font-size: clamp(2.6rem, 13vw, 3.6rem); margin: 0; letter-spacing: .05em; color: var(--rubric);
+.title h1 { font-size: clamp(2.2rem, 10.6vw, 3.4rem); margin: 0; letter-spacing: .04em; line-height: 1.05; color: var(--rubric);
   text-shadow: 0 0 18px var(--vellum), 0 0 6px var(--vellum), 0 1px 0 rgba(255, 255, 255, .6); }
+.title .era { font-family: var(--font-caps); color: var(--ink); letter-spacing: .16em; font-size: 1.12rem; margin: .15em 0 0; }
 .title .motto { font-style: italic; color: var(--ink-2); margin: .1em auto .7em; max-width: 22em; font-size: 1.05rem; line-height: 1.35; }
 .title .motto::before, .title .motto::after { content: ''; display: block; width: 120px; height: 8px; margin: 6px auto;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='8'><path d='M0 4 H50 M70 4 H120' stroke='%236B5F55' stroke-opacity='.45'/><path d='M56 4 L60 .5 L64 4 L60 7.5Z' fill='%239A3324'/></svg>") center / contain no-repeat; }
