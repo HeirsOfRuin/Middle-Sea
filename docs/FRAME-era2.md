@@ -195,6 +195,19 @@ killed rulers and whole lines, by history.** Alfonso XI (1350); Simeon of Moscow
 queen (1349, one source). The plague's frame should make a ruler's or an heir's death in a wave
 real but rare, and measure how often it changes a house's line.
 
-Next: the seven rows still not found (Hamadan, Rayy, Ani, Ahlat, Mosul, Basra, Derbent), North
-Africa's local holders and Ireland. After Phase 3: the seam (piece A). After Phase 4: the era
+Third pass, the same day: every one of the 212 provinces now has a holder that is either sourced
+or marked judgement (nine border provinces, after two searches each; `HISTORY.md` §11).
+
+**The plague's frame is drafted** (`docs/FRAME-plague.md`, for the author): waves spreading along
+sea lanes and routes; levy and tax cut, never the wealth Legacy counts; deaths in the ruling family
+at raised odds; four matters to answer it. Four questions there.
+
+**Two decisions the history raised for piece B**, with the recommendation:
+- **A captive king** (Scotland: David II held in England 1346-1357). Recommended: a captive ruler
+  stays ruler; a regent governs with the regency rule already built for a child heir; his ransom
+  is a matter for his realm and a price his captor names (the peace talks' ransom rule).
+- **The Empire in 1347.** Recommended: draw it as its real princes (Bohemia, Bavaria, Austria,
+  Saxony and the rest as realms), bound to an emperor by the vassal rules, not one realm; the
+  title of King of the Romans as a matter between them. Charles IV starts as King of Bohemia
+  holding the title. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.

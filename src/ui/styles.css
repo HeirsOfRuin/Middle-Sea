@@ -202,6 +202,14 @@ li.heir { font-weight: bold; }
 .hud .chip { white-space: nowrap; padding: 4px 8px; }
 .hud .chip.menu { padding: 4px 9px; flex: none; }
 .hud .chip.menu.on { border-color: var(--vermilion); }
+/* The bar must fit a 390px phone whatever its numbers say. With the manuscript type, "1108 winter"
+   and gold with plans ("172 → 197 +14") came to about 427px: the page grew sideways, the browser
+   zoomed out, and the report's Continue button sat half under the screen's edge (the smoke test
+   missed it one run in two). When room is short the season stacks under the year first, and the
+   gold wraps inside its chip only if that is not enough; the bar stays one row whenever it fits. */
+.hud .turn, .hud .chip[data-act="gold"] { white-space: normal; line-height: 1.1; }
+.hud .turn { flex: 0 1 auto; }
+.hud .chip[data-act="gold"] { flex: 0 0.05 auto; }
 .grip.warn { background: #f0dcab; }
 .grip.bad { background: #f0c4b8; color: var(--danger); }
 
