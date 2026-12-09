@@ -25,11 +25,11 @@
   neutral refactor leaves them unchanged. A change meant to move the numbers
   runs `npm run golden`, and its commit says so and carries the re-measured gate.
 - **The gate.** `npm run gate` prints the kill-gate tables from the engine, 200
-  seeds an arm (252 arms, 50,400 runs: about 24 hours on four cores, measured
-  2026-12-06; it was 3 hours when it had a fraction of the arms. Run it
-  detached; it resumes from its cache after a restart, and plays its arms in
-  order, so the core tables, the first 72 arms, are in the cache after about
-  7 hours). `npm run gate:check` proves the rules are deterministic and
+  seeds an arm (344 arms, 68,800 runs with eight houses: about 24 hours on four
+  cores at 48 runs a minute, measured 2026-12-09; it was 3 hours when it had a
+  fraction of the arms. Run it detached; it resumes from its cache after a
+  restart, and plays its arms in order, so the core tables, the first 96 arms,
+  are in the cache after about 7 hours). `npm run gate:check` proves the rules are deterministic and
   that every policy part and world switch changes the end state. Re-run both
   after any change to `src/engine/` rules, `src/data/tuning.js` or
   `src/data/era1100.js`, and put the numbers, with their run counts and ± error,
