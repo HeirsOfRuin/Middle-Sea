@@ -313,10 +313,111 @@ Families, councils and the map of 1347 are not checked yet.
 
 | The era's bounds | Claim | Status | Source |
 |---|---|---|---|
-| Start | The plague reached Europe in 1347; Sicily in Oct 1347. Its route from Caffa through Constantinople is from memory | checked for 1347 and Sicily; the route unchecked | [Internet Shakespeare chronology](https://internetshakespeare.uvic.ca/Library/SLT/reference/chronology/years1300-1499.html) |
+| Start | The plague broke out in the Golden Horde's army besieging Genoese Caffa (active siege usually 1345-1347); Genoese ships carried it to Constantinople, where it broke out in summer 1347, and to Messina in Sept or Oct 1347. The story of corpses thrown over Caffa's walls rests on one writer who was not there, and is doubted | checked for the route; the catapult story disputed and **not to be used** | [Wikipedia, Siege of Caffa](https://en.wikipedia.org/wiki/Siege_of_Caffa), [Black Death in Italy](https://en.wikipedia.org/wiki/Black_Death_in_Italy), [Brown, Decameron Web](https://webhelper.brown.edu/decameron/plague/origins/spread.php) |
 | End | Constantinople fell to the Ottomans in 1453; the day (29 May) from memory | checked for the year | [Hello Humans, the collapse of Byzantium](https://pressbooks.pub/hellohumans1stedition/chapter/the-collapse-of-byzantium/) |
 
 **For the model:** of the seven rulers, Philip VI and Alfonso XI die by 1350 and Dušan by 1355.
 Three successions in the first eight years are history, not tuning: the era tests the
 heir early. A start in winter 1347 puts Calais's fall, the plague's arrival and Louis's march
 on Naples in its first year.
+
+## 10. The families of the seven houses in 1347, 2026-12-09
+
+Same depth as §9. Ages are at the start of 1347.
+
+| House | Claim | Status | Source |
+|---|---|---|---|
+| Hungary | Louis I married Margaret of Bohemia (b. 1335, daughter of Charles IV) in 1342; she died in 1349, childless. His heir was his brother Stephen, Duke of Slavonia (b. 1332, the day disputed; d. 9 Aug 1354), whose son John (b. 1354) died an infant. Louis remarried Elizabeth of Bosnia. Their mother Elizabeth of Poland as a power at court: from memory | checked | [Wikipedia, Stephen of Anjou](https://en.wikipedia.org/wiki/Stephen_of_Anjou), [Margaret of Bohemia](https://en.wikipedia.org/wiki/Margaret_of_Bohemia,_Queen_of_Hungary) |
+| France | Philip VI married Joan the Lame of Burgundy (b. c. 1293) in 1313; she died 12 Dec 1349 (one source says of plague). Sons living: John, Duke of Normandy (b. 26 Apr 1319, the heir, king 1350-1364) and Philip, Duke of Orléans (b. 1 Jul 1336). John's own children (Charles, b. 1338, and others): from memory | checked | [Wikipedia, Joan the Lame](https://en.wikipedia.org/wiki/Joan_the_Lame_of_Burgundy), [Philip of Orléans](https://en.wikipedia.org/wiki/Philip,_Duke_of_Orl%C3%A9ans) |
+| England | Edward III married Philippa of Hainault (b. c. 1314; sources give 1310 to 1315). Twelve or thirteen children, 1330-1355. Edward the Black Prince (1330), Isabella (1332), Joan (1333 or 1334, d. 1348, of plague) and John of Gaunt (1340) checked; Lionel (1338), Edmund (1341), Mary (1344), Margaret (1346) from memory | checked in part | [Wikipedia, Philippa of Hainault](https://en.wikipedia.org/wiki/Philippa_of_Hainault), [Encyclopedia.com](https://www.encyclopedia.com/women/dictionaries-thesauruses-pictures-and-press-releases/philippa-hainault-1314-1369) |
+| Castile | Alfonso XI married Maria of Portugal (1328). Their son Peter (b. 1334), the heir. By Eleanor de Guzmán ten children, among them Henry (b. 1333 or 1334), Fadrique and Tello. That Henry and Fadrique were twins: not found, **not to be used** | checked | [Wikipedia, Eleanor de Guzmán](https://en.wikipedia.org/wiki/Eleanor_de_Guzm%C3%A1n), [Maria of Portugal](https://www.Wikipedia.com/wiki/Maria_of_Portugal,_Queen_of_Castile) |
+| Serbia | Stefan Dušan married Helena of Bulgaria, sister of Tsar Ivan Alexander (1331 or 1332). Their only son Stefan Uroš V, b. c. 1336, crowned king 1346; Helena regent 1355-1356. Daughters disputed | checked | [Wikipedia, Helena of Bulgaria](https://en.wikipedia.org/wiki/Helena_of_Bulgaria,_Empress_of_Serbia), [Stefan Uroš V](https://en.wikipedia.org/wiki/Stefan_Uro%C5%A1_V) |
+| The Ottomans | Orhan's legal wives: Asporça Hatun, and Theodora Kantakouzene, daughter of John VI, married 1346 (one source 1345). Nilüfer Hatun, a concubine, bore Murad (b. 1326). Süleyman Pasha the eldest son (b. 1306 or 1316, mother disputed), who took Gallipoli in 1354. Halil's mother uncertain. Ibrahim executed by Murad in 1362: one source | checked in part | [Wikipedia, Theodora Kantakouzene](https://en.wikipedia.org/wiki/Theodora_Kantakouzene_(wife_of_Orhan)), [Nilüfer Hatun](https://en.wikipedia.org/wiki/Nil%C3%BCfer_Hatun), [Halil](https://en.wikipedia.org/wiki/Halil_Bey_(son_of_Orhan)) |
+| Byzantium | John VI married Irene Asanina, empress 1341-1354; six children. Matthew (c. 1325, co-emperor 1353-1357), Manuel (c. 1326, despot of the Morea 1349-1380), and three daughters, the youngest Helena, who married John V (the date, May 1347, from memory) | checked in part | [Wikipedia, Irene Asanina](https://en.wikipedia.org/wiki/Irene_Asanina), [Helena Kantakouzene](https://en.wikipedia.org/wiki/Helena_Kantakouzene), [Matthew](https://Www.Wikipedia.org/wiki/Matthew_Cantacuzene) |
+
+**For the model:** the houses are knotted together by marriage at the start. Orhan is John VI's
+son-in-law; Dušan is the Bulgarian tsar's brother-in-law; Louis's queen is Charles IV's daughter;
+John VI's daughter marries John V. A marriage between two playable houses is history here, not an
+option to invent. Hungary starts with a child queen and no son: its heir is a brother, which the
+succession rules already carry.
+
+## 11. Who held what in 1347: the first draft, 2026-12-09
+
+The 212 provinces of the 1100 map, given a holder for winter 1347. **Mostly from memory.** Rows
+marked *checked* rest on the searches of this date (sources in the row); the rest are judgement to
+be checked before `era1347.js` is written. Where one province held two holders, the row names the
+one the model would take.
+
+| Holder in 1347 | Provinces (ids of the 1100 map) | Status | Note |
+|---|---|---|---|
+| Castile (Alfonso XI) | compostela, leon, burgos, toledo, badajoz, cordoba, seville, murcia | from memory, sure | Gibraltar is Marinid (taken 1333) |
+| Portugal (Afonso IV) | coimbra, lisbon | from memory, sure | |
+| Navarre (Joan II and Philip of Évreux) | pamplona | from memory | Charles II "the Bad" from 1349 |
+| Aragon (Peter IV) | huesca, zaragoza, barcelona, valencia, mallorca, sardinia | mallorca checked (annexed 1343-44; James III killed at Llucmajor 1349); sardinia from memory | Arborea in Sardinia independent; a rebel judge |
+| Granada (Yusuf I) | granada | from memory, sure | |
+| The Marinids (Abu al-Hasan) | fez, marrakesh, sus, sijilmasa, tlemcen | checked: Tlemcen Marinid from 1337, revolts 1348 | Takes Tunis Sept 1347, broken near Kairouan Apr 1348: in the era's first year |
+| The Hafsids (succession disputed since 1346) | tunis, mahdia, gabes, bejaia, constantine, algiers, zab | checked for the dispute; the provinces from memory | Algiers may be Zayyanid or Marinid |
+| Local holders | tripolitania (Banu Thabit), fezzan, barqa | from memory, unsure | |
+| The Mamluks (al-Nasir Hasan, a boy) | alexandria, cairo, qus, ascalon, jerusalem, jaffa, acre, tyre, tripoli, damascus, homs, shaizar, aleppo, antioch, malatya; medina as a sharif's vassal | from memory, sure for Egypt and Syria | edessa (Urfa) and malatya unsure |
+| Armenian Cilicia (Constantine) | cilicia | from memory | |
+| Cyprus (Hugh IV, Lusignan) | cyprus | from memory, sure | |
+| The Jalayirids (Hasan Buzurg) | baghdad, mosul, basra, khuzestan | checked for Baghdad (held against the Chobanids in 1347); the rest from memory | |
+| The Chobanids (Malek Ashraf) | tabriz, hamadan, rayy, ganja, ani, ahlat, erzurum | checked for Tabriz; the rest from memory, unsure | |
+| The Injuids (Abu Ishaq) | isfahan, fars | checked: Isfahan from 1342; war with the Muzaffarids from 1347 | The Muzaffarids (Yazd, Kerman) are off this map |
+| Shirvan (the Shirvanshahs) | shirvan, derbent | from memory, unsure | |
+| Georgia (David IX, from 1346) | tbilisi, kutaisi | from memory | George V "the Brilliant" died 1346 |
+| Trebizond (Michael) | trebizond | from memory | |
+| The Eretnids (Eretna) | caesarea, sivas, erzincan, ancyra, konya | checked in part: Eretna independent 1343, Sivas then Kayseri, at times Konya; Ankara possibly held by the Ahis | Konya is disputed with the Karamanids |
+| The Karamanids | aksaray | from memory, unsure | Their seat Larende is not on the map |
+| Germiyan | amorium | from memory, unsure | |
+| The Candarids | paphlagonia | from memory | |
+| Aydin (Umur, killed at Smyrna 1348) | smyrna | checked: the harbour castle held by the crusaders since 1344, the upper town by Aydin | Model: Aydin, with a Latin garrison |
+| Teke | attaleia | from memory | Cyprus takes Antalya in 1361 |
+| The Ottomans (Orhan) | nicaea | from memory, sure (Nicaea 1331) | Karasi, absorbed in the 1340s, is not on the map |
+| Byzantium (John VI and John V) | constantinople, adrianople, peloponnese | checked for the Morea (Mystras, Manuel despot from 1349); the rest from memory | Achaea holds the north-west of the Morea |
+| The Zealots of Thessalonica (1342-1350) | thessalonica | from memory | A city republic in revolt against John VI |
+| Catalan Athens | thebes | checked: the Catalan Company held Athens and Thebes from 1311 | Under the Aragonese kings of Sicily |
+| Venice (Andrea Dandolo) | venice, crete, dalmatia | dalmatia checked: Zadar surrendered to Venice 21 Dec 1346 | Hungary claims Dalmatia: war in 1356-1358 |
+| Naples (Joanna I) | naples, apulia, calabria, provence, dyrrachium | dyrrachium from memory, unsure | Louis of Hungary invades Nov 1347 |
+| Sicily (Louis, a child, Aragonese line) | palermo, syracuse | from memory | |
+| Serbia (Stefan Dušan) | raska, duklja | checked for the empire; Epirus and Thessaly conquered by 1348 | Neither has a province on the 1100 map |
+| Bulgaria (Ivan Alexander) | sofia, paristrion | from memory | Dobruja under Balik from 1346: unsure |
+| Wallachia (Basarab I) | wallachia | from memory | |
+| Hungary (Louis I) | esztergom, alfold, transylvania, slavonia | from memory, sure | |
+| Genoa | genoa, corsica | from memory | Caffa, Pera and Chios are Genoese and not on the map |
+| Pisa | pisa | from memory | |
+| Milan (Luchino Visconti) | lombardy | from memory | |
+| Florence | tuscany | from memory | |
+| The Papacy (at Avignon, Clement VI) | rome, ancona | from memory | Cola di Rienzo seizes Rome in May 1347 |
+| Savoy (Amadeus VI, b. 1334) | savoy | from memory | |
+| France (Philip VI) | paris, orleans, normandy, champagne, anjou, toulouse, poitou, auvergne, blois | from memory, sure for the crown's core | Blois and Auvergne are vassals; Calais lost Aug 1347 (§9) |
+| Brittany (succession war: Montfort for England, Blois for France) | brittany | from memory | Charles of Blois captured June 1347 |
+| Flanders (Louis of Male, from 1346) | flanders | from memory | A French vassal whose towns side with England |
+| Burgundy (Odo IV) | burgundy | from memory | |
+| England (Edward III) | london, wessex, mercia, york, wales, gwynedd, aquitaine, dublin | from memory, sure | |
+| Scotland (David II a prisoner in England) | scotland, moray | checked: captured at Neville's Cross 17 Oct 1346, released 1357 | A realm ruled by a guardian while its king is held |
+| Norway, in union with Sweden (Magnus Eriksson) | norway, bergen, viken, halogaland, orkney | from memory | |
+| Sweden (Magnus Eriksson) | sweden, gotaland, norrland, finland, scania | from memory | Scania bought 1332 |
+| Denmark (Valdemar IV) | denmark, jutland | from memory | Much of the realm pawned |
+| The Teutonic Order | prussia, pomerania, livonia, courland, estonia | estonia checked in one source: sold by Denmark 1346 | Pomerania: Pomerelia (Danzig) is the Order's; the Griffin duchy is not |
+| Gaelic Irish kings and Anglo-Irish earls | munster, leinster, connacht, ailech | from memory, unsure | |
+| The Empire (Charles IV elected 1346 against Louis IV, who dies Oct 1347) | franconia, swabia, westphalia, thuringia, lorraine (a duke) | from memory | The Empire in 1347 is a dozen powers, not one: to be framed |
+| Bohemia (Charles IV) | bohemia | from memory, sure | Charles is king of Bohemia and King of the Romans |
+| Bavaria (Louis IV, Wittelsbach) | bavaria | from memory | |
+| Saxony (Saxe-Wittenberg) | saxony | from memory | |
+| The Habsburgs (Albert II) | austria, carinthia | from memory | |
+| Hainaut-Holland (Margaret II) | holland | from memory | |
+| Poland (Casimir III) | krakow, greater_poland, galicia | checked: Lviv taken 1340; Galicia conquered outright 1349 | Galicia contested with Lithuania until 1349 |
+| Lithuania (Algirdas, pagan) | lithuania, polotsk, turov, volhynia | volhynia checked (Lubart) | |
+| The Golden Horde (Jani Beg) | crimea, kiev, chernigov, pereyaslavl, cumania, lukomorye, don_steppe, volga_steppe, volga_bulgaria, mordvinia, bashkiria, alania | from memory | Kiev under the Horde until Blue Waters (1362): unchecked |
+| Smolensk | smolensk | from memory, unsure | |
+| Moscow (Simeon the Proud, grand prince of Vladimir) | suzdal, murom | from memory, unsure | |
+| Novgorod | novgorod, pskov, karelia, zavolochye, dvina, perm, pechora | from memory | Pskov independent from 1348 |
+| Unruled peoples | sapmi, al_ahsa | from memory, unsure | |
+
+**What the 1100 map lacks for 1347**, to be added by `tools/build-map.mjs` for the new era:
+Thessaly and Epirus (Serbia's conquests of 1347-48), Bosnia, Moldavia, Rhodes (the Hospitallers
+from 1310), Chios, Caffa and Pera (Genoa's trade posts, and the plague's door), Ragusa (the first
+quarantine, 1377), Gibraltar, Calais, Gallipoli (the Ottoman crossing of 1354), Karasi, Saruhan and
+Menteshe, Larende (Karaman), Brandenburg, Silesia, Muscovy apart from Suzdal. That is about 18
+provinces; the era would have about 230.

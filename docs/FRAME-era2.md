@@ -171,6 +171,23 @@ app's name); the internal names stay `middle-sea` so saves and installs carry ov
 rulers and the era's bounds checked into `HISTORY.md` §9. Three of the seven die by 1355
 (Philip VI and Alfonso XI in 1350, Dušan in 1355): the era tests the heir early, by history.
 
-Next, now: the map of 1347 and the families of the seven houses, checked into `HISTORY.md`.
-After Phase 3: the seam (piece A). After Phase 4: the era (pieces B to D), the plague with its
-own frame first.
+Done later the same day: the seven families (`HISTORY.md` §10) and a first draft of who held
+each of the 212 provinces in 1347 (§11: about a quarter checked, the rest from memory and marked).
+What it found that bears on the design:
+- **The first year is crowded, by history.** The plague is in Constantinople by summer 1347 and
+  at Messina by autumn; Calais falls in August; the Marinids take Tunis in September; Louis of
+  Hungary marches on Naples in November. The era's first summer must not be a quiet one.
+- **The houses start knotted by marriage.** Orhan is John VI's son-in-law; Louis's queen is
+  Charles IV's daughter. The marriage rules carry it; nothing new.
+- **Three realms start with their ruler absent or a child**: Scotland (David II a prisoner in
+  England), the Mamluks (a boy sultan), Sicily (a boy king). The regency rule of 2026-12-03 is
+  already built for a child heir; a captive king is not modelled.
+- **The Empire in 1347 is a dozen powers**, not the one realm the 1100 map draws: Charles IV of
+  Bohemia, elected against Louis IV of Bavaria, who dies in October 1347. How the Empire is drawn
+  needs its own decision when piece B is built.
+- **About 18 provinces are missing** for 1347 (Thessaly, Epirus, Rhodes, Caffa, Ragusa,
+  Gallipoli, Calais and others, §11). Caffa matters most: it is where the plague enters.
+
+Next: check the draft map's unchecked rows (the Anatolian beyliks, Persia, the Rus and the
+Horde first, where memory is weakest). After Phase 3: the seam (piece A). After Phase 4: the era
+(pieces B to D), the plague with its own frame first.
