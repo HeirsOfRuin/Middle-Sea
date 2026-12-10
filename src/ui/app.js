@@ -533,6 +533,9 @@ function mattersBox(v) {
     const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${m.facts.theirs} thousand; yours ${m.facts.ours}.`
       : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}${m.facts.rest ? `, and not before ${m.facts.rest}: the faith rests twenty years between its holy wars` : ''}.`
       : m.kind === 'rumours' ? `${m.facts.name || 'They'}: loyalty ${m.facts.loy}. Trusted now, they may betray you.`
+      : m.kind === 'captive' ? `${m.facts.who === 'ruler' ? `Their ruler${m.facts.name ? `, ${m.facts.name},` : ''}` : 'A son of their ruler'} is in your hands. A ransom would be ${m.facts.price} gold${m.landName ? `, or you may ask ${m.landName}` : ''}.`
+      : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
+      : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
     return `<div class="matter"><h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${when}
@@ -800,13 +803,14 @@ function houseNotices(v) {
   if (!N.length) return '';
   const nm = (x, d) => esc(x.name || d);
   const line = (n) => n.kind === 'old' ? (n.ill ? `${nm(n, 'The ruler')} is ill and may not live the year.` : `${nm(n, 'The ruler')} is ${n.age}: about ${n.dies} in 100 to die within the year.`)
+    : n.kind === 'held' ? `${nm(n, n.ruler ? 'The ruler' : 'A son')} is held prisoner by ${esc(n.by)}, since ${n.since}${n.ruler ? `: authority −${n.fall} a half-year until he is free` : ''}${n.price ? `. They ask ${n.price} gold` : n.ask ? `. They ask for ${esc(n.ask)}` : ''}.${n.ruler ? (n.crownNow ? ' The heir may now be crowned in his place.' : ` From ${n.crownFrom} the heir may be crowned in his place.`) : ''}`
     : n.kind === 'no heir' ? 'There is no heir and no kinsman: if the ruler dies, the house ends.'
     : n.kind === 'child heir' ? `The heir, ${nm(n, 'a child')}, is ${n.age}: ${n.years} ${n.years === 1 ? 'year' : 'years'} from ruling alone.${n.regent ? ' A regent would rule for them.' : ' No kinsman could stand regent.'}`
     : n.kind === 'crown' ? `A succession now would start at ${n.auth} authority and lose about ${n.lost} ${n.lost === 1 ? 'province' : 'provinces'}.`
     : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.`
     : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${n.seats.map((x) => x.waiting ? `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${seatTitle(x.seat).toLowerCase()}'s` : `no one waits for the ${seatTitle(x.seat).toLowerCase()}'s, but you can seat someone at court`).join('; ')}.` : '';
   const seat = N.some((n) => n.kind === 'seat'), house = N.some((n) => n.kind !== 'seat');
-  return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
+  return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.kind === 'held' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
     ${house ? '<button class="chip small" data-tab="family">The family</button>' : ''}${seat ? ' <button class="chip small" data-tab="court" data-page="council">The council</button>' : ''}</section>`;
 }
 function courtTab(v, p) {
@@ -957,7 +961,7 @@ function chronicleTab(v) {
   const reigns = v.chronicle || [];
   const NOTED = { 'holy elected': 'war', war: 'war', peace: '', annex: 'good', bound: 'good' };
   return `<section class="chronicle">${reigns.map((r) => `<article class="reign">
-    <header><h3>${esc(r.name)}</h3><small>${r.now ? `since ${r.from}, now ${r.age}` : `${r.from} to ${r.to}, died at ${r.age}${r.fell ? ', in battle' : ''}`}</small></header>
+    <header><h3>${esc(r.name)}</h3><small>${r.now ? `since ${r.from}, now ${r.age}` : `${r.from} to ${r.to}, ${r.setAside ? `set aside at ${r.age}, a prisoner` : `died at ${r.age}${r.fell ? ', in battle' : r.captive ? ', a prisoner' : ''}`}`}</small></header>
     ${r.held ? `<figure><canvas class="thumb" data-held="${r.held.join(',')}" data-bound="${r.bound.join(',')}" role="img" aria-label="The realm ${r.now ? 'now' : `in ${r.to}`}: ${r.land} provinces"></canvas><figcaption>${r.now ? 'The realm now' : `The realm in ${r.to}`}: ${r.land} ${r.land === 1 ? 'province' : 'provinces'}${r.bound.length ? `, and ${r.bound.length} bound to it` : ''}</figcaption></figure>` : ''}
     ${r.events.length ? `<ul class="report">${r.events.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone || NOTED[e.kind] || ''}">${e.year}: ${esc(t)}</li>`; }).join('')}</ul>` : '<p class="empty">A quiet reign: no war, no land gained or lost.</p>'}
   </article>`).join('')}</section>`;
@@ -976,7 +980,7 @@ function familyPage1(v) {
   const L = d.law;
   const naming = (k) => (!k.naming || k.heir ? '' : k.naming.why ? `<small>to name him heir: ${esc(k.naming.why)}</small>`
     : `<button class="chip ${plan.name === k.i ? 'on' : ''}" data-act="plan" data-kind="name" data-id="${k.i}">${plan.name === k.i ? '✓ ' : ''}Name him heir <b>authority −${k.naming.auth}</b></button>`);
-  const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>`
+  const kid = (k) => `<li class="person ${k.heir ? 'heir' : ''}">${face(k, { size: 48 })}<span>${esc(k.name || (k.sex === 'f' ? 'a daughter' : 'a son'))}<small>${k.sex === 'f' ? 'daughter' : 'son'}, ${k.age}${k.adult ? '' : ', a child'}</small>${k.held ? `<small class="bad">held prisoner by ${esc(k.held.by)} since ${k.held.since}</small>` : ''}`
     + `${k.martial != null ? `<small>martial ${k.martial}, stewardship ${k.stewardship}, diplomacy ${k.diplomacy}</small>` : ''}`
     + `${k.content != null ? `<small class="${k.content < L.riseBelow ? 'bad' : ''}">content ${k.content}${k.content < L.riseBelow ? ': he may rise when the ruler dies' : ''}</small>` : ''}`
     + `${k.heir ? '<b class="tag">heir</b>' : ''}${placeWords(k)}${naming(k)}${k.acts ? `<button class="chip ${famOpen === k.i ? 'on' : ''}" data-act="famopen" data-id="${k.i}">${famOpen === k.i ? 'Close' : planned(k) ? `✓ ${esc(planned(k))}` : 'Place this child'}</button>` : ''}</span></li>`
@@ -1020,7 +1024,7 @@ function familyPage1(v) {
   ];
   const fold = (title, body, open = false) => `<details class="box fold"${open ? ' open' : ''}><summary><h3>${title}</h3></summary>${body}</details>`;
   return `<h2><i class="swatch" style="background:${colourOf(state.player)}"></i>The house of ${esc(d.house)}</h2>
-    <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<span><b>${esc(ru.name)}</b>${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}<small>${ru.age}, since ${ru.since} · martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}</small>${old ? `<small class="${old.ill || old.dies >= 10 ? 'bad' : ''}">${old.ill ? 'ill: may not live the year' : `about ${old.dies} in 100 to die this year`}</small>` : ''}</span></div>
+    <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<span><b>${esc(ru.name)}</b>${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}<small>${ru.age}, since ${ru.since} · martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}</small>${ru.held ? `<small class="bad">held prisoner by ${esc(ru.held.by)} since ${ru.held.since}: authority −${ru.held.fall} a half-year</small>` : ''}${old ? `<small class="${old.ill || old.dies >= 10 ? 'bad' : ''}">${old.ill ? 'ill: may not live the year' : `about ${old.dies} in 100 to die this year`}</small>` : ''}</span></div>
       ${d.succession.regency ? `<p class="warn">A regent rules until ${d.succession.regency.until}; about ${d.succession.regency.seize} in 100 regents a year take the throne.</p>` : ''}
       <p><b>Heir:</b> ${d.heir ? `${esc(d.heir.name || 'the eldest')}, ${d.heir.age}${d.heir.adult ? '' : ', a child'}` : esc(d.succession.line)}.</p>
       <details class="why"><summary class="${d.succession.mark ? 'bad' : ''}"><b>If the ruler died now:</b> ${esc(d.succession.brief)}${d.succession.at.length ? ` Most at risk: ${esc(d.succession.at.join(', '))}.` : ''}</summary><p class="hint">${esc(d.succession.words)}</p></details>
@@ -1032,7 +1036,7 @@ function familyPage1(v) {
     ${fold(`The law: ${esc(law.name)}`, lawBox.replace(/^<section class="box"><h3>[^<]*<\/h3>/, '').replace(/<\/section>$/, ''), !!plan.law || !!L.change)}
     ${fold(`Ties and kin <small>${d.ties.length} ${d.ties.length === 1 ? 'house' : 'houses'} by marriage · ${d.kin} kin</small>`, `${d.ties.length ? `<ul>${d.ties.map((t) => `<li>${esc(t.name)}, until ${t.until}</li>`).join('')}</ul>` : '<p class="empty">No house is tied to yours by marriage. Seek a match by tapping a realm on the map.</p>'}
       <p>Kin who could inherit if the line fails, or rule as regent for a child: ${d.kin}.</p>`)}
-    ${fold(`Rulers before <small>${d.before.length}</small>`, d.before.length ? `<ul>${d.before.map((x) => `<li>${esc(x.name)}, ${x.from} to ${x.to}${x.fell ? ', fell in battle' : `, died aged ${x.age}`}</li>`).join('')}</ul>` : '<p class="empty">The first ruler of the century still reigns.</p>')}
+    ${fold(`Rulers before <small>${d.before.length}</small>`, d.before.length ? `<ul>${d.before.map((x) => `<li>${esc(x.name)}, ${x.from} to ${x.to}${x.fell ? ', fell in battle' : x.setAside ? ', set aside while a prisoner' : x.captive ? `, died a prisoner aged ${x.age}` : `, died aged ${x.age}`}</li>`).join('')}</ul>` : '<p class="empty">The first ruler of the century still reigns.</p>')}
     ${fold('What the abilities do', '<p class="hint">Martial leads armies: each point adds to the strength they fight with. Stewardship brings authority every year and trade influence. Diplomacy brings trading posts, is heard when offering vassalage, and steadies an heir\'s start.</p>')}`;
 }
 

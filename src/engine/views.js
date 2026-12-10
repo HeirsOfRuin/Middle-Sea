@@ -127,12 +127,14 @@ export function dynasty(s) {
     house: s.founder?.house || HOUSES[me.id] || realmName(s, me.id),
     portrait: s.founder?.portrait ?? null,
     culture: me.culture, faith: me.faith,
-    ruler: { genes: ru.genes || null, name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman },
+    ruler: { genes: ru.genes || null, name: ru.name || 'the ruler', sex: ru.sex || 'm', age: Math.floor(ru.age), martial: ru.mar, stewardship: ru.stw, diplomacy: ru.dip, since: year(ru.from ?? 0), kinsman: !!ru.kinsman,
+      // Held prisoner (captive.js): by whom, since when, and what the captor asks.
+      held: ru.held ? heldView(s, ru.held) : null },
     spouse: ru.spouse ? { genes: ru.spouseGenes || null, name: ru.spouseName || null, age: Math.floor(ru.spouse), from: ru.spouseFrom ? realmName(s, ru.spouseFrom) : null,
       culture: s.realms[ru.spouseFrom]?.culture || me.culture, faith: s.realms[ru.spouseFrom]?.faith || me.faith } : null,
     // Abilities show from age 6 (FRAME-envoys §2); a grown son's contentment, and under
     // designation whether he can be named heir (`i` is his place in the engine's list).
-    children: ru.kids.map((k, i) => ({ i, genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir,
+    children: ru.kids.map((k, i) => ({ i, genes: k.genes || null, name: k.name || null, sex: k.sex, age: Math.floor(k.age), adult: adult(k.age), heir: k === heir, held: k.held ? heldView(s, k.held) : null,
       ...(k.age >= 6 && k.mar != null ? { martial: Math.round(k.mar), stewardship: Math.round(k.stw), diplomacy: Math.round(k.dip) } : {}),
       ...(k.sex === 'm' && adult(k.age) && k !== heir && !s.opts.noLaws ? { content: Math.round(k.con ?? D.law.con0) } : {}),
       ...(lawOf(me) === 'des' && k.sex === 'm' && !gone(k) ? { named: !!k.named, naming: { why: nameBar(s, me, i), auth: D.law.nameAuth } } : {}),
@@ -142,9 +144,16 @@ export function dynasty(s) {
     kin: me.kin,
     heir: heir ? { name: heir.name || null, age: Math.floor(heir.age), adult: adult(heir.age), sex: heir.sex, ...(heir.senior ? { senior: true } : {}) } : null,
     ties: Object.entries(me.ties).filter(([id, u]) => u > s.t && s.realms[id]?.alive).map(([id, u]) => ({ id, name: realmName(s, id), until: year(u) })),
-    before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell })),
+    before: (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: year(d.from), to: year(d.to), age: d.age, fell: d.fell, setAside: !!d.setAside, captive: !!d.captive })),
     succession,
   };
+}
+
+/** A captive's state for the screens (captive.js): the captor, since when, the price or the
+ *  land asked, and when the realm may crown the heir instead. */
+function heldView(s, h) {
+  return { by: realmName(s, h.by), byId: h.by, since: year(h.t), years: Math.floor((s.t - h.t) / 2), price: h.price || null, ask: h.ask ? placeName(h.ask) : null,
+    fall: D.captive.authFall, crownFrom: year(h.t + D.captive.crownAfter), crownNow: s.t - h.t >= D.captive.crownAfter };
 }
 
 /** A child's place and what can be done with them (family.js), for the Family page. */
@@ -396,6 +405,9 @@ export function notices(s) {
   const me = s.realms[s.player];
   if (!me?.alive) return [];
   const ru = me.ruler, out = [], dies = annual(ru.age);
+  // A ruler or a son held prisoner (captive.js).
+  if (ru.held) out.push({ kind: 'held', name: ru.name || null, ruler: true, ...heldView(s, ru.held) });
+  for (const k of ru.kids) if (k.held) out.push({ kind: 'held', name: k.name || null, ruler: false, ...heldView(s, k.held) });
   if (ru.dying || dies >= D.notice.oldRisk) out.push({ kind: 'old', name: ru.name || null, age: Math.floor(ru.age), dies: Math.round(100 * dies), ill: !!ru.dying });
   const { heir, regent, auth, risk } = crownNow(s, me);
   if (!heir && !(me.kin > 0)) out.push({ kind: 'no heir' });
@@ -418,6 +430,7 @@ export function matters(s) {
     ...m, waiting: m.t < s.t, dueNow: (m.due ?? s.t) <= s.t, dueWhen: when(m.due ?? s.t),
     name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
+    ...(m.facts?.land ? { landName: placeName(m.facts.land) } : {}),
   }));
 }
 
@@ -524,12 +537,12 @@ export function ledger(s) {
 const CHRONICLE = new Set(['war', 'peace', 'annex', 'bound', 'unites', 'outremer', 'granted', 'marriage', 'holy elected', 'succession', 'rebelled', 'inherits', 'broke free', 'ransomed', 'tribute', 'integrate', 'release', 'converted', 'betrayed', 'attacked', 'joined', 'pact', 'pact ended']);
 export function chronicle(s) {
   const me = s.realms[s.player];
-  const reigns = (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: d.from, to: d.to, age: d.age, fell: d.fell, held: d.held || null, bound: d.bound || [] }));
+  const reigns = (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: d.from, to: d.to, age: d.age, fell: d.fell, setAside: !!d.setAside, captive: !!d.captive, held: d.held || null, bound: d.bound || [] }));
   if (me.alive) reigns.push({ name: me.ruler.name || 'the ruler', from: me.ruler.from ?? (reigns.at(-1)?.to ?? 0), to: null, age: Math.floor(me.ruler.age), now: true, held: provsOf(s, me.id), bound: boundTo(s, me.id).flatMap((b) => provsOf(s, b.id)) });
   const events = s.log.filter((e) => CHRONICLE.has(e.kind) && (!e.news || e.mine));
   return reigns.map((r, i) => {
     const end = r.to ?? s.t + 1, start = i === 0 ? 0 : r.from;
-    return { name: r.name, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, now: !!r.now, held: r.held, bound: r.bound,
+    return { name: r.name, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, setAside: !!r.setAside, captive: !!r.captive, now: !!r.now, held: r.held, bound: r.bound,
       land: r.held ? r.held.length : null, events: events.filter((e) => e.t >= start && e.t < end).map((e) => ({ ...e, year: year(e.t) })) };
   }).reverse();
 }

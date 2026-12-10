@@ -33,6 +33,10 @@ export const MATTER = {
   pretender: { title: 'A pretender in {name}', answers: { crush: 'Crush him', buy: 'Buy his men away', ignore: 'Ignore him' } },
   fire: { title: 'Fire in {name}', answers: { rebuild: 'Rebuild from the treasury', corvee: 'Make the townsmen rebuild it', let: 'Let it stand ruined' } },
   scholars: { title: 'Scholars seek a patron', answers: { patron: 'Take them in', decline: 'Decline' } },
+  // A captive (the engine's captive.js): the captor's matter, the captive realm's, and a ransom owed.
+  captive: { title: 'A prisoner from {name}', answers: { ransom: 'Name a ransom', terms: 'Ask land for him', keep: 'Keep him' } },
+  ransom: { title: 'Held by {name}', answers: { pay: 'Pay the ransom', instal: 'Pay it by instalments', cede: 'Give the land', crown: 'Crown the heir', leave: 'Leave him there' } },
+  owed: { title: 'The ransom owed to {name}', answers: { pay: 'Pay the rest now', default: 'Refuse to pay' } },
 };
 // Research and buildings (src/data/advances.js, buildings.js): names, and the words for what they do.
 export const ADV = {
@@ -95,6 +99,8 @@ export const plural = (n) => /^the /i.test(n) && !/^the (Empire|Papacy|Hejaz)$/i
 export const verb = (n, one, many) => (plural(n) ? many : one);
 const ORDER = { temple: 'the Temple', hospital: 'the Hospital' };
 // A title with its name put in, and {one|many} chosen by whether that name is plural.
+// How a captive came home (captive.js free).
+const FREED = { ransomed: 'for the ransom paid in full', instalments: 'on the first instalment of the ransom', ceded: 'for the land given', escaped: 'from captors who are no more' };
 const fill = (t, n) => t.replace('{name}', n).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, one, many) => verb(n, one, many));
 export const titleOf = (m) => cap(fill(MATTER[m.kind].title, m.name || ''));
 /** What an answer costs and does, from the engine's numbers. */
@@ -250,6 +256,14 @@ function said(e, name) {
     case 'given land': return [`${e.name || 'A son'} is given ${at(e.at)} to hold for the crown.`, ''];
     case 'given army': return [`${e.name || 'A son'} takes command of the second army.`, ''];
     case 'child wed': return [`${e.name || (e.sex === 'f' ? 'A daughter' : 'A son')} is married into ${name(e.with)}. The houses are tied.`, 'good'];
+    case 'taken': return [e.who === 'ruler' ? `${e.name || 'Your ruler'} is taken prisoner on the field by ${name(e.by)}. The realm is governed in his name while he is held.` : `${e.name || 'A son of the house'} is taken prisoner by ${name(e.by)} at the head of the second army.`, 'bad'];
+    case 'captor': return [`Your men take ${e.who === 'ruler' ? `the ruler of ${name(e.of)}` : `a son of ${name(e.of)}'s ruler`} prisoner${e.name ? `: ${e.name}` : ''}.`, 'good'];
+    case 'freed': return [`${e.name || (e.who === 'ruler' ? 'Your ruler' : 'Your son')} comes home ${FREED[e.how] || 'free'}.`, 'good'];
+    case 'released': return [`You let ${e.who === 'ruler' ? `the ruler of ${name(e.of)}` : `the son of ${name(e.of)}'s ruler`} go home ${FREED[e.how] || 'free'}.`, ''];
+    case 'set aside': return [`${e.name || 'The captive ruler'} is set aside while ${name(e.by)} ${v(e.by, 'holds', 'hold')} him, and the heir is crowned.`, ''];
+    case 'ransom paid': return [`The last instalment of the ransom is paid to ${name(e.to)}.`, 'good'];
+    case 'ransom missed': return [`The treasury cannot meet the ransom's instalment of ${e.per} gold owed to ${name(e.to)}.`, 'bad'];
+    case 'king taken': return [`The ruler of ${name(e.who)} is taken prisoner by ${name(e.by)}.`, ''];
     case 'son fell': return [`${e.name || 'A son of the house'} has fallen in battle at the head of the second army.`, 'bad'];
     case 'kinsman died': return [`${e.name || 'The eldest man of the house'} has died.`, ''];
     case 'divided': return [[...(e.shares || []).map((x) => `${x.name || 'A younger son'} takes ${x.pids.map(at).join(' and ')} as his share, bound to the crown.`),

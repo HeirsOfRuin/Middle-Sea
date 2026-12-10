@@ -66,6 +66,8 @@ const differs = (name, f, pol = 'careful', starts = PLAYABLE, vs = null) => {
 for (const [name, { _base = 'careful', _starts = PLAYABLE, _vs = null, ...parts }] of Object.entries(PARTS)) differs(name, (c) => play(c, { pol: _base, parts }), _base, _starts, _vs);
 for (const k of Object.keys(WORLD)) differs(k, (c) => play(c, { pol: 'careful', world: { [k]: true } }));
 // A harder start (D.hard): the setting itself is in s.opts, so it is taken out before comparing.
+// Capture (FRAME-captive): the switch is in s.opts, so it is taken out before comparing.
+differs('noCapture', (c) => { const s = play(c, { pol: 'careful', world: { noCapture: true } }); delete s.opts.noCapture; return s; });
 for (const lv of [1, 2]) differs(`hard: ${lv}`, (c) => { const s = play(c, { pol: 'careful', world: { hard: lv } }); delete s.opts.hard; delete s.opts.cut; return s; });
 differs('rivals all wide', (c) => play(c, { pol: 'careful', world: { temperaments: [['wide', 1]] } }));
 if (inert) { console.error(`${inert} inert part(s)`); process.exit(1); }

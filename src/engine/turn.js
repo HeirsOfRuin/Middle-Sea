@@ -15,6 +15,7 @@ import { offerPact, pactTaken, tidyPacts } from './pacts.js';
 import { appraise, offerDeal, payTributes } from './deals.js';
 import { holyElect, holyWinter } from './holywar.js';
 import { answerMatters, drawMatters } from './matters.js';
+import { captivity } from './captive.js';
 import { resolveCards } from './cards.js';
 import { disband, priceOf, recruit, refill, refillCost, regimentsOf, slots } from './army.js';
 import { TYPES } from '../data/army.js';
@@ -70,6 +71,8 @@ export function newGame(seed, opts = {}) {
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }
+  // A ruler who starts the era a prisoner (captive.js): Bohemond of Antioch, taken in 1100.
+  if (!opts.noCapture) for (const [id, d] of Object.entries(REALMS)) if (d.held && s.realms[d.held]) s.realms[id].ruler.held = { by: d.held, t: 0 };
   // A lord inside a kingdom (FRAME-newhouse A): the player's house is carved from one of the
   // king's provinces, bound to him.
   if (opts.lord) {
@@ -351,6 +354,7 @@ export function step(s, policies) {
   if (isWinter(s)) loyalty(s, policies);
   else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);
+  captivity(s);
   tidy(s);
   score(s);
   judge(s);

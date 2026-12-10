@@ -121,6 +121,18 @@ export const D = {
   death: [[15, 0.04], [40, 0.015], [50, 0.03], [60, 0.05], [70, 0.09], [200, 0.16]],
   birth: 0.4, fertileTo: 42, rulerFertileTo: 60, adult: 16,
   battleDeathLost: 0.04, battleDeathWon: 0.01,
+  // A ruler taken in battle (src/engine/captive.js; docs/FRAME-captive.md, approved 2026-12-09).
+  // Starting values, to be measured. A ruler leading in person in a lost battle is taken `taken`
+  // of the time (beside the death above, never as well); a son leading the second army the same.
+  // While held his authority falls authFall a half-year. The captor's ransom is `price` of his
+  // realm's half-years of income (a son's sonPrice of that), paid whole or in `instal`
+  // half-yearly parts; land ceded costs cedeAuth (as a lost war); the realm may crown the heir
+  // once he has been held crownAfter half-years, and a ruler set aside comes back as a pretender
+  // `claimant` of the time. A captor who keeps him is asked again after `review` half-years, and
+  // while the war goes on his realm bargains from weakness: keepScore a half-year to the captor's
+  // side. A missed instalment, refused, costs defaultAuth and defaultInfamy.
+  captive: { taken: 0.06, authFall: 2, price: 10, sonPrice: 0.5, instal: 10, cedeAuth: 8, crownAfter: 8, review: 4,
+    keepScore: 0.1, defaultAuth: 6, defaultInfamy: 1, claimant: 0.5, claimantAfter: [2, 8] },
   tieTurns: 40, maxTies: 3, marryAccept: 0.7,
   union: 0.5, kinGrow: 0.04,                       // a tied house inherits a realm whose line ends
 
@@ -396,7 +408,9 @@ export const D = {
     // capAll times a century (cap: the pressing kinds), and not again within gap turns (the
     // pressing kinds: `every`). Twelve new kinds and four that follow from an earlier answer
     // (sect, claimant, creditors, pretender), each `After` a range of turns. Tuned.
-    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2 }, gap: 8, pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal'],
+    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10 }, gap: 8,
+    // A captive's matters (captive.js) are pressing: they come first and recur while he is held.
+    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed'],
     seeChance: 0.15, seeAuth: 3, seeLoy: 3, seeDeferAuth: 1, seeGold: 25, seeSellAuth: 2,
     famineChance: 0.2, famineGold: 20, famineLoy: 10, remitGold: 10, remitLoy: 6, remitAuth: 1, starveLoy: 12, starveDev: 0.3,
     pilgrimChance: 0.15, escortGold: 10, escortAuth: 2, tollGold: 12, tollAuth: 1,

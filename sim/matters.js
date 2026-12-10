@@ -20,6 +20,8 @@ const ANSWERS = {
   heresy: ['suppress', 'debate', 'tolerate'], sect: ['root', 'accommodate'], refugee: ['shelter', 'hand', 'away'], claimant: ['back', 'refuse'],
   loan: ['take', 'decline'], creditors: ['pay', 'concession', 'default'], feud: ['judge', 'side', 'ignore'], feast: ['host', 'decline'],
   bastard: ['acknowledge', 'pension', 'deny'], pretender: ['crush', 'buy', 'ignore'], fire: ['rebuild', 'corvee', 'let'], scholars: ['patron', 'decline'],
+  // A captive (FRAME-captive, 2026-12-10): the captor's answers, the captive realm's, a ransom owed.
+  captive: ['ransom', 'terms', 'keep'], ransom: ['pay', 'instal', 'cede', 'crown', 'leave'], owed: ['pay', 'default'],
 };
 const arms = [];
 for (const start of PLAYABLE) {

@@ -39,6 +39,8 @@ for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no deals`, s
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/one list`, start, pol: 'strategic', world: { oneList: true } });
 // Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
+// A ruler taken in battle (FRAME-captive): good play in a world with no capture.
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no capture`, start, pol: 'strategic', world: { noCapture: true } });
 
 // ---------------------------------------------------------------------------------------
 // Each finished run is kept on disk (sim/resume.js): a gate cut off by a restart picks up where
@@ -226,4 +228,19 @@ for (const who of ['careful', 'strategic', 'merchant']) {
   const k = (f) => mean(rs.map(f)).toFixed(2);
   console.log(`    wars declared ${k((r) => r.wars)}, won ${k((r) => r.warsWon)}, lost ${k((r) => r.warsLost)}; provinces annexed ${k((r) => r.annexed)}; realms bound ${k((r) => r.bound)}; unions ${k((r) => r.unions)}; revolts ${k((r) => r.revolts)}; built ${k((r) => r.built)}; walls ${k((r) => r.walls)}; posts ${k((r) => r.posts)}; coalitions faced ${k((r) => r.coalitions)}; vassal plots ${k((r) => r.plots)}; crusades joined ${k((r) => r.crusades)}`);
   console.log(`    provinces held: in 1100 ${k((r) => r.startHeld)}, at most ${k((r) => r.maxHeld)}, at the end ${k((r) => r.endHeld)}`);
+}
+
+// ---------------------------------------------------------------------------------------
+// A ruler taken in battle (docs/FRAME-captive.md). Its claims: capture is not decoration; it does
+// not end games by itself (good play's wins on seeds where the ruler was taken within 15 points of
+// seeds where he was not); the core holds (THE CORE and THE AUTHOR'S RULE above).
+console.log('\nCAPTURE  a ruler taken in battle (FRAME-captive)');
+{
+  const rs = pool('strategic'), off = pool('strategic', '/no capture');
+  const hit = rs.filter((r) => r.taken > 0), clean = rs.filter((r) => !r.taken);
+  console.log(`  strategic play: the ruler taken at least once on ${rate(rs, (r) => r.taken > 0)} of runs; wins where taken ${hit.length ? rate(hit, (r) => r.won) : '-'} (${hit.length} runs), where not ${rate(clean, (r) => r.won)} (${clean.length} runs)`);
+  console.log(`  strategic play with capture minus without, paired: win ${gap(rs, off, (r) => r.won)}, top three ${gap(rs, off, (r) => r.great)}, Legacy ${gapRaw(rs, off, (r) => r.legacy)}`);
+  for (const st of PLAYABLE) { const a = A(`${st}/strategic`), b = A(`${st}/strategic/no capture`); console.log(`    ${pad(st, 10)} taken ${pad(rate(a, (r) => r.taken > 0), 9)} | win with ${pad(rate(a, (r) => r.won), 9)} without ${pad(rate(b, (r) => r.won), 9)} | gap ${gap(a, b, (r) => r.won)}`); }
+  const c = {}; for (const r of rs) for (const [k, v] of Object.entries(r.capt || {})) c[k] = (c[k] || 0) + v;
+  console.log(`  the world's captivities, a run (strategic arms): ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / rs.length).toFixed(2)}`).join(', ')}`);
 }

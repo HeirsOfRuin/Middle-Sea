@@ -21,6 +21,9 @@ import { canAttack, prize } from './war.js';
 import { manpower, power, income, byPower } from './realm.js';
 import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
+import { askOf, free, heldBy, heldOf, personOf, priceOf, tally } from './captive.js';
+import { heirOf } from './laws.js';
+import { transfer } from './realm.js';
 
 const M = () => D.matters;
 // New kinds are added at the end: each kind's roll is drawn in this order, so the old kinds'
@@ -95,6 +98,43 @@ export function mattersOf(s, r, skip = new Set()) {
       { id: 'dismiss', auth: sly.origin === 'vassal' ? 0 : -D.council.dismissAuth, note: sly.origin === 'vassal' ? 'their house is offended' : '' },
       pay({ id: 'bribe', gold: -D.council.bribeGold, loy: D.council.bribeLoy }, D.council.bribeGold),
       { id: 'trust' },
+    ]);
+  }
+
+  // A captive (captive.js, FRAME-captive): the captor names a ransom, asks land, or keeps him;
+  // the captive's realm pays, pays by instalments, cedes, crowns the heir after crownAfter
+  // half-years, or leaves him. A missed instalment returns as 'owed'.
+  const CP = D.captive;
+  const mine = heldBy(s, r.id).find(({ p }) => !p.held.price && !p.held.ask && !((p.held.kept ?? -99) > s.t - CP.review));
+  if (mine) {
+    const { x, p, who } = mine, price = priceOf(s, x, who), land = askOf(s, r, x);
+    add('captive', x.id, { who, name: p.name ?? null, price, land, since: p.held.t }, [
+      { id: 'ransom', note: `ask ${price} gold for ${who === 'ruler' ? 'him' : 'the son'}` },
+      land ? { id: 'terms', note: 'ask a province for his freedom' } : { id: 'terms', ok: false, why: 'none of their land borders yours' },
+      { id: 'keep', note: who === 'ruler' && s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(x.id)) || (w.d.includes(r.id) && w.a.includes(x.id))) ? 'while the war goes on, his realm bargains from weakness' : `no price yet: you are asked again in ${CP.review / 2} years` },
+    ]);
+  }
+  const ours = heldOf(r).find(({ p, who }) => !((p.held.left ?? -99) > s.t - CP.review) && (p.held.price || p.held.ask || (who === 'ruler' && s.t - p.held.t >= CP.crownAfter)));
+  if (ours) {
+    const { p, who } = ours, h = p.held, per = h.price ? Math.ceil(h.price / CP.instal) : 0;
+    const asked = h.ask && s.prov[h.ask]?.owner === r.id && h.ask !== r.capital ? h.ask : null;
+    const heldFor = s.t - h.t;
+    add('ransom', h.by, { who, name: p.name ?? null, price: h.price || null, land: asked, years: Math.floor(heldFor / 2) }, [
+      // Only what the captor asked can be given: gold (whole or in parts) or the land.
+      ...(h.price ? [pay({ id: 'pay', gold: -h.price }, h.price),
+        r.ransom ? { id: 'instal', ok: false, why: 'a ransom is already being paid' } : pay({ id: 'instal', gold: -per, note: `then ${per} a half-year for ${CP.instal - 1} more half-years` }, per)] : []),
+      ...(h.ask ? [asked ? { id: 'cede', auth: -CP.cedeAuth } : { id: 'cede', ok: false, why: 'the land asked is no longer yours to give' }] : []),
+      ...(who === 'ruler' ? [heldFor < CP.crownAfter ? { id: 'crown', ok: false, why: `not until he has been held ${CP.crownAfter / 2} years` }
+        : !(heirOf(r) || r.kin > 0) ? { id: 'crown', ok: false, why: 'there is no one to crown' }
+          : { id: 'crown', note: 'he is set aside; the heir succeeds, and if he is ever freed he may claim the throne' }] : []),
+      { id: 'leave', note: who === 'ruler' ? `authority −${CP.authFall} a half-year while he is held` : '' },
+    ]);
+  }
+  if (r.ransom?.missed && s.realms[r.ransom.to]?.alive) {
+    const rest = r.ransom.per * r.ransom.left;
+    add('owed', r.ransom.to, { per: r.ransom.per, left: r.ransom.left, rest }, [
+      pay({ id: 'pay', gold: -rest }, rest),
+      { id: 'default', auth: -CP.defaultAuth, infamy: CP.defaultInfamy, note: 'they may make war on you without cost' },
     ]);
   }
 
@@ -419,6 +459,46 @@ function apply(s, r, mt, a, rng, m) {
       break;
     }
     case 'scholars': if (a.id === 'patron') r.rp = (r.rp || 0) + m.scholarRp; break;
+    // A captive (captive.js). The captor's answer, on the person still held by it.
+    case 'captive': {
+      const x = s.realms[mt.at], p = personOf(x, r.id, mt.facts.who);
+      if (!p) break;
+      tally(s, 'captor ' + a.id);
+      if (a.id === 'ransom') p.held.price = mt.facts.price;
+      if (a.id === 'terms') p.held.ask = mt.facts.land;
+      if (a.id === 'keep') p.held.kept = s.t;
+      break;
+    }
+    // The captive's realm's answer; the gold paid goes to the captor.
+    case 'ransom': {
+      const to = s.realms[mt.at], p = personOf(r, mt.at, mt.facts.who);
+      if (!p) break;
+      tally(s, 'held ' + a.id);
+      if (a.id === 'pay' || a.id === 'instal') {
+        if (to?.alive) to.gold += -a.gold;
+        if (a.id === 'instal') r.ransom = { to: mt.at, per: -a.gold, left: D.captive.instal - 1 };
+        free(s, r, p, mt.facts.who, a.id === 'pay' ? 'ransomed' : 'instalments');
+      }
+      if (a.id === 'cede') {
+        const pid = mt.facts.land;
+        if (pid && s.prov[pid]?.owner === r.id && pid !== r.capital && to?.alive) { transfer(s, pid, to.id); free(s, r, p, mt.facts.who, 'ceded'); }
+      }
+      if (a.id === 'crown') {
+        p.setAside = true;
+        note(s, r, 'set aside', { name: p.name ?? null, by: mt.at });
+        if (rng.chance(D.captive.claimant)) chain(r, 'pretender', null, s.t + rng.range(...D.captive.claimantAfter));
+      }
+      if (a.id === 'leave') p.held.left = s.t;
+      break;
+    }
+    case 'owed': {
+      const to = s.realms[mt.at];
+      tally(s, 'owed ' + a.id);
+      if (a.id === 'pay' && to?.alive) to.gold += -a.gold;
+      if (a.id === 'default') { r.infamy = (r.infamy || 0) + a.infamy; if (to?.alive) (to.claims ||= {})[r.id] = s.t + m.claimTurns; }
+      r.ransom = null;
+      break;
+    }
     case 'rumours': {
       const p = r.council?.[mt.at];
       if (!p) break;

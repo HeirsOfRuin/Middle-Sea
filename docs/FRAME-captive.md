@@ -94,9 +94,49 @@ the Jacquerie of 1358, from memory, is the kind of rising the rules already prod
 
 ## Status
 
-Approved 2026-12-09. Nothing built. Order of work, once the round-21 gate is done:
-1. the rule in the engine (`armies.js` beside the battle death; a captive's state; the two cards
-   in the matters), with Bohemond held at the 1100 start (`era1100.js`);
-2. `test/verbs.test.js` and a test of each card's answers; the golden set re-written, the commit
-   saying so;
-3. `npm run gate` and `npm run gate:check` re-run, the numbers in the commit with run counts.
+Approved 2026-12-09. **Built 2026-12-10** (`src/engine/captive.js`), in both eras' engine;
+measured by the gate (below, when it lands).
+
+What was built, against the text above:
+- **Capture.** In a lost battle, a ruler leading in person who does not die is taken with a chance
+  that makes 6% of such battles (`D.captive.taken`; never as well as killed). A son leading the
+  second army is taken on the same terms. The captor is the winning side's leader. Each roll has
+  its own stream, so with capture switched off (`noCapture`) the twelve golden centuries end
+  byte-identical to round 21's record: the rule moves nothing it is not meant to.
+- **While held.** He stays ruler; authority −2 a half-year; he cannot lead (`war.js
+  leadsInPerson`), marry, father children or make a match at home; he can die of age; a held son
+  cannot be placed by the family's acts; a held son who inherits rules in captivity. The realm's
+  matters are answered as before ("go to the regent"). **Not built:** a regent with his own
+  chance to seize the throne, as a child heir's has; nothing in the frame asked for it.
+- **The captor's matter** (`captive`): name a ransom (10 half-years of the realm's income; a son
+  half that), ask the richest province of theirs that touches the captor's land, or keep him
+  (asked again after two years). Kept while the two are at war, his realm's war score counts
+  against it: +0.1 a half-year to the captor's side (a battle won is 0.25).
+- **The captive realm's matter** (`ransom`): pay in full, pay in ten half-yearly parts (freed on
+  the first), give the land asked, crown the heir once he has been held four years, or leave him
+  (asked again after two years). Only what the captor asked is offered, so the matter has two to
+  four answers (every other matter has two or three; `test/matters.test.js` says so). Crowning
+  sets him aside: the heir succeeds by the succession rule, and half the time the old ruler comes
+  back later as a pretender (the existing `pretender` matter), which is how "a claimant if ever
+  freed" is built.
+- **A missed instalment** returns as a matter (`owed`): pay the rest now, or refuse (authority −6,
+  infamy +1, and the captor may make war on the realm without cost for five years: the existing
+  claim rule).
+- **Bohemond** starts 1100 held by the Danishmends (`era1100.js`); his ruler is still generated,
+  as every rival's is.
+- **One rule for all.** Every realm's captor and ransom answers come through the matters, the
+  player's on the screen, every rival's by `policy.js matterAnswer`. `test/captive.test.js` tries
+  each answer on a made state.
+
+A first look, 16 centuries of strategic play (2 seeds a house, not a measurement): about 25
+rulers taken a century across the map; of 398, 141 ransomed (12 whole, 129 by instalments), 19
+freed for land, 40 set aside for the heir, 53 died held, 10 freed when the captor's realm fell;
+most of the rest went down with their realms. The player's ruler was taken in 4 of 16 runs.
+
+To measure (the gate, `CAPTURE` table; `sim/matters.js` for each answer):
+- good play's wins on seeds where the ruler was taken against seeds where he was not;
+- strategic play with capture against the same seeds without (`strategic/no capture`, 8 arms);
+- THE CORE and THE AUTHOR'S RULE against round 21;
+- whether paying is ever chosen enough to matter: a ransom of 10 half-years' income is
+  historical (David II, John II) but heavy; if no realm can pay, the price is the number to bring
+  to the author, not to change quietly.

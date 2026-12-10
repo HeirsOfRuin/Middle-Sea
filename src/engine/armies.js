@@ -17,6 +17,7 @@ import { orderMen, orderMenOf } from './holywar.js';
 import { manpower } from './realm.js';
 import { marshalMar } from './council.js';
 import { captainOf } from './family.js';
+import { take } from './captive.js';
 import { provFx, realmFx } from './tech.js';
 import { bleed, decisive, engineers, lightHorse, maaMen, maaWorth, regimentsOf } from './army.js';
 import { streamFor } from './rng.js';
@@ -340,16 +341,21 @@ function battle(s, pid, x, y, policies) {
   addAuth(lead[W], D.battleWon); addAuth(lead[L], D.battleLost);
   w.score[W] += D.battleScore; w.idle = 0;
   if (adv === 'a' && !w.sanctioned) addAuth(lead.a, D.campaignAuth);
-  // A ruler leading the first army in person risks his life.
+  // A ruler leading the first army in person risks his life, and on the losing side his freedom
+  // (captive.js): taken by the winning side's leader D.captive.taken of the time, never as well
+  // as killed. Each roll from its own stream, so the deaths draw as they did before capture.
+  const captor = lead[W], takenOdds = D.captive.taken / (1 - D.battleDeathLost);
   for (const k of [W, L]) for (const a of side[k]) {
     const r = s.realms[a.owner], ru = r.ruler;
-    if (a.n === 0 && leadsInPerson(w, r) && adult(ru.age) && ru.age <= 60 && rng.chance(k === W ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+    const inPerson = a.n === 0 && leadsInPerson(w, r) && adult(ru.age);
+    if (inPerson && ru.age <= 60 && rng.chance(k === W ? D.battleDeathWon : D.battleDeathLost)) ru.dying = true;
+    else if (inPerson && k === L && !ru.dying && !s.opts.noCapture && captor?.alive && streamFor(s.seed, s.t, 'taken:' + r.id).chance(takenOdds)) take(s, r, ru, captor, 'ruler');
     // So does a son leading the second army (family.js), from his own stream.
     const son = a.n === 1 && captainOf(r);
     if (son && streamFor(s.seed, s.t, 'sonfell:' + r.id).chance(k === W ? D.battleDeathWon : D.battleDeathLost)) {
       son.dead = true; delete son.army;
       note(s, r, 'son fell', { name: son.name ?? null });
-    }
+    } else if (son && k === L && !s.opts.noCapture && captor?.alive && streamFor(s.seed, s.t, 'sontaken:' + r.id).chance(takenOdds)) take(s, r, son, captor, 'son');
   }
   // The loser falls back one province toward its capital, or is broken if it cannot.
   for (const a of side[L]) {

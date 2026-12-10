@@ -593,6 +593,24 @@ export function matterAnswer(o, s, r, mt) {
     case 'pretender': return r.men >= 5 ? 'crush' : ok('buy') && r.gold >= 50 ? 'buy' : 'ignore';
     case 'fire': return ok('rebuild') && r.gold >= 60 ? 'rebuild' : 'corvee';
     case 'scholars': return ok('patron') && r.gold >= 60 && (o.war === 'strategic' || o.trade === 'heavy') ? 'patron' : 'decline';
+    // A captive (captive.js). The captor keeps a ruler while the war with his realm goes on (his
+    // realm bargains from weakness), asks land if it makes war at all, else names a ransom.
+    case 'captive': {
+      const war = s.wars.some((w) => (w.a.includes(r.id) && w.d.includes(mt.at)) || (w.d.includes(r.id) && w.a.includes(mt.at)));
+      return war && mt.facts.who === 'ruler' ? 'keep' : ok('terms') && o.war !== 'never' && o.war !== 'careful' ? 'terms' : 'ransom';
+    }
+    // The captive's realm pays what it can keep a reserve after, gives land when it has land to
+    // spare, crowns the heir when he is grown or its authority will not carry the wait, else waits.
+    case 'ransom': {
+      const cost = -(mt.answers.find((a) => a.id === 'pay')?.gold || 0), per = -(mt.answers.find((a) => a.id === 'instal')?.gold || 0);
+      const heir = heirOf(r);
+      if (ok('pay') && r.gold >= cost + 20) return 'pay';
+      if (ok('cede') && provsOf(s, r.id).length >= 4) return 'cede';
+      if (ok('instal') && r.gold >= 2 * per + 10) return 'instal';
+      if (ok('crown') && ((heir && heir.age >= D.adult) || m < 0)) return 'crown';
+      return 'leave';
+    }
+    case 'owed': return ok('pay') && r.gold >= -mt.answers[0].gold + 20 ? 'pay' : 'default';
     default: return last;
   }
 }
