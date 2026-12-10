@@ -7,18 +7,19 @@ the last two, read against the bot, ended above 99 of every 100 strategic runs a
 (`docs/FRAME-phase3.md` section 9). England and the
 Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the first measurement
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
-seeds a house, 18,400 runs), and the core of the gate (8 houses × 8 styles, and authority taken
-away) is complete. The rest of the gate, gate:check and the founded thrones are still running. The model was moved into the engine (`src/engine/`) in Phase 1 and
+seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs. gate:check
+and the founded thrones (`sim/difficulty.js`, about 10 hours) are still running. The model was moved into the engine (`src/engine/`) in Phase 1 and
 the prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
-## R21 Round 21: eight houses, the core (2026-12-09)
+## R21 Round 21: eight houses (2026-12-09)
 
-The core of the gate on `4bd696c`: 8 houses × 8 styles and 8 houses × 4 styles with authority
-taken away, 200 seeds an arm, **96 arms, 19,200 runs** of the gate's 344 arms (68,800 runs) (the rest, the parts
-of good play and the forced answers, are still being played, about 17 hours more on four cores).
+The whole gate on `4bd696c`, 200 seeds an arm, **344 arms, 68,800 runs** (about 24 hours on four
+cores, resumed across container restarts from its cache). The core is 8 houses × 8 styles and 8
+houses × 4 styles with authority taken away (96 arms); the rest are the parts of good play, the
+forced answers, objectives and patronage (below, "The rest of the gate").
 The house cuts were refitted on the same commit (`sim/hard.js`, 200 seeds a house, 18,400 runs,
 other seeds). ±1 SE; ~ inside 2 SE; gaps paired on the same seeds. Since round 17 the map was
 redrawn and succession laws, the family's acts, deals, house temperaments, reach, posts down
@@ -76,9 +77,12 @@ both its successions and ends on 21 provinces, rung 6. Over the 200 Byzantine se
 On the other seven houses good play gives to kin in 0 to 7 runs of 200. The bot weighs a
 province granted as two thirds of one lost (`policy.js decide.heir`); on Byzantium the grant
 costs the whole run. These are not paired: the bot chooses kin when the shock is worst, so those
-runs were in trouble already. The gate's forced arms (`heir kin`, `heir ride`, `heir oaths` on
-each house) are still being played and will say what riding out would have saved. Until then
-this is a lead, not a measurement. Byzantium also barely reaches the top three (1.0 ±0.7, merchant
+runs were in trouble already. **The forced arms say the kin answer is a symptom more than a
+cause.** Forced at every succession on Byzantium's 200 seeds: oaths 32.0 ±3.3, ride 31.5 ±3.3,
+judged 29.5 ±3.2, kin 23.0 ±3.0. Never giving to kin would have saved about 2 points (inside the
+noise), not the 14.5 between good play and merchant play. What loses those runs is reaching 21
+provinces on authority 100 by 1120; the kin grant is how the loss shows. The fault to work on is
+good play's reach on Byzantium, not its answer at the throne. Byzantium also barely reaches the top three (1.0 ±0.7, merchant
 2.0 ±1.0): it wins on the top quarter of the ladder and stops there.
 
 **The Fatimids' merchant road is viable, not dominant**: merchant 27.5 ±3.2 against good play's
@@ -98,18 +102,72 @@ end against 13.3, and its careful play 33.7 and wins 80.5 ±2.8%. With nothing t
 start, the largest start in the game conquers. That is the core working, not a fault: authority is
 what holds Byzantium to its size.
 
-**Still to come in this round:** the parts of good play (building, research, trade, war,
-marriage, pacts, the trade road and the rest, each taken away), the holy-war answers, the crown's
-forced answers (above), the boons, the laws, the family, deals and objectives; then gate:check and
-the founded thrones (`sim/difficulty.js`).
+### The rest of the gate
+
+Each part of good play taken away, strategic play otherwise, paired on the same seeds (negative:
+the part pays):
+
+| Taken away | Round 21, pooled | By house, past the noise | Round 17 |
+|---|---|---|---|
+| Building | **−6.5 ±1.3** | Byzantium −24, England −14, Castile −9, Hungary −8, Fatimids −8; **Sicily +21** | −9.5 |
+| Research | −4.3 ±1.0 | Jerusalem −11, Castile −7 | −5.6 |
+| Slots, choice of building | −0.1 ±0.7 ~, +0.3 ±0.6 ~ | none | −1.4 ~ |
+| Trade, the trade road | −6.2 ±0.9, **−7.2 ±0.9** | road: Fatimids −22, Sicily −17, Byzantium −14 | −3.8, −7.2 |
+| War | −4.4 ±1.2 | England −20, Rum −11, Jerusalem −10, Castile −7; Sicily +6 | −11.9 |
+| Marriage | −4.5 ±1.3 | Rum −13, Castile −9, Jerusalem −9, England −9 | −6.3 |
+| Pacts | **−7.0 ±1.3** | England −16, Rum −11, Sicily −8 | −2.8 ~ |
+| Fighting on | −2.0 ±0.7 | Rum −7, England −7 | −2.3 |
+| The crown read | −0.1 ±0.3 ~ | none | +0.8 ~ |
+
+Building alone (tall) wins 11.6 ±0.8, wide play 11.8 ±0.8, wide with no building 8.1 ±0.7 (13.8
+and 16.7 in round 17): **building pays inside good play and wins alone on no house, and width with
+no depth is the weakest style that plays at all.** Pacts pay past the noise for the first time
+(deals without dice, round 20's change): England, Rum and Sicily lean on them most.
+
+**Building costs Sicily 21 points.** Paired, good play on Sicily wins 21 points more with building
+taken away; every other house loses by it. War taken away also helps Sicily (+6), and patronage
+of an order costs it 12.5 ±3.6 (below). All three point the same way: on Sicily the gold good play
+spends at home is gold its rivals do not let it keep. Not read in a trace yet; that comes before
+any rule changes (CLAUDE.md).
+
+**Slots, the choice of building and the crown read are inert** inside good play: none moves wins
+past the noise pooled or on any house. They still change the end state (gate:check, round 17).
+
+**The crown's cards pass pooled, as before.** Each succession answer is best on 29 to 37% of
+seeds, each answer to a rising on 32 to 35%, each boon on 30 to 39%; no forced answer beats judged
+play past the noise in Legacy (kin −0.04 ±0.01, release −0.01 ±0.01, the rest ~0). Judged play
+rides 18.8% of its successions, buys oaths at 2.0, gives to kin at 1.3, and 77.9% are quiet; at a
+quiet one it takes the hoard 83.2%. Cards a run: 0.81 at a succession, 2.84 at a new reign, 0.55 at
+a rising; ten or fewer in 97.7 ±0.4%. **Answers to a rising barely move wins** on any house (within
+1.5 points of judged play everywhere): they are a choice of how the loss lands, as framed.
+
+**Holy wars stay paced:** 4.00 crusades and 3.49 jihads a century; 94.6% of runs see 2 to 5
+crusades and 87.2% 2 to 5 jihads (89.7 and 77.6 in round 17). Jerusalem changes hands in 36.1%.
+Each answer to a call is best on 24 to 26% of seeds pooled. **On Sicily the automatic answer
+leaves points behind:** sending half wins 36.0 ±3.4 against judged play's 25.0 ±3.1 (same seeds,
+not paired; about 2.4 SE). On Castile it was the same in round 13 (38.5 against 28.0). Byzantium
+and the Fatimids receive no calls.
+
+**Patronage** of an order costs Sicily 12.5 ±3.6 (9.5 in round 17) and pays Jerusalem 7.5 ±3.2;
+inside the noise on Castile and Hungary.
+
+**Objectives** no longer cost good play: −0.1 ±0.9 ~ pooled (−2.1 in round 17); Castile gains
+4.0 ±2.0. Good play meets 0.68 a run, the blob 0.25.
+
+**Claim 2 holds.** A rival succession with load over 1.25 times the heir's authority loses land or
+a vassal 36.3 ±0.3% of the time (22,617 successions); under 0.5, 0.0%. Good play cracks at 4.9% of
+its own successions, the blob at 10.8%.
 
 **Carried:**
 - England at 35.5 ±2.4 over 400 seeds, at the ceiling; the two seed sets disagree by 10 points.
-- The bot's grant to kin on Byzantium (above), waiting on the forced arms.
+- Byzantium: good play over-reaches (21 provinces on authority 100 by 1120) and loses to merchant
+  play by 14.5 ±4.4; the kin answer is how it shows, not the cause (above).
+- Sicily: building (+21 taken away), war (+6) and patronage (−12.5) all cost it; and the holy-war
+  answer leaves 11 points behind. One trace first.
+- Slots, the choice of building and the crown read are inert inside good play.
 - Good play's lead over wide play inside the noise on Jerusalem and Hungary.
 - Byzantium wins on rung 6 to 8 and almost never reaches the top three.
-- From round 17, not yet re-measured: patronage on Sicily, pacts, the charters, founded thrones'
-  spread (the author: leave it).
+- The founded thrones' spread (the author: leave it), re-measured when `sim/difficulty.js` ends.
 
 ## R18-R20 Rounds 18 to 20: started, not finished (2026-12-05 to 2026-12-07)
 

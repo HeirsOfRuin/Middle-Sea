@@ -20,6 +20,7 @@ import { HOUSE_COLOURS } from '../data/colours.js';
 import { PROVINCES, REALMS } from '../data/era1100.js';
 import { armsOf, armsSvg } from './arms.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
+import { applyTheme, chosen as themeChosen, choose as chooseTheme, onThemeChange, tone, toneAll, isDark } from './theme.js';
 import { cloudReady, cloudOn, cloudPut, cloudList, cloudError, hostSave, SLOTS } from './cloud.js';
 import { registerSW, installPrompt } from './sw-register.js';
 
@@ -39,10 +40,10 @@ const r0 = (x) => Math.round(x);
 const ICONS = {
   gold: '<svg viewBox="0 0 16 16" class="ic"><circle cx="8" cy="8" r="6" fill="#c9a227" stroke="#6b5a1f"/><circle cx="8" cy="8" r="3.2" fill="none" stroke="#6b5a1f"/></svg>',
   crown: '<svg viewBox="0 0 16 16" class="ic"><path d="M2 12 L2 5 L5 8 L8 3 L11 8 L14 5 L14 12 Z" fill="#b8902f" stroke="#5a4512"/></svg>',
-  men: '<svg viewBox="0 0 16 16" class="ic"><path d="M3 13 L13 3 M5 3 L13 11 M3 11 L5 13 M11 13 L13 11" stroke="#2a2420" stroke-width="1.6" fill="none"/></svg>',
+  men: '<svg viewBox="0 0 16 16" class="ic"><path d="M3 13 L13 3 M5 3 L13 11 M3 11 L5 13 M11 13 L13 11" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>',
   shield: '<svg viewBox="0 0 16 16" class="ic"><path d="M8 2 L13 4 L13 8 C13 11 10.5 13 8 14 C5.5 13 3 11 3 8 L3 4 Z" fill="#2e4a7d" stroke="#1a2a48"/></svg>',
   heart: '<svg viewBox="0 0 16 16" class="ic"><path d="M8 13 C3 9.5 2 7.5 2 5.8 C2 4 3.4 3 4.8 3 C6.2 3 7.3 4 8 5 C8.7 4 9.8 3 11.2 3 C12.6 3 14 4 14 5.8 C14 7.5 13 9.5 8 13 Z" fill="#a8322e"/></svg>',
-  flag: '<svg viewBox="0 0 16 16" class="ic"><path d="M4 14 L4 2 M4 2 L12 4 L4 7" stroke="#2a2420" stroke-width="1.4" fill="#b8432f"/></svg>',
+  flag: '<svg viewBox="0 0 16 16" class="ic"><path d="M4 14 L4 2 M4 2 L12 4 L4 7" stroke="currentColor" stroke-width="1.4" fill="#b8432f"/></svg>',
 };
 const icon = (k) => ICONS[k] || '';
 // The tabs' marks: drawn in the ink of the label (currentColor), so the open tab's turns red with it.
@@ -120,7 +121,7 @@ function paintTitleMap() {
   // The middle of the sea, about lon 17, lat 38.5, with about 150 tiles across.
   mv.centre([(17 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 38.5) / MAP.dLat], 150);
   const fills = {}, owner = {};
-  for (const [id, , , own] of PROVINCES) { owner[id] = own; fills[id] = fade(colourOfId(own), 0.58); }
+  for (const [id, , , own] of PROVINCES) { owner[id] = own; fills[id] = tone(fade(colourOfId(own), 0.58)); }
   const marks = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'].map((id) => ({ pid: REALMS[id].capital, kind: 'capital' }));
   const labels = [{ at: [(21 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 34.1) / MAP.dLat], text: 'Mare Mediterraneum', sea: true }];
   mv.paint({ fills, owner, marks, labels, selected: null, mine: null });
@@ -236,7 +237,7 @@ function render() {
     <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${tabMark(v.ended && id === 'map' ? 'end' : v.ended && id === 'family' ? 'chronicle' : id)}${id === 'menu' ? '' : `<span>${label}</span>`}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
-  for (const c of app.querySelectorAll('canvas.thumb')) drawThumb(c, colourOf(state.player));
+  for (const c of app.querySelectorAll('canvas.thumb')) drawThumb(c, tone(colourOf(state.player), true));
   if (v.ended && tab === 'map') { const k = `${state.seed}:${state.player}:${state.t}`; if (heralded !== k) { heralded = k; if (v.won) fanfare(); } }
 }
 // A fanfare for a won century, played once as the end screen first shows (it follows a tap, so
@@ -566,7 +567,7 @@ function mapTab(v, n) {
 function legend(v) {
   const L = {
     held: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.4), 'bound to you'], ['repeating-linear-gradient(135deg,#ece6d8 0 3px,#cfc6b2 3px 4px)', 'unclaimed']],
-    war: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'your side'], ['#4a3434', 'the enemy']],
+    war: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'your side'], [enemy(), 'the enemy']],
     reach: [[colourOf(state.player), 'yours'], [mix('#e6dcc4', '#8c5a2b', 0.55), `war and envoys reach (${v.lens?.reach?.warHops} days' road)`], [mix('#e6dcc4', '#5e7299', 0.4), `envoys reach (${v.lens?.reach?.envoyHops} days' road, from posts too)`], ['#e3dac5', 'beyond reach']],
     trade: [[colourOf(state.player), 'yours'], ['#c9a13a', 'your influence'], ['#b8902f', 'a route you share'], ['#5e7299', 'a route'], ['#8c1c1c', 'cut']],
     faith: Object.entries(FAITH_TINT).map(([f, c]) => [c, FAITHS[f]]),
@@ -574,7 +575,7 @@ function legend(v) {
     sway: [[colourOf(state.player), 'your influence'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "another's, in its colour"], ['#e3dac5', 'none from outside'], ['#e3dac5;border:1.5px dashed #8c1c1c;border-radius:50%', 'contested']],
     zeal: [...Object.entries(v.zeal || {}).map(([f, z]) => [FAITH_TINT[f], `${FAITHS[f]} zeal ${Math.round(z)}${v.zealRest?.[f] ? `, no call before ${v.zealRest[f]}` : z >= v.lens.call ? ', a call may come' : ''}`]), ['#e3dac5', 'other faiths']],
   }[mode];
-  return `<div class="legend">${L.map(([c, t]) => `<span><i style="background:${c}"></i>${esc(t)}</span>`).join('')}</div>`;
+  return `<div class="legend">${L.map(([c, t], i) => `<span><i style="background:${toneAll(c, i === 0 && c === colourOf(state.player))}"></i>${esc(t)}</span>`).join('')}</div>`;
 }
 const TINTS = ['#c9b48f', '#b9a37c', '#a9b08a', '#c4a48a', '#b4a99a', '#9fae9c', '#c8b79b', '#aaa088', '#bfae8e', '#a7a38f', '#c2aa95', '#b0b495'];
 const colourOfId = (id) => HOUSE_COLOURS[id] || '#8a7f70';
@@ -603,6 +604,8 @@ function armsImage(id, faith) {
   return ARMS_IMG.get(key);
 }
 const WAVER = '#c98a6a';
+/** The enemy on the war map: the strongest shade either way, dark on the day page, pale by night. */
+const enemy = () => (isDark() ? '#d9a092' : '#4a3434');
 const ZEAL_OF = { latin: 'latin', sunni: 'sunni' };
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
@@ -662,7 +665,7 @@ function paintMap(v) {
       : r?.over && state.realms[r.over]?.alive ? fade(colourOf(r.over), 0.72) : fade(base, 0.58);
     // Reach: the houses your envoys reach, deeper where your war reaches too (world.js reachOf).
     else if (mode === 'reach') fills[p.id] = warR.has(p.owner) ? mix('#e6dcc4', '#8c5a2b', 0.55) : envR.has(p.owner) ? mix('#e6dcc4', '#5e7299', 0.4) : '#e3dac5';
-    else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? '#4a3434' : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
+    else if (mode === 'war') fills[p.id] = foes.has(p.owner) ? enemy() : ours.has(p.owner) ? mix(mineColour, '#f6f0e2', 0.45) : '#e3dac5';
     else if (mode === 'trade') fills[p.id] = sway.has(p.id) ? mix('#e6dcc4', '#c9a13a', Math.max(0.25, sway.get(p.id) / 100)) : '#e3dac5';
     // Bound: blocs. Your vassals by their loyalty (under boundDefend they will not march with
     // you); every other realm bound to another in a pale shade of its liege; free realms plain.
@@ -696,6 +699,7 @@ function paintMap(v) {
     const path = o === undefined ? a.road : o === 'hold' ? [] : o === null ? a.road : march(state, a.id, o.to)?.path || [];
     return { path: [a.at, ...path], selected: a.id === armySel };
   });
+  for (const k in fills) fills[k] = fills[k] === enemy() ? fills[k] : tone(fills[k], fills[k] === mineColour);
   mapView.paint({ fills, owner, marks, labels, selected: sel, mine: me, routes, armies, roads });
 }
 
@@ -1311,7 +1315,14 @@ function menuTab() {
     <button data-act="load-code">Paste a save code</button>
     <button data-act="quit">Back to the title</button>
   </div>
-  <p class="hint">Saves live in this browser on this device. A save file moves a game anywhere and cannot be cut short; a save code is the same text, for pasting.</p>`;
+  <p class="hint">Saves live in this browser on this device. A save file moves a game anywhere and cannot be cut short; a save code is the same text, for pasting.</p>
+  ${themePick()}`;
+}
+/** The page by day or by night (src/ui/theme.js): as the phone is set, or fixed. Kept on this
+ *  device, not in the save. */
+function themePick() {
+  const t = themeChosen();
+  return `<h3>The page</h3><div class="seg">${[['auto', 'As the phone'], ['light', 'Light'], ['dark', 'Dark']].map(([id, l]) => `<button class="${t === id ? 'on' : ''}" data-act="theme" data-theme="${id}">${l}</button>`).join('')}</div>`;
 }
 function reportList(rec) {
   const evs = rec.events;
@@ -1534,6 +1545,7 @@ app.addEventListener('click', (e) => {
       else if (act === 'refill') { const l = plan.refill || []; plan.refill = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'disband') { const l = plan.disband || []; plan.disband = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'guide-ok') { guideSeen = state.t; }
+      else if (act === 'theme') { chooseTheme(ds.theme); if (mapView) mapView.base = null; }
       else if (act === 'guide-off') { try { localStorage.setItem('middlesea.guideOff', '1'); } catch { /* the guide just shows again */ } }
       else if (act === 'plan-war') { campaignOf(ds.war).plan = ds.id; }
       else if (act === 'aim') { const c = campaignOf(ds.war); c.target = c.target === ds.pid ? null : ds.pid; }
@@ -1558,6 +1570,8 @@ addEventListener('error', (e) => fail(e.error || e.message));
 addEventListener('unhandledrejection', (e) => fail(e.reason));
 
 installPrompt((go) => { install = go; if (!state) title(); });
+applyTheme();
+onThemeChange(() => { if (mapView) mapView.base = null; render(); });
 render();
 // On claude.ai, the saves in the player's account (cloud.js), shown once they are read.
 cloudReady().then(async (ok) => { if (!ok) return; cloudSaves = await cloudList(); render(); });
