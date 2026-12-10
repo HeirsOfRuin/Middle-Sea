@@ -1,6 +1,6 @@
 # Kill gate: results
 
-**Where the build is (2026-12-09):** Stage 4, Phase 3 (calibration) of the approved
+**Where the build is (2026-12-10):** Stage 4, Phase 3 (calibration) of the approved
 `docs/DESIGN.md`, framed in `docs/FRAME-phase3.md` and approved by the author on 2026-12-08. The
 author has played five centuries on the phone (Hungary, León and Castile, Norway, Rum, Jerusalem);
 the last two, read against the bot, ended above 99 of every 100 strategic runs at the same level
@@ -9,10 +9,39 @@ Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the fi
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
 seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs, and the
 founded thrones (83 thrones, 36,520 runs) and gate:check (below). The model was moved into the engine (`src/engine/`) in Phase 1 and
-the prototype retired; this file is the record. Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
+the prototype retired; this file is the record. Round 22 (two bot fixes) is started and its gate is running. Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
+
+## R22 Round 22: good play reads the border and saves for its posts (started 2026-12-10)
+
+Two faults round 21's traces put on the bot, not the rules (round 21, Carried), fixed as two
+parts of good play (`policy.js`):
+
+- **wary**: no new war while a stronger neighbour has its eyes on the realm, by the reckoning the
+  threat matter shows the player (`matters.js eyedBy`). Castile opened a war on Hud in the first
+  winter on 9 of 10 traced seeds, the winter the Almoravids attacked it.
+- **posts first**: a trading realm with a post free and a hub to plant it saves for the post
+  (its cost plus 20) before it raises wealth or walls. Sicily held 1.0 posts by 1125 against 2.8
+  with building taken away (24 seeds).
+
+Measured before the change was taken, strategic play, 8 houses × 40 seeds, paired by seed
+(1,920 runs; points of wins, ± one SE):
+
+| Arm | Pooled | Castile | Sicily | Byzantium | Hungary | Fatimids |
+|---|---|---|---|---|---|---|
+| wary | +3.8 ±2.6 | +17.5 ±9.4 | −2.5 ±4.4 | −2.5 ±2.5 | 0.0 ±10.1 | +2.5 ±2.5 |
+| posts first, walls before posts | **−4.1 ±2.6** | 0.0 ±3.6 | −10.0 ±7.8 | −17.5 ±10.1 | −15.0 ±6.7 | +15.0 ±8.4 |
+| posts first, walls wait too | +2.5 ±2.8 | +2.5 ±5.6 | +15.0 ±10.5 | −7.5 ±9.0 | −10.0 ±6.0 | +15.0 ±8.4 |
+| both (taken) | +3.1 ±3.2 | +5.0 ±8.7 | +15.0 ±10.5 | −7.5 ±9.0 | 0.0 ±8.8 | +17.5 ±8.7 |
+
+Legacy under both rises on 7 of 8 houses (Byzantium −0.04). The pooled gain is inside two SE:
+the change is taken because it removes the two traced mis-plays and costs nothing measurable, not
+because it was shown to win more. Saving for a post while walls are still bought first was worse
+than either and is not kept as an option. The golden set was re-hashed on purpose. The whole gate
+(with "wariness" and "saving for posts" in the parts of good play) and gate:check run next; the
+house cuts are refitted only if a house leaves its band.
 
 ## R21 Round 21: eight houses (2026-12-09)
 

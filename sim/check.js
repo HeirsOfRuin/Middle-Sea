@@ -44,6 +44,7 @@ const PARTS = {
   'study: none': { study: 'none' }, 'erect: none': { erect: 'none' }, 'erect: first': { erect: 'first' }, 'fightOn: never': { fightOn: 'never' }, 'pacts: none': { pacts: 'none' }, 'deals: none': { deals: 'none' },
   'crown: ignore': { crown: 'ignore', _base: 'strategic' },
   'road: none': { road: 'none', _base: 'strategic' },
+  'wary: off': { wary: false, _base: 'strategic' }, 'posts: after': { posts: 'after', _base: 'strategic' },
   // Careful play's own judgement rides the realm and puts risings down nearly always, so those two
   // answers are tried against another forced answer (_vs), not against careful play.
   'heir: oaths': { heir: 'oaths' }, 'heir: kin': { heir: 'kin' }, 'heir: ride': { heir: 'ride', _vs: { heir: 'oaths' } },

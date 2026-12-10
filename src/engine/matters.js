@@ -39,6 +39,17 @@ const r1 = (x) => Math.round(x * 10) / 10;
  *  answer is taken, answerMatters). New ones join those waiting, up to m.max, and a kind does
  *  not arise again within m.every turns of the last time it did (FRAME-turn E: matters stop
  *  being a gate). */
+/** A stronger neighbour massing on the border: one free to make war (no truce, no war of its
+ *  own, not tied to this realm), stronger by D.matters.threatRatio, whose best prize among its
+ *  neighbours is this realm by the valuation the rivals choose their wars with (war.js prize).
+ *  The threat matter reads it; good play reads it before starting a war of its own (policy.js
+ *  wary). Until 2026-12-01 any stronger neighbour would do, and the author's Sicily was warned
+ *  of Byzantium across the strait of Otranto, a realm whose wars were all to the east. */
+export function eyedBy(s, r) {
+  const eyes = (x) => !(x.rest > s.t) && neighbours(s, x).every((y) => y === r || !canAttack(s, x, y) || prize(s, x, y) <= prize(s, x, r));
+  return byPower(s, neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > M().threatRatio * power(s, r) && eyes(x)), -1)[0];
+}
+
 export function drawMatters(s) {
   const prev = s.matters || {}, m = M();
   s.matters = {};
@@ -114,12 +125,8 @@ export function mattersOf(s, r, skip = new Set()) {
     { id: 'ignore', loy: -m.unheardLoy },
   ]);
 
-  // A stronger neighbour massing on the border: one free to make war whose best prize among its
-  // neighbours is this realm, by the valuation the rivals choose their wars with (war.js prize).
-  // Until 2026-12-01 any stronger neighbour would do, and the author's Sicily was warned of
-  // Byzantium across the strait of Otranto, a realm whose wars were all to the east.
-  const eyes = (x) => !(x.rest > s.t) && neighbours(s, x).every((y) => y === r || !canAttack(s, x, y) || prize(s, x, y) <= prize(s, x, r));
-  const threat = byPower(s, neighbours(s, r).filter((x) => !tied(r, x) && !atWar(s, x.id) && canAttack(s, x, r) && power(s, x) > m.threatRatio * power(s, r) && eyes(x)), -1)[0];
+  // A stronger neighbour massing on the border (eyedBy).
+  const threat = eyedBy(s, r);
   if (threat && roll.threat < ch.threat) add('threat', threat.id, { theirs: r1(power(s, threat)), ours: r1(power(s, r)) }, [
     pay({ id: 'levy', gold: -m.levyGold, men: r1(m.levyMen * manpower(s, r.id)) }, m.levyGold),
     pay({ id: 'bribe', gold: -m.bribeGold, truce: m.bribeTruce }, m.bribeGold),

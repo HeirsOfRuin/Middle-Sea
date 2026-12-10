@@ -11,6 +11,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   author's verdict on look, density and how many decisions a winter holds.
 - **Round 21** of the gate is measured on the refitted cuts (344 arms, 68,800 runs; the founded
   thrones 36,520 runs; gate:check 320 runs). `KILLGATE.md` round 21.
+- **Round 22** (good play wary of the border, saving for its posts) is running: the whole gate,
+  about a day, then gate:check.
 - **Phase 4** (the vertical slice: one house at full depth, its events, era goals, the tutorial)
   is next. Its story layer is drafted in `FRAME-story.md`, not approved.
 - **The second era** (the Pestilence, `FRAME-era2.md`) waits for Phase 4: the seam after Phase 3,
@@ -27,15 +29,17 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 
 - Five parts change no end state at 40 seeds (the three rising answers, crown: ignore, erect:
   none): the cards that carry them come up in 3 to 13 of 40 runs. Rare, not inert by design.
-- Two bot faults found by trace (KILLGATE round 21, Carried), both waiting for the next full
-  gate: good play buys walls and wealth before trading posts, which costs Sicily (175 gold on
-  building to 1125, 1.0 post against 2.8, 24 seeds); and good play opens a second war while a
-  stronger realm attacks it (Castile, 9 of 10 seeds in the first winter). Sicily's patronage and
-  war, and Byzantium's over-reach before its kin answer, are not traced yet.
+- The two bot faults round 21's traces found are fixed as parts of good play, wary and posts
+  first (KILLGATE round 22: +3.1 ±3.2 points of wins pooled, 1,920 paired runs; inside the
+  noise, taken because it removes the mis-plays). Round 22's whole gate and gate:check are
+  running. Sicily's patronage and war, and Byzantium's over-reach before its kin answer, are
+  not traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 
 ## Recently done
 
+- 2026-12-10: good play no longer opens a war while a stronger neighbour eyes it, and saves for
+  a trading post before wealth and walls.
 - 2026-12-10: by night the realm and bound maps show each house's own colour (the author:
   "Dark mode is too dark").
 - 2026-12-10: a sitter on matters from another house and on the demand and summons cards; a
