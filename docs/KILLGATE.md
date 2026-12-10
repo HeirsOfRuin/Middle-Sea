@@ -8,7 +8,7 @@ the last two, read against the bot, ended above 99 of every 100 strategic runs a
 Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the first measurement
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
 seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs, and the
-founded thrones (83 thrones, 36,520 runs). gate:check is still running. The model was moved into the engine (`src/engine/`) in Phase 1 and
+founded thrones (83 thrones, 36,520 runs) and gate:check (below). The model was moved into the engine (`src/engine/`) in Phase 1 and
 the prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
@@ -158,6 +158,22 @@ inside the noise on Castile and Hungary.
 a vassal 36.3 ±0.3% of the time (22,617 successions); under 0.5, 0.0%. Good play cracks at 4.9% of
 its own successions, the blob at 10.8%.
 
+### The determinism check
+
+`sim/check.js` on `4bd696c`, 320 runs and 40 seeds a part: deterministic, and every run ended,
+moved its clock, kept its numbers finite and its land held. Of the **90** policy parts and world
+switches (round 17: 74; among the new are the family's six acts, keeping the law and deals), 85 change the end state. The same 90 lines came out of a run cut short by the container
+restart and the full run that followed, to the line.
+
+Five are flagged, each at 3 of 40 seeds: the three answers to a rising (put down, treat,
+release), ignoring the crown's warning, and never raising a monument. They are rare, not
+decoration. Played on the same 40 cases, a rising card reaches the player in 3 of 40 careful runs
+and 7 of 40 strategic ones (counted 2026-12-10), so each rising answer changes every run where it
+can arise. The crown card reaches 13 of 40 strategic runs, and ignoring its warning moves 3 of
+them: the crown read is inert inside good play, as the gate found (carried). The weakest of the
+rest: keeping the law (4 of 40), raising the first monument and never releasing a province (6),
+the heir's answers (7), the family without the church (9).
+
 ### Founded houses
 
 `sim/difficulty.js` on `4bd696c`: a founder of 5/5/5 on each of the **83 thrones** of the new map
@@ -196,7 +212,8 @@ trace before any reading.
   play by 14.5 ±4.4; the kin answer is how it shows, not the cause (above).
 - Sicily: building (+21 taken away), war (+6) and patronage (−12.5) all cost it; and the holy-war
   answer leaves 11 points behind. One trace first.
-- Slots, the choice of building and the crown read are inert inside good play.
+- Slots, the choice of building and the crown read are inert inside good play; gate:check flags
+  the crown read too (3 of 40 seeds).
 - Good play's lead over wide play inside the noise on Jerusalem and Hungary.
 - Byzantium wins on rung 6 to 8 and almost never reaches the top three.
 - The founded thrones' spread (the author: leave it, 2026-12-04): wider on the map of 83 thrones,
