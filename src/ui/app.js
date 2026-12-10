@@ -209,7 +209,29 @@ function decisions() {
   if (d.council) { const a = Object.fromEntries(Object.entries(d.council.appoint || {}).filter(([, x]) => x !== undefined)); d.council = { appoint: a, tasks: d.council.tasks || {} }; }
   return d;
 }
+// Every tap redraws the screen. The author, 2026-12-10: "screens and tabs will jump back up to the
+// top of the page or close the tab when a button is pressed. Like refilling the units in your army
+// during a war" (the army is a fold while a war is on, and a fold opened by hand came back closed).
+// So, while the page is the same page, the folds keep the state the player left them in and the
+// page, its sheet and its card keep their scroll. A new page, tab or turn opens as before.
+let lastPlace = null;
+const placeOf = () => JSON.stringify([state?.t, tab, sub, familyPage, ledgerPage, ledgerOpen, famOpen, sel, armySel, mode, !!modal]);
+const foldKeys = (root) => { const seen = {}; return [...root.querySelectorAll('details')].map((d) => {
+  const k = `${d.className}|${(d.querySelector('summary')?.textContent || '').replace(/[\d.,−+-]+/g, '#').replace(/\s+/g, ' ').trim()}`;
+  seen[k] = (seen[k] || 0) + 1; return [d, `${k}|${seen[k]}`]; }); };
+const scrollers = (root) => [...root.querySelectorAll('.sheet, .card')].map((e) => [e, `${e.className}|${e.querySelector('h2, h3')?.textContent || ''}`]);
 function render() {
+  const place = state ? placeOf() : null, same = place && place === lastPlace;
+  const folds = same ? new Map(foldKeys(app).map(([d, k]) => [k, d.open])) : null;
+  const scrolls = same ? new Map(scrollers(app).map(([e, k]) => [k, e.scrollTop])) : null, y = window.scrollY;
+  paint();
+  lastPlace = place;
+  if (!same) return;
+  for (const [d, k] of foldKeys(app)) if (folds.has(k)) d.open = folds.get(k);
+  for (const [e, k] of scrollers(app)) if (scrolls.has(k)) e.scrollTop = scrolls.get(k);
+  window.scrollTo(0, y);
+}
+function paint() {
   if (!state) return title();
   V = view(state);
   const v = V, r = v.realm;
@@ -806,6 +828,16 @@ const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit'
 // court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
 const sub = { court: 'matters', trade: 'routes' };
 const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/** One tap to refill every regiment short of men (the author, 2026-12-10: "A refill whole army
+ *  button would be nice"). It plans the same refills the single buttons do; the engine pays them in
+ *  the order listed and refuses what the treasury cannot cover, and the plan says which. */
+function refillAll(a, ref, dis) {
+  const hurt = a.regiments.filter((m) => m.refill && !dis.includes(m.id));
+  if (hurt.length < 2) return '';
+  const all = hurt.every((m) => ref.includes(m.id)), cost = hurt.reduce((t, m) => t + m.refill, 0);
+  const spare = planOf(state, { ...decisions(), refill: undefined }).left;
+  return `<div class="acts"><button data-act="refill-all" class="${all ? 'on' : ''}">${all ? '✓ ' : ''}Refill the whole army <b>${icon('gold')}${cost}</b><small>${hurt.length} regiments short of men${cost > spare ? `; ${spare} to spare after your other plans, so the treasury pays them in order until it runs out` : ''}</small></button></div>`;
+}
 /** Who waits for the empty seats, said once for the seats no one waits for. */
 function seatWait(seats) {
   const t = (x) => seatTitle(x.seat).toLowerCase(), none = seats.filter((x) => !x.waiting);
@@ -916,7 +948,7 @@ function armyBox(v, folded = false) {
   const body = `
     <p>${icon('men')} Levy ${a.levy.men} thousand${a.levy.men < a.levy.full ? ` of ${a.levy.full} (refilling)` : a.levy.men > a.levy.full ? ` (your land raises ${a.levy.full}; the rest drift home)` : ''}. Men-at-arms ${a.regiments.length} of ${a.slots} regiments; upkeep ${icon('gold')} ${a.upkeep} a half-year${a.levy.atWar ? ` (×${a.warUpkeep} at war)` : ''}.</p>
     ${a.levy.weary ? `<p class="hint">The realm is ${a.levy.weary}% weary of war: the levy refills that much slower and every province's loyalty aims ${a.levy.wearyLoy} lower. Peace rests it; a realm past ${a.levy.wearyMax}% is slow to start a war.</p>` : ''}
-    ${a.regiments.length ? `<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
+    ${a.regiments.length ? `${refillAll(a, ref, dis)}<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
       ${`<span class="regacts">${m.refill ? `<button class="chip small ${ref.includes(m.id) ? 'on' : ''}" data-act="refill" data-id="${m.id}">${ref.includes(m.id) ? '✓ ' : ''}Refill ${m.refill}</button>` : ''}<button class="chip small ${dis.includes(m.id) ? 'on' : ''}" data-act="disband" data-id="${m.id}">${dis.includes(m.id) ? '✓ ' : ''}Disband</button></span>`}</li>`).join('')}</ul>` : '<p class="empty">No men-at-arms: your levy fights alone.</p>'}
     ${(kept < a.slots ? `<h4>Recruit a regiment (${a.size.toLocaleString("en")} men; one a turn)</h4><p class="hint">${icon('gold')} ${spare} to spare after your other plans this turn.</p>${can.length ? `<div class="acts">${can.map(regBtn).join('')}</div>` : ''}${cannot.length ? `<details class="more"><summary>${can.length ? `${cannot.length} more` : `${cannot.length} ${cannot.length === 1 ? 'kind' : 'kinds'}`}, from ${icon('gold')}${Math.min(...cannot.map((t) => t.cost))}: more than you can spare</summary><div class="acts">${cannot.map(regBtn).join('')}</div></details>` : ''}`
       : '<p class="hint">Every regiment slot is filled: hold more provinces, or a marshal of skill 6, for another.</p>')}`;
@@ -1562,6 +1594,8 @@ app.addEventListener('click', (e) => {
       else if (act === 'recruit') { plan.recruit = plan.recruit === ds.id ? undefined : ds.id; }
       else if (act === 'raise') { plan.raise = plan.raise?.at === ds.at && plan.raise.id === ds.id ? undefined : { at: ds.at, id: ds.id }; }
       else if (act === 'study') { plan.study = plan.study === ds.id ? undefined : ds.id; }
+      else if (act === 'refill-all') { const hurt = V.army.regiments.filter((m) => m.refill && !(plan.disband || []).includes(m.id)).map((m) => m.id), l = plan.refill || [];
+        plan.refill = hurt.every((id) => l.includes(id)) ? l.filter((x) => !hurt.includes(x)) : [...new Set([...l, ...hurt])]; }
       else if (act === 'refill') { const l = plan.refill || []; plan.refill = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'disband') { const l = plan.disband || []; plan.disband = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'guide-ok') { guideSeen = state.t; }
