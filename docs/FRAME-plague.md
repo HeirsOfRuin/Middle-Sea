@@ -92,6 +92,7 @@ by the plague and made harder by the player's own answer.
 | Claim | Instrument | Pass |
 |---|---|---|
 | The plague is not decoration | `npm run gate:check`, plague off | Changes the end state on 10% of seeds or more |
+| The first wave looks like 1347-53 | Each region's first stricken half-year, over the gate's seeds, against `HISTORY.md` §13 (checked 2026-12-10) | Ports first (Constantinople, Messina, Alexandria, Marseille inside two half-years of Caffa); the map crossed in 8 to 14 half-years (history: about 10, Caffa 1347 to Moscow 1353) |
 | It tests succession | Successions a century, plague on and off | More with it; about one ruler in seven dies in the first wave |
 | It does not decide the century alone | Strategic play's win rate on seeds where the player's ruler died of plague, against seeds where none did | A gap under 15 points (to be agreed) |
 | Each answer is best somewhere | The matters' arms in the gate | Every answer best on some seeds |
