@@ -357,7 +357,7 @@ function cardSheet(v) {
       <li>${k.wars.length ? `At war with ${esc(k.wars.join(', '))}` : 'At peace'}; grip ${k.grip > 0 ? '+' : ''}${k.grip}${k.weary ? `; the realm is ${k.weary}% weary of war` : ''}.</li>
       ${k.odds ? `<li>Their side against the other: ${k.odds.without} to 1 without you, ${k.odds.with} to 1 with you.</li>` : ''}
       ${k.excused ? `<li>Refusing costs nothing: ${esc(k.excused)}.</li>` : ''}</ul>`;
-  return `${c.who ? `<div class="sitter">${pixelFace({ name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, rank: 'ruler', colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }, 1)}<small>${arms(c.who.id, c.who.faith, 16)}${esc(c.who.ruler.name || 'its ruler')}, ${c.who.ruler.age}</small></div>` : ''}<h2>${esc(K.title(c))}</h2><p class="ask">${esc(K.ask(c))}</p><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
+  return `${sitterOf(c)}<h2>${esc(K.title(c))}</h2><p class="ask">${esc(K.ask(c))}</p><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
@@ -523,6 +523,19 @@ function councilBox(v) {
 function targetName(st, t) {
   const tdef = st.tasks.find((x) => x.id === t.id);
   return tdef?.targets?.find((x) => x.id === t.at)?.name || name(t.at) || placeName(t.at);
+}
+
+/** Who sits for a card (FRAME-phase3 F): the other house's ruler, or, when a reign begins, your
+ *  own new ruler as the family page draws them. A rival's ruler has no name in the engine, so the
+ *  caption names the house. */
+function sitterOf(c) {
+  const d = V.dynasty, mine = (c.kind === 'crown' || c.kind === 'reign') && d?.ruler;
+  if (!c.who && !mine) return '';
+  const p = c.who ? { name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }
+    : { name: d.ruler.name, sex: d.ruler.sex, age: d.ruler.age, culture: d.culture, faith: d.faith, colour: colourOf(state.player), genes: d.ruler.genes || null, seed: `${d.house}|${d.ruler.name}|${d.ruler.sex}` };
+  const id = c.who ? c.who.id : state.player, faith = c.who ? c.who.faith : d.faith;
+  const caption = p.name ? `${esc(p.name)}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
+  return `<div class="sitter">${pixelFace({ ...p, rank: 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
 }
 
 /** The matters at court: each with its line, its facts and its answers, priced. */
@@ -793,6 +806,13 @@ const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit'
 // court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
 const sub = { court: 'matters', trade: 'routes' };
 const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/** Who waits for the empty seats, said once for the seats no one waits for. */
+function seatWait(seats) {
+  const t = (x) => seatTitle(x.seat).toLowerCase(), none = seats.filter((x) => !x.waiting);
+  const out = seats.filter((x) => x.waiting).map((x) => `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${t(x)}'s`);
+  if (none.length) out.push(`no one waits for ${none.length === seats.length ? (none.length === 1 ? 'it' : 'them') : none.map((x) => `the ${t(x)}'s`).join(' and ')}, but you can seat someone at court`);
+  return out.join('; ');
+}
 /** The house's notices at the top of the court (views.js notices): the ruler's age, a child
  *  heir, a succession that would break the realm, children with no tutor. */
 function houseNotices(v) {
@@ -804,7 +824,7 @@ function houseNotices(v) {
     : n.kind === 'child heir' ? `The heir, ${nm(n, 'a child')}, is ${n.age}: ${n.years} ${n.years === 1 ? 'year' : 'years'} from ruling alone.${n.regent ? ' A regent would rule for them.' : ' No kinsman could stand regent.'}`
     : n.kind === 'crown' ? `A succession now would start at ${n.auth} authority and lose about ${n.lost} ${n.lost === 1 ? 'province' : 'provinces'}.`
     : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.`
-    : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${n.seats.map((x) => x.waiting ? `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${seatTitle(x.seat).toLowerCase()}'s` : `no one waits for the ${seatTitle(x.seat).toLowerCase()}'s, but you can seat someone at court`).join('; ')}.` : '';
+    : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${seatWait(n.seats)}.` : '';
   const seat = N.some((n) => n.kind === 'seat'), house = N.some((n) => n.kind !== 'seat');
   return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
     ${house ? '<button class="chip small" data-tab="family">The family</button>' : ''}${seat ? ' <button class="chip small" data-tab="court" data-page="council">The council</button>' : ''}</section>`;
