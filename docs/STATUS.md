@@ -36,6 +36,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 
 ## Recently done
 
+- 2026-12-10: by night the realm and bound maps show each house's own colour (the author:
+  "Dark mode is too dark").
 - 2026-12-10: a sitter on matters from another house and on the demand and summons cards; a
   page keeps its place on a tap; the whole army refilled at once; rounds 1 to 16 moved to
   `archive/KILLGATE-rounds-1-16.md`; the SPEC's Rejected table.

@@ -645,8 +645,11 @@ const ZEAL_OF = { latin: 'latin', sunni: 'sunni' };
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2, '0')).join('');
-/** A soft, faded shade: part of the way to the parchment, and a little greyed. */
-const fade = (c, t) => mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t);
+/** A soft, faded shade: part of the way to the ground, and a little greyed. By day the ground is
+ *  the parchment. By night it is the dark ground, and the shade goes less far, so a house keeps
+ *  its own colour: folding the day's pale shades down (theme.js tone) left every realm the same
+ *  brown (the author, 2026-12-10: "Dark mode is too dark, I can't see the real colors well"). */
+const fade = (c, t) => (isDark() ? mix(mix(c, '#8f8676', 0.15), '#3b362e', 0.5 * t) : mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t));
 const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return hex(x.map((u, i) => u + (y[i] - u) * t)); };
 
 function paintMap(v) {
