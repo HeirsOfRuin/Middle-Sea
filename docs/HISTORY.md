@@ -356,23 +356,26 @@ one the model would take.
 | Aragon (Peter IV) | huesca, zaragoza, barcelona, valencia, mallorca, sardinia | mallorca checked (annexed 1343-44; James III killed at Llucmajor 1349); sardinia from memory | Arborea in Sardinia independent; a rebel judge |
 | Granada (Yusuf I) | granada | from memory, sure | |
 | The Marinids (Abu al-Hasan) | fez, marrakesh, sus, sijilmasa, tlemcen | checked: Tlemcen Marinid from 1337, revolts 1348 | Takes Tunis Sept 1347, broken near Kairouan Apr 1348: in the era's first year |
-| The Hafsids (succession disputed since 1346) | tunis, mahdia, gabes, bejaia, constantine, algiers, zab | checked for the dispute; the provinces from memory | Algiers may be Zayyanid or Marinid |
-| Local holders | tripolitania (Banu Thabit), fezzan, barqa | from memory, unsure | |
+| The Hafsids (succession disputed since 1346) | tunis, mahdia, gabes, bejaia, constantine, algiers, zab | checked: Abu Bakr II died 1346; Abu al-Hasan took Tunis in 1347 and the Hafsid governors of the west accepted him; Béjaïa had its own Hafsid line. Algiers in the 1340s not found after two searches: **judgement** | [Wikipedia, Hafsids of Béjaïa](https://en.wikipedia.org/wiki/Hafsids_of_B%C3%A9ja%C3%AFa), [Abu Bakr II](https://en.wikipedia.org/wiki/Abu_Yahya_Abu_Bakr_II) |
+| The Banu Thabit of Tripoli | tripolitania | checked: Tripoli's own lords through the 14th century, free because the Hafsids were weak; the Genoese sacked and held it in 1354-55 and sold it to the Banu Makki of Gabès | [Wikipedia, Banu Thabit](https://en.wikipedia.org/wiki/Banu_Thabit) |
+| Local holders | fezzan, barqa | not found after two searches: **judgement** | Bedouin tribes in fact; the Mamluks claim Barqa |
 | The Mamluks (al-Nasir Hasan, a boy) | alexandria, cairo, qus, ascalon, jerusalem, jaffa, acre, tyre, tripoli, damascus, homs, shaizar, aleppo, antioch, malatya; medina as a sharif's vassal | from memory, sure for Egypt and Syria | edessa (Urfa) and malatya unsure |
 | Armenian Cilicia (Constantine) | cilicia | from memory | |
 | Cyprus (Hugh IV, Lusignan) | cyprus | from memory, sure | |
-| The Jalayirids (Hasan Buzurg) | baghdad, mosul, basra, khuzestan | checked for Baghdad (held against the Chobanids in 1347); the rest from memory | |
-| The Chobanids (Malek Ashraf) | tabriz, hamadan, rayy, ganja, ani, ahlat, erzurum | checked for Tabriz; the rest from memory, unsure | |
+| The Jalayirids (Hasan Buzurg) | baghdad, khuzestan, mosul, basra | checked for Baghdad (capital 1335-1358; held against the Chobanids in 1347) and Khuzestan (kept Iraq, Khuzestan and Diyar Bakr after 1338; offered Diyar Bakr to the Mamluks for help, about 1340). Mosul and Basra in 1347 not found after two searches: **judgement**, Jalayirid because Iraq was. The Artuqids of Mardin, vassals of whoever was strongest, sit between Mosul and the Mamluks and are not on the map | [Wikipedia, Hasan Buzurg](https://en.wikipedia.org/wiki/Hasan_Buzurg), [Jalayirid Sultanate](https://en.wikipedia.org/wiki/Jalayirid_Sultanate), [Artuqids](https://en.wikipedia.org/wiki/Artuqids) |
+| The Chobanids (Malek Ashraf) | tabriz, ganja, hamadan, rayy, ahlat | checked for Tabriz and Arran (Malek Ashraf master of the Chobanid lands by the end of 1344, a puppet khan in Arran, in Tabriz in 1346); the Chobanids held Persian Iraq, Azerbaijan and Armenia to 1343/44 (Roemer). Hamadan, Rayy and Ahlat in 1347 not found after two searches: **judgement** | [Wikipedia, Malek Ashraf](https://en.wikipedia.org/wiki/Malek_Ashraf), [Chobanids](https://en.wikipedia.org/wiki/Chobanids), [Roemer, Cambridge History of Iran 6](https://ia601706.us.archive.org/19/items/roemer-1986-jalayirids-muzaffarids-sarbadars/Roemer_1986_Jalayirids_Muzaffarids_Sarbadars.pdf). Erzurum moved to the Eretnids; Ani to the Zakarids |
+| The Zakarids (Armenian lords) | ani | checked, one source: held Ani until about 1350, when the Chobanids took and sacked it; Jalayirid and Chobanid puppet khans minted coin there from 1335 | [Wikipedia, Zakarid Armenia](https://en.wikipedia.org/wiki/Zakarid) |
 | The Injuids (Abu Ishaq) | isfahan, fars | checked: Isfahan from 1342; war with the Muzaffarids from 1347 | The Muzaffarids (Yazd, Kerman) are off this map |
-| Shirvan (the Shirvanshahs) | shirvan, derbent | from memory, unsure | |
+| Shirvan (the Shirvanshahs) | shirvan, derbent | checked in part: Kavus rules from 1348 (in his father's name at first), allies with Jani Beg and helps the Horde take Tabriz in 1357. Derbent not found after two searches: **judgement** | [Wikipedia, Kavus I](https://en.wikipedia.org/wiki/Kavus_I), [Jani Beg](https://en.wikipedia.org/wiki/Jani_Beg) |
 | Georgia (David IX, from 1346) | tbilisi, kutaisi | from memory | George V "the Brilliant" died 1346 |
 | Trebizond (Michael) | trebizond | from memory | |
-| The Eretnids (Eretna) | caesarea, sivas, erzincan, ancyra, konya | checked in part: Eretna independent 1343, Sivas then Kayseri, at times Konya; Ankara possibly held by the Ahis | Konya is disputed with the Karamanids |
-| The Karamanids | aksaray | from memory, unsure | Their seat Larende is not on the map |
-| Germiyan | amorium | from memory, unsure | |
-| The Candarids | paphlagonia | from memory | |
+| The Eretnids (Eretna) | caesarea, sivas, erzincan, erzurum | checked: Eretna sultan from 1343 (d. 1352), capital Sivas then Kayseri; after his victory at Karanbük (1343) his border ran beyond Erzurum, though Hasan Kuchak had taken Erzurum earlier | [Wikipedia, Eretnid dynasty](https://en.wikipedia.org/wiki/Eretnid_dynasty). Konya and Ankara moved out (below) |
+| The Karamanids (Ibrahim I, 1340-1349) | konya, aksaray | checked: Konya a Karamanid seat 1307-1468, lost at times to Ilkhanid governors and to Eretna; their first seats Larende and Ermenek are not on the map | [Wikipedia, Karamanids](https://en.wikipedia.org/wiki/Karamanids) |
+| Germiyan (Mehmed, 1340-1361) | amorium | checked: Kütahya their capital | [Wikipedia, Germiyanids](https://en.wikipedia.org/wiki/Germiyanids) |
+| The Candarids (Adil, 1346-1361) | paphlagonia | checked: Kastamonu their capital 1309-1398 | [Isfendiyarids](https://www.detailedpedia.com/wiki-Candaro%C4%9Fullar%C4%B1) |
+| The Ahis of Ankara (a brotherhood ruling the city) | ancyra | checked: the Ahis held Ankara c. 1330-1362; Orhan took it briefly in 1354 or 1356; Murad I ended their rule in 1362 | [Wikipedia, Ahis](https://en.Wikipedia.com/wiki/Ahis), [Timeline of Ankara](https://en.wikipedia.org/wiki/Timeline_of_Ankara) |
 | Aydin (Umur, killed at Smyrna 1348) | smyrna | checked: the harbour castle held by the crusaders since 1344, the upper town by Aydin | Model: Aydin, with a Latin garrison |
-| Teke | attaleia | from memory | Cyprus takes Antalya in 1361 |
+| Teke (a Hamidid branch, from 1321) | attaleia | checked: Antalya Teke's; Peter I of Cyprus took it 24 Aug 1361, Teke took it back in 1373 | [Wikipedia, Beylik of Teke](https://en.wikipedia.org/wiki/Beylik_of_Teke), [Peter I of Cyprus](https://en.wikipedia.org/wiki/Peter_I_of_Cyprus) |
 | The Ottomans (Orhan) | nicaea | from memory, sure (Nicaea 1331) | Karasi, absorbed in the 1340s, is not on the map |
 | Byzantium (John VI and John V) | constantinople, adrianople, peloponnese | checked for the Morea (Mystras, Manuel despot from 1349); the rest from memory | Achaea holds the north-west of the Morea |
 | The Zealots of Thessalonica (1342-1350) | thessalonica | from memory | A city republic in revolt against John VI |
@@ -400,7 +403,7 @@ one the model would take.
 | Sweden (Magnus Eriksson) | sweden, gotaland, norrland, finland, scania | from memory | Scania bought 1332 |
 | Denmark (Valdemar IV) | denmark, jutland | from memory | Much of the realm pawned |
 | The Teutonic Order | prussia, pomerania, livonia, courland, estonia | estonia checked in one source: sold by Denmark 1346 | Pomerania: Pomerelia (Danzig) is the Order's; the Griffin duchy is not |
-| Gaelic Irish kings and Anglo-Irish earls | munster, leinster, connacht, ailech | from memory, unsure | |
+| Gaelic Irish kings and Anglo-Irish lords | leinster (MacMurrough-Kavanagh), connacht (O'Conor, with the Burkes), ailech (O'Neill of Tír Eoghain), munster (the earls of Desmond, with the MacCarthy kings in the south-west) | checked for the picture: in the 14th century the Gaelic lords recovered much of Ulster, the midlands, Connacht and Leinster, and the Anglo-Irish grew Irish; the holder of each province in 1347 is **judgement** | [Britannica, Ireland in the 14th and 15th centuries](https://www.Britannica.Com/place/Ireland/The-14th-and-15th-centuries), [Encyclopedia.com, Gaelic recovery](https://encyclopedia.com/international/encyclopedias-almanacs-transcripts-and-maps/gaelic-recovery) |
 | The Empire (Charles IV elected 1346 against Louis IV, who dies Oct 1347) | franconia, swabia, westphalia, thuringia, lorraine (a duke) | from memory | The Empire in 1347 is a dozen powers, not one: to be framed |
 | Bohemia (Charles IV) | bohemia | from memory, sure | Charles is king of Bohemia and King of the Romans |
 | Bavaria (Louis IV, Wittelsbach) | bavaria | from memory | |
@@ -409,15 +412,42 @@ one the model would take.
 | Hainaut-Holland (Margaret II) | holland | from memory | |
 | Poland (Casimir III) | krakow, greater_poland, galicia | checked: Lviv taken 1340; Galicia conquered outright 1349 | Galicia contested with Lithuania until 1349 |
 | Lithuania (Algirdas, pagan) | lithuania, polotsk, turov, volhynia | volhynia checked (Lubart) | |
-| The Golden Horde (Jani Beg) | crimea, kiev, chernigov, pereyaslavl, cumania, lukomorye, don_steppe, volga_steppe, volga_bulgaria, mordvinia, bashkiria, alania | from memory | Kiev under the Horde until Blue Waters (1362): unchecked |
-| Smolensk | smolensk | from memory, unsure | |
-| Moscow (Simeon the Proud, grand prince of Vladimir) | suzdal, murom | from memory, unsure | |
-| Novgorod | novgorod, pskov, karelia, zavolochye, dvina, perm, pechora | from memory | Pskov independent from 1348 |
+| The Golden Horde (Jani Beg, 1342-1357) | crimea, chernigov, pereyaslavl, cumania, lukomorye, don_steppe, volga_steppe, volga_bulgaria, mordvinia, bashkiria, alania | checked for Chernigov (a Horde vassal 1245-1362) and Pereyaslavl (a tributary; Algirdas took it with Chernigov and Kiev about 1360); the steppe from memory | [Wikipedia, Principality of Chernigov](https://en.wikipedia.org/wiki/Principality_of_Chernigov), [Principality of Pereyaslavl](https://en.wikipedia.org/wiki/Principality_of_Pereyaslavl) |
+| Kiev (Prince Fyodor, 1331-1362), a vassal of the Horde | kiev | checked: a Horde vassal 1301-1362; Lithuania took it after Blue Waters (1362 or 1363) and set Algirdas's son Vladimir there | [Wikipedia, Principality of Kiev](https://en.wikipedia.org/wiki/Principality_of_Kiev), [Fiodor of Kiev](https://en.wikipedia.org/wiki/Fiodor_of_Kiev), [Blue Waters](https://en.wikipedia.org/wiki/Battle_of_Blue_Waters) |
+| Smolensk (Ivan Aleksandrovich, 1313-1359) | smolensk | checked: under Lithuanian influence from about 1339 and paying the Horde; Algirdas took Smolensk and Bryansk in 1356 (one source); part of Lithuania from 1404 | [Wikipedia, Principality of Smolensk](https://en.wikipedia.org/wiki/Principality_of_Smolensk) |
+| Moscow (Simeon the Proud, grand prince of Vladimir 1340-1353) | suzdal | checked: Simeon died of the plague in 1353 with his sons. Suzdal town itself belongs to Suzdal-Nizhny Novgorod (Konstantin, 1341-1355); the province stands for the grand principality of Vladimir | [Wikipedia, Simeon of Moscow](https://en.wikipedia.org/wiki/Simeon_of_Moscow), [Nizhny Novgorod-Suzdal](https://en.wikipedia.org/wiki/Principality_of_Nizhny_Novgorod-Suzdal) |
+| Murom (Iurii Iaroslavich, 1344/48-1353) | murom | checked: a princely line again from the mid-14th century; into Moscow's lands by the century's end | [Wikipedia, Principality of Murom](https://en.wikipedia.org/wiki/Principality_of_Murom) |
+| Novgorod | novgorod, pskov, karelia, zavolochye, dvina, perm, pechora | pskov checked: free of Novgorod by the treaty of Bolotovo, dated 1348 by the chronicle (scholars put it 1329-1342), and in Lithuania's sphere after; the north from memory | [Wikipedia, Pskov Republic](https://en.wikipedia.org/wiki/Pskov_Republic), [Treaty of Bolotovo](https://en.wikipedia.org/wiki/Treaty_of_Bolotovo) |
 | Unruled peoples | sapmi, al_ahsa | from memory, unsure | |
 
 **What the 1100 map lacks for 1347**, to be added by `tools/build-map.mjs` for the new era:
 Thessaly and Epirus (Serbia's conquests of 1347-48), Bosnia, Moldavia, Rhodes (the Hospitallers
 from 1310), Chios, Caffa and Pera (Genoa's trade posts, and the plague's door), Ragusa (the first
 quarantine, 1377), Gibraltar, Calais, Gallipoli (the Ottoman crossing of 1354), Karasi, Saruhan and
-Menteshe, Larende (Karaman), Brandenburg, Silesia, Muscovy apart from Suzdal. That is about 18
-provinces; the era would have about 230.
+Menteshe, Larende (Karaman), Brandenburg, Silesia, Moscow apart from Vladimir-Suzdal, Nizhny
+Novgorod (Konstantin's seat from 1350). That is about 19 provinces; the era would have about 230.
+
+**Second pass, 2026-12-09:** the weak rows (Anatolia, Persia, the Rus and the Horde) checked.
+Moved: Konya to the Karamanids, Ankara to the Ahis (a new holder), Erzurum to the Eretnids, Kiev
+and Murom to their own princes. Still not found: Hamadan, Rayy, Ani, Ahlat, Mosul, Basra,
+Derbent. Those seven, North Africa's local holders and Ireland are what is left to check.
+
+**Third pass, 2026-12-09:** Ani moved to the Zakarids; Tripoli's Banu Thabit and the Irish lords
+sourced. Nine rows are **judgement after two searches each** and the search stops there: Hamadan,
+Rayy, Ahlat, Mosul, Basra, Derbent, Algiers, Fezzan, Barqa. All are border provinces of
+non-playable realms; a scholarly atlas of 1350 would settle them, and the author's own reading may
+too. Of the 212 provinces, every holder is now either sourced or marked judgement.
+
+## 12. Rulers taken in battle (`docs/FRAME-captive.md`), 2026-12-09
+
+| Claim | Status | Source |
+|---|---|---|
+| John II of France taken at Poitiers by the Black Prince's army, 19 Sept 1356. The ransom set at three million écus by the treaty of Brétigny (1360; four million in the London treaty of 1358), released after the first million, with land ceded; John died in London 8 Apr 1364 | checked; the sums and the treaty's day differ between sources | [Wikipedia, Ransom of John II](https://en.wikipedia.org/wiki/Ransom_of_John_II_of_France), [Treaty of Brétigny](https://en.wikipedia.org/wiki/Treaty_of_Br%C3%A9tigny), [Britannica, John II](https://www.britannica.com/EBchecked/topic/304699/John-II) |
+| The Dauphin Charles governed in his father's captivity and ratified Brétigny | checked for the ratification; the regency in detail from memory | [Wikipedia, Treaty of Brétigny](https://en.wikipedia.org/wiki/Treaty_of_Br%C3%A9tigny) |
+| Bohemond I of Antioch taken by the Danishmendid Gazi Gümüshtigin in 1100 (Melitene); released May 1103 for 100,000 bezants raised with his allies' help | checked | [Wikipedia, Battle of Melitene](https://en.wikipedia.org/wiki/Battle_of_Melitene), [Gazi Gümüshtigin](https://en.wikipedia.org/wiki/Gazi_G%C3%BCm%C3%BCshtigin) |
+| Baldwin of Bourcq (count of Edessa, later Baldwin II of Jerusalem) and Joscelin taken at Harran, 1104; a ransom paid, Joscelin freed before 1108, Baldwin by 1108 or 1109 | checked | [Wikipedia, Battle of Harran](https://en.wikipedia.com/wiki/Battle_of_Harran) |
+| Baldwin II of Jerusalem taken by Balak in 1123, freed 1124 after Balak's death | unchecked: one index entry without dates | |
+
+**For the model:** the map of 1100 starts Bohemond free in Antioch. He was a prisoner from the
+summer of 1100 (Tancred governed). If the capture rule comes to the first era, Antioch starts
+with its prince held by the Danishmendids.

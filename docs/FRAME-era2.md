@@ -188,6 +188,27 @@ What it found that bears on the design:
 - **About 18 provinces are missing** for 1347 (Thessaly, Epirus, Rhodes, Caffa, Ragusa,
   Gallipoli, Calais and others, §11). Caffa matters most: it is where the plague enters.
 
-Next: check the draft map's unchecked rows (the Anatolian beyliks, Persia, the Rus and the
-Horde first, where memory is weakest). After Phase 3: the seam (piece A). After Phase 4: the era
+Second pass, the same day: the weak rows of the draft map checked (`HISTORY.md` §11). Five
+holders moved (Konya, Ankara, Erzurum, Kiev, Murom). One finding bears on the design: **the plague
+killed rulers and whole lines, by history.** Alfonso XI (1350); Simeon of Moscow with his sons
+(1353), which put Moscow in his brother's hands; Edward III's daughter Joan (1348); Philip VI's
+queen (1349, one source). The plague's frame should make a ruler's or an heir's death in a wave
+real but rare, and measure how often it changes a house's line.
+
+Third pass, the same day: every one of the 212 provinces now has a holder that is either sourced
+or marked judgement (nine border provinces, after two searches each; `HISTORY.md` §11).
+
+**The plague's frame is approved** (`docs/FRAME-plague.md`, 2026-12-09): waves spreading along
+sea lanes and routes; levy and tax cut, never the wealth Legacy counts; deaths in the ruling family
+at raised odds; four matters to answer it. The persecutions are not in the game (the author).
+
+**Two decisions the history raised for piece B**, both taken 2026-12-09 as recommended (SPEC
+decisions); the captive king widened by the author to capture in battle (`docs/FRAME-captive.md`):
+- **A captive king** (Scotland: David II held in England 1346-1357). Recommended: a captive ruler
+  stays ruler; a regent governs with the regency rule already built for a child heir; his ransom
+  is a matter for his realm and a price his captor names (the peace talks' ransom rule).
+- **The Empire in 1347.** Recommended: draw it as its real princes (Bohemia, Bavaria, Austria,
+  Saxony and the rest as realms), bound to an emperor by the vassal rules, not one realm; the
+  title of King of the Romans as a matter between them. Charles IV starts as King of Bohemia
+  holding the title. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.

@@ -27,7 +27,7 @@ difficulty ladder.
 | Fatimid Egypt | al-Musta'li, with the vizier al-Afdal | A caliph whose vizier rules; Jerusalem lost the year before | Perhaps a vizier seat in the council |
 | Great Seljuk | Barkiyaruq, at war with his brother Muhammad | A sultanate in civil war, with emirs breaking away | None new: succession and revolt carry it |
 | Almoravids | Yusuf ibn Tashfin (d. 1106) | The great Muslim power of the west, against Castile | None new |
-| Antioch | Bohemond I, captured in 1100; Tancred regent | A crusader state whose prince is a prisoner | A ransom card |
+| Antioch | Bohemond I, captured in 1100; Tancred regent | A crusader state whose prince is a prisoner | The ransom card comes with the capture rule (`FRAME-captive.md`, approved 2026-12-09) |
 | Kiev or Pereyaslavl | Sviatopolk II; Vladimir Monomakh | Rus' princes and the rota of succession by seniority | A different succession law (laws are Phase 5) |
 | Aragon | Peter I; then Alfonso the Battler | A small Christian realm with a fighting future | None new |
 
