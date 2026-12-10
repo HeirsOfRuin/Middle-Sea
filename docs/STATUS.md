@@ -31,8 +31,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   none): the cards that carry them come up in 3 to 13 of 40 runs. Rare, not inert by design.
 - The two bot faults round 21's traces found are fixed as parts of good play, wary and posts
   first (KILLGATE round 22: +3.1 ±3.2 points of wins pooled, 1,920 paired runs; inside the
-  noise, taken because it removes the mis-plays). Round 22's whole gate and gate:check are
-  running. Sicily's patronage and war, and Byzantium's over-reach before its kin answer, are
+  noise, taken because it removes the mis-plays). Round 22's gate:check and whole gate are
+  running; both resume after the container is recycled (it was, twice). Sicily's patronage and war, and Byzantium's over-reach before its kin answer, are
   not traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 

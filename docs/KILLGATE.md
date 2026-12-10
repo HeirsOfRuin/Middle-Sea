@@ -43,6 +43,11 @@ than either and is not kept as an option. The golden set was re-hashed on purpos
 (with "wariness" and "saving for posts" in the parts of good play) and gate:check run next; the
 house cuts are refitted only if a house leaves its band.
 
+gate:check now resumes (`out/gatecheck-cache-<code hash>-<seeds>.jsonl`, one line a finished
+step): the container was recycled twice in the first six hours of this round, each time with
+gate:check about a third through, and it started from the top. Tested at 2 seeds: cut off after
+27 steps, the second run replayed those 27 lines unchanged and went on.
+
 ## R21 Round 21: eight houses (2026-12-09)
 
 The whole gate on `4bd696c`, 200 seeds an arm, **344 arms, 68,800 runs** (about 24 hours on four
