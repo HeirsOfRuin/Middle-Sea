@@ -1,16 +1,19 @@
 # Borrowed Crowns (formerly Middle Sea): working rules
 
-- Read `docs/SPEC.md` first in every new session (the design and every decision
-  in the author's words), then `docs/DESIGN.md` (approved: the architecture,
-  screens and build plan, and at its end what each phase built), then
-  `docs/KILLGATE.md` (what the numbers model showed). Do not re-derive any of
-  it from chat.
+- Read `docs/STATUS.md` first in every new session (the stage, what waits on
+  the author, the open faults; under a page), then `docs/SPEC.md` (the design
+  and every decision in the author's words, and at its end the Rejected table:
+  read it before proposing anything), then `docs/DESIGN.md` (approved: the
+  architecture, screens and build plan, and at its end what each phase built),
+  then `docs/KILLGATE.md` (what the numbers model showed). Do not re-derive any
+  of it from chat. `docs/archive/` holds rounds 1 to 16 verbatim; read it only
+  when the work touches what they measured.
+- Every commit updates `docs/STATUS.md`. What is finished moves out of it into
+  the frame or the KILLGATE round that did it; it never grows past a page.
 - Built with the HeirsOfRuin game-building skills (`Game-Workshop/skills/`).
   Read `game-building/SKILL.md` before writing game logic. Follow its stages
   and gates; skipping a stage is allowed, skipping it silently is not.
-- The stage this repo is at is written at the top of `docs/DESIGN.md`'s
-  as-built sections. Phase 2 (the first playable) is done; Phase 3 (calibration) is framed in
-  `docs/FRAME-phase3.md` and waits for the author.
+- The stage this repo is at is written in `docs/STATUS.md`.
 - **The second era is decided** (`docs/FRAME-era2.md`, 2026-12-09): the
   Pestilence, winter 1347 to 1453. Its history is checked now; the seam that
   lets the engine run more than one era is built after Phase 3; the era after

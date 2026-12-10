@@ -363,16 +363,17 @@ E and F built (2026-12-08 to 2026-12-10), presentation only, the golden set unch
 - The manuscript pass (2026-12-09): book type, vellum, the map drawn from outlines, the title.
   Then the dark mode (2026-12-09).
 
-Not built: a sitter on the matters at court, and on the demand and summons cards. Their views
-do not carry the other house (`whoOf` in `src/engine/views.js`, one field each), and that file
-waits until the round-21 runs keyed to the engine's code end. The revolt has no one to sit for it.
+- A sitter on the matters at court that come from another house, and on the demand and summons
+  cards (2026-12-10, once the round-21 runs ended): one field each in `src/engine/views.js`
+  (`who`), drawn as the other cards draw theirs. Rumours and matters of your own realm have none.
+  The revolt has no one to sit for it.
 
 **The look, for the author's verdict** (section 7): the baseline sheets of 2026-12-08 (ten cards,
 the eight map modes and eight pages, before A-F) against the same cards, modes and pages today,
 light and dark, from the same saves (`out/look/`, not committed). What the sheets show:
 
-- The cards: a sitter and arms on 8 of the 10 (not the revolt or the demand); a question under
-  every title.
+- The cards: a sitter and arms on 9 of the 10 (not the revolt; the demand's was added after the
+  sheets were drawn); a question under every title.
 - The pages: five tabs with drawn marks, rubric headings, the war first on the war page, the
   council at a third of its length.
 - The Realms map in 1150 (Castile, seed 4): most of Iberia is one beige. Checked: it is the

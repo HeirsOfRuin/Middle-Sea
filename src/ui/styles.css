@@ -303,6 +303,7 @@ li.heir { font-weight: bold; }
 
 .matter { padding: 6px 0 4px; border-bottom: 1px dotted var(--line); }
 .matter:last-child { border-bottom: 0; }
+.matter::after { content: ""; display: block; clear: both; }
 .matter .line { font-style: italic; }
 /* Each matter's first letter rubricated, as a scribe marked a new entry. */
 .matter .line::first-letter { font-family: var(--font-caps); font-style: normal; color: var(--rubric); font-size: 1.35em; line-height: 1; }
