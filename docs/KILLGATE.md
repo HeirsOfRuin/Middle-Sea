@@ -7,8 +7,8 @@ the last two, read against the bot, ended above 99 of every 100 strategic runs a
 (`docs/FRAME-phase3.md` section 9). England and the
 Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the first measurement
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
-seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs. gate:check
-and the founded thrones (`sim/difficulty.js`, about 10 hours) are still running. The model was moved into the engine (`src/engine/`) in Phase 1 and
+seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs, and the
+founded thrones (83 thrones, 36,520 runs). gate:check is still running. The model was moved into the engine (`src/engine/`) in Phase 1 and
 the prototype retired; this file is the record. Rounds 1 to 4 were the numbers model.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
@@ -158,6 +158,38 @@ inside the noise on Castile and Hungary.
 a vassal 36.3 ±0.3% of the time (22,617 successions); under 0.5, 0.0%. Good play cracks at 4.9% of
 its own successions, the blob at 10.8%.
 
+### Founded houses
+
+`sim/difficulty.js` on `4bd696c`: a founder of 5/5/5 on each of the **83 thrones** of the new map
+(round 17 had 50), 40 seeds an arm, a grid of nine cuts and then the three levels, **36,520 runs**
+(14,067 s on four cores after a restart; 23,153 kept from the cache). `src/data/difficulty.js`
+is regenerated from it. At the standard level strategic play wins between 0 and 95%, mean 19.4%;
+at the two harder levels, sized to each throne, 11.0% and 6.3%.
+
+| Founded on | Over 35% | 10 to 35% | Under 10% | Never won in 40 |
+|---|---|---|---|---|
+| The 50 thrones of round 17, then | 9 | 17 | 24 | 9 |
+| The same 50, now | 17 | 13 | 20 | 5 |
+| The 33 thrones new to the map | 2 | 10 | 21 | 9 |
+| All 83 | 19 | 23 | 41 | 14 |
+
+On the same 50 thrones the mean win rose from 19.4 to 25.5% (40 seeds a throne; one throne's
+rate carries about ±7 points, so single moves under 15 points are noise). The large moves follow
+the author's Norway century (reach, posts down the routes, mercenaries' reserve, `281898b`):
+Norway +78 (5 to 83), Venice +45, Denmark +37, the Hammadids +33, the Fatimids +28, Sweden +28;
+the sea and the routes pay. Down: Castile −30 (43 to 13), Rum −25, the Danishmends −18, Poland
+−17, Hungary −13, the Empire −12. Over 35% now: Sicily 95, Norway 83, Pereyaslavl 78, France 75,
+the Fatimids 73, Venice 70, Volga Bulgaria 63, the Almoravids 58, Genoa, Kiev and Denmark 55,
+the Hammadids 53, the Uyunids 50, England 45, Sweden 43, Byzantium, Hungary and the Great Seljuks 40,
+the Empire 38. Never won: Valencia, Damascus, Melitene, Pomerania, the Cumans,
+the Finns, Karelians, Ests, Livs, Curonians, Lithuanians, Murom, the Alans and the Mordvins (9 of
+the 14 are new to the map; most are pagan peoples of the Baltic and the steppe).
+
+The spread is wider at both ends than round 17's. The author chose to leave the spread
+(2026-12-04); the creation screen says each throne's odds in words. Not changed. Castile's fall
+as a founded house (it is a playable house too, refitted separately by `sim/hard.js`) wants a
+trace before any reading.
+
 **Carried:**
 - England at 35.5 ±2.4 over 400 seeds, at the ceiling; the two seed sets disagree by 10 points.
 - Byzantium: good play over-reaches (21 provinces on authority 100 by 1120) and loses to merchant
@@ -167,7 +199,8 @@ its own successions, the blob at 10.8%.
 - Slots, the choice of building and the crown read are inert inside good play.
 - Good play's lead over wide play inside the noise on Jerusalem and Hungary.
 - Byzantium wins on rung 6 to 8 and almost never reaches the top three.
-- The founded thrones' spread (the author: leave it), re-measured when `sim/difficulty.js` ends.
+- The founded thrones' spread (the author: leave it, 2026-12-04): wider on the map of 83 thrones,
+  14 never won in 40 seeds; Castile as a founded house fell from 43 to 13.
 
 ## R18-R20 Rounds 18 to 20: started, not finished (2026-12-05 to 2026-12-07)
 
