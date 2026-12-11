@@ -48,6 +48,24 @@ step): the container was recycled twice in the first six hours of this round, ea
 gate:check about a third through, and it started from the top. Tested at 2 seeds: cut off after
 27 steps, the second run replayed those 27 lines unchanged and went on.
 
+### The determinism check (round 22)
+
+`sim/check.js` on `4bd696c`'s rules with the two parts added (`6f144a8`; the check's caching is
+`4bb92df`, the code hash unchanged), 320 runs and 40 seeds a part, finished 2026-12-11 after
+four container restarts (the last two resumed from its cache): deterministic, and every run ended, moved
+its clock, kept its numbers finite and its land held. Of the **92** policy parts and world
+switches (round 21's 90, and wary: off and posts: after), **89 change the end state**.
+
+- **wary: off** changes 28 of 40 seeds, **posts: after** 39 of 40 (both against strategic play).
+  Neither is decoration.
+- **Three are flagged**, the three answers to a rising: put down 2 of 40, treat 1, release 2
+  (round 21: 3 each). The card that carries them is rare (round 21 counted it in 7 of 40
+  strategic runs); it was not recounted this round. The exit code is 1 on these three alone.
+- **Two of round 21's five now pass**: ignoring the crown's warning moves 6 of 40 (was 3) and
+  never raising a monument 11 (was 3; raising the first, 10). Both are still weak.
+- The weakest of the rest: keeping the law 5 of 40, the family without the church 6, the heir's
+  three answers 9 each, never releasing a province 9.
+
 ## R21 Round 21: eight houses (2026-12-09)
 
 The whole gate on `4bd696c`, 200 seeds an arm, **344 arms, 68,800 runs** (about 24 hours on four
