@@ -14,6 +14,82 @@ the prototype retired; this file is the record. Rounds 1 to 4 were the numbers m
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R22c Capture in battle: the whole gate on 7bab640 (2026-12-11)
+
+Named R22c because the default branch's round 22 (`6f144a8`, wariness and saving for posts) was
+committed while this ran; the two changes are not yet merged, and the merged engine needs a gate
+of its own. This round measures capture alone, on the round 21 engine.
+
+**What was measured.** `7bab640` adds capture (`docs/FRAME-captive.md`, approved by the author):
+a ruler who leads in person and loses a battle is taken on 6% of losses, beside the 4% death;
+captor and captive then answer matters each winter (ransom, terms, keep; pay, instalments, cede,
+crown the heir, leave). The gate gained eight arms, `<house>/strategic/no capture`: the same
+seeds with capture switched off. With capture off the engine is byte-identical to round 21 (12 of
+12 golden centuries), and the no-capture arm reproduces round 21's strategic wins on every house
+(England 40.5, the Fatimids 31.5, Byzantium 29.5, Jerusalem 27.0, Sicily 25.0, Rum 24.5, Hungary
+21.5, Castile 17.0), so the paired gap is capture and nothing else.
+
+352 arms, 70,400 runs, 200 seeds an arm. gate:check: deterministic over 320 runs; all 91 parts
+and switches change the end state (noCapture 40 of 40 seeds; the thinnest rising: release 4 and
+rising: treat 5 of 40, at the floor of 4: rare matters under careful play, not dead ones). The
+container restarted ten times; the gate resumed from its cache each time, and the inert check
+ran from a resumable copy of `sim/check.js` part 3 (`tools/_check22.mjs`, not committed: the same
+parts list read from `sim/check.js`, the same 40 seeds and floor).
+
+| | Round 21 | With capture |
+|---|---|---|
+| Strategic wins, top three | 27.1 ±1.1%, 12.7 ±0.8% | 26.1 ±1.1%, 11.0 ±0.8% |
+| Survival, careful and strategic | 45.0, 58.0 | 46.1, 56.1 |
+| Strategic minus careful, wide, blob, pooled | +17.6 ±1.2, +15.3 ±1.3, +25.1 ±1.1 | +16.8 ±1.2, +14.4 ±1.3, +23.9 ±1.1 |
+| Strategic ahead of careful, wide, blob past the noise (houses) | 8, 6, 8 of 8 | **7, 4, 8 of 8** |
+| Strategic minus blob, with and without authority | +25.1 ±1.1, +2.1 ±0.8 | +23.9 ±1.1, +2.5 ±0.8 |
+
+**Capture costs good play nothing measurable pooled.** Strategic play with capture minus without,
+paired over 1,600 runs: wins −0.9 ±1.3 ~, top three −1.7 ±1.0 ~, Legacy −0.05 ±0.03 ~. The ruler
+is taken at least once on 25.0 ±1.1% of strategic runs; those runs win 14.5 ±1.8% (400 runs)
+against 30.0 ±1.3% where he was not (1,200), but that split is mostly which runs fight in person,
+not what capture does: the paired gap is the measure.
+
+**It moves wins between houses.** With minus without, by house (points of wins, paired):
+
+| House | Taken | Wins with | Wins without | With minus without |
+|---|---|---|---|---|
+| Sicily | 28.5% | 33.0 | 25.0 | +8.0 ±4.2 ~ |
+| Fatimids | 26.5% | 38.0 | 31.5 | +6.5 ±3.5 ~ |
+| Byzantium | 16.5% | 30.5 | 29.5 | +1.0 ±4.0 ~ |
+| Hungary | 28.5% | 20.5 | 21.5 | −1.0 ±3.7 ~ |
+| England | 20.5% | 36.0 | 40.5 | −4.5 ±4.2 ~ |
+| Castile | 26.0% | 12.0 | 17.0 | −5.0 ±2.7 ~ |
+| Rum | 30.0% | 19.5 | 24.5 | −5.0 ±3.8 ~ |
+| **Jerusalem** | 23.5% | 19.5 | 27.0 | **−7.5 ±3.7** |
+
+Only Jerusalem's loss is past two SE. The land-frontier houses that fight their own wars (Castile,
+Rum, Jerusalem) lose; the sea houses gain, plausibly from taking rivals' kings. Castile at 12.0%
+is the lowest house and near the floor of the 10 to 35% band.
+
+**The author's rule, against wide play, is at the edge.** Strategic play leads wide past the noise
+on 4 of 8 houses (6 of 8 without capture). The two that fall below are capture's losers: Castile
+−0.5 ±3.0 (+4.5 without) and Rum +6.5 ±3.5 (+11.5 without); Jerusalem +2.0 ±3.7 (+9.5 without).
+Pooled the lead is +14.4 ±1.3 against +15.4 without. Strategic play still leads careful and blob
+play on 7 and 8 of 8, and passive play still wins 1.3%.
+
+**The core holds.** Authority is worth 21.4 points of good play's lead over the blob (+23.9 with,
++2.5 without), against 23.0 in round 21: inside the noise.
+
+**The world's captivities**, a run, over the strategic arms: 25.2 rulers taken; the captor's matter
+answered keep 19.7, ransom 12.5, terms 2.4 times; the captive realm's leave 16.5, instalments 8.4,
+crown the heir 3.3, cede 1.1, pay at once 0.6; 2.9 died held, 2.7 instalments defaulted, 0.7
+escaped. Sons are almost never taken (0.03 a run: they rarely lead in person). Paying at once is
+the rarest way out (0.6 a run against 8.4 by instalments): at 10 half-years of income the whole
+price is beyond nearly every treasury, and the most common answer is to leave the ruler where he
+is. Whether that is the period (ransoms were ruinous) or too heavy for play is for the author.
+
+**Carried.** (1) Jerusalem −7.5 ±3.7 and the author's rule over wide play at 4 of 8: re-read on
+the merged engine before any change; a capture tuned to spare one house would be the first
+house-specific rule. (2) The ransom price: the author's call. (3) The gate's printout had the
+capture gap the wrong way round (printed without minus with under a "with minus without" label)
+and "of 6" where there are eight houses; both labels fixed in `sim/gate.js` (output only).
+
 ## R21 Round 21: eight houses (2026-12-09)
 
 The whole gate on `4bd696c`, 200 seeds an arm, **344 arms, 68,800 runs** (about 24 hours on four

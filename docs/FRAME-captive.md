@@ -140,3 +140,18 @@ To measure (the gate, `CAPTURE` table; `sim/matters.js` for each answer):
 - whether paying is ever chosen enough to matter: a ransom of 10 half-years' income is
   historical (David II, John II) but heavy; if no realm can pay, the price is the number to bring
   to the author, not to change quietly.
+
+**Measured 2026-12-11** (`docs/KILLGATE.md` R22c, 70,400 runs on `7bab640`), against the table
+above:
+- Not decoration: capture off changes the end state on 40 of 40 seeds. **Pass.**
+- Does not end games by itself: good play's wins where the ruler was taken 14.5 ±1.8% against
+  30.0 ±1.3% where not, 15.5 points, at the edge of the 15 proposed; but the paired gap with
+  capture against without is −0.9 ±1.3 ~, so most of the split is which runs fight in person.
+  **Pass on the paired measure; the 15-point line is for the author to agree.**
+- The core holds: authority worth 21.4 points against 23.0, inside the noise. **Pass.**
+- The author's rule: strategic play ahead of wide past the noise on 4 of 8 houses (6 of 8
+  without), Castile and Rum falling below; Jerusalem loses 7.5 ±3.7 points of wins. **Put to the
+  author.**
+- Paying: chosen 0.6 times a run against 8.4 by instalments and 16.5 leave. The whole price is
+  almost never paid. **Put to the author.**
+- Provinces lost while held, and each answer best somewhere: not yet instrumented.

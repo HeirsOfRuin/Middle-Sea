@@ -77,7 +77,7 @@ for (const st of PLAYABLE) {
   console.log(`  ${st}`);
   for (const pol of POLS) line(`    ${pol}`, A(`${st}/${pol}`));
 }
-console.log('  pooled over the six houses');
+console.log(`  pooled over the ${PLAYABLE.length} houses`);
 for (const pol of POLS) line(`    ${pol}`, pool(pol));
 const FOUR = ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic'];
 function bestOn(rowsFor, value, set = FOUR) {
@@ -110,7 +110,7 @@ for (const st of PLAYABLE) {
   const g = ['careful', 'wide', 'blob'].map((pol) => { const p = paired(A(`${st}/${pol}`).map((r) => +r.won), S.map((r) => +r.won)); if (p.diff > 0 && p.real) beats[pol]++; return `${pol} ${(100 * p.diff).toFixed(1)}±${(100 * p.se).toFixed(1)}${p.real ? '' : ' ~'}`; });
   console.log(`    ${pad(st, 10)} ${g.join(' | ')}`);
 }
-console.log(`    houses where strategic is ahead past the noise: over careful ${beats.careful} of 6, over wide ${beats.wide} of 6, over blob ${beats.blob} of 6`);
+console.log(`    houses where strategic is ahead past the noise: over careful ${beats.careful} of ${PLAYABLE.length}, over wide ${beats.wide} of ${PLAYABLE.length}, over blob ${beats.blob} of ${PLAYABLE.length}`);
 console.log('  win %, the peaceful roads, by house:');
 for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(A(`${st}/${pol}`), (r) => r.won)}`).join(' | ')}`);
 console.log(`    ${pad('pooled', 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(pool(pol), (r) => r.won)}`).join(' | ')}`);
@@ -239,8 +239,8 @@ console.log('\nCAPTURE  a ruler taken in battle (FRAME-captive)');
   const rs = pool('strategic'), off = pool('strategic', '/no capture');
   const hit = rs.filter((r) => r.taken > 0), clean = rs.filter((r) => !r.taken);
   console.log(`  strategic play: the ruler taken at least once on ${rate(rs, (r) => r.taken > 0)} of runs; wins where taken ${hit.length ? rate(hit, (r) => r.won) : '-'} (${hit.length} runs), where not ${rate(clean, (r) => r.won)} (${clean.length} runs)`);
-  console.log(`  strategic play with capture minus without, paired: win ${gap(rs, off, (r) => r.won)}, top three ${gap(rs, off, (r) => r.great)}, Legacy ${gapRaw(rs, off, (r) => r.legacy)}`);
-  for (const st of PLAYABLE) { const a = A(`${st}/strategic`), b = A(`${st}/strategic/no capture`); console.log(`    ${pad(st, 10)} taken ${pad(rate(a, (r) => r.taken > 0), 9)} | win with ${pad(rate(a, (r) => r.won), 9)} without ${pad(rate(b, (r) => r.won), 9)} | gap ${gap(a, b, (r) => r.won)}`); }
+  console.log(`  strategic play with capture minus without, paired: win ${gap(off, rs, (r) => r.won)}, top three ${gap(off, rs, (r) => r.great)}, Legacy ${gapRaw(off, rs, (r) => r.legacy)}`);
+  for (const st of PLAYABLE) { const a = A(`${st}/strategic`), b = A(`${st}/strategic/no capture`); console.log(`    ${pad(st, 10)} taken ${pad(rate(a, (r) => r.taken > 0), 9)} | win with ${pad(rate(a, (r) => r.won), 9)} without ${pad(rate(b, (r) => r.won), 9)} | with minus without ${gap(b, a, (r) => r.won)}`); }
   const c = {}; for (const r of rs) for (const [k, v] of Object.entries(r.capt || {})) c[k] = (c[k] || 0) + v;
   console.log(`  the world's captivities, a run (strategic arms): ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / rs.length).toFixed(2)}`).join(', ')}`);
 }
