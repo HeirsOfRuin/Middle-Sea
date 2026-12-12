@@ -12,7 +12,7 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - **Round 22** (good play wary of the border, saving for its posts) is measured: 360 arms,
   72,000 runs, and gate:check (320 runs, 89 of 92 parts change the end state). Strategic wins
   30.9 ±1.2% (round 21: 27.1), +3.9 ±1.4 paired; almost all of it Sicily. `KILLGATE.md` round 22.
-- **Next:** the last-slot fix joins, the house cuts are refitted on it (Sicily first), and
+- **Next:** the last-slot fix has joined; the house cuts are refitted on it (Sicily first), and
   round 23 is its gate:check and gate.
 - **Phase 4** (the vertical slice: one house at full depth, its events, era goals, the tutorial)
   is next. Its story layer is drafted in `FRAME-story.md`, not approved.
@@ -44,8 +44,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - Gold piles up unspent in a person's hands: 2,104, 1,262 and 3,033 at the end of the author's
   three measured centuries (`FRAME-phase3.md` §9). Framed in `FRAME-works.md`.
 - A building begun in a province's last free slot never stood, for every realm (found by the
-  author 2026-12-12). Fixed on the branch `fix-last-slot` (160 paired runs: −1.3 ±3.4 points);
-  it joins now and its gate is round 23.
+  author 2026-12-12). Fixed in `tech.js` and merged (160 strategic runs paired by seed: win
+  −1.3 ±3.4 points, Legacy 0.00 ±0.04); its gate is round 23.
 
 ## Recently done
 
