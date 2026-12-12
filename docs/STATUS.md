@@ -21,10 +21,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 
 ## Waiting on the author
 
-- The level rule (`FRAME-phase3.md` §9) is met: three centuries on three houses (Rum, Jerusalem,
-  the Fatimids) each end above nine in ten of the bot's runs at their level (99.0, 99.0, 96.0;
-  200 runs each). Move standard up a level, or not. Moving it puts the bot under 10% at
-  standard on Castile, Rum and Hungary (8.5 to 9.5%).
+- `FRAME-levels.md` (draft): harder levels make the rivals plan, fight and grow better, and
+  standard moves up to where the bot wins about 15% (no house under 10%). Four questions.
+- `FRAME-works.md` (draft): gold late in a century buys the state armourers' designs and great
+  works of 10 to 30 years that count in Legacy. Four questions.
 - Phase 3's verdict: the look sheets (the artifact "look sheets"), light and dark.
 - `FRAME-story.md`: what a story in the campaign is, and which house is the slice.
 - Fourteen founded thrones never win in round 21; Norway rose from 5% to 83%. Keep the spread
@@ -41,7 +41,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   not traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 - Gold piles up unspent in a person's hands: 2,104, 1,262 and 3,033 at the end of the author's
-  three measured centuries (`FRAME-phase3.md` §9). Nothing late in a century is worth buying.
+  three measured centuries (`FRAME-phase3.md` §9). Framed in `FRAME-works.md`.
+- A building begun in a province's last free slot never stood, for every realm (found by the
+  author 2026-12-12). Fixed on the branch `fix-last-slot`; it joins after round 22's gate and
+  its own gate is round 23.
 
 ## Recently done
 
