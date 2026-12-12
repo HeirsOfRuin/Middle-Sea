@@ -16,6 +16,38 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R23 Round 23: the last-slot fix, and the cuts refitted (2026-12-12)
+
+The last-slot fix (`d64f77b`, merged in `1a5f84c`): a building begun in a province's last free
+slot was paid for and never stood, for every realm. In 9 strategic runs, 2,566 buildings were lost
+before standing against 600 that stood; with the fix 17 and 1,557. Paired over 160 strategic runs
+(8 houses × 20 seeds), it moved wins by −1.3 ±3.4 points and Legacy by 0.00 ±0.04.
+
+Round 22 put Sicily at 48.0 ±3.5% at its standard cut, so the cuts were refitted on the fixed
+engine (`sim/hard.js`, 200 seeds an arm, **18,400 runs**, 26,979 s on four cores; other seeds than
+the gate's). Each level aims at 100%, 50% and 25% of the house's standard win:
+
+| House | Uncut | Cuts, round 23 | Wins at the cuts | Cuts, round 21 | Wins, round 21 fit |
+|---|---|---|---|---|---|
+| Sicily | 92.0 | 42%, 48%, 53% | **25.5 ±3.1**, 17.5, 6.0 | 36, 46, 51 | 28.0, 14.5, 4.5 |
+| Fatimids | 89.0 | 44, 50, 55 | 33.0 ±3.3, 23.0, 12.0 | 38, 50, 55 | 37.5, 16.0, 8.5 |
+| England | 53.0 | 10, 23, 30 | 32.5 ±3.3, 17.0, 8.0 | 10, 23, 33 | 30.5, 16.0, 7.0 |
+| Byzantium | 52.0 | 10, 20, 29 | 31.0 ±3.3, 16.0, 12.0 | 9, 23, 34 | 32.5, 19.0, 6.0 |
+| Hungary | 27.0 | 0, 7, 21 | 27.0 ±3.1, 17.5, 5.5 | 0, 13, 25 | 19.0, 9.5, 3.5 |
+| Jerusalem | 26.5 | 0, 27, 48 | 26.5 ±3.1, 12.0, 8.5 | 0, 24, 44 | 19.0, 12.0, 4.5 |
+| Rum | 21.5 | 0, 14, 24 | 21.5 ±2.9, 12.5, 6.5 | 0, 10, 25 | 18.5, 9.0, 3.5 |
+| Castile | 21.0 | 0, 9, 21 | 21.0 ±2.9, 12.5, 4.5 | 0, 13, 21 | 20.0, 8.5, 5.5 |
+
+**Every house is inside its band at standard** (21.0 to 33.0; floor 10, ceiling 35). Sicily
+needs a cut of 42% to come down from 92% uncut: the posts made it the richest start in the game.
+Two harder levels land above their aim because the grid of cuts is coarse and a harder level
+never takes a smaller cut: the Fatimids' second (23.0 against 16.5) and Byzantium's third (12.0
+against 8.3). Both stay harder than the level below.
+
+The whole gate on the fixed engine and these cuts waits for the author's answer on
+`FRAME-levels.md`. If approved, its rival bonuses change every number, and one gate then measures
+both.
+
 ## R22 Round 22: good play reads the border and saves for its posts (started 2026-12-10)
 
 Two faults round 21's traces put on the bot, not the rules (round 21, Carried), fixed as two
