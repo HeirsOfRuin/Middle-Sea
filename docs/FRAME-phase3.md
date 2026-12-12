@@ -234,17 +234,29 @@ standard level). The author's first finished century beat that by a distance:
 |---|---|---|---|---|---|
 | Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) | 99.0 ±0.7% (bot median 0.72) |
 | Jerusalem, to 1200 (2026-12-09) | standard, cut 0 | **4.42** | 1 of 22 | 19% (200 runs) | 99.0 ±0.7% (bot median 0.89) |
+| Fatimids, to 1200 (2026-12-12) | standard, cut 0.38 | **2.63** | 5 of 22 | 37.5% (200 runs) | 96.0 ±1.4% (bot median 1.57; round 22 so far, 200 runs: 96.0 ±1.4, median 1.78) |
 
-The last column is the round-21 gate's strategic arm for that house (200 runs, cut 0, the code
-of 2026-12-09). Rum's century was played at the old standard (cut 0.11), harder than today's,
-so its comparison flatters the bot. Jerusalem, the hardest house: 2 provinces to 9 (most 12),
-the three objectives met (a port, Ascalon, Damascus), 11 wars declared, 8 won and 1 lost,
-battles 19 won and 3 lost, three successions none lost, 1,262 gold unspent at the end,
-authority never at its cap.
+The last column is the strategic arm of the gate for that house (200 runs at the house's
+standard cut): round 21's, the code of 2026-12-09, for all three; for the Fatimids round 22's
+too, the code he played (`6f144a8`). Rum's century was played at the old standard (cut 0.11),
+harder than today's, so its comparison flatters the bot. Jerusalem, the hardest house: 2
+provinces to 9 (most 12), the three objectives met (a port, Ascalon, Damascus), 11 wars
+declared, 8 won and 1 lost, battles 19 won and 3 lost, three successions none lost, 1,262 gold
+unspent at the end, authority never at its cap.
 
-One century is one draw, not a rate. Two on two houses both beat 99 of every 100 bot runs:
-the bot is a floor under a person, and so far a low one. One more century on a third house
-completes the rule below.
+The Fatimids: 7 provinces to 10 (most 11), six realms bound, none lost to revolt; the three
+objectives met (Jerusalem retaken, Cairo and Alexandria held all century, the Zirids brought
+back to the caliph), which 2.5% of the bot's runs manage; 10 wars declared, 7 won and none
+lost, battles 16 won and 5 lost; five reigns, four quiet and the last by oaths, none losing
+land; authority at its cap 50 of 200 half-years from 1144; **3,033 gold unspent** at the end,
+on an income of 95. A win, but not among the first three: Norway (3.81), Venice (3.67), the
+Hammadids (2.93) and France (2.66) stood above it. Closer to the bot than the first two: his
+Legacy is 1.5 to 1.7 times the bot's median (Rum 6.7 times, Jerusalem 5.0), and the bot's best
+run (2.87) is above it.
+
+One century is one draw, not a rate. **Three centuries on three houses each end above nine in
+ten of the bot's runs at their level** (99.0, 99.0, 96.0): by the rule below this goes to the
+author (2026-12-12).
 
 **How.** Each century the author sends is read by `tools/century.mjs` (house, level, Legacy,
 rung, idle gold, years at the authority cap, wars, reigns, objectives) and added to the table
@@ -258,7 +270,8 @@ under it). If they scatter, nothing moves and more centuries are asked for. The 
 the move; this frame only says when to bring it to him.
 
 **What his play also shows,** set against the carried faults (section 4, prep 5): 2,104 gold
-unspent at the end of Rum and 1,262 at the end of Jerusalem (the trade hoard, twice), Baghdad
+unspent at the end of Rum, 1,262 at the end of Jerusalem and 3,033 at the end of the Fatimids
+(the trade hoard, three times in three), Baghdad
 and Mosul bound to Konya (far vassals). These
 are measured with the bot first, then checked against his next centuries.
 
