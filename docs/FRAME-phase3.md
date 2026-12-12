@@ -234,7 +234,7 @@ standard level). The author's first finished century beat that by a distance:
 |---|---|---|---|---|---|
 | Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) | 99.0 ±0.7% (bot median 0.72) |
 | Jerusalem, to 1200 (2026-12-09) | standard, cut 0 | **4.42** | 1 of 22 | 19% (200 runs) | 99.0 ±0.7% (bot median 0.89) |
-| Fatimids, to 1200 (2026-12-12) | standard, cut 0.38 | **2.63** | 5 of 22 | 37.5% (200 runs) | 96.0 ±1.4% (bot median 1.57; round 22 so far, 200 runs: 96.0 ±1.4, median 1.78) |
+| Fatimids, to 1200 (2026-12-12) | standard, cut 0.38 | **2.63** | 5 of 22 | 37.5% (200 runs) | 96.0 ±1.4% (bot median 1.57; round 22, 200 runs: 96.0 ±1.4, median 1.78, highest 2.79) |
 
 The last column is the strategic arm of the gate for that house (200 runs at the house's
 standard cut): round 21's, the code of 2026-12-09, for all three; for the Fatimids round 22's

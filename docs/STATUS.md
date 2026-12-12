@@ -9,11 +9,11 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   notes built.
 - **Phase 3** (calibration, `FRAME-phase3.md`, approved 2026-12-08): A to F built. Its exit is the
   author's verdict on look, density and how many decisions a winter holds.
-- **Round 21** of the gate is measured on the refitted cuts (344 arms, 68,800 runs; the founded
-  thrones 36,520 runs; gate:check 320 runs). `KILLGATE.md` round 21.
-- **Round 22** (good play wary of the border, saving for its posts): gate:check is done (320 runs,
-  89 of 92 parts change the end state, `KILLGATE.md` round 22); the whole gate is running,
-  about a day from 2026-12-11 04:35.
+- **Round 22** (good play wary of the border, saving for its posts) is measured: 360 arms,
+  72,000 runs, and gate:check (320 runs, 89 of 92 parts change the end state). Strategic wins
+  30.9 ±1.2% (round 21: 27.1), +3.9 ±1.4 paired; almost all of it Sicily. `KILLGATE.md` round 22.
+- **Next:** the last-slot fix joins, the house cuts are refitted on it (Sicily first), and
+  round 23 is its gate:check and gate.
 - **Phase 4** (the vertical slice: one house at full depth, its events, era goals, the tutorial)
   is next. Its story layer is drafted in `FRAME-story.md`, not approved.
 - **The second era** (the Pestilence, `FRAME-era2.md`) waits for Phase 4: the seam after Phase 3,
@@ -34,20 +34,22 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 
 - Three parts change no end state at 40 seeds (the three rising answers, 1 to 2 of 40 in round
   22): the rising card comes up in about 7 of 40 strategic runs. Rare, not inert by design.
-- The two bot faults round 21's traces found are fixed as parts of good play, wary and posts
-  first (KILLGATE round 22: +3.1 ±3.2 points of wins pooled, 1,920 paired runs; inside the
-  noise, taken because it removes the mis-plays). Round 22's whole gate is running; it resumes
-  after the container is recycled (it was, four times during gate:check). Sicily's patronage and war, and Byzantium's over-reach before its kin answer, are
-  not traced yet.
+- **Sicily wins 48.0 ±3.5% at its standard cut**, over the ceiling of 35 past the noise
+  (round 21: 25.0; +23.0 ±4.3 paired). Saving for posts pays it 17 points and closed its
+  building fault. Its cut is refitted next. The Fatimids (39.0) and England (38.0) read over 35
+  inside the noise.
+- Castile did not move with wariness (17.5 against 17.0, +0.5 ±3.6). Sicily's patronage cost
+  (12.5 ±4.0) and Byzantium's kin answer (44 of 200 runs, 1 won) are not traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 - Gold piles up unspent in a person's hands: 2,104, 1,262 and 3,033 at the end of the author's
   three measured centuries (`FRAME-phase3.md` §9). Framed in `FRAME-works.md`.
 - A building begun in a province's last free slot never stood, for every realm (found by the
-  author 2026-12-12). Fixed on the branch `fix-last-slot`; it joins after round 22's gate and
-  its own gate is round 23.
+  author 2026-12-12). Fixed on the branch `fix-last-slot` (160 paired runs: −1.3 ±3.4 points);
+  it joins now and its gate is round 23.
 
 ## Recently done
 
+- 2026-12-12: round 22's whole gate (72,000 runs); the two draft frames, levels and works.
 - 2026-12-10: good play no longer opens a war while a stronger neighbour eyes it, and saves for
   a trading post before wealth and walls.
 - 2026-12-10: by night the realm and bound maps show each house's own colour (the author:

@@ -9,7 +9,9 @@ Fatimids joined the six houses of 1100 (`f6153b7`). **Round 21 (below) is the fi
 since round 17**, on `4bd696c`. The house cuts were refitted on that commit (`sim/hard.js`, 200
 seeds a house, 18,400 runs), and the whole gate is complete: 344 arms, 68,800 runs, and the
 founded thrones (83 thrones, 36,520 runs) and gate:check (below). The model was moved into the engine (`src/engine/`) in Phase 1 and
-the prototype retired; this file is the record. Round 22 (two bot fixes) is started and its gate is running. Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
+the prototype retired; this file is the record. **Round 22** (two bot fixes, `6f144a8`) is
+complete: 360 arms, 72,000 runs, and gate:check; Sicily left its band (48%) and is refitted next.
+Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
@@ -65,6 +67,106 @@ switches (round 21's 90, and wary: off and posts: after), **89 change the end st
   never raising a monument 11 (was 3; raising the first, 10). Both are still weak.
 - The weakest of the rest: keeping the law 5 of 40, the family without the church 6, the heir's
   three answers 9 each, never releasing a province 9.
+
+### The whole gate (round 22)
+
+On `6f144a8`, 200 seeds an arm, **360 arms, 72,000 runs**: round 21's 344 and 16 new (wariness
+and saving for posts each taken away, on eight houses). 44,262 s of play on four cores, finished
+2026-12-12, resumed from its cache after the container restarted. The seeds are round 21's, so
+each house's change from round 21 is paired by seed. ±1 SE; ~ inside 2 SE.
+
+| | Round 22 | Round 21 |
+|---|---|---|
+| Strategic wins, top three | **30.9 ±1.2%, 14.0 ±0.9%** | 27.1 ±1.1, 12.7 ±0.8 |
+| Strategic wins, round 22 minus round 21, paired (1,600 pairs) | **+3.9 ±1.4**, Legacy +0.09 ±0.03 | |
+| Survival, careful and strategic | 45.0 ±1.2%, 62.6 ±1.2% | 45.0, 58.0 |
+| Wins: careful, tall, merchant, wide, dynastic, blob, passive | 9.7, 10.1, 11.9, 11.4, 6.3, 1.6, 0.9 | 9.5, 11.6, 13.9, 11.8, 5.4, 1.9, 0.9 |
+| Strategic minus careful, wide, blob, pooled | +21.3 ±1.3, +19.5 ±1.4, +29.4 ±1.2 | +17.6, +15.3, +25.1 |
+| Strategic ahead of careful, wide, blob past the noise (houses) | **8, 8, 8 of 8** | 8, 6, 8 |
+| Strategic minus blob, with and without authority | **+29.4 ±1.2, +3.9 ±0.9** | +25.1, +2.1 |
+| Careful minus blob, with and without authority | +8.1 ±0.8, +4.3 ±0.8 | +7.6, +2.8 |
+
+Strategic wins by house, at each house's standard cut:
+
+| House | Cut | Wins, round 22 | Round 21 | Change, paired | Top three |
+|---|---|---|---|---|---|
+| **Sicily** | 36% | **48.0 ±3.5** | 25.0 | **+23.0 ±4.3** | 19.0 ±2.8 |
+| Fatimids | 38% | 39.0 ±3.4 | 31.5 | +7.5 ±3.8 ~ | 11.5 ±2.3 |
+| England | 10% | 38.0 ±3.4 | 40.5 | −2.5 ±4.4 ~ | 28.0 ±3.2 |
+| Byzantium | 9% | 29.0 ±3.2 | 29.5 | −0.5 ±4.3 ~ | 0.5 ±0.5 |
+| Jerusalem | 0 | 28.0 ±3.2 | 27.0 | +1.0 ±4.1 ~ | 13.0 ±2.4 |
+| Rum | 0 | 25.0 ±3.1 | 24.5 | +0.5 ±4.0 ~ | 15.0 ±2.5 |
+| Hungary | 0 | 23.0 ±3.0 | 21.5 | +1.5 ±3.9 ~ | 14.0 ±2.5 |
+| Castile | 0 | 17.5 ±2.7 | 17.0 | +0.5 ±3.6 ~ | 11.0 ±2.2 |
+
+**Flagged: Sicily is out of its band.** 48.0 ±3.5 is 13 points over the ceiling of 35, past the
+noise. The Fatimids (39.0) and England (38.0) are over it on the reading but inside the noise
+(about 1 SE). No house is under the floor of 10. By the rule this round set, a house that leaves
+its band has its cut refitted (`sim/hard.js`).
+
+**Almost all of the round's gain is Sicily, and it is the posts.** Paired, Sicily gains 23 points
+and Legacy +0.36 ±0.07; the Fatimids gain 7.5 (inside 2 SE); the other six houses move by
+2.5 points or less. On Sicily, saving for posts taken away costs 17 points and the trade road 32
+(round 21: 17). **Round 21's Sicily building fault is closed:** building taken away moved Sicily
+by +21 then and −4 ~ now. Sicily was spending its gold on wealth and walls at home when its
+posts paid better; now it plants the posts first, and building stops crowding them out.
+Patronage of an order still costs Sicily 12.5 ±4.0, and its objectives 3.0 ±1.4.
+
+**Castile did not move.** 17.5 against 17.0 (+0.5 ±3.6). Wariness taken away costs Castile 5
+points, inside the noise. The +17.5 ±9.4 measured at 40 seeds before the change was taken does not
+hold at 200. Castile survives 29.5% of strategic runs and loses its capital in 66 of 200. It
+is in its band, the lowest house. A trace comes before any rule change.
+
+**Byzantium's merchant gap halved.** Merchant play is ahead of good play by 8.0 ±4.4 (round 21:
+14.5 ±4.4), now inside 2 SE: good play is behind a single style past the noise on no house.
+Good play gave the throne's lands to kin in 44 of 200 runs and won 1 of them; in the 156 where
+it never did, it won 57.
+
+**The author's rule holds on all eight houses**, for the first time past the noise over wide play
+on every one. Sitting still loses: passive play wins 0.9 ±0.2%.
+
+**The core.** Authority is worth 25.5 points of good play's lead over the blob (+29.4 with, +3.9
+without; round 21: 23.0).
+
+Each part of good play taken away, strategic play otherwise, paired (negative: the part pays):
+
+| Taken away | Round 22, pooled | By house, past the noise | Round 21 |
+|---|---|---|---|
+| Building | **−9.1 ±1.3** | Byzantium −25, Fatimids −14, Rum −11, England −11, Hungary −7; Sicily −4 ~ | −6.5 |
+| Research | −5.8 ±1.1 | Sicily −13, Byzantium −11, Fatimids −10, Rum −6 | −4.3 |
+| Slots, choice of building | −1.8 ±0.7, −0.6 ±0.7 ~ | slots: Sicily −7 | −0.1 ~, +0.3 ~ |
+| Trade, the trade road | −9.1 ±1.3, −9.0 ±1.1 | road: Sicily −32, Fatimids −25, Byzantium −11 | −6.2, −7.2 |
+| War | −6.5 ±1.1 | England −17, Rum −14, Jerusalem −9, Hungary −9 | −4.4 |
+| Marriage | **−10.1 ±1.3** | Sicily −19, Rum −14, England −13, Jerusalem −12, Fatimids −12 | −4.5 |
+| Pacts | −8.1 ±1.3 | England −14, Hungary −13, Sicily −11, Rum −10, Fatimids −10 | −7.0 |
+| Fighting on | −0.6 ±0.6 ~ | Castile −2 | −2.0 |
+| The crown read | 0.0 ±0.4 ~ | none | −0.1 ~ |
+| **Wariness** (new) | **−4.5 ±1.1** | Rum −10 | |
+| **Saving for posts** (new) | −2.6 ±1.3 ~ | Sicily −17 | |
+
+Both new parts pay: wariness past the noise pooled, saving for posts on Sicily alone. Slots now
+pay past the noise (they were inert in round 21). Building alone (tall) wins 10.1 ±0.8, wide
+play 11.4 ±0.8, wide with no building 6.8 ±0.6: building pays inside good play and wins alone on
+no house, and width with no depth is still the weakest style that plays at all.
+
+The rest is as in round 21:
+
+- **Holy wars:** 4.07 crusades and 3.58 jihads a century; 94.8% of runs see 2 to 5 crusades,
+  88.7% 2 to 5 jihads. Jerusalem changes hands in 39.9 ±1.2%. On Sicily the automatic answer
+  to a call is now the best (48.0 against 41.5 sending half): round 21's note on Sicily's calls
+  no longer holds.
+- **The crown's cards:** no forced answer beats judged play in Legacy (kin −0.02 ±0.01, the rest
+  ~0). Judged play: quiet 79.9%, rides 17.4, oaths 1.6, kin 1.0; the hoard at 84.3% of quiet
+  successions. Cards a run 0.74, 2.96 and 0.51; ten or fewer in 97.6 ±0.4%.
+- **Objectives** cost nothing pooled (−0.9 ±0.8 ~); Sicily −3.0 ±1.4. Met 0.73 a run in good
+  play, 0.29 in the blob.
+- **Claim 2:** a rival succession with load over 1.25 times the heir's authority loses land or a
+  vassal 36.1 ±0.3% of the time (22,577 successions); under 0.5, 0.0%. Good play cracks at
+  4.7% of its successions, the blob at 10.8%.
+- **Claim 3:** 85.1 ±1.0% of good play's runs alive in 1166 meet a crisis after it.
+
+**Next:** the last-slot fix (`fix-last-slot`, measured −1.3 ±3.4 points over 160 paired runs)
+joins. Then the cuts are refitted on that engine, and round 23 is its gate:check and gate.
 
 ## R21 Round 21: eight houses (2026-12-09)
 
