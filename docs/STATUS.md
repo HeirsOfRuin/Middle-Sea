@@ -43,8 +43,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - Gold piles up unspent in a person's hands: 2,104, 1,262 and 3,033 at the end of the author's
   three measured centuries (`FRAME-phase3.md` §9). Framed in `FRAME-works.md`.
 - A building begun in a province's last free slot never stood, for every realm (found by the
-  author 2026-12-12). Fixed on the branch `fix-last-slot`; it joins after round 22's gate and
-  its own gate is round 23.
+  author 2026-12-12). Fixed on the branch `fix-last-slot` (`tech.js`, `test/buildings.test.js`,
+  golden set re-hashed). 160 strategic runs paired by seed: win −1.3 ±3.4 points, Legacy
+  0.00 ±0.04, no measured change in balance. It joins after round 22's gate; its gate is round 23.
 
 ## Recently done
 

@@ -136,10 +136,13 @@ export function techTurn(s, plans) {
       r.study = null;
     }
   }
-  // Buildings rise when their time is done.
+  // Buildings rise when their time is done. The rising building already holds its slot, so it
+  // stands while the built ones leave room for it. Until 2026-12-12 this asked slotsLeft, which
+  // counts the rising building against itself: a building begun in the last free slot was paid
+  // for and never stood (the author: "it never finishes"), and the bots bought it again and again.
   for (const p of Object.values(s.prov)) if (p.raising && p.raising.done <= s.t) {
     const r = s.realms[p.owner];
-    if (p.raising.by === p.owner && !p.occ && slotsLeft(s, p) > 0) {
+    if (p.raising.by === p.owner && !p.occ && slotsOf(s, p) > (p.bld?.length || 0)) {
       p.bld.push(p.raising.id); note(s, r, 'raised', { at: p.id, id: p.raising.id });
       if (r?.id === s.player) s.stats.raised = (s.stats.raised || 0) + 1;
     }
