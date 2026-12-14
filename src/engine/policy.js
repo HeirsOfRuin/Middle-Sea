@@ -19,6 +19,7 @@ import { judgement } from './council.js';
 import { streamFor } from './rng.js';
 import { voteFor } from './holywar.js';
 import { alive, boundTo, inReach, neighbours, provsOf, tied } from './world.js';
+import { eyedBy } from './matters.js';
 import { gifts, heirOf, lawBar, lawOf, nameBar } from './laws.js';
 import { actBar, captainOf, gone, placed } from './family.js';
 import { marshalMar } from './council.js';
@@ -76,6 +77,8 @@ export const DEFAULT = {
   road: 'none',          // none | ledger: take the trade road when trade is D.tradeRoad of the ledger
   law: 'judge',          // judge | keep: change the law of succession and name heirs (laws.js), or keep the custom
   family: 'judge',       // judge | none: the family's acts (family.js); famOff lists acts never taken
+  wary: false,           // true: start no war while a stronger neighbour has its eyes on this realm (matters.js eyedBy)
+  posts: 'after',        // after | first: a trading realm saves for its next post before raising wealth or walls
   famOff: [],
 };
 
@@ -98,13 +101,16 @@ export const TEMPERS = {
   // Peace through trade and diplomacy: the only peaceful road the author allows to win.
   merchant: { war: 'never', build: 'some', tax: 'normal', piety: true, marry: 'strong', marryEvery: 4, trade: 'heavy', holyAnswer: 'tenth', patron: 'never' },
   // Expands while authority allows, stops before a succession, keeps out of coalitions, trades in peace.
-  strategic: { war: 'strategic', crown: 'judge', road: 'ledger', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto' },
+  // Wary and posts first since 2026-12-10 (KILLGATE round 21, Carried: traces of Castile and Sicily).
+  strategic: { war: 'strategic', crown: 'judge', road: 'ledger', terms: 'carry', vassalize: true, trade: 'some', marry: 'heirs', marryEvery: 6, piety: 'need', holyCall: true, holyAnswer: 'auto', wary: true, posts: 'first' },
   dynastic: { war: 'opportunist', terms: 'bind', marry: 'heirs', vassalize: true, holyCall: true, holyAnswer: 'auto' },
   careful: { war: 'careful', terms: 'mixed', release: true, vassalize: true },
   blob: { war: 'always', terms: 'annex', build: 'none', tax: 'high', piety: false, marry: 'any', consolidate: false, integrate: false, respectTies: false, fortify: false, holyCall: true, holyAnswer: 'half', patron: 'never' },
   passive: { war: 'never', build: 'none', tax: 'normal', piety: false, marry: 'none', integrate: false, fortify: false, hire: false, holyAnswer: 'refuse', patron: 'never' },
 };
 
+// Gold a realm saving for a post keeps beyond its price (posts first); 'some' trade otherwise keeps 60.
+const POST_SPARE = 20;
 const RATIO = { careful: 1.6, strategic: 1.3, opportunist: 1.5, always: 1.1 };
 
 export function policy(parts = {}) {
@@ -125,12 +131,23 @@ export function policy(parts = {}) {
 
     d.piety = o.piety === 'need' ? m < D.strategicRoom : o.piety && (A < 70 || m < 10);
 
+    // A post to save for (posts first): a trading realm with a post free and a hub to plant it
+    // at. Round 21's traces: good play on Sicily bought walls and wealth whenever the gold cleared
+    // their price and a post only at its cost plus 60, so a house that lives on trade held 1.0
+    // posts by 1125 against 2.8 with building taken away (24 seeds). Walls wait too: with walls
+    // still bought first, saving cost good play 4.1 ±2.6 points of wins (8 houses x 40 seeds,
+    // paired); with them waiting it gained 2.5 ±2.8, Sicily 15.0 ±10.5.
+    const atWarNow = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
+    const saving = o.posts !== 'after' && o.trade !== 'none' && (o.trade === 'heavy' || !atWarNow) && (r.posts || []).length < maxPosts(s, r)
+      && s.order.some((pid) => s.prov[pid].hub && canPost(s, r, pid));
+    const reserve = saving ? D.postCost + POST_SPARE : 0;
+
     // Building: the cheapest province to raise.
     if (o.build !== 'none') {
       const mine = provsOf(s, r.id).filter((p) => !s.prov[p].occ && s.prov[p].dev < D.devMax).sort((a, b) => s.prov[a].dev - s.prov[b].dev || (a < b ? -1 : 1));
       if (mine.length) {
         const c = buildPrice(s.prov[mine[0]].dev);
-        if (r.gold >= (o.build === 'max' ? c + 10 : 2 * c + 20)) d.build = mine[0];
+        if (r.gold >= (o.build === 'max' ? c + 10 : 2 * c + 20) + reserve) d.build = mine[0];
       }
     }
 
@@ -160,7 +177,7 @@ export function policy(parts = {}) {
       const threat = neighbours(s, r).filter((x) => power(s, x) > power(s, r)).map((x) => x.id);
       const edge = provsOf(s, r.id).filter((p) => s.prov[p].walls < 3 && !s.prov[p].occ && ADJ[p].some((n) => threat.includes(s.prov[n].owner)))
         .sort((a, b) => s.prov[b].dev - s.prov[a].dev || (a < b ? -1 : 1));
-      if (edge.length && r.gold >= D.wallCost * (s.prov[edge[0]].walls + 1) + 10) { d.walls = edge[0]; d.build = undefined; }
+      if (edge.length && r.gold >= D.wallCost * (s.prov[edge[0]].walls + 1) + 10 + reserve) { d.walls = edge[0]; d.build = undefined; }
     }
 
     // Marriage, once in four years at most.
@@ -178,12 +195,12 @@ export function policy(parts = {}) {
     }
 
     // Trading posts abroad: the hub that sways the most wealth not already ours.
-    if (o.trade !== 'none' && (r.posts || []).length < maxPosts(s, r) && r.gold >= D.postCost + (o.trade === 'heavy' ? 10 : 60)) {
+    if (o.trade !== 'none' && (r.posts || []).length < maxPosts(s, r) && r.gold >= D.postCost + (o.trade === 'heavy' ? 10 : saving ? POST_SPARE : 60)) {
       const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
       if (o.trade === 'heavy' || !atWar) {
         const worth = (pid) => [pid, ...ADJ[pid]].filter((n) => s.prov[n].owner !== r.id).reduce((a, n) => a + s.prov[n].dev0, 0);
         const hub = s.order.filter((pid) => s.prov[pid].hub && canPost(s, r, pid)).sort((a, b) => worth(b) - worth(a) || (a < b ? -1 : 1))[0];
-        if (hub) { d.post = hub; if (o.trade === 'heavy') d.build = undefined; }
+        if (hub) { d.post = hub; if (o.trade === 'heavy' || saving) d.build = undefined; }
       }
     }
 
@@ -302,8 +319,11 @@ export function policy(parts = {}) {
 
     // War.
     const atWar = s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id));
-    // A realm weary of war starts no new one, unless it is a blob (FRAME-pace).
-    if (o.war !== 'never' && !atWar && !over && r.men >= 3 && (o.war === 'always' || (r.weary || 0) < D.pace.declareMax)) {
+    // A realm weary of war starts no new one, unless it is a blob (FRAME-pace). A wary one starts
+    // none while a stronger neighbour has its eyes on it (the threat matter's reckoning): round
+    // 21's trace of Castile found good play opening a war on Hud in the first winter on 9 of 10
+    // seeds, the winter the Almoravids attacked it.
+    if (o.war !== 'never' && !atWar && !over && r.men >= 3 && (o.war === 'always' || (r.weary || 0) < D.pace.declareMax) && !(o.wary && eyedBy(s, r))) {
       const ok = o.war === 'always' ? true
         : o.war === 'opportunist' ? A >= 25
         : o.war === 'strategic' ? A >= 30 && m >= D.strategicRoom && (r.infamy || 0) < D.infamyCap && (r.ruler.age < 55 || r.ruler.kids.some((k) => k.age >= D.adult))

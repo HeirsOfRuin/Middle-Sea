@@ -209,7 +209,29 @@ function decisions() {
   if (d.council) { const a = Object.fromEntries(Object.entries(d.council.appoint || {}).filter(([, x]) => x !== undefined)); d.council = { appoint: a, tasks: d.council.tasks || {} }; }
   return d;
 }
+// Every tap redraws the screen. The author, 2026-12-10: "screens and tabs will jump back up to the
+// top of the page or close the tab when a button is pressed. Like refilling the units in your army
+// during a war" (the army is a fold while a war is on, and a fold opened by hand came back closed).
+// So, while the page is the same page, the folds keep the state the player left them in and the
+// page, its sheet and its card keep their scroll. A new page, tab or turn opens as before.
+let lastPlace = null;
+const placeOf = () => JSON.stringify([state?.t, tab, sub, familyPage, ledgerPage, ledgerOpen, famOpen, sel, armySel, mode, !!modal]);
+const foldKeys = (root) => { const seen = {}; return [...root.querySelectorAll('details')].map((d) => {
+  const k = `${d.className}|${(d.querySelector('summary')?.textContent || '').replace(/[\d.,−+-]+/g, '#').replace(/\s+/g, ' ').trim()}`;
+  seen[k] = (seen[k] || 0) + 1; return [d, `${k}|${seen[k]}`]; }); };
+const scrollers = (root) => [...root.querySelectorAll('.sheet, .card')].map((e) => [e, `${e.className}|${e.querySelector('h2, h3')?.textContent || ''}`]);
 function render() {
+  const place = state ? placeOf() : null, same = place && place === lastPlace;
+  const folds = same ? new Map(foldKeys(app).map(([d, k]) => [k, d.open])) : null;
+  const scrolls = same ? new Map(scrollers(app).map(([e, k]) => [k, e.scrollTop])) : null, y = window.scrollY;
+  paint();
+  lastPlace = place;
+  if (!same) return;
+  for (const [d, k] of foldKeys(app)) if (folds.has(k)) d.open = folds.get(k);
+  for (const [e, k] of scrollers(app)) if (scrolls.has(k)) e.scrollTop = scrolls.get(k);
+  window.scrollTo(0, y);
+}
+function paint() {
   if (!state) return title();
   V = view(state);
   const v = V, r = v.realm;
@@ -357,7 +379,7 @@ function cardSheet(v) {
       <li>${k.wars.length ? `At war with ${esc(k.wars.join(', '))}` : 'At peace'}; grip ${k.grip > 0 ? '+' : ''}${k.grip}${k.weary ? `; the realm is ${k.weary}% weary of war` : ''}.</li>
       ${k.odds ? `<li>Their side against the other: ${k.odds.without} to 1 without you, ${k.odds.with} to 1 with you.</li>` : ''}
       ${k.excused ? `<li>Refusing costs nothing: ${esc(k.excused)}.</li>` : ''}</ul>`;
-  return `${c.who ? `<div class="sitter">${pixelFace({ name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, rank: 'ruler', colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }, 1)}<small>${arms(c.who.id, c.who.faith, 16)}${esc(c.who.ruler.name || 'its ruler')}, ${c.who.ruler.age}</small></div>` : ''}<h2>${esc(K.title(c))}</h2><p class="ask">${esc(K.ask(c))}</p><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
+  return `${sitterOf(c)}<h2>${esc(K.title(c))}</h2><p class="ask">${esc(K.ask(c))}</p><p>${esc(K.lede(c))}</p>${carry}${land}${keep}
     <div class="acts">${c.answers.map(gate).map((a) => a.ok
       ? `<button data-act="card" data-key="${esc(c.key)}" data-id="${a.id}">${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${cardEffects(a, c)}</small></button>`
       : `<button disabled>${esc(typeof K.answers === 'function' ? K.answers(a, c) : K.answers[a.id])}<small>${esc(a.why)}</small></button>`).join('')}</div>
@@ -525,6 +547,19 @@ function targetName(st, t) {
   return tdef?.targets?.find((x) => x.id === t.at)?.name || name(t.at) || placeName(t.at);
 }
 
+/** Who sits for a card (FRAME-phase3 F): the other house's ruler, or, when a reign begins, your
+ *  own new ruler as the family page draws them. A rival's ruler has no name in the engine, so the
+ *  caption names the house. */
+function sitterOf(c) {
+  const d = V.dynasty, mine = (c.kind === 'crown' || c.kind === 'reign') && d?.ruler;
+  if (!c.who && !mine) return '';
+  const p = c.who ? { name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }
+    : { name: d.ruler.name, sex: d.ruler.sex, age: d.ruler.age, culture: d.culture, faith: d.faith, colour: colourOf(state.player), genes: d.ruler.genes || null, seed: `${d.house}|${d.ruler.name}|${d.ruler.sex}` };
+  const id = c.who ? c.who.id : state.player, faith = c.who ? c.who.faith : d.faith;
+  const caption = p.name ? `${esc(p.name)}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
+  return `<div class="sitter">${pixelFace({ ...p, rank: 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
+}
+
 /** The matters at court: each with its line, its facts and its answers, priced. */
 function mattersBox(v) {
   if (!v.matters?.length) return '<section class="box"><h3>Matters at court</h3><p class="empty">No one waits on you.</p></section>';
@@ -538,7 +573,7 @@ function mattersBox(v) {
       : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
-    return `<div class="matter"><h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${when}
+    return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${when}
       <div class="acts">${m.answers.map((a) => {
         const on = chosen === a.id, dflt = !chosen && a.id === m.last && m.dueNow;
         return a.ok ? `<button data-act="answer" data-key="${esc(m.key)}" data-id="${a.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${esc(MATTER[m.kind].answers[a.id])}<small>${esc(effects(a))}${dflt ? ' (taken if you give no answer)' : ''}</small></button>`
@@ -613,8 +648,11 @@ const ZEAL_OF = { latin: 'latin', sunni: 'sunni' };
 const FAITH_TINT = { latin: '#8fa3c4', orthodox: '#a7849a', sunni: '#8fb39a', shia: '#7fb0ad', pagan: '#c2aa7f' };
 const hash = (s) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
 const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2, '0')).join('');
-/** A soft, faded shade: part of the way to the parchment, and a little greyed. */
-const fade = (c, t) => mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t);
+/** A soft, faded shade: part of the way to the ground, and a little greyed. By day the ground is
+ *  the parchment. By night it is the dark ground, and the shade goes less far, so a house keeps
+ *  its own colour: folding the day's pale shades down (theme.js tone) left every realm the same
+ *  brown (the author, 2026-12-10: "Dark mode is too dark, I can't see the real colors well"). */
+const fade = (c, t) => (isDark() ? mix(mix(c, '#8f8676', 0.15), '#3b362e', 0.5 * t) : mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t));
 const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return hex(x.map((u, i) => u + (y[i] - u) * t)); };
 
 function paintMap(v) {
@@ -796,6 +834,23 @@ const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit'
 // court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
 const sub = { court: 'matters', trade: 'routes' };
 const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+/** One tap to refill every regiment short of men (the author, 2026-12-10: "A refill whole army
+ *  button would be nice"). It plans the same refills the single buttons do; the engine pays them in
+ *  the order listed and refuses what the treasury cannot cover, and the plan says which. */
+function refillAll(a, ref, dis) {
+  const hurt = a.regiments.filter((m) => m.refill && !dis.includes(m.id));
+  if (hurt.length < 2) return '';
+  const all = hurt.every((m) => ref.includes(m.id)), cost = hurt.reduce((t, m) => t + m.refill, 0);
+  const spare = planOf(state, { ...decisions(), refill: undefined }).left;
+  return `<div class="acts"><button data-act="refill-all" class="${all ? 'on' : ''}">${all ? '✓ ' : ''}Refill the whole army <b>${icon('gold')}${cost}</b><small>${hurt.length} regiments short of men${cost > spare ? `; ${spare} to spare after your other plans, so the treasury pays them in order until it runs out` : ''}</small></button></div>`;
+}
+/** Who waits for the empty seats, said once for the seats no one waits for. */
+function seatWait(seats) {
+  const t = (x) => seatTitle(x.seat).toLowerCase(), none = seats.filter((x) => !x.waiting);
+  const out = seats.filter((x) => x.waiting).map((x) => `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${t(x)}'s`);
+  if (none.length) out.push(`no one waits for ${none.length === seats.length ? (none.length === 1 ? 'it' : 'them') : none.map((x) => `the ${t(x)}'s`).join(' and ')}, but you can seat someone at court`);
+  return out.join('; ');
+}
 /** The house's notices at the top of the court (views.js notices): the ruler's age, a child
  *  heir, a succession that would break the realm, children with no tutor. */
 function houseNotices(v) {
@@ -808,7 +863,7 @@ function houseNotices(v) {
     : n.kind === 'child heir' ? `The heir, ${nm(n, 'a child')}, is ${n.age}: ${n.years} ${n.years === 1 ? 'year' : 'years'} from ruling alone.${n.regent ? ' A regent would rule for them.' : ' No kinsman could stand regent.'}`
     : n.kind === 'crown' ? `A succession now would start at ${n.auth} authority and lose about ${n.lost} ${n.lost === 1 ? 'province' : 'provinces'}.`
     : n.kind === 'tutor' ? `No tutor yet: ${n.kids.map((k) => `${nm(k, 'a child')}, ${k.age}`).join('; ')}.`
-    : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${n.seats.map((x) => x.waiting ? `${x.waiting} ${x.waiting === 1 ? 'waits' : 'wait'} for the ${seatTitle(x.seat).toLowerCase()}'s` : `no one waits for the ${seatTitle(x.seat).toLowerCase()}'s, but you can seat someone at court`).join('; ')}.` : '';
+    : n.kind === 'seat' ? `${capFirst(n.seats.map((x) => `the ${seatTitle(x.seat).toLowerCase()}'s`).join(' and '))} ${n.seats.length === 1 ? 'seat is' : 'seats are'} empty and ${n.seats.length === 1 ? 'does' : 'do'} nothing: ${seatWait(n.seats)}.` : '';
   const seat = N.some((n) => n.kind === 'seat'), house = N.some((n) => n.kind !== 'seat');
   return `<section class="box notices"><h3>Your house</h3><ul>${N.map((n) => `<li class="${n.kind === 'crown' || n.kind === 'no heir' || n.kind === 'held' || n.ill ? 'bad' : ''}">${line(n)}</li>`).join('')}</ul>
     ${house ? '<button class="chip small" data-tab="family">The family</button>' : ''}${seat ? ' <button class="chip small" data-tab="court" data-page="council">The council</button>' : ''}</section>`;
@@ -900,7 +955,7 @@ function armyBox(v, folded = false) {
   const body = `
     <p>${icon('men')} Levy ${a.levy.men} thousand${a.levy.men < a.levy.full ? ` of ${a.levy.full} (refilling)` : a.levy.men > a.levy.full ? ` (your land raises ${a.levy.full}; the rest drift home)` : ''}. Men-at-arms ${a.regiments.length} of ${a.slots} regiments; upkeep ${icon('gold')} ${a.upkeep} a half-year${a.levy.atWar ? ` (×${a.warUpkeep} at war)` : ''}.</p>
     ${a.levy.weary ? `<p class="hint">The realm is ${a.levy.weary}% weary of war: the levy refills that much slower and every province's loyalty aims ${a.levy.wearyLoy} lower. Peace rests it; a realm past ${a.levy.wearyMax}% is slow to start a war.</p>` : ''}
-    ${a.regiments.length ? `<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
+    ${a.regiments.length ? `${refillAll(a, ref, dis)}<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
       ${`<span class="regacts">${m.refill ? `<button class="chip small ${ref.includes(m.id) ? 'on' : ''}" data-act="refill" data-id="${m.id}">${ref.includes(m.id) ? '✓ ' : ''}Refill ${m.refill}</button>` : ''}<button class="chip small ${dis.includes(m.id) ? 'on' : ''}" data-act="disband" data-id="${m.id}">${dis.includes(m.id) ? '✓ ' : ''}Disband</button></span>`}</li>`).join('')}</ul>` : '<p class="empty">No men-at-arms: your levy fights alone.</p>'}
     ${(kept < a.slots ? `<h4>Recruit a regiment (${a.size.toLocaleString("en")} men; one a turn)</h4><p class="hint">${icon('gold')} ${spare} to spare after your other plans this turn.</p>${can.length ? `<div class="acts">${can.map(regBtn).join('')}</div>` : ''}${cannot.length ? `<details class="more"><summary>${can.length ? `${cannot.length} more` : `${cannot.length} ${cannot.length === 1 ? 'kind' : 'kinds'}`}, from ${icon('gold')}${Math.min(...cannot.map((t) => t.cost))}: more than you can spare</summary><div class="acts">${cannot.map(regBtn).join('')}</div></details>` : ''}`
       : '<p class="hint">Every regiment slot is filled: hold more provinces, or a marshal of skill 6, for another.</p>')}`;
@@ -1546,6 +1601,8 @@ app.addEventListener('click', (e) => {
       else if (act === 'recruit') { plan.recruit = plan.recruit === ds.id ? undefined : ds.id; }
       else if (act === 'raise') { plan.raise = plan.raise?.at === ds.at && plan.raise.id === ds.id ? undefined : { at: ds.at, id: ds.id }; }
       else if (act === 'study') { plan.study = plan.study === ds.id ? undefined : ds.id; }
+      else if (act === 'refill-all') { const hurt = V.army.regiments.filter((m) => m.refill && !(plan.disband || []).includes(m.id)).map((m) => m.id), l = plan.refill || [];
+        plan.refill = hurt.every((id) => l.includes(id)) ? l.filter((x) => !hurt.includes(x)) : [...new Set([...l, ...hurt])]; }
       else if (act === 'refill') { const l = plan.refill || []; plan.refill = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'disband') { const l = plan.disband || []; plan.disband = l.includes(ds.id) ? l.filter((x) => x !== ds.id) : [...l, ds.id]; }
       else if (act === 'guide-ok') { guideSeen = state.t; }

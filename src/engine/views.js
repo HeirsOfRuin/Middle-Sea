@@ -431,6 +431,7 @@ export function matters(s) {
     name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
     ...(m.facts?.land ? { landName: placeName(m.facts.land) } : {}),
+    who: m.kind !== 'rumours' && s.realms[m.at] && m.at !== s.player ? whoOf(s, m.at) : null,   // who sits for it (FRAME-phase3 F)
   }));
 }
 
@@ -614,7 +615,7 @@ export function cards(s) {
     if (c.kind === 'demand') {
       // A lost war (war.js resolveDemand): what the winner asks, and what each province costs to keep.
       const pct = (x) => Math.round(100 * x);
-      return { key: c.key, kind: 'demand', foe: realmName(s, c.foe), terms: c.terms, score: pct(c.lead), gold: Math.floor(me.gold), tribute: Math.round(Math.min(me.gold, c.tribute)),
+      return { key: c.key, who: whoOf(s, c.foe), kind: 'demand', foe: realmName(s, c.foe), terms: c.terms, score: pct(c.lead), gold: Math.floor(me.gold), tribute: Math.round(Math.min(me.gold, c.tribute)),
         land: c.ransom.map((x) => ({ id: x.id, name: placeName(x.id), wealth: s.prov[x.id].dev, gold: x.gold, afford: me.gold >= x.gold })),
         answers: [
           { id: 'accept', ok: true, note: c.terms === 'annex' ? 'you give them the land they ask for' : 'you pay them the tribute' },
@@ -709,7 +710,7 @@ export function cards(s) {
     }
     if (c.kind === 'summons') {
       const ex = excuse(s, me);
-      return { key: c.key, kind: 'summons', liege: realmName(s, c.liege), foe: realmName(s, c.foe), favour: Math.round(me.loy), carry: carryOf(c, 'a'),
+      return { key: c.key, who: whoOf(s, c.liege), kind: 'summons', liege: realmName(s, c.liege), foe: realmName(s, c.foe), favour: Math.round(me.loy), carry: carryOf(c, 'a'),
         answers: [
           { id: 'join', ok: true, note: 'you march beside your liege; a lord who fought may be granted land' },
           ex ? { id: 'refuse', ok: true, auth: 0, loy: 0, note: 'it costs you nothing' }

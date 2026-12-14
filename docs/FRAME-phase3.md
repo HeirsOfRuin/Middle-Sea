@@ -234,17 +234,29 @@ standard level). The author's first finished century beat that by a distance:
 |---|---|---|---|---|---|
 | Rum, to 1200 (2026-12-08) | standard, cut 0.11 | **4.84** | 1 of 22 | 27.5% (200 runs) | 99.0 ±0.7% (bot median 0.72) |
 | Jerusalem, to 1200 (2026-12-09) | standard, cut 0 | **4.42** | 1 of 22 | 19% (200 runs) | 99.0 ±0.7% (bot median 0.89) |
+| Fatimids, to 1200 (2026-12-12) | standard, cut 0.38 | **2.63** | 5 of 22 | 37.5% (200 runs) | 96.0 ±1.4% (bot median 1.57; round 22, 200 runs: 96.0 ±1.4, median 1.78, highest 2.79) |
 
-The last column is the round-21 gate's strategic arm for that house (200 runs, cut 0, the code
-of 2026-12-09). Rum's century was played at the old standard (cut 0.11), harder than today's,
-so its comparison flatters the bot. Jerusalem, the hardest house: 2 provinces to 9 (most 12),
-the three objectives met (a port, Ascalon, Damascus), 11 wars declared, 8 won and 1 lost,
-battles 19 won and 3 lost, three successions none lost, 1,262 gold unspent at the end,
-authority never at its cap.
+The last column is the strategic arm of the gate for that house (200 runs at the house's
+standard cut): round 21's, the code of 2026-12-09, for all three; for the Fatimids round 22's
+too, the code he played (`6f144a8`). Rum's century was played at the old standard (cut 0.11),
+harder than today's, so its comparison flatters the bot. Jerusalem, the hardest house: 2
+provinces to 9 (most 12), the three objectives met (a port, Ascalon, Damascus), 11 wars
+declared, 8 won and 1 lost, battles 19 won and 3 lost, three successions none lost, 1,262 gold
+unspent at the end, authority never at its cap.
 
-One century is one draw, not a rate. Two on two houses both beat 99 of every 100 bot runs:
-the bot is a floor under a person, and so far a low one. One more century on a third house
-completes the rule below.
+The Fatimids: 7 provinces to 10 (most 11), six realms bound, none lost to revolt; the three
+objectives met (Jerusalem retaken, Cairo and Alexandria held all century, the Zirids brought
+back to the caliph), which 2.5% of the bot's runs manage; 10 wars declared, 7 won and none
+lost, battles 16 won and 5 lost; five reigns, four quiet and the last by oaths, none losing
+land; authority at its cap 50 of 200 half-years from 1144; **3,033 gold unspent** at the end,
+on an income of 95. A win, but not among the first three: Norway (3.81), Venice (3.67), the
+Hammadids (2.93) and France (2.66) stood above it. Closer to the bot than the first two: his
+Legacy is 1.5 to 1.7 times the bot's median (Rum 6.7 times, Jerusalem 5.0), and the bot's best
+run (2.87) is above it.
+
+One century is one draw, not a rate. **Three centuries on three houses each end above nine in
+ten of the bot's runs at their level** (99.0, 99.0, 96.0): by the rule below this goes to the
+author (2026-12-12).
 
 **How.** Each century the author sends is read by `tools/century.mjs` (house, level, Legacy,
 rung, idle gold, years at the authority cap, wars, reigns, objectives) and added to the table
@@ -258,7 +270,8 @@ under it). If they scatter, nothing moves and more centuries are asked for. The 
 the move; this frame only says when to bring it to him.
 
 **What his play also shows,** set against the carried faults (section 4, prep 5): 2,104 gold
-unspent at the end of Rum and 1,262 at the end of Jerusalem (the trade hoard, twice), Baghdad
+unspent at the end of Rum, 1,262 at the end of Jerusalem and 3,033 at the end of the Fatimids
+(the trade hoard, three times in three), Baghdad
 and Mosul bound to Konya (far vassals). These
 are measured with the bot first, then checked against his next centuries.
 
@@ -349,3 +362,33 @@ golden set passes unchanged.
 
 Waiting on the gate: the matters' own lines (`src/data/matters.text.js`) are read for the same
 standard after the gate finishes, since that file is under the gate's hash.
+
+E and F built (2026-12-08 to 2026-12-10), presentation only, the golden set unchanged:
+
+- Faces within a family vary: each sitter's proportions shift a little and the dress takes a dye
+  of its own beside the house colour, both from the sitter's name. The genes in the save are
+  untouched, so a family still shares its looks.
+- Every card shows a question in one line under its title, and declining a pact or a deal says it
+  costs nothing (what the engine does).
+- The sitter and the house's arms on every card from another house. A rival's ruler has no name
+  in the engine, so the caption names the house ("ruler of Aragon, 27"). The crown and reign
+  cards show your own new ruler as the family page draws them (2026-12-10).
+- The manuscript pass (2026-12-09): book type, vellum, the map drawn from outlines, the title.
+  Then the dark mode (2026-12-09).
+
+- A sitter on the matters at court that come from another house, and on the demand and summons
+  cards (2026-12-10, once the round-21 runs ended): one field each in `src/engine/views.js`
+  (`who`), drawn as the other cards draw theirs. Rumours and matters of your own realm have none.
+  The revolt has no one to sit for it.
+
+**The look, for the author's verdict** (section 7): the baseline sheets of 2026-12-08 (ten cards,
+the eight map modes and eight pages, before A-F) against the same cards, modes and pages today,
+light and dark, from the same saves (`out/look/`, not committed). What the sheets show:
+
+- The cards: a sitter and arms on 9 of the 10 (not the revolt; the demand's was added after the
+  sheets were drawn); a question under every title.
+- The pages: five tabs with drawn marks, rubric headings, the war first on the war page, the
+  council at a third of its length.
+- The Realms map in 1150 (Castile, seed 4): most of Iberia is one beige. Checked: it is the
+  Almoravids and the seven realms bound to them, drawn in their liege's shade as designed, not
+  neighbours that look alike.
