@@ -33,13 +33,24 @@ import { beginRaise, cannotRaise, demolish, growth, raiseCost, realmFx, startTec
 
 // ---------------------------------------------------------------------------------------
 // The start.
-/** The cut a house's standard game takes outside the tutorial: Sicily's, sized by sim/hard.js to
- *  D.standardWin (the author, 2026-12-02: "Standard = today's Hard"). None in the tutorial, for a
- *  founded house or a lord, or where a cut is given. */
+/** The cut (or, below zero, the boost) a house's standard game takes outside the tutorial, sized
+ *  by sim/hard.js to D.standardAim. None in the tutorial, for a founded house or a lord, or where
+ *  a cut is given. */
 const standardCut = (o) => (o.cut !== undefined || o.tutorial || o.founder || o.lord ? 0 : HARD[o.start || 'byz']?.cut?.[0] || 0);
+
+/** The rivals' dials at the save's level (D.hard; FRAME-levels): set once when the game begins and
+ *  kept in its save, so a game begun before them plays on without them (the author, 2026-12-14:
+ *  saves already begun keep their level). None in the tutorial. A measurement may switch each off
+ *  (noThink, noEdge, noRich). */
+const dialsOf = (o) => {
+  if (o.tutorial || o.dials) return o.dials || null;
+  const h = D.hard[o.hard || 0];
+  return { think: o.noThink ? 0 : h.think, edge: o.noEdge ? 1 : h.edge, income: o.noRich ? 1 : h.income };
+};
 
 export function newGame(seed, opts = {}) {
   if (standardCut(opts)) opts = { ...opts, cut: standardCut(opts) };
+  if (dialsOf(opts)) opts = { ...opts, dials: dialsOf(opts) };
   const rng = streamFor(seed, 0, 'start');
   const s = { seed, t: 0, ver: 0, opts, player: opts.start || 'byz', next: 1, prov: {}, order: PROVINCES.map((p) => p[0]),
     realms: {}, wars: [], truce: {}, houses: {}, log: [], ended: null,

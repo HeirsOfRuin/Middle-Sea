@@ -4,6 +4,7 @@
 
 import { D } from '../data/tuning.js';
 import { stylesOf } from '../data/era1100.js';
+import { streamFor } from './rng.js';
 import { councilIncome, skillOf } from './council.js';
 import { tradeHalfYear } from './routes.js';
 import { maaMen, payArmy, upkeep } from './army.js';
@@ -32,8 +33,11 @@ export function landIncome(s, r) {
 }
 export function income(s, r) {
   // Trade: the realm's share of the routes, worked out once a half-year (routes.js).
-  return (landIncome(s, r) + (s.tradeIncome?.[r.id] || 0)) * councilIncome(r) * kept(s, r.id);
+  return (landIncome(s, r) + (s.tradeIncome?.[r.id] || 0)) * councilIncome(r) * kept(s, r.id) * richer(s, r.id);
 }
+/** A rival's income at the save's level (D.hard income; FRAME-levels): more gold for buildings,
+ *  walls, posts and men. The player's realm and a save without the dials, none. */
+const richer = (s, id) => (id !== s.player && s.opts.dials ? s.opts.dials.income : 1);
 /** The price of raising a province from wealth `dev` a level: buildCost a level reached, and
  *  buildSteep more for each level past 2 (turn.js budget, the screens and the bots ask it). */
 export const buildPrice = (dev) => D.buildCost * (dev + 1) * (1 + D.buildSteep * Math.max(0, dev - 2));
@@ -94,7 +98,13 @@ export function drawTemper(s, r, rng) {
     const sk = LEANS[k].reduce((a, x) => a + (r.ruler[x] ?? 5), 0) / LEANS[k].length;
     return Math.max(D.styleFloor, 1 + D.styleTilt * (sk - 5) / 5);
   };
-  return rng.weighted(list.map(([k, w]) => ({ k, weight: w * tilt(k) }))).k;
+  const k = rng.weighted(list.map(([k, w]) => ({ k, weight: w * tilt(k) }))).k;
+  // The save's level turns some rivals to strategic play (D.hard think; FRAME-levels), on a
+  // stream of its own so every other draw falls as without it. A measurement that sets every
+  // realm's temperament (opts.temperaments) is left as set.
+  const think = s.opts.dials?.think || 0;
+  if (!think || s.opts.temperaments || r.id === s.player || k === 'strategic') return k;
+  return streamFor(s.seed, s.t, 'think:' + r.id).chance(think) ? 'strategic' : k;
 }
 export function newRealm(s, pids, rng, why) {
   const p0 = s.prov[pids[0]];

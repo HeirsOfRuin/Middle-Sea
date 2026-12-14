@@ -82,6 +82,15 @@ function load() {
 
 // ---------------------------------------------------------------------------------------
 // The title.
+/** The eras on the title (the author, 2026-12-14): 1100 is played, its new game and tutorial under
+ *  its name; the Pestilence of 1347 is the next (docs/FRAME-era2.md); two more are named and
+ *  greyed. */
+const ERAS = [
+  { year: '1100', name: 'The Crusades', play: true },
+  { year: '1347', name: 'The Pestilence', state: 'soon' },
+  { year: '323 BCE', name: 'Successors of Alexander', state: 'dev' },
+  { year: '527 CE', name: 'Justinian and the Sasanians', state: 'dev' },
+];
 function title() {
   const saved = newest();
   // The eight houses that can be played, their arms in a row under the title.
@@ -92,16 +101,22 @@ function title() {
       <div class="vignette" aria-hidden="true"><canvas id="titlemap"></canvas></div>
       <header class="masthead">
         <h1>Borrowed Crowns</h1>
-        <p class="era">The Crusades, 1100</p>
-        <p class="motto">A dynasty on the map of Europe and the Middle East, for a hundred years</p>
+        <p class="era">A century at a time</p>
+        <p class="motto">Rule a dynasty on the map of its age, for a hundred years</p>
         <div class="armsrow" aria-hidden="true">${houses.map((id) => armsSvg(armsOf(id, colourOfId(id), faithOf[id]), { size: 26, uid: 't' + id })).join('')}</div>
       </header>
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}
       <div class="stack">
         ${saved ? `<button class="primary" data-act="continue">Continue${saved.cloud ? ` <small>${esc(saved.cloud.house)}, ${esc(saved.cloud.when)}: saved in your account</small>` : ''}</button>` : ''}
-        <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
-        <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>
+      </div>
+      <h4 class="erah">Choose an era</h4>
+      <div class="stack eras">${ERAS.map((e) => e.play
+        ? `<section class="era-open"><p class="era-name"><span class="yr">${e.year}</span><strong>${e.name}</strong></p>
+          <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
+          <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button></section>`
+        : `<button class="era ${e.state}" disabled><span class="yr">${e.year}</span><strong>${e.name}</strong><small>${e.state === 'soon' ? 'Coming soon' : 'In development'}</small></button>`).join('')}</div>
+      <div class="stack">
         ${cloudSaves.length ? '<button data-act="saves">Saved games <small>in your account</small></button>' : ''}
         <div class="pair"><button data-act="load-file">Load a save file</button><button data-act="load-code">Paste a save code</button></div>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
@@ -155,8 +170,11 @@ const HARD = ['Standard', 'Hard', 'Very hard'];
 function hardSeg() {
   if (pending.lord) return '';
   const levels = hardLevels(pending.start, !!pending.founder), measured = levels.some((h) => h.win !== null);
-  return `<h4>Difficulty</h4><p class="hint">The harder settings cut your realm's income and levy.${levels[0].cut ? ' This house is the easiest: outside the tutorial even its standard game is cut.' : ''}${measured ? ` Measured with good play over ${levels[0].n} centuries.` : ''}</p>
-    ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${[h.cut ? `−${h.cut}% income and levy` : '', h.win !== null ? `won ${Math.round(h.win)}%` : ''].filter(Boolean).join('; ')}</small>`, 'data-hard')}`;
+  // A level's own cut: a cut takes from income and levy, a boost (below zero) adds to them.
+  const own = (c) => (c > 0 ? `−${c}% income and levy` : c < 0 ? `+${-c}% income and levy` : '');
+  return `<h4>Difficulty</h4><p class="hint">${pending.founder ? 'Each step up, your rivals plan better, fight harder and grow richer, and your realm keeps less.' : 'Each step up, your rivals plan better, fight harder and grow richer. Your realm\'s income and levy are set so each house is about as hard as the others.'}${measured ? ` Measured with good play over ${levels[0].n} centuries.` : ''}</p>
+    ${seg('hard', levels.map((h) => ({ ...h, id: h.level })), pending.hard || 0, (h) => `${HARD[h.level]}<small>${[own(h.cut), h.win !== null ? `won ${Math.round(h.win)}%` : ''].filter(Boolean).join('; ')}</small>`, 'data-hard')}
+    <details class="why"><summary>What each level does to your rivals</summary><p class="hint">${levels.map((h) => `${HARD[h.level]}: ${h.think}% of rival rulers play as well as the game's best play (drawn again at each succession); they fight ${h.edge}% harder against you, and only against you; their income is ${h.income}% higher.`).join(' ')} Your own realm's share is set for each house by playing it hundreds of times.</p></details>`;
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">

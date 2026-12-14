@@ -1,62 +1,72 @@
-# Status (2026-12-12)
+# Status (2026-12-14)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
 
 ## Stage
 
-- **Phase 2** (the first playable) is done: three of the author's centuries played and their
-  notes built.
-- **Phase 3** (calibration, `FRAME-phase3.md`, approved 2026-12-08): A to F built. Its exit is the
-  author's verdict on look, density and how many decisions a winter holds.
-- **Round 22** (good play wary of the border, saving for its posts) is measured: 360 arms,
-  72,000 runs, and gate:check (320 runs, 89 of 92 parts change the end state). Strategic wins
-  30.9 ±1.2% (round 21: 27.1), +3.9 ±1.4 paired; almost all of it Sicily. `KILLGATE.md` round 22.
-- **Round 23**: the last-slot fix merged and the cuts refitted on it (18,400 runs). Every house
-  wins 21 to 33% at standard; Sicily 25.5 ±3.1 at a cut of 42%. `KILLGATE.md` round 23. The
-  whole gate waits for the author's answer on `FRAME-levels.md`.
-- **Phase 4** (the vertical slice: one house at full depth, its events, era goals, the tutorial)
-  is next. Its story layer is drafted in `FRAME-story.md`, not approved.
-- **The second era** (the Pestilence, `FRAME-era2.md`) waits for Phase 4: the seam after Phase 3,
-  the era after Phase 4.
+- **Phase 3 is closed for the 1100 era** (the author, 2026-12-14: look sheets approved, light and
+  dark). Rounds 22 and 23 are in `KILLGATE.md`.
+- **Phase 4** (the vertical slice) has begun with the portrait set: more hair, beards, clothes,
+  headwear and builds. A contact sheet goes to the author before the full set is drawn.
+- **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
+  better (a share turned to strategic play), fight harder against the player only, and earn more;
+  standard aims at 15% for the bot, no house under 10%. The cuts are **not yet refitted**: that
+  runs (`node sim/hard.js`, about 16,000 runs) on the engine merged with the capture branch, then
+  one whole gate measures capture, refit and levels together. Until then `src/data/hard.js` holds
+  round 23's cuts, fitted without the dials.
+- **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
+- **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
+  Phase 4.
+
+## Testing (the author, 2026-12-14)
+
+After each change: `npm run check` and `npm run gate:best` (strategic play, 8 houses, 200 seeds,
+1,600 runs, about an hour; `--vs=<hash>` pairs it against an earlier cache). The whole gate and
+gate:check only at the end of a phase, never on an unmerged branch.
+
+## Planned (from the author's Castile century, 2026-12-14)
+
+- **a. Matters run dry after 1150**: 39 and 37 in the first two quarter-centuries, then 5, then 2.
+  Each kind may come up only 4 times a century. Spread or renew them.
+- **b. One-answer matters**: 9 of 21 kinds always got the same answer (garrison 10 of 10 on
+  unrest, gift 10 of 10 on vassals). Make each a real choice; measure the answers as parts.
+- **c. Castile's pacing**: the Almoravid war of the first winter decides the century; nothing
+  threatened after 1121. A softer opening; a late rival or coalition.
+- **d. Late gold**: all 10 provinces at wealth 6, about 1,140 gold to gifts and piety. Bohemia,
+  Bergen, Estonia and Lithuania became vassals for 40 to 50 gold each. Not a missing check: envoy
+  reach (`world.js reachOf`, 4 hops) counts from every bound realm's land and every trading-post
+  hub as well as the realm's own, so each vassal carries the reach on to the next. Proposed:
+  binding counts reach from the realm's own land only. `FRAME-works.md` (draft) is the outlet
+  proposed for the gold.
 
 ## Waiting on the author
 
-- `FRAME-levels.md` (draft): harder levels make the rivals plan, fight and grow better, and
-  standard moves up to where the bot wins about 15% (no house under 10%). Four questions.
-- `FRAME-works.md` (draft): gold late in a century buys the state armourers' designs and great
-  works of 10 to 30 years that count in Legacy. Four questions.
-- Phase 3's verdict: the look sheets (the artifact "look sheets"), light and dark.
+- The portrait contact sheet (sent 2026-12-14; `node tools/portrait-sheet.mjs` draws it into `out/look/`; the looks are
+  `src/ui/pixel.js looksOf`, worn only where a sitter asks for them until approved): four builds,
+  four new cuts of hair, four of beard, three of cloth, three of headwear.
+- `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
 - `FRAME-story.md`: what a story in the campaign is, and which house is the slice.
-- Fourteen founded thrones never win in round 21; Norway rose from 5% to 83%. Keep the spread
-  (his word of 2026-12-04) or refit them. Castile's fall (43% to 13%) is a bot fault (below).
+- Fourteen founded thrones never win in round 21: keep the spread or refit them.
 
 ## Open faults
 
-- Three parts change no end state at 40 seeds (the three rising answers, 1 to 2 of 40 in round
-  22): the rising card comes up in about 7 of 40 strategic runs. Rare, not inert by design.
-- Sicily won 48.0 ±3.5% at its old cut in round 22; refitted to 42% it wins 25.5 ±3.1 (round
-  23). Not yet confirmed by the whole gate.
-- Castile did not move with wariness (17.5 against 17.0, +0.5 ±3.6). Sicily's patronage cost
-  (12.5 ±4.0) and Byzantium's kin answer (44 of 200 runs, 1 won) are not traced yet.
+- Three rising answers change no end state at 40 seeds (round 22): rare, not inert by design.
+- Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
+  traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
-- Gold piles up unspent in a person's hands: 2,104, 1,262 and 3,033 at the end of the author's
-  three measured centuries (`FRAME-phase3.md` §9). Framed in `FRAME-works.md`.
 
 ## Recently done
 
-- 2026-12-12: round 22's whole gate (72,000 runs); the last-slot fix; the cuts refitted; the two
-  draft frames, levels and works.
-- 2026-12-10: good play no longer opens a war while a stronger neighbour eyes it, and saves for
-  a trading post before wealth and walls.
-- 2026-12-10: by night the realm and bound maps show each house's own colour (the author:
-  "Dark mode is too dark").
-- 2026-12-10: a sitter on matters from another house and on the demand and summons cards; a
-  page keeps its place on a tap; the whole army refilled at once; rounds 1 to 16 moved to
-  `archive/KILLGATE-rounds-1-16.md`; the SPEC's Rejected table.
-- 2026-12-09: the manuscript look, the dark mode, the name Borrowed Crowns, the second era chosen.
+- 2026-12-14: levels built (dials, the per-level fit, the picker's words); the era picker;
+  `gate:best`; the author's six answers in the SPEC.
+- 2026-12-12: round 22's whole gate (72,000 runs); the last-slot fix; the cuts refitted (round
+  23); the draft frames, levels and works.
+- 2026-12-10: good play wary of the border; night maps in each house's colour; a sitter on
+  matters; rounds 1 to 16 archived; the SPEC's Rejected table.
 
 ## Branches
 
-- `ccr-1cf0cb85` (2026-12-01, Phase 1 step 1) is stale and left unmerged on purpose: its STATUS
-  and Rejected table were redrawn here from today's state.
+- `ccr-b8901e1a-bbp9z2` (the capture branch, another session) is merging rounds 22, 23 and the
+  slot fix; levels follow. The refit and the whole gate run on the merge.
+- `ccr-1cf0cb85` (2026-12-01) is stale and left unmerged on purpose.

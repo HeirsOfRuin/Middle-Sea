@@ -38,10 +38,13 @@
   fraction of the arms. Run it detached; it resumes from its cache after a
   restart, and plays its arms in order, so the core tables, the first 96 arms,
   are in the cache after about 7 hours). `npm run gate:check` proves the rules are deterministic and
-  that every policy part and world switch changes the end state. Re-run both
-  after any change to `src/engine/` rules, `src/data/tuning.js` or
-  `src/data/era1100.js`, and put the numbers, with their run counts and ± error,
-  in the commit message.
+  that every policy part and world switch changes the end state.
+- **When to measure** (the author, 2026-12-14): after each change to `src/engine/`
+  rules, `src/data/tuning.js`, `src/data/hard.js` or `src/data/era1100.js`, run
+  `npm run check` and `npm run gate:best` (strategic play, 8 houses × 200 seeds,
+  1,600 runs, about an hour), and put its numbers, with their run counts and
+  ± error, in the commit message. The whole gate and gate:check run only at the
+  end of a phase, and never on an unmerged branch.
 - `npm run trace -- <house> <temperament> <seed>` prints one run as a chronicle.
   When a number surprises, read a trace before changing a rule: the first
   tables blamed the design for what was a bot defending with nothing to spend.

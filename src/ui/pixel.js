@@ -82,7 +82,39 @@ export function sitter(p) {
   // genes' choice, and age grows one.
   const bearded = f.muslim || reg === 'east' || ['greek', 'armenian', 'georgian', 'rus', 'norse'].includes(p.culture);
   f.beard = f.male && f.adult ? (bearded || f.old ? Math.max(2, g.beard) : g.beard) : 0;
+  f.look = p.v2 ? looksOf(p, f, dressOf(p)) : null;
   return f;
+}
+
+/** The wider set of looks (Phase 4, drawn for the author's contact sheet on 2026-12-14; a sitter
+ *  wears them only when asked, p.v2, until he approves): a build, a cut of hair, a cut of beard, a
+ *  kind of cloth and a hat, each from the sitter's name, within what the dress allows. Display
+ *  only: nothing the engine keeps is read or changed. From memory, unchecked: the Norman fringe,
+ *  the forked beard of Latin and Greek lords, the long moustache of the Magyars and the north, the
+ *  soft cap and the hood of men without rank, the striped cloth of al-Andalus and the Maghrib, the
+ *  embroidered bands at neck and breast, a lady's gold fillet over her veil. */
+export const BUILDS = ['slender', 'middling', 'broad', 'stout'];
+export function looksOf(p, f, dress) {
+  const r = rng(p.name + ':looks:' + p.sex + ':' + (p.culture || ''));
+  const pick = (list) => list[Math.floor(r() * list.length)];
+  const man = f.male && f.adult;
+  const build = p.build || (f.child ? pick(['slender', 'middling']) : f.old && r() < 0.4 ? 'stout' : pick(BUILDS));
+  let hair = 'plain', beard = 'plain', hat = null;
+  const q1 = r(), q2 = r(), q3 = r(), q4 = r();
+  if (man) hair = f.aged && q1 < 0.3 ? 'bald' : f.old && q1 < 0.45 ? 'receding' : q1 < 0.5 ? 'plain' : q1 < 0.68 ? 'curls' : q1 < 0.86 ? 'fringe' : 'receding';
+  else hair = q1 < 0.3 ? 'curls' : 'plain';
+  if (man) {
+    if (f.beard >= 2) beard = q2 < 0.22 ? 'forked' : q2 < 0.44 ? 'pointed' : 'plain';
+    else if (f.beard === 1) beard = q2 < 0.5 ? 'short' : 'plain';
+    else beard = (f.reg === 'north' || ['magyar', 'celtic', 'norse'].includes(p.culture)) && q2 < 0.4 ? 'moustache' : 'plain';
+  }
+  const southern = ['arab', 'berber'].includes(dress) || p.culture === 'andalusi';
+  let cloth = p.rank === 'cleric' ? 'plain' : southern ? (q3 < 0.4 ? 'striped' : q3 < 0.7 ? 'banded' : 'plain') : q3 < 0.35 ? 'banded' : q3 < 0.6 && p.rank !== 'ruler' ? 'hood' : 'plain';
+  if (man && !['ruler', 'cleric', 'knight'].includes(p.rank) && ['latin', 'greek', 'orthodox', 'rus', 'celtic', 'norse'].includes(dress)) hat = q4 < 0.24 ? 'cap' : q4 < 0.4 && ['latin', 'celtic', 'norse'].includes(dress) ? 'hood' : null;
+  if (!f.male && f.adult && p.rank === 'noble' && q4 < 0.45) hat = 'fillet';
+  if (hat === 'hood') cloth = 'plain';
+  const pinned = p.looks || {};   // a contact sheet may pin any of them
+  return { build, hair, beard, cloth, hat, dye: pick(['#7a3326', '#2f4f7e', '#5a4632', '#3f6a45', '#6a3f6a']), ...pinned };
 }
 
 /** Which dress a sitter wears in 1100. From memory, unchecked, as the rest of the history is
@@ -143,13 +175,16 @@ export function finish(P, f, scale = 2, inner = ['hair', 'beard', 'veil', 'turba
 export const lookCounts = (culture) => { const r = region(culture); return { skin: SKIN[r].length, hair: HAIR[r].length, style: 4, beard: 4, eye: EYES[r].length }; };
 
 export function pixelPortrait(p, scale = 2) {
-  const f = sitter(p), g = f.g, R = f.R;
+  const f = sitter(p), g = f.g, R = f.R, L = f.look || {};
   const P = sheet(), { set, get, each } = P;
   const s = f.child ? 0.84 : 1;
   const cx = 40, cy = f.child ? 46 : 41;
-  const rx = (13.4 + 1.6 * g.width) * s * (f.male ? 1 : 0.95), ry = (20.5 + 1.6 * g.jaw) * s;
-  const jawK = 0.7 + 0.18 * g.jaw * (f.male ? 1 : 0.5);   // the jaw's width at the chin, against the cheek's
+  const B = { slender: [0.92, 0, 24, 9, 4], middling: [1, 0, 30, 6, 5], broad: [1.04, 0.05, 34, 4.5, 6], stout: [1.12, 0.14, 37, 3, 7] }[L.build || 'middling'];
+  const rx = (13.4 + 1.6 * g.width) * s * (f.male ? 1 : 0.95) * B[0], ry = (20.5 + 1.6 * g.jaw) * s;
+  const jawK = 0.7 + 0.18 * g.jaw * (f.male ? 1 : 0.5) + B[1];   // the jaw's width at the chin, against the cheek's
   const shoulderY = Math.round(cy + ry + 6);
+  // The build (L.build): the body's half-width, the fall of the shoulders and the neck's width.
+  const BW = B[2], SK = B[3], NW = B[4];
   const dress = dressOf(p), man = f.male && f.adult;
   const latin = p.faith === 'latin', cleric = p.rank === 'cleric', lord = (p.rank === 'ruler' || p.rank === 'noble') && f.adult;
   const knight = f.rank === 'knight' && man;
@@ -160,6 +195,8 @@ export function pixelPortrait(p, scale = 2) {
   const turban = man && !knight && !capped && f.muslim;
   const shawl = turban && cleric;                        // a scholar's taylasan over the turban
   const litham = man && dress === 'berber';
+  const hooded = L.hat === 'hood' && man && !veiled && !coif && !turban && !capped;   // a hood drawn up
+  const bare = !veiled && !coif && !turban && !hooded;
   const plaits = (dress === 'turk' && man && !knight && !cleric) || (latin && veiled && lord);
   const furCollar = (lord && (dress === 'rus' || dress === 'turk' || dress === 'norse')) || (dress === 'forest' && f.adult && !cleric);
   const ink = mixc(R.hair[3], '#2a1810', 0.5);
@@ -193,8 +230,8 @@ export function pixelPortrait(p, scale = 2) {
   // The body: a garment of flat colour with folds drawn as lines, a jewelled collar.
   const robeR = ramp(f.robe, '#1e1a2e');
   each((x, y) => {
-    const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
-    const top = shoulderY + 6 * dx * dx; if (y < top) return;
+    const dx = (x + 0.5 - cx) / BW; if (Math.abs(dx) > 1) return;
+    const top = shoulderY + SK * dx * dx; if (y < top) return;
     // Folds: thin dark lines falling from the shoulders, lighter cloth beside them.
     const fold = Math.abs(((x - cx) * 0.55 + (y - shoulderY) * 0.18 * Math.sign(x - cx)) % 8) < 0.6 && y > top + 4;
     set(x, y, fold ? robeR[3] : Math.abs(dx) > 0.82 ? robeR[2] : dx < -0.3 ? robeR[0] : robeR[1], 'robe');
@@ -204,7 +241,18 @@ export function pixelPortrait(p, scale = 2) {
   const fur = (x, y) => ((x * 5 + y * 3) % 7 === 0 ? furR[3] : (x * 3 + y) % 4 === 0 ? furR[0] : (x + y) % 3 === 0 ? furR[2] : furR[1]);
   // The collar: jewelled for rank, fur for a prince of the Rus or the steppe, plain otherwise.
   each((x, y) => { const u = (x + 0.5 - cx) / 13, cyl = shoulderY + 2 + 3 * u * u + Math.abs(u) * 1.5; const wide = furCollar ? 2.6 : 1.6; if (Math.abs(y - cyl) < wide && Math.abs(u) < (furCollar ? 1.5 : 1.2)) set(x, y, furCollar ? fur(x, y) : f.rank === 'ruler' || f.rank === 'noble' ? (Math.round(x) % 3 === 0 && Math.abs(y - cyl) < 0.6 ? '#9e1f4a' : goldLeaf[1]) : robeR[3], furCollar ? 'fur' : 'robe'); });
-  if ((f.rank === 'ruler' || f.rank === 'noble') && !furCollar) for (let x = cx - 14; x <= cx + 14; x += 3) { const u = (x + 0.5 - cx) / 13; pearl(x, Math.round(shoulderY + 4.2 + 3 * u * u + Math.abs(u) * 1.5)); }
+  // Cloth (L.cloth): stripes woven in; an embroidered band down the breast; a hood lying on the
+  // shoulders.
+  if (L.cloth === 'striped') each((x, y) => { const c = P.px[y][x]; if (c?.[1] === 'robe' && y > shoulderY + 5 && (x - cx + 60) % 5 < 1.2) set(x, y, mixc(c[0], '#efe6d2', 0.42), 'robe'); });
+  if (L.cloth === 'banded' && !(f.greek && f.rank === 'ruler')) {
+    const rich = f.rank === 'ruler' || f.rank === 'noble', band = rich ? goldLeaf[1] : mixc(f.robe, '#efe6d2', 0.5);
+    each((x, y) => { if (y > shoulderY + 4 && Math.abs(x + 0.5 - cx) <= 2.2) set(x, y, Math.abs(x + 0.5 - cx) > 1.6 ? robeR[3] : rich && y % 4 === 0 ? '#9e1f4a' : band, 'robe'); });
+  }
+  if (L.cloth === 'hood' && !furCollar) {
+    const hoodR = ramp(mixc(L.dye || f.robe, '#5a4632', 0.35), '#1a1410');
+    each((x, y) => { const u = (x + 0.5 - cx) / 14, cyl = shoulderY + 1 + 3 * u * u + Math.abs(u) * 1.5; if (Math.abs(y - cyl) < 3.2 && Math.abs(u) < 1.6) set(x, y, Math.abs(y - cyl) > 2.4 ? hoodR[3] : (x + y) % 6 === 0 ? hoodR[2] : x < cx ? hoodR[0] : hoodR[1], 'robe'); });
+  }
+  if ((f.rank === 'ruler' || f.rank === 'noble') && !furCollar && L.cloth !== 'hood') for (let x = cx - 14; x <= cx + 14; x += 3) { const u = (x + 0.5 - cx) / 13; pearl(x, Math.round(shoulderY + 4.2 + 3 * u * u + Math.abs(u) * 1.5)); }
   // A Turk's kaftan closes across the chest, its edge trimmed.
   if (dress === 'turk' && f.adult && !knight) for (let y = shoulderY + 5; y < H; y++) { const x = Math.round(cx - 6 + (y - shoulderY - 5) * 0.7); for (const k of [0, 1]) set(x + k, y, lord ? goldLeaf[k] : robeR[3], 'robe'); set(x + 2, y, robeR[2], 'robe'); }
   if (f.greek && f.rank === 'ruler') each((x, y) => { if (y > shoulderY + 4 && Math.abs(x + 0.5 - cx) <= 4) set(x, y, (y % 4 === 0 && Math.abs(x + 0.5 - cx) < 2) ? '#2e4a7d' : (x + y) % 4 === 0 ? '#f4efe2' : goldLeaf[(y % 2)], 'robe'); });
@@ -214,8 +262,8 @@ export function pixelPortrait(p, scale = 2) {
   if (f.greek && man && p.rank === 'noble') {
     const cl = ramp(mixc(f.robe, '#1a1420', 0.3), '#0e0a12'), bx = cx - 11, by = shoulderY + 3;
     each((x, y) => {
-      const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
-      const top = shoulderY + 6 * dx * dx; if (y < top || x + 0.5 < bx - (y - by) * 0.6) return;
+      const dx = (x + 0.5 - cx) / BW; if (Math.abs(dx) > 1) return;
+      const top = shoulderY + SK * dx * dx; if (y < top || x + 0.5 < bx - (y - by) * 0.6) return;
       const u = (x + 0.5 - cx) / 13; if (Math.abs(u) < 1.25 && y <= shoulderY + 4.5 + 3 * u * u + Math.abs(u) * 1.5) return;
       const fold = Math.abs(((x - cx) * 0.45 - (y - shoulderY) * 0.35) % 7) < 0.55 && y > top + 4;
       set(x, y, fold ? cl[3] : dx < -0.2 ? cl[0] : cl[1], 'robe');
@@ -230,8 +278,8 @@ export function pixelPortrait(p, scale = 2) {
     const mantle = ramp(mixc(f.robe, '#1a1420', 0.38), '#0e0a12');
     const check = (x, y) => (Math.floor((x - cx + 60) / 3) + Math.floor(y / 3)) % 2 === 0;
     each((x, y) => {
-      const dx = (x + 0.5 - cx) / 30; if (Math.abs(dx) > 1) return;
-      const top = shoulderY + 6 * dx * dx; if (y < top) return;
+      const dx = (x + 0.5 - cx) / BW; if (Math.abs(dx) > 1) return;
+      const top = shoulderY + SK * dx * dx; if (y < top) return;
       const opening = (x + 0.5 - cx) > -3 - (y - shoulderY) * 0.35 && (x + 0.5 - cx) < 2 + (y - shoulderY) * 0.12;
       if (opening) return;
       const u = (x + 0.5 - cx) / 13; if (Math.abs(u) < 1.25 && y <= shoulderY + 4.5 + 3 * u * u + Math.abs(u) * 1.5) return;   // the collar stays on top
@@ -255,28 +303,40 @@ export function pixelPortrait(p, scale = 2) {
   // Muslim dress of rank: tiraz, embroidered bands on the upper sleeves.
   if (f.muslim && lord) each((x, y) => { const ax = Math.abs(x + 0.5 - cx); if (ax > 19 && ax < 27 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 1.5) set(x, y, (x % 3 === 0 && Math.abs(y - (shoulderY + 10 + (ax - 19) * 0.2)) < 0.6) ? '#3a2a20' : goldLeaf[1], 'robe'); });
   // The neck: olive in the jaw's shadow, a lit stroke down one side.
-  each((x, y) => { if (y >= cy + ry - 6 && y < shoulderY + 3 && Math.abs(x + 0.5 - cx) <= 5 * s) set(x, y, y < cy + ry + 2 ? olive : x < cx - 2 ? flesh : mixc(flesh, olive, 0.5), 'skin'); });
+  each((x, y) => { if (y >= cy + ry - 6 && y < shoulderY + 3 && Math.abs(x + 0.5 - cx) <= NW * s) set(x, y, y < cy + ry + 2 ? olive : x < cx - 2 ? flesh : mixc(flesh, olive, 0.5), 'skin'); });
   // A bronze neck-ring among the pagan peoples of the Baltic shore, at the foot of the neck.
   const bronze = ramp('#c89a48', '#4a3010');
   if (dress === 'forest' && f.adult) for (let x = cx - 6; x <= cx + 6; x++) { const u = (x + 0.5 - cx) / 6, y = Math.round(shoulderY - 1 + 2 * u * u); set(x, y, x < cx ? bronze[0] : bronze[1], 'robe'); set(x, y + 1, bronze[2], 'robe'); }
 
   // Hair on the head: a mass round the face, parted in the middle, in locks.
   const vol = [2.5, 3.5, 2, 4][g.style] + (f.male ? 0 : 1);
-  if (!veiled && !coif && !turban) each((x, y) => {
+  // Curls (L.hair): short rings in place of falling locks.
+  const curl = (x, y) => { const u = (x + (Math.floor(y / 3) % 2) * 2 + 60) % 4, v = (y + 60) % 3; return v === 0 && u < 3 ? lockLine : u === 0 ? hairR[2] : x < cx ? hairR[0] : hairR[1]; };
+  if (bare) each((x, y) => {
     const dx = (x + 0.5 - cx) / (rx + vol), dy = (y + 0.5 - (cy - 2)) / (ry + vol * 0.7);
     if (dx * dx + dy * dy > 1) return;
+    if (L.hair === 'bald' && y < cy - ry * 0.3) return;   // bald: hair only at the sides and back
     const st = dress === 'celtic' || dress === 'norse' ? 3 : dress === 'forest' ? Math.max(2, g.style) : g.style;   // the north wore its hair longer
     const lowest = f.male ? cy + ry * [0.05, 0.25, 0.3, 0.6][st] : cy + ry * 0.7;   // a man's hair: cropped, to the ear, to the jaw, to the collar
     if (y > lowest) return;
-    set(x, y, locks(x, y), 'hair');
+    set(x, y, L.hair === 'curls' ? curl(x, y) : locks(x, y), 'hair');
   });
 
   // The face: flesh on its planes, olive round its edge and in its hollows.
   const ey = Math.round(cy - 2 + g.eyes * 1.2), ex = Math.round(6 * s + g.eyes);
-  const hairline = (x) => { const u = (x + 0.5 - cx) / rx; return cy - ry * (0.62 - 0.05 * g.style) + ry * 0.5 * u * u; };
+  const hairline0 = (x) => { const u = (x + 0.5 - cx) / rx; return cy - ry * (0.62 - 0.05 * g.style) + ry * 0.5 * u * u; };
+  // L.hair: a fringe cut straight across above the brows; a hairline gone back at the temples;
+  // a bald crown, the face's skin over the whole head.
+  const hairline = (x) => {
+    const u = Math.abs((x + 0.5 - cx) / rx);
+    if (L.hair === 'bald') return -99;
+    if (L.hair === 'fringe' && f.male) return u < 0.95 ? Math.max(hairline0(x), ey - 6 - Math.round(g.brow * 1.5)) : hairline0(x);
+    if (L.hair === 'receding') return hairline0(x) - 1 - 5 * Math.exp(-(((u - 0.55) / 0.22) ** 2));
+    return hairline0(x);
+  };
   each((x, y) => {
     if (!inHead(x, y)) return;
-    if (!veiled && !coif && !turban && y < hairline(x)) return;
+    if (bare && y < hairline(x)) return;
     const w = headW(y + 0.5), d = 1 - Math.abs(x + 0.5 - cx) / Math.max(1, w), dy = (y + 0.5 - cy) / ry;
     // Distance from the face's edge decides the tone: olive at the edge, then flesh.
     const edge = Math.min(d, (ry - Math.abs(y + 0.5 - cy)) / ry * 2.2);
@@ -285,6 +345,8 @@ export function pixelPortrait(p, scale = 2) {
     if (dy > 0.7 && edge < 0.4) c = olive;
     set(x, y, c, 'skin');
   });
+  // The fringe's cut: a dark line along its straight edge.
+  if (L.hair === 'fringe' && f.male && bare) for (let x = Math.round(cx - rx); x <= cx + rx; x++) { const y = Math.ceil(hairline(x)) - 1; if (get(x, y)?.[1] === 'hair' && get(x, y + 1)?.[1] === 'skin') set(x, y, lockLine, 'hair'); }
   // The cheeks' red, the icon painter's round flush.
   for (const sx of [-1, 1]) each((x, y) => { if (((x + 0.5 - (cx + sx * (ex + 0.5))) / 3.4) ** 2 + ((y + 0.5 - (ey + 6)) / 2.2) ** 2 <= 1 && get(x, y)?.[1] === 'skin') set(x, y, mixc(get(x, y)[0], '#c8584a', 0.22), 'skin'); });
 
@@ -330,38 +392,65 @@ export function pixelPortrait(p, scale = 2) {
 
   // The beard: locks falling from the cheeks, a moustache over the lip; round, full or long.
   if (f.beard && !litham) {
-    const depth = [0, 2, 8, 14][f.beard];
+    // L.beard: close-cut (short), forked below the chin, or narrowing to a point.
+    const fb = L.beard === 'short' ? 2 : f.beard, depth = L.beard === 'short' ? 1 : [0, 2, 8, 14][f.beard] + (L.beard === 'pointed' ? 5 : 0);
     each((x, y) => {
       const ux = (x + 0.5 - cx) / rx;
       // The beard's top: at the mouth in the middle, rising up the cheek to the temple.
-      const top = f.beard > 1 ? (my - 2) - ((my - 2) - (cy + 3)) * Math.min(1, Math.abs(ux) ** 1.4) : my + 1;
+      const top = fb > 1 ? (my - 2) - ((my - 2) - (cy + 3)) * Math.min(1, Math.abs(ux) ** 1.4) : my + 1;
       const onFace = inHead(x, y) && y >= top && !(Math.abs(y - my) <= 1 && Math.abs(x + 0.5 - cx) <= mw + 0.5);
       // Below the chin the beard narrows to a rounded end.
       const tb = (y + 0.5 - (cy + ry - 6)) / (depth + 6);
-      const below = f.beard > 1 && tb > 0 && tb <= 1 && Math.abs(x + 0.5 - cx) <= rx * 0.74 * Math.sqrt(Math.max(0, 1 - tb * tb)) * (1 - 0.25 * tb);
+      const ax = Math.abs(x + 0.5 - cx);
+      const below = fb > 1 && tb > 0 && tb <= 1 && ax <= rx * 0.74 * Math.sqrt(Math.max(0, 1 - tb * tb)) * (L.beard === 'pointed' ? Math.max(0, 1 - 1.05 * tb) : 1 - 0.25 * tb)
+        && !(L.beard === 'forked' && tb > 0.4 && ax < (tb - 0.4) * rx * 0.55);
       if (!onFace && !below) return;
-      if (f.beard === 1 && !below && y < my + 2) return;
+      if (fb === 1 && !below && y < my + 2) return;
       // Wavy locks, each with a dark line between.
       const u = (x + 0.5 - cx) * 0.42 + Math.sin(y * 0.55 + (x - cx) * 0.2) * 0.45 + 50, t = u - Math.floor(u);
-      set(x, y, t < 0.2 ? lockLine : t < 0.5 ? hairR[0] : hairR[1], 'beard');
+      if (L.beard === 'short') { set(x, y, mixc(t < 0.35 ? hairR[2] : hairR[1], flesh, 0.42), 'beard'); return; }
+      set(x, y, (L.hair === 'curls' && fb > 1) ? curl(x, y) : t < 0.2 ? lockLine : t < 0.5 ? hairR[0] : hairR[1], 'beard');
     });
     for (let k = -mw - 2; k <= mw + 2; k++) set(cx + k, my - 1, Math.abs(k) > mw ? ink : hairR[1], 'beard');
   }
+  // A long moustache and no beard (L.beard), its ends falling past the mouth.
+  if (L.beard === 'moustache' && !f.beard && !litham) {
+    for (let k = -mw - 2; k <= mw + 2; k++) { set(cx + k, my - 2, hairR[1], 'beard'); set(cx + k, my - 1, Math.abs(k) > mw ? hairR[2] : hairR[0], 'beard'); }
+    for (const sx of [-1, 1]) for (let k = 0; k < 6; k++) { set(cx + sx * (mw + 2 + (k > 3 ? 1 : 0)), my + k, k > 4 ? lockLine : hairR[1], 'beard'); set(cx + sx * (mw + 3 + (k > 3 ? 1 : 0)), my + k, hairR[2], 'beard'); }
+  }
+  if (L.hair === 'bald') for (const [dx, dy] of [[-6, 3], [-5, 3], [-4, 3], [-5, 4], [-3, 4]]) if (get(cx + dx, Math.round(cy - ry) + dy)?.[1] === 'skin') set(cx + dx, Math.round(cy - ry) + dy, light, 'skin');   // light on the pate
 
   // Headwear.
-  if (veiled || coif || shawl) {
+  if (veiled || coif || shawl || hooded) {
     // The maphorion, the veil of the icons, in a deep colour with a gold border; or mail.
-    const veilR = shawl ? ramp('#46524a', '#141a18') : linen && !coif ? ramp('#ece6d6', '#6a6478') : f.muslim ? ramp(mixc(f.robe, '#d8cfb8', 0.35), '#2a2430') : ramp(mixc(f.robe, '#2a1830', 0.25), '#140c18');
+    const veilR = hooded ? ramp(mixc(L.dye, '#5a4632', 0.3), '#141012') : shawl ? ramp('#46524a', '#141a18') : linen && !coif ? ramp('#ece6d6', '#6a6478') : f.muslim ? ramp(mixc(f.robe, '#d8cfb8', 0.35), '#2a2430') : ramp(mixc(f.robe, '#2a1830', 0.25), '#140c18');
     each((x, y) => {
       const dx = (x + 0.5 - cx) / (rx + 4.5), dy = (y + 0.5 - (cy - 1)) / (ry + 4);
       const fall = y > cy && y < shoulderY + 8 && Math.abs(x + 0.5 - cx) <= rx + 4 + (y - cy) * 0.3;
       if (dx * dx + dy * dy > 1 && !fall) return;
       const face = inHead(x, y) && y > cy - ry * 0.62 && Math.abs(x + 0.5 - cx) < headW(y + 0.5) - 0.8 && y < cy + ry * (coif ? 0.92 : 0.95);
       if (face) return;
-      const border = !coif && !shawl && !linen && (() => { const fx = Math.abs(x + 0.5 - cx) - (headW(y + 0.5) - 0.8), fy = (cy - ry * 0.62) - y; return y < cy + ry * 0.95 && ((fx > -0.5 && fx < 2.2 && y > cy - ry * 0.7) || (fy > -0.5 && fy < 2.2 && Math.abs(x + 0.5 - cx) < rx)); })();
+      const border = !coif && !shawl && !linen && !hooded && (() => { const fx = Math.abs(x + 0.5 - cx) - (headW(y + 0.5) - 0.8), fy = (cy - ry * 0.62) - y; return y < cy + ry * 0.95 && ((fx > -0.5 && fx < 2.2 && y > cy - ry * 0.7) || (fy > -0.5 && fy < 2.2 && Math.abs(x + 0.5 - cx) < rx)); })();
       if (coif) set(x, y, ((x + y) % 2 ? R.mail[1] : R.mail[2]), 'mail');
       else set(x, y, border ? goldLeaf[(x + y) % 3 === 0 ? 0 : 1] : (Math.abs(((x - cx) * 0.6 + y * 0.2) % 5) < 0.7 ? veilR[3] : x < cx - 3 ? veilR[0] : veilR[1]), 'veil');
     });
+  }
+  // A soft cap (L.hat), its crown falling forward, for a man without rank of the Latin, Greek or
+  // northern lands.
+  if (L.hat === 'cap' && bare && man && !capped && !knight) {
+    const capR = ramp(L.dye, '#140c10'), y0 = Math.round(cy - ry * 0.6), tall = ry * 0.5;
+    each((x, y) => {
+      if (y > y0 + 1) return;
+      const h = (y0 + 1 - y) / tall; if (h > 1) return;
+      const ccx = cx - h * h * 5, half = (rx + 1.5) * Math.sqrt(Math.max(0, 1 - h * h * 0.92));
+      const ax = x + 0.5 - ccx; if (Math.abs(ax) > half) return;
+      set(x, y, y >= y0 ? capR[3] : ax < -half * 0.35 ? capR[0] : ax > half * 0.5 ? capR[2] : capR[1], 'crown');
+    });
+  }
+  // A lady's gold fillet over her veil (L.hat).
+  if (L.hat === 'fillet' && veiled && f.rank !== 'ruler') {
+    const y0 = Math.round(cy - ry * 0.7);
+    each((x, y) => { if (y >= y0 - 1 && y <= y0 && Math.abs(x + 0.5 - cx) <= rx + 3.5 - (y0 - y)) set(x, y, Math.abs(x + 0.5 - cx) < 1 && y === y0 ? '#9e1f4a' : goldLeaf[y === y0 - 1 ? 0 : 1], 'crown'); });
   }
   if (turban) each((x, y) => {
     const ty = cy - ry * 0.55, dx = (x + 0.5 - cx) / (rx + 4), dy = (y + 0.5 - ty) / (ry * 0.62);
