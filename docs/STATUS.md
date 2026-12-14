@@ -15,6 +15,11 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   runs (`node sim/hard.js`, about 16,000 runs) on the engine merged with the capture branch, then
   one whole gate measures capture, refit and levels together. Until then `src/data/hard.js` holds
   round 23's cuts, fitted without the dials.
+- **The standard dials alone, on round 23's cuts** (gate:best, 1,600 runs, paired with 4343a57):
+  strategic play wins 16.4 ±0.9% (was 28.3 ±1.1; −11.9 ±1.3 paired); top three 6.9 ±0.6 (was
+  12.5). By house: Byzantium 14.0, Castile 12.5, Sicily 13.5, Rum 13.5, Jerusalem 20.5, Hungary
+  14.0, England 25.0, the Fatimids 18.0 (each ±2.3 to 3.1). None under 10; the refit should
+  mostly trim England and Jerusalem.
 - **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
 - **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
   Phase 4.
