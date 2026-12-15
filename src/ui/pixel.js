@@ -82,12 +82,13 @@ export function sitter(p) {
   // genes' choice, and age grows one.
   const bearded = f.muslim || reg === 'east' || ['greek', 'armenian', 'georgian', 'rus', 'norse'].includes(p.culture);
   f.beard = f.male && f.adult ? (bearded || f.old ? Math.max(2, g.beard) : g.beard) : 0;
-  f.look = p.v2 ? looksOf(p, f, dressOf(p)) : null;
+  f.look = p.v2 !== false ? looksOf(p, f, dressOf(p)) : null;
   return f;
 }
 
-/** The wider set of looks (Phase 4, drawn for the author's contact sheet on 2026-12-14; a sitter
- *  wears them only when asked, p.v2, until he approves): a build, a cut of hair, a cut of beard, a
+/** The wider set of looks (Phase 4, drawn for the author's contact sheet on 2026-12-14 and
+ *  approved on 2026-12-15, "Yes I liked it"; every sitter wears them, p.v2 false draws the old
+ *  set for the sheet): a build, a cut of hair, a cut of beard, a
  *  kind of cloth and a hat, each from the sitter's name, within what the dress allows. Display
  *  only: nothing the engine keeps is read or changed. From memory, unchecked: the Norman fringe,
  *  the forked beard of Latin and Greek lords, the long moustache of the Magyars and the north, the

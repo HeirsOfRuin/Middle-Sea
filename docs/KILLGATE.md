@@ -45,6 +45,13 @@ to 2.6). **Every house is inside the band** (floor 10, ceiling 35). No baseline 
 seeds exists for the merged engine, so the change is not paired; the default branch's dials alone
 on round 23's cuts (618b6fb) won 16.4 ±0.9.
 
+**With battle losses merged** (`72c51d6`, regiments lose by matchup; gate:best, 1,600 runs, code
+`b49fbfc5dae0`, paired by seed against the round 24 run above): pooled **14.3 ±0.9%** (+0.3 ±1.0 ~),
+top three 5.4 ±0.6. Byzantium 11.5, Castile 12.5, **Sicily 9.0 ±2.0** (−2.5 ±2.5 ~, under the
+floor of 10 by half a standard error), **Rum 22.0 ±2.9** (+7.5 ±3.2, the one move past 2 SE),
+Jerusalem 19.0, Hungary 13.5, England 12.5, the Fatimids 14.0. Not refitted: the author's order
+(2026-12-15) is to refit again only if the whole gate puts a house outside the band.
+
 **A fault in the fit, for the author.** `sim/hardlib.js` (line 83) floors each harder level's cut
 at the level below's, so a noisy bump cannot make a harder level easier. With the rivals' dials
 the harder levels are already harder at the same cut, and for three houses the floor binds:

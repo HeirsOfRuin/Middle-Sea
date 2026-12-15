@@ -82,8 +82,40 @@ export const engineers = (realms) => realms.reduce((a, [r]) => a + regimentsOf(r
 /** Light horse raise a raid's plunder. */
 export const lightHorse = (r) => regimentsOf(r).filter((m) => m.type === 'light').length;
 
-/** Battle losses fall on regiments as on the levy. */
-export function bleed(r, loss) { for (const m of regimentsOf(r)) m.men = Math.max(0, m.men * (1 - loss)); r.maa = regimentsOf(r).filter((m) => m.men > 0.02); }
+/** How a regiment met the enemy in a battle (the author, 2026-12-15): the share of its side's
+ *  loss it takes, and why. Countered: the enemy brought the type that beats it. Countering: it
+ *  beat a type the enemy brought. Each counts by the type's share of the enemy's regiments.
+ *  Suited: its side's plan is its own (worth lossSuited levymen or more); unsuited: worth less
+ *  than a levyman. `enemies`: [[realm, share], ...]. Without a plan or enemies (winter, supply)
+ *  every regiment takes the side's loss. */
+export function lossOf(s, m, plan, enemies) {
+  if (!plan || !enemies?.length) return { mult: 1, why: null };
+  const t = TYPES[m.type];
+  // Regiments meet regiments: a type counts by its share of the enemy's men-at-arms, the levy
+  // left out; lossScale of them (a half) is a full counter.
+  const regMen = enemies.reduce((a, [x, f]) => a + maaMen(x) * f, 0);
+  const share = (types) => (regMen ? Math.min(1, A().lossScale * enemies.reduce((a, [x, f]) => a + regimentsOf(x).filter((n) => types.includes(n.type)).reduce((b, n) => b + n.men, 0) * f, 0) / regMen) : 0);
+  const c = t.beatenBy ? share([t.beatenBy]) : 0;
+  const k = share(Object.keys(TYPES).filter((id) => TYPES[id].beatenBy === m.type));
+  // Suited: the plan is the type's own (worth twice a levyman's or more); unsuited: below one.
+  const w0 = t.worth[plan] ?? 1, fit = w0 >= A().lossSuited ? 1 : w0 < 1 ? -1 : 0;
+  const mult = Math.max(A().lossMin, Math.min(A().lossMax, 1 + A().lossCountered * c - (1 - c) * (A().lossCounters * k + A().lossFit * Math.max(0, fit)) + A().lossFit * Math.max(0, -fit)));
+  const why = c > 0 && k > 0 ? 'both' : c > 0 ? 'countered' : k > 0 ? 'countering' : fit > 0 ? 'suited' : fit < 0 ? 'unsuited' : null;
+  return { mult, why };
+}
+/** Battle losses on a realm's regiments: `loss` a regiment, times its share by how it met the
+ *  enemy (lossOf) when the battle is given. Returns each regiment's men lost. */
+export function bleed(r, loss, fight = null) {
+  const lost = [];
+  for (const m of regimentsOf(r)) {
+    const { mult, why } = fight ? lossOf(fight.s, m, fight.plan, fight.enemies) : { mult: 1, why: null };
+    const f = Math.min(0.95, loss * mult), was = m.men;
+    m.men = Math.max(0, m.men * (1 - f));
+    lost.push({ type: m.type, lost: was - m.men, of: was, why });
+  }
+  r.maa = regimentsOf(r).filter((m) => m.men > 0.02);
+  return lost;
+}
 
 /** The half-year's upkeep; a treasury that cannot pay disbands the newest regiment. */
 export function payArmy(s, r) {
