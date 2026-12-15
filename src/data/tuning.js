@@ -347,7 +347,16 @@ export const D = {
   // (1 + perDev x (wealth - 1)) a half-year: about one level a century in a quiet realm's land.
   grow: { rate: 0.007, perDev: 0.15, loy: 50, spare: 1 },
 
-  army: { edge: 2, size: 1, slots: 2, ownCost: 0.8, ownWorth: 1.15, warUpkeep: 1.5, refillPrice: 0.5, counterCut: 0.5, counterScale: 3, maaPower: 1.5, engineer: 0.35, lightPlunder: 0.25 },
+  army: { edge: 2, size: 1, slots: 2, ownCost: 0.8, ownWorth: 1.15, warUpkeep: 1.5, refillPrice: 0.5, counterCut: 0.5, counterScale: 3, maaPower: 1.5, engineer: 0.35, lightPlunder: 0.25,
+    // A regiment's share of its side's battle losses (the author, 2026-12-15: "Regiments who were
+    // countered should take more, those who had an advantage and weren't countered should take
+    // less"; army.js lossOf): its side's loss times 1, plus lossCountered as far as the enemy's
+    // regiments are of the type that beats it (lossScale of them, a half, is all the way); less
+    // lossCounters as far as they are of a type it beats, and less lossFit where its side's plan
+    // is its own (worth lossSuited levymen or more), these two only as far as it is not
+    // countered itself; plus lossFit where the plan is worth less than a levyman. Kept between
+    // lossMin and lossMax times the side's loss.
+    lossCountered: 0.8, lossCounters: 0.4, lossFit: 0.25, lossSuited: 2, lossScale: 2, lossMin: 0.3, lossMax: 2.5 },
 
   // A lord inside a kingdom (FRAME-newhouse A): the favour a new lord starts with; the chance a
   // liege grants a lord who fought beside him one of the provinces he takes (x favour/100); the

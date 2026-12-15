@@ -11,6 +11,7 @@
 // player and every rival (game-building rule 7).
 
 import { FAMILY } from '../data/era1100.js';
+import { troopNames } from '../data/army.js';
 import { D } from '../data/tuning.js';
 import { ADJ, hops } from './geo.js';
 import { orderMen, orderMenOf } from './holywar.js';
@@ -306,10 +307,13 @@ export function campaign(s, policies) {
   s.armies = s.armies.filter((a) => (a.own !== undefined ? armyMen(s, a) > 0.02 : armyMen(s, a) > 0.02 || s.realms[a.owner]?.men > 0.05));
 }
 
-function loseMen(s, a, f) {
+/** An army's losses: `f` of its levy, and of its regiments by how each met the enemy when a
+ *  battle is given (army.js lossOf). Returns the levy and regiments lost. */
+function loseMen(s, a, f, fight = null) {
   const r = s.realms[a.owner];
+  const levy0 = a.own !== undefined ? a.own : r.men * a.share;
   if (a.own !== undefined) a.own *= 1 - f; else r.men *= 1 - f * a.share;
-  bleed(r, f * a.maa);
+  return { levy: levy0 * f, regs: bleed(r, f * a.maa, fight) };
 }
 
 /** The battle at `pid` between the side of army x and the side of army y. */
@@ -332,7 +336,13 @@ function battle(s, pid, x, y, policies) {
   const pd = o.theirs * edgeD * (1 - D.luck / 2 + D.luck * rng.next());
   const advWon = pa > pd;
   const W = advWon ? adv : def, L = advWon ? def : adv;
-  for (const [k, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) for (const a of side[k]) loseMen(s, a, loss);
+  // Before the losses: what each side brought, for the report.
+  const sent = (k) => side[k].reduce((m, a) => m + armyMen(s, a), 0);
+  const brought = { a: sent('a'), d: sent('d') };
+  // Each side's losses; a regiment's by how it met the other side (army.js lossOf).
+  const enemiesOf = (k) => pairs(s, side[k === 'a' ? 'd' : 'a']).map(([r, a]) => [r, a.maa]);
+  const lost = { a: [], d: [] };
+  for (const [k, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) for (const a of side[k]) lost[k].push({ owner: a.owner, ...loseMen(s, a, loss, { s, plan: plan[k], enemies: enemiesOf(k) }) });
   // The orders bleed with the side they fought for: the knights sent, not the whole order.
   for (const [k, loss] of [[W, D.lossWinner], [L, D.lossLoser]]) {
     const firsts = side[k].filter((a) => a.n === 0).map((a) => s.realms[a.owner]);
@@ -367,9 +377,18 @@ function battle(s, pid, x, y, policies) {
   if (mineSide) {
     const other = mineSide === 'a' ? 'd' : 'a';
     const myAdv = mineSide === adv;
-    const sent = (k) => side[k].reduce((m, a) => m + armyMen(s, a), 0);
+    const r1 = (x) => Math.round(x * 10) / 10, r2 = (x) => Math.round(x * 100) / 100;
+    const total = (k) => lost[k].reduce((m, l) => m + l.levy + l.regs.reduce((n, g) => n + g.lost, 0), 0);
+    // The player's own regiments: each type's men lost, of how many, and how it met the enemy.
+    const regs = {};
+    for (const l of lost[mineSide]) if (l.owner === me) for (const g of l.regs) {
+      const x = (regs[g.type] ||= { type: g.type, name: troopNames(s.realms[me])[g.type], lost: 0, of: 0, why: g.why });
+      x.lost += g.lost; x.of += g.of;
+    }
     note(s, s.realms[me], 'battle', { foe: w[other][0], at: pid, by: lead[adv].id, battle: true, won: mineSide === W,
-      mine: Math.round(sent(mineSide) * 10) / 10, theirs: Math.round(sent(other) * 10) / 10,
+      mine: r1(brought[mineSide]), theirs: r1(brought[other]),
+      lost: { mine: r2(total(mineSide)), theirs: r2(total(other)) },
+      regs: Object.values(regs).map((x) => ({ ...x, lost: r2(x.lost), of: r2(x.of) })),
       plans: plansFor(myAdv, plan[adv], plan[def]), raided: 0,
       felt: { mine: Math.round((myAdv ? pa : pd) * 10) / 10, theirs: Math.round((myAdv ? pd : pa) * 10) / 10 },
       home: def === mineSide ? 'ours' : 'theirs', last: s.realms[s.prov[pid].owner]?.capital === pid,

@@ -155,7 +155,12 @@ function said(e, name) {
       const ours = e.by !== e.foe;
       const k = (x) => `${Math.round(x * 1000).toLocaleString('en')}`;
       const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'your army met no one in the field' : 'their army met no one in the field'}`;
-      const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)})` : '';
+      // What each side brought, and (since 2026-12-15) what each lost.
+      const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)}${e.lost ? `; you lost ${k(e.lost.mine)}, they lost ${k(e.lost.theirs)}` : ''})` : '';
+      // Each of your regiments' losses, and how it met the enemy (army.js lossOf).
+      const HOW = { countered: 'met the troops that beat them', countering: 'had the better of the troops they met', both: 'met troops that beat them and troops they beat', suited: 'the plan suited them', unsuited: 'the plan did not suit them' };
+      const hurt = (e.regs || []).filter((g) => g.of > 0).map((g) => `${g.name} ${Math.round((100 * g.lost) / g.of)}%${HOW[g.why] ? ` (${HOW[g.why]})` : ''}`);
+      const regLoss = hurt.length ? ` Your regiments lost ${hurt.join('; ')}.` : '';
       const why = [];
       if (e.battle && !e.won && e.mine > e.theirs) why.push(e.home === 'theirs' ? (e.last ? 'they held their capital' : 'they fought at home') : 'luck was against you');
       if (e.battle && e.won && e.mine < e.theirs) why.push(e.home === 'ours' ? 'you fought at home' : 'your general carried it');
@@ -165,7 +170,7 @@ function said(e, name) {
       if (m.mine) regs.push(m.mine.met ? `Your ${m.mine.name} met their ${m.mine.met}, which blunted them.` : `Your ${m.mine.name} ${e.won && e.mine >= e.theirs && e.mine - m.mine.gain < e.theirs ? 'carried the day' : 'fought in the front rank'}.`);
       if (m.theirs) regs.push(m.theirs.met ? `Their ${m.theirs.name} were blunted by your ${m.theirs.met}.` : `Their ${m.theirs.name} ${!e.won && e.theirs >= e.mine && e.theirs - m.theirs.gain < e.mine ? 'decided it' : 'fought in the front rank'}.`);
       const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.siege > 0 && (e.won || !e.battle) ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
-      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
+      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${regLoss}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];

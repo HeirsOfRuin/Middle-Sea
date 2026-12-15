@@ -46,7 +46,7 @@ for (const [c, l, p] of [
   ['striped', 'striped, a woman', { name: 'Zaynab', sex: 'f', age: 30, rank: 'common', culture: 'berber', faith: 'sunni', colour: '#5a4632' }],
   ['hood', 'hood on the shoulders', { name: 'Bertrand', sex: 'm', age: 28, rank: 'common', ...lat, colour: '#3f6a45' }],
   ['hood', 'hood, a woman', { name: 'Edith', sex: 'f', age: 26, rank: 'common', culture: 'english', faith: 'latin', colour: '#6a3f6a' }],
-]) cell('cloth', l, { ...p, v2: c !== 'plain', looks: { cloth: c, hair: 'plain', beard: 'plain', hat: null, build: 'middling', dye: '#5a4632' } }, c !== 'plain');
+]) cell('cloth', l, { ...p, ...(c === 'plain' ? { v2: false } : {}), looks: { cloth: c, hair: 'plain', beard: 'plain', hat: null, build: 'middling', dye: '#5a4632' } }, c !== 'plain');
 // 5. Headwear
 for (const [h, l, p, dye] of [
   ['cap', 'soft cap', { name: 'Walter', sex: 'm', age: 32, rank: 'common', culture: 'english', faith: 'latin', colour: '#7a5a3a' }, '#7a3326'],
@@ -68,7 +68,7 @@ const court = [
 ];
 for (const [name, sex, age, rank, culture, faith, colour] of court) {
   const p = { name, sex, age, rank, culture, faith, colour };
-  cell('old', name, p, false); cell('new', name, { ...p, v2: true }, true);
+  cell('old', name, { ...p, v2: false }, false); cell('new', name, { ...p, v2: true }, true);
 }
 window.done = true;
 </script>`;
