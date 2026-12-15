@@ -232,7 +232,10 @@ export function hardLevels(start, founded = false) {
   const d = DIFFICULTY[start];
   const wins = founded ? (d ? [d.win, ...(d.hard || [])] : []) : HARD[start]?.win || [];
   const n = founded ? d?.n : HARD_N;
-  return D.hard.map((_, level) => ({ level, cut: Math.round(hardCut(start, founded, level) * 100), win: wins[level] ?? null, n }));
+  // The rivals' dials at each level (FRAME-levels), for the picker's working: the chance a rival
+  // plays well, its edge in battle against the player and its extra income, each in %.
+  return D.hard.map((h, level) => ({ level, cut: Math.round(hardCut(start, founded, level) * 100), win: wins[level] ?? null, n,
+    think: Math.round(h.think * 100), edge: Math.round((h.edge - 1) * 100), income: Math.round((h.income - 1) * 100) }));
 }
 export function starts() {
   return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));

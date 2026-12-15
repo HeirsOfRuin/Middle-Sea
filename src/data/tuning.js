@@ -65,27 +65,28 @@ export const D = {
   legacyBase: 6, legacyBaseFounded: 2,                    // Legacy is measured against 1100 holdings, or this, whichever is larger
   // A harder start (the author, 2026-11-30: "include a difficulty increase setting" for Sicily
   // outside the tutorial; "a 'hard' mode would be a good feature", for every house; and, told one
-  // cut was a wall on the hard houses, "size it per house"). A level cuts the player's realm only,
+  // cut was a wall on the hard houses, "size it per house"). A level cuts the player's realm,
   // its income and its levy by one share, sized for each house so that strategic play wins about
   // `share` of what it wins at standard. The cut is found by sim/hard.js (houses of 1100, into
-  // src/data/hard.js) and sim/difficulty.js (founded thrones, into src/data/difficulty.js), from
-  // the cuts in hardGrid; `cut` is used for a house not measured. A game keeps its cut in its save.
-  // The grid is finer under 10% (round 17): Hungary's wins fell from 48 to 16.5 between 0 and 10%,
-  // and a cut read off a straight line ten points wide put it at 45.5 on the gate's seeds.
-  hard: [{ share: 1, cut: 0 }, { share: 0.5, cut: 0.25 }, { share: 0.25, cut: 0.35 }],
-  hardGrid: [0.025, 0.05, 0.075, 0.1, 0.2, 0.3, 0.4, 0.5],
-  // A house too easy for its standard game outside the tutorial: that game is cut so strategic
-  // play wins about this share, and the harder levels step down from it (the author, 2026-12-02,
-  // on Sicily at 83.5% in round 12: "Standard = today's Hard"). The tutorial is not cut.
-  standardWin: { sicily: 30 },
-  // Every house's standard start wins at least houseFloor % with strategic play (the author,
-  // 2026-12-02: "10 should be our minimum"). sim/hard.js helps a house under it with a boost (a
-  // negative cut: more income and levy) sized to win floorAim, a little above, against the noise.
-  houseFloor: 10, floorAim: 12,
-  // And at most houseCeil %: a house above it at standard is cut (more income and levy taken)
-  // to win ceilAim, a little under, against the noise (the author, 2026-12-02, on Castile at
-  // 46.5%: a ceiling near 35%, "Yes"). Sicily's own standardWin, lower, stands.
-  houseCeil: 35, ceilAim: 33,
+  // src/data/hard.js) and sim/difficulty.js (founded thrones, into src/data/difficulty.js), each
+  // level searched with its own rival dials on; `cut` is used for a house not measured. A game
+  // keeps its cut in its save.
+  // Each level also makes the rivals better (FRAME-levels, the author, 2026-12-14: "all three
+  // rival bonuses (thinking, fighting, building), at varying strengths by level"): `think`, the
+  // chance a rival's drawn temperament is turned to strategic play (drawn again at each
+  // succession); `edge`, rivals' strength in battle against the player only; `income`, rivals'
+  // income. None in the tutorial, and none in a save begun before them (turn.js newGame).
+  hard: [{ share: 1, cut: 0, think: 0.25, edge: 1.05, income: 1.05 }, { share: 0.5, cut: 0.25, think: 0.5, edge: 1.1, income: 1.1 }, { share: 0.25, cut: 0.35, think: 0.75, edge: 1.15, income: 1.2 }],
+  // What strategic play wins at standard: every house is cut (or boosted) to about this share,
+  // and the harder levels step down from it (the author, 2026-12-14: "new standard: bot wins
+  // about 15%, no house under 10%"; until then each house played uncut unless it won over the
+  // ceiling, and Sicily, outside the tutorial, was cut to 30). The tutorial is not cut.
+  standardAim: 15,
+  // No house's standard start under houseFloor % with strategic play (the author, 2026-12-02:
+  // "10 should be our minimum"; 2026-12-14: "no house under 10%"), nor over houseCeil % (the
+  // author, 2026-12-02, on Castile at 46.5%: a ceiling near 35%, "Yes"). Since the standard aim
+  // went to 15 both are checks, not aims: sim/best.js flags a house outside them.
+  houseFloor: 10, houseCeil: 35,
 
   // Loyalty (0-100) of each province and each bound realm.
   loyBase: 45, loyMargin: 0.7, loyFaith: 10, loyCulture: 5, loyFresh: 15,

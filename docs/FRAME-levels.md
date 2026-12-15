@@ -1,4 +1,4 @@
-# Frame: harder levels that make the rivals better (draft, 2026-12-12, not approved)
+# Frame: harder levels that make the rivals better (approved 2026-12-14, built)
 
 The author, after his Fatimid century (2026-12-12): "I agree it needs to be made harder, but the
 current hard just reduces the income and levy correct? It should also make the other realms get
@@ -69,3 +69,30 @@ at that level as today.
 4. The picker's words.
 
 Not before the slot fix (round 23) has its gate, so that each change is measured on its own.
+
+## 7. Approved and built (2026-12-14)
+
+The author: "(1) all three rival bonuses (thinking, fighting, building), at varying strengths by
+level; (2) fighting bonus against the player only, as long as balancing still works; (3) new
+standard: bot wins about 15%, no house under 10%; (4) saves already begun keep their level (only
+playtests). Build it."
+
+- The dials are `D.hard[level].think / .edge / .income` in `src/data/tuning.js`, at the table's
+  numbers. `turn.js newGame` writes them into the save (`opts.dials`) when a game begins; a save
+  without them plays without them, so a game begun before keeps its level. None in the tutorial.
+- Thinking: `realm.js drawTemper` turns a drawn temperament to strategic with the chance, on a
+  stream of its own (every other draw falls as before), at the start and at each succession. A
+  measurement that sets every temperament is left as set.
+- Fighting: `armies.js odds`, the one estimate of a battle, multiplies a side by the edge when
+  the player is on the other side and not on its own.
+- Building: `realm.js income`, a rival's whole income (land, trade, council).
+- World switches `noThink`, `noEdge`, `noRich` (gate:check proves each changes the end state).
+- The fit: one grid at one level's dials cannot read off all three levels, so `sim/hard.js` now
+  searches each house and level with its own dials on (`hardlib.js fitLevels`: standard uncut,
+  then three rounds of cuts toward the aim). Standard aims at `D.standardAim` 15 for every house,
+  cut or boosted; hard and harder at half and a quarter of it. Founded thrones the same way
+  (`sim/difficulty.js`), their standard uncut.
+- The picker says "Each step up, your rivals plan better, fight harder and grow richer", with
+  the working behind a tap.
+- Not yet: the refit itself and the whole gate. Both run on the engine merged with the capture
+  branch (the author: "then one full run measures capture, refit and levels together").

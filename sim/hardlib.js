@@ -24,23 +24,65 @@ export function pickCut(cuts, wins, target) {
   return cuts[cuts.length - 1];
 }
 
-/** Arms for one house over the grid (cut 0 is the standard), and, given chosen cuts, the arms
- *  that confirm each level. `base` carries start, world and a name stem. */
-export const GRID = [0, ...D.hardGrid];
-// Every arm names its cut, 0 included, so a house's standard cut (turn.js) never adds to it.
-export const gridArms = (base) => GRID.map((c) => ({ ...base, name: `${base.name}@${c}`, world: { ...(base.world || {}), cut: c, ...(c ? { hard: 1 } : {}) } }));
-export const levelArms = (base, cuts) => cuts.map((c, lv) => (lv || c) && { ...base, name: `${base.name}#${lv}`, world: { ...(base.world || {}), cut: c, ...(lv ? { hard: lv } : {}) } }).filter(Boolean);
-
-/** From a house's grid rows: the chosen cut for each level. Level 0 cuts nothing, unless
- *  `standard` is given (D.standardWin, houses of 1100 only): then level 0 is cut to win that,
- *  and the harder levels are sized from it. */
-export function chooseCuts(rows, name, standard = null) {
-  const wins = GRID.map((c) => winPct(rows.filter((r) => r.arm === `${name}@${c}`)));
-  // A house never won at standard has nothing to size against: it keeps D.hard's flat cuts.
-  if (!wins[0]) return { gridWins: wins, cuts: D.hard.map((h) => h.cut) };
-  const top = standard !== null && wins[0] > standard ? standard : wins[0];
-  const cuts = D.hard.map((h, lv) => (lv || top !== wins[0] ? pickCut(GRID, wins, h.share * top) : 0));
-  // Each harder level cuts at least five points more than the one before it.
-  for (let lv = cuts[0] ? 1 : 2; lv < cuts.length; lv++) cuts[lv] = Math.max(cuts[lv], Math.round((cuts[lv - 1] + 0.05) * 100) / 100);
-  return { gridWins: wins, cuts };
+/** Fits each level's cut to its aim by search, with that level's rival dials on (FRAME-levels:
+ *  a level is the rivals' dials and the player's cut together, so each level needs its own
+ *  curve; one grid at the standard dials no longer reads off all three). `bases`: arms
+ *  { name, start, pol, world }; `aimsOf(name, w0)` gives each level's aim, % won, from the win
+ *  at cut 0 at standard (null: the level plays uncut). Round 0 plays every base at standard,
+ *  uncut; then three rounds for each level: at its prior cut, a step of STEP toward the aim, and
+ *  a secant through the two (or a further step while the aim is not straddled). The cut is read
+ *  off every point tried, the curve made non-increasing; each level cuts at least as much as the
+ *  one before. Returns { name: { w0, cuts, tried: [[[cut, win], ...] a level] } } and the rows. */
+const STEP = 0.1, LO = -0.6, HI = 0.8;
+const r2 = (x) => Math.round(x * 100) / 100;
+const levelArm = (base, lv, c) => ({ ...base, name: `${base.name}~${lv}@${r2(c)}`, world: { ...(base.world || {}), cut: r2(c), ...(lv ? { hard: lv } : {}) } });
+export async function fitLevels(bases, aimsOf, seeds, prior = () => null) {
+  const tasksOf = (arms) => arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
+  const rows = [];
+  const play = async (arms) => { const rs = await playAll(tasksOf(arms)); rows.push(...rs); return rs; };
+  const win = (rs, arm) => winPct(rs.filter((r) => r.arm === arm.name));
+  const r0 = await play(bases.map((b) => levelArm(b, 0, 0)));
+  const fit = {};
+  for (const b of bases) {
+    const w0 = win(r0, levelArm(b, 0, 0)), aims = aimsOf(b.name, w0);
+    fit[b.name] = { w0, aims, tried: D.hard.map((_, lv) => (lv ? [] : [[0, w0]])) };
+  }
+  const open = (name, lv) => fit[name].aims[lv] !== null && fit[name].aims[lv] !== undefined;
+  const next = (name, lv) => {
+    const { tried, aims } = fit[name], pts = tried[lv], aim = aims[lv];
+    if (!pts.length) return prior(name, lv) ?? D.hard[lv].cut;
+    if (lv === 0 && pts.length === 1 && prior(name, 0) && r2(prior(name, 0)) !== 0) return prior(name, 0);
+    const [c1, w1] = pts.at(-1);
+    const below = pts.filter(([, w]) => w < aim), above = pts.filter(([, w]) => w >= aim);
+    if (below.length && above.length) {   // straddled: the secant through the nearest on each side
+      const a = above.reduce((m, p) => (p[0] > m[0] ? p : m)), z = below.reduce((m, p) => (p[0] < m[0] ? p : m));
+      return a[1] === z[1] ? (a[0] + z[0]) / 2 : a[0] + ((a[1] - aim) / (a[1] - z[1])) * (z[0] - a[0]);
+    }
+    return w1 >= aim ? c1 + STEP * pts.length : c1 - STEP * pts.length;   // not yet straddled: step on, wider
+  };
+  for (let round = 0; round < 3; round++) {
+    const arms = [];
+    for (const b of bases) for (let lv = 0; lv < D.hard.length; lv++) {
+      if (!open(b.name, lv)) continue;
+      const c = r2(Math.min(HI, Math.max(LO, next(b.name, lv))));
+      if (fit[b.name].tried[lv].some(([x]) => x === c)) continue;
+      arms.push([b.name, lv, levelArm(b, lv, c), c]);
+    }
+    const rs = await play(arms.map((a) => a[2]));
+    for (const [name, lv, arm, c] of arms) fit[name].tried[lv].push([c, win(rs, arm)]);
+  }
+  for (const b of bases) {
+    const f = fit[b.name];
+    f.cuts = D.hard.map((_, lv) => {
+      if (!open(b.name, lv)) return lv ? D.hard[lv].cut : 0;   // a level with no aim (a throne never won): the flat cut
+      const pts = [...f.tried[lv]].sort((x, y) => x[0] - y[0]);
+      // Already under the aim at the least cut tried, or still over it at the most: that end.
+      if (pts[0][1] <= f.aims[lv]) return pts[0][0];
+      return pickCut(pts.map((p) => p[0]), pts.map((p) => p[1]), f.aims[lv]);
+    });
+    for (let lv = 1; lv < f.cuts.length; lv++) if (open(b.name, lv)) f.cuts[lv] = Math.max(f.cuts[lv], f.cuts[lv - 1]);
+  }
+  return { fit, rows };
 }
+/** The win measured nearest a level's chosen cut, and how far that cut is from it. */
+export const nearest = (pts, c) => pts.reduce((m, p) => (Math.abs(p[0] - c) < Math.abs(m[0] - c) ? p : m));

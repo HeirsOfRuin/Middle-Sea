@@ -183,6 +183,20 @@ button.primary small { color: rgba(255, 248, 236, .9); }
 .title .stack, .title > .warn { margin-left: 20px; margin-right: 20px; }
 .title .stack button.primary { font-family: var(--font-caps); font-size: 1.25rem; letter-spacing: .04em; padding: 10px 14px; }
 .title .stack button.primary small { font-family: var(--font-body); font-size: .95rem; letter-spacing: 0; }
+/* The eras (the author, 2026-12-14): the year in the margin, as a chronicle dates its entries;
+   the one coming soon a little fainter than a live one, the two in development fainter still. */
+.title .erah { margin: 18px 20px 0; font-family: var(--font-caps); letter-spacing: .12em; color: var(--ink-2); font-weight: normal; text-align: center; }
+.title .eras { margin-top: 8px; }
+.title .eras button.era { display: grid; grid-template-columns: 4.8em 1fr; column-gap: 10px; align-items: baseline; text-align: left; }
+.title .eras button.era .yr { grid-row: 1 / span 2; }
+.title .eras button.era strong { font-family: var(--font-caps); font-weight: normal; letter-spacing: .03em; }
+.title .eras button.era small { grid-column: 2; }
+.title .era-open { display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--edge); border-radius: 4px; }
+.title .era-open .era-name { margin: 0; display: flex; gap: 10px; align-items: baseline; }
+.title .era-open .era-name .yr, .title .eras button.era .yr { font-family: var(--font-caps); letter-spacing: .04em; color: var(--rubric); font-size: 1.05rem; min-width: 4.8em; }
+.title .era-open .era-name strong { font-family: var(--font-caps); font-weight: normal; letter-spacing: .03em; font-size: 1.1rem; }
+.title .eras button.era.soon:disabled { opacity: .75; }
+.title .eras button.era.dev:disabled { opacity: .42; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .pair button { text-align: center; font-size: .95rem; }
 .lede { font-size: 1.12rem; }

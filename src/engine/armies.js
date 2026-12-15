@@ -141,7 +141,10 @@ export function odds(s, mine, theirs, pid, plans = {}) {
     const gen = Math.max(0, ...list.map((a) => general(s, a)));
     const last = home && list.some((a) => s.realms[a.owner].capital === pid && s.prov[pid].owner === a.owner);
     const firm = (plan || 'pitched') === 'hold' ? 1 + realmFx(s, s.realms[list[0].owner], 'hold') : 1;   // Greek fire (tech.js)
-    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus * (small(s, s.prov[pid].owner) ? D.small.home : 1) : 1) * (last ? D.lastStand : 1) * firm;
+    // The save's level: rivals fight harder against the player, and only against the player
+    // (D.hard edge; FRAME-levels, the author, 2026-12-14), so wars between rivals go as before.
+    const edge = s.opts.dials && !list.some((a) => a.owner === s.player) && other.some((a) => a.owner === s.player) ? s.opts.dials.edge : 1;
+    return men * (1 + D.generalBonus * gen) * (home ? D.homeBonus * (small(s, s.prov[pid].owner) ? D.small.home : 1) : 1) * (last ? D.lastStand : 1) * firm * edge;
   };
   const owner = s.prov[pid].owner;
   const homeMine = mine.some((a) => friendly(s, a.owner, owner)), homeTheirs = theirs.some((a) => friendly(s, a.owner, owner));

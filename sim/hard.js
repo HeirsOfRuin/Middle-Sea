@@ -1,59 +1,44 @@
-// The harder starts (D.hard), sized to each house of 1100 and measured. Strategic play is run at
-// every cut of D.hardGrid; each level's cut is the one where it wins its share (D.hard) of what it
-// wins at standard; then each level is played again at its cut, on the same seeds, to confirm.
+// The levels (D.hard), sized to each house of 1100 and measured (FRAME-levels). A level is the
+// rivals' dials (thinking, fighting the player, income) and the player's cut together; the cut is
+// the fine dial. Standard aims at D.standardAim for every house (the author, 2026-12-14: "bot
+// wins about 15%, no house under 10%"), cut where it wins more and boosted (a negative cut: more
+// income and levy) where it wins less; each harder level at its share of that (D.hard share).
+// Each house and level is searched with its own dials on (sim/hardlib.js fitLevels).
 // Writes src/data/hard.js, which newGame reads for the cut and the aims page for the win.
 // Founded thrones are sized the same way by sim/difficulty.js.
 //   node sim/hard.js [seeds=200]
 import { writeFileSync } from 'node:fs';
 import { PLAYABLE } from '../src/data/era1100.js';
 import { D } from '../src/data/tuning.js';
-import { GRID, chooseCuts, gridArms, levelArms, pickCut, playAll, winPct } from './hardlib.js';
+import { HARD } from '../src/data/hard.js';
+import { fitLevels, nearest } from './hardlib.js';
 
 const per = Number(process.argv[2] || 200);
 const seeds = Array.from({ length: per }, (_, i) => 13 + i * 7907);
 const t0 = Date.now();
-const base = (start) => ({ name: start, start, pol: 'strategic' });
-const tasksOf = (arms) => arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
-
-const grid = await playAll(tasksOf(PLAYABLE.flatMap((st) => gridArms(base(st)))));
-// A house's standard aim: its own (D.standardWin), or the ceiling's aim when it wins over the
-// ceiling (D.houseCeil), or none (it plays uncut).
-const aimOf = (st, w0) => D.standardWin[st] ?? (w0 > D.houseCeil ? D.ceilAim : null);
-const chosen = Object.fromEntries(PLAYABLE.map((st) => [st, chooseCuts(grid, st, null)]).map(([st, c]) => [st, aimOf(st, c.gridWins[0]) === null ? c : chooseCuts(grid, st, aimOf(st, c.gridWins[0]))]));
-// A house under the floor (D.houseFloor) is helped at its standard start: the smallest boost of
-// BOOST (a negative cut, more income and levy) that brings strategic play to D.floorAim, read
-// off a curve made non-decreasing; its harder levels are sized from that aim.
-const BOOST = [-0.1, -0.2, -0.3, -0.4];
-const low = PLAYABLE.filter((st) => D.standardWin[st] === undefined && chosen[st].gridWins[0] < D.houseFloor);
-const boosts = low.length ? await playAll(tasksOf(low.flatMap((st) => BOOST.map((c) => ({ ...base(st), name: `${st}@${c}`, world: { cut: c } }))))) : [];
-for (const st of low) {
-  const at = [0, ...BOOST], wins = [chosen[st].gridWins[0], ...BOOST.map((c) => winPct(boosts.filter((r) => r.arm === `${st}@${c}`)))];
-  const m = []; for (let i = 0; i < wins.length; i++) m.push(i ? Math.max(m[i - 1], wins[i]) : wins[i]);
-  let boost = at.at(-1);
-  for (let i = 1; i < at.length; i++) if (m[i] >= D.floorAim) { const f = m[i] === m[i - 1] ? 1 : (D.floorAim - m[i - 1]) / (m[i] - m[i - 1]); boost = Math.round((at[i - 1] + f * (at[i] - at[i - 1])) * 100) / 100; break; }
-  const g = chosen[st].gridWins;
-  const cuts = D.hard.map((h, lv) => (lv ? pickCut(GRID, g, h.share * D.floorAim) : boost));
-  for (let lv = 2; lv < cuts.length; lv++) cuts[lv] = Math.max(cuts[lv], Math.round((cuts[lv - 1] + 0.05) * 100) / 100);
-  chosen[st] = { ...chosen[st], cuts, boostWins: wins };
-}
-const confirm = await playAll(tasksOf(PLAYABLE.flatMap((st) => levelArms(base(st), chosen[st].cuts))));
-const runs = grid.length + boosts.length + confirm.length;
+const bases = PLAYABLE.map((start) => ({ name: start, start, pol: 'strategic' }));
+const aims = () => D.hard.map((h) => h.share * D.standardAim);
+const { fit, rows } = await fitLevels(bases, aims, seeds, (st, lv) => HARD[st]?.cut?.[lv] ?? null);
 const se = (p) => Math.sqrt((p * (100 - p)) / per);
 
-console.log(`HARDER STARTS, SIZED TO EACH HOUSE  strategic play, ${per} seeds an arm; ${runs} runs in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-console.log(`  targets: each level wins ${D.hard.map((h) => `${Math.round(h.share * 100)}%`).join(', ')} of standard; grid of cuts ${GRID.join(', ')}`);
+console.log(`LEVELS, SIZED TO EACH HOUSE  strategic play, ${per} seeds an arm; ${rows.length} runs in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a.toFixed(1)}%`).join(', ')}; rivals' dials ${D.hard.map((h, lv) => `L${lv} think ${h.think} edge ${h.edge} income ${h.income}`).join(' | ')}`);
 const out = {};
 for (const st of PLAYABLE) {
-  const { gridWins, cuts } = chosen[st];
-  const wins = cuts.map((c, lv) => (lv || c ? winPct(confirm.filter((r) => r.arm === `${st}#${lv}`)) : gridWins[0]));
-  const top = cuts.map((c, lv) => { const rs = lv || c ? confirm.filter((r) => r.arm === `${st}#${lv}`) : grid.filter((r) => r.arm === `${st}@0`); return (100 * rs.filter((r) => r.great).length) / rs.length; });
-  out[st] = { cut: cuts, win: wins.map((w) => Math.round(w * 10) / 10) };
-  console.log(`  ${st.padEnd(10)} grid ${gridWins.map((w) => w.toFixed(1)).join(' ')}${chosen[st].boostWins ? ` | boosts ${BOOST.join(', ')}: ${chosen[st].boostWins.slice(1).map((w) => w.toFixed(1)).join(' ')}` : ''}`);
-  console.log(`  ${''.padEnd(10)} ${cuts.map((c, lv) => `L${lv} cut ${Math.round(c * 100)}% win ${wins[lv].toFixed(1)}±${se(wins[lv]).toFixed(1)} (target ${(D.hard[lv].share * (aimOf(st, gridWins[0]) ?? (chosen[st].boostWins ? D.floorAim : wins[0]))).toFixed(1)}) top3 ${top[lv].toFixed(1)}`).join(' | ')}`);
+  const f = fit[st];
+  // The win recorded is the one measured at the cut tried nearest the chosen cut.
+  const wins = f.cuts.map((c, lv) => nearest(f.tried[lv], c)[1]);
+  out[st] = { cut: f.cuts, win: wins.map((w) => Math.round(w * 10) / 10) };
+  console.log(`  ${st.padEnd(10)} uncut at standard ${f.w0.toFixed(1)}±${se(f.w0).toFixed(1)}`);
+  for (let lv = 0; lv < f.cuts.length; lv++) {
+    const n = nearest(f.tried[lv], f.cuts[lv]);
+    console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}%  win ${n[1].toFixed(1)}±${se(n[1]).toFixed(1)} at cut ${Math.round(n[0] * 100)}% (aim ${f.aims[lv].toFixed(1)})  tried ${f.tried[lv].map(([c, w]) => `${Math.round(c * 100)}%:${w.toFixed(1)}`).join(' ')}`);
+  }
 }
-writeFileSync(new URL('../src/data/hard.js', import.meta.url), `// GENERATED by sim/hard.js (${per} seeds an arm, ${runs} runs): for each house of 1100, the share
-// each level of D.hard cuts from its income and levy (sized to the house), and strategic play's
-// wins, %, at that cut. newGame reads the cut; the aims page shows the win.
+writeFileSync(new URL('../src/data/hard.js', import.meta.url), `// GENERATED by sim/hard.js (${per} seeds an arm, ${rows.length} runs): for each house of 1100, the
+// share each level of D.hard cuts from the player's income and levy (below zero: adds), sized to
+// the house with that level's rival dials on, and strategic play's wins, %, measured at the cut
+// tried nearest it. newGame reads the cut; the aims page shows the win.
 // Re-run after any change to the rules or their numbers.
 export const HARD_N = ${per};
 export const HARD = {
