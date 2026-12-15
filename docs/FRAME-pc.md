@@ -1,4 +1,4 @@
-# Frame: a PC game, not a phone app (proposed 2026-12-15, for the author's approval)
+# Frame: a PC game, not a phone app (approved 2026-12-15)
 
 The author, 2026-12-03: "How would you take this game and make it a higher end Pc game?
 Not a phone app"
@@ -7,8 +7,36 @@ The author, 2026-12-15, asked whether "higher end" meant presentation or depth: 
 means taking it to the next level beyond what the phone games can accomplish and try to
 rival things like CK3, knights of honour 2, and total war (without the art budget)"
 
-This reverses decision (4) of 2026-11-28, "phone first, like the rest of the stable"
-(SPEC, Decisions). Everything else in the SPEC stands unless a section below names it.
+**Approved**, the author, 2026-12-15: "The PC plan is approved. Yes to battles you fight
+by hand, with your proposed cap of about 15 points over auto-resolve. Go with the defaults
+on the five questions in section 9. Treat the desktop app and the phone app as two separate
+games: nothing in the PC work should change or break the phone version. It also must not
+interfere with what the 4x and Middle Sea sessions are working on. Don't change code
+they're changing, and don't build until the Middle Sea 24-hour test has finished."
+
+The phone game keeps decision (4), "phone first", and every other SPEC decision. The PC
+game starts from them and departs where this frame says.
+
+## 0. Two separate games
+
+The phone game must never be changed or broken by the PC work. The PC work will change
+the rules: fought battles, characters, more provinces. Two games sharing one engine
+cannot both hold that. So:
+
+- **The PC game is a fork in its own repository.** It is taken from Middle Sea's default
+  branch once the whole gate (the "24-hour test", 68,800 runs) has finished and been
+  merged, so it starts from a measured engine.
+- **Nothing flows back.** The PC work never pushes to the Middle Sea repository. The
+  phone game, its sessions and its gate carry on as if the PC game did not exist.
+- **Fixes can flow forward, on purpose.** The fork keeps Middle Sea's history, so a phone
+  fix or balance change can be merged into the PC game when it is wanted. It is never
+  merged automatically, and never without the PC gate run on it.
+- **The PC game has its own contracts:**
+  - its own golden set, gate and win targets, measured on its own rules;
+  - its own save key: never `middlesea.save`, which is the phone game's contract;
+  - its own store page. No save moves between the two games.
+- **Until the fork exists, nothing is built.** Only this frame changes. It is the only
+  file the PC work has touched in Middle Sea, and no other session edits it.
 
 ## 1. The problem with what exists
 
@@ -54,8 +82,8 @@ What "rival" means for each game:
 | C. Godot front end, JS rules run as a hidden helper process | Godot draws; the rules run in Node and talk over `view()` / `advance()` | Two languages and two toolchains to package. Its only gain is 3D, which we have no art budget for | No, unless the 2D map hits a wall |
 | D. Tauri instead of Electron | Smaller download (it uses the system's own browser engine) | On Linux and Steam Deck that engine is WebKitGTK, whose WebGL is slower and less consistent; the Steam overlay is less reliable | No. Electron's bigger download is worth one browser on every machine |
 
-The web build stays: it is how the author playtests from a chat, and it is the same
-code the desktop app wraps.
+The PC game keeps a web build of itself for playtests from a chat; it is the same code
+the desktop app wraps. The phone game is Middle Sea's repository, unchanged (§0).
 
 ### 3b. Battles
 
@@ -154,6 +182,7 @@ The phone smoke test (390 × 844) becomes a desktop smoke at 1920 × 1080 and
 
 | Step | Builds | Exit |
 |---|---|---|
+| P0. The fork | The PC repository, forked from Middle Sea's default branch after the whole gate. Its own name, save key and CLAUDE.md | Its golden set matches Middle Sea's at the fork point |
 | P1. Desktop shell | Electron. The existing screens at 1080p with mouse and keys. The desktop smoke | Plays a century on a PC; the golden set unchanged |
 | P2. The map | Province-ID image, shader, relief, rivers, manuscript glyphs, map modes. Still 122 provinces | The author's verdict on the look; the golden set unchanged |
 | P3. Desktop screens | Tooltips inside tooltips, ledgers, the outliner, the grip on hover | The author can find every number's working without a guide |
@@ -180,7 +209,7 @@ numbers in its commit, as CLAUDE.md requires.
   a short, dramatic century in which authority and succession decide everything, and
   history that is checked. It is not size.
 
-## 9. Questions for the author (the default if unanswered)
+## 9. Questions for the author (answered 2026-12-15: every default taken)
 
 1. **Fought battles (3b, B3), replacing decision (3)'s "no tactical grid"?** *(Default:
    yes, optional, with auto-resolve always offered and skill bounded as in 3b.)*
@@ -188,9 +217,16 @@ numbers in its commit, as CLAUDE.md requires.
    even strength? *(Default: yes.)*
 3. **Electron and Steam (3a, A)?** *(Default: yes.)*
 4. **The phone:** drop it as a target, keeping the web build for playtests? *(Default:
-   yes.)*
+   yes.)* As approved, this applies to the PC game only. The phone game is its own game
+   (§0).
 5. **More provinces (P6), about 300?** *(Default: yes, after P4, in its own frame.)*
 
 ## Status
 
-Proposed 2026-12-15. Nothing built.
+**Approved 2026-12-15. Nothing built.** Waiting on Middle Sea's whole gate. It runs on the
+default branch once the round-24 refit is committed and merged. That was planned for
+2026-12-15 afternoon (UTC), so the gate ends about a day after it starts.
+
+Before P0 the author decides where the fork lives: a new private repository. Figures in
+§1 (122 provinces, 60 realms, six houses) are from commit `682517b`. Middle Sea has moved
+since (eight houses, levels, eras), so P0 restates them from the fork point.
