@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { newGame, advance, view, kingdoms } from '../src/engine/game.js';
 import { decide } from '../sim/bot.js';
 import { TEMPERS } from '../src/engine/policy.js';
+import { HARD } from '../src/data/hard.js';
 
 function century(seed, start, pol, each = () => {}) {
   let s = newGame({ seed, start, standing: TEMPERS[pol] });
@@ -53,8 +54,12 @@ test('the view is computed, never NaN, for every house', () => {
 
 // A harder start (D.hard) takes from the player's realm only. Any house may take it, a founded
 // one too; never the tutorial, never a lord inside a kingdom.
+// The house is read from the fitted cuts: since levels turned the rivals' dials (FRAME-levels), the
+// fit may give a house one cut at every level (Sicily, round 24), and the test is of the cut.
 test('a harder start cuts the player and no one else', () => {
-  const a = newGame({ seed: 7, start: 'sicily' }), b = newGame({ seed: 7, start: 'sicily', hard: 2 });
+  const st = Object.keys(HARD).find((h) => HARD[h].cut[2] > Math.max(0, HARD[h].cut[0]));
+  assert.ok(st, 'some house takes a larger cut at the hardest level');
+  const a = newGame({ seed: 7, start: st }), b = newGame({ seed: 7, start: st, hard: 2 });
   assert.ok(view(b).realm.income < view(a).realm.income && view(b).realm.levy < view(a).realm.levy);
   for (const id of Object.keys(a.realms)) if (id !== a.player) assert.equal(a.realms[id].men, b.realms[id].men);
   assert.equal(view(b).hard, 2);

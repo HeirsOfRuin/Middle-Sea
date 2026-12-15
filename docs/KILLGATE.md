@@ -16,6 +16,46 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R24 Round 24: the cuts refitted with capture and levels (2026-12-15)
+
+On the engine with capture, rounds 22 and 23 and levels merged (`84c499b`), the cuts were
+refitted with each level's rival dials on (`node sim/hard.js 200`, **15,200 runs**, 5,704 s of play
+on four cores; seeds other than the gate's). Standard aims at 15% for every house (the author,
+2026-12-14), each harder level at its share: 7.5% and 3.8%.
+
+| House | Uncut at standard | Cuts, round 24 | Wins at the cut tried nearest | Cuts, round 23 |
+|---|---|---|---|---|
+| Byzantium | 31.5 | 11%, 11%, 11% | 17.5 ±2.7, **3.0**, **0.5** | 10, 20, 29 |
+| Castile | 14.0 | −2, 4, 6 | 20.0 ±2.8, 9.0, 2.0 | 0, 9, 21 |
+| Sicily | 82.5 | 42, 42, 42 | 14.5 ±2.5, 5.5, 1.5 | 42, 48, 53 |
+| Rum | 11.5 | −2, 4, 9 | 18.0 ±2.7, 7.5, 3.0 | 0, 14, 24 |
+| Jerusalem | 18.0 | 10, 37, 49 | 15.0 ±2.5, 7.5, 4.0 | 0, 27, 48 |
+| Hungary | 14.5 | −1, 5, 6 | 14.5 ±2.5, 6.5, 2.0 | 0, 7, 21 |
+| England | 45.0 | 18, 21, 25 | 11.0 ±2.2, 5.0, 3.5 | 10, 23, 30 |
+| Fatimids | 85.5 | 48, 49, 49 | 9.0 ±2.0, 5.5, 2.5 | 44, 50, 55 |
+
+A negative cut adds to the player's income and levy: Castile, Rum and Hungary win under 15% at
+standard uncut, now that the rivals think, fight and earn harder.
+
+**gate:best on the refitted cuts** (`npm run gate:best`, the gate's seeds, 200 a house, **1,600
+runs**, 2,895 s, code `7c771f70f613`): strategic play wins **13.9 ±0.9%** pooled (top three 4.6
+±0.5, survives 52.8 ±1.2, Legacy median 1.00). By house: Byzantium 11.5 ±2.3, Castile 14.5,
+Sicily 11.5, Rum 14.5, Jerusalem 15.5, Hungary 15.5, England 15.0, the Fatimids 13.5 (each ±2.3
+to 2.6). **Every house is inside the band** (floor 10, ceiling 35). No baseline cache on these
+seeds exists for the merged engine, so the change is not paired; the default branch's dials alone
+on round 23's cuts (618b6fb) won 16.4 ±0.9.
+
+**A fault in the fit, for the author.** `sim/hardlib.js` (line 83) floors each harder level's cut
+at the level below's, so a noisy bump cannot make a harder level easier. With the rivals' dials
+the harder levels are already harder at the same cut, and for three houses the floor binds:
+Byzantium, Sicily and the Fatimids take one cut at all three levels. Byzantium's harder levels
+then fall far under their aims, **3.0 and 0.5 against 7.5 and 3.8**: at a cut of −10% its second
+level wins 32.5, so the cut its aim wants lies between, below the standard level's 11%. Sicily's
+second level (5.5 against 7.5) is near. A floor on the win (each level no easier than the one
+below) in place of the floor on the cut would let the fit reach those aims. Not changed: it moves
+numbers. The invariant test of the cut now reads a house whose cuts differ from the fitted table
+(Sicily's no longer do).
+
 ## R23c Capture merged with rounds 22 and 23: gate:check on 771289b (2026-12-15)
 
 Named R23c so it does not clash with the default branch's round 23. `771289b` merges the default
