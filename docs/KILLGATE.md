@@ -16,6 +16,33 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R23c Capture merged with rounds 22 and 23: gate:check on 771289b (2026-12-15)
+
+Named R23c so it does not clash with the default branch's round 23. `771289b` merges the default
+branch (`4343a57`: round 22's wariness and saving for posts, the last-slot fix, round 23's cuts)
+into the capture line (`7bab640`, measured alone in R22c). With capture switched off the merged
+engine is byte-identical to `4343a57` on 12 of 12 golden centuries, so the merge itself moved
+nothing; the golden set was re-hashed for capture on. `npm run check`: 66 tests pass, smoke clean.
+
+gate:check (`node sim/check.js`, code hash `2ca7f45bb3f0`, 40 seeds a part, floor 4), started
+2026-12-14 17:22 UTC, finished 2026-12-15 01:35 after two container restarts (both resumed from
+its cache): deterministic over 320 runs, and every run ended, moved its clock, kept its numbers
+finite and its land held. Of the **93** policy parts and world switches (round 22's 92 and
+noCapture), **90 change the end state**.
+
+- **noCapture** 40 of 40 seeds, **wary: off** 30 of 40 (round 22: 28), **posts: after** 40 of 40
+  (round 22: 39), the last two against strategic play. None is decoration.
+- **Three are flagged**, the same three as round 22: the answers to a rising, put down, treat and
+  release, 3 of 40 each (round 22: 2, 1, 2; R22c on the capture line: 4 to 5). The card is rare,
+  not dead (round 21 counted it in 7 of 40 strategic runs). The exit code is 1 on these alone.
+- The weakest of the rest: keeping the law 4 of 40, ignoring the crown's warning and the family
+  without the church 5, never raising a monument 8, raising the first, the heir's oaths and
+  integrating 9, the heir's kin and riding, the family without the army and never releasing 10.
+
+**Not run, on the author's word (2026-12-13):** the whole gate. He holds it until he answers
+`FRAME-levels.md`, so that one full run measures capture, the refit and the levels together.
+Strategic against wide (Castile and Rum below the line in R22c) is re-read on that run.
+
 ## R23 Round 23: the last-slot fix, and the cuts refitted (2026-12-12)
 
 The last-slot fix (`d64f77b`, merged in `1a5f84c`): a building begun in a province's last free

@@ -1,4 +1,4 @@
-# Status (2026-12-14)
+# Status (2026-12-15)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -17,8 +17,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   whole gate waits for the author's answer on `FRAME-levels.md`.
 - **Capture in battle** (`FRAME-captive.md`) is merged in (2026-12-14). Measured alone on the
   round 21 engine (`KILLGATE.md` R22c, 70,400 runs): good play −0.9 ±1.3 ~ pooled. With capture
-  off the merged engine is byte-identical to round 23. Its gate:check on the merged engine is
-  R23c. The author wants one whole gate for capture, the refit and the levels together: it waits
+  off the merged engine is byte-identical to round 23. gate:check on the merged engine (R23c,
+  320 runs): 90 of 93 parts change the end state, the same three rare rising answers flagged. The author wants one whole gate for capture, the refit and the levels together: it waits
   for `FRAME-levels.md`.
 - **Phase 4** (the vertical slice: one house at full depth, its events, era goals, the tutorial)
   is next. Its story layer is drafted in `FRAME-story.md`, not approved.
@@ -55,7 +55,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 
 ## Recently done
 
-- 2026-12-14: capture merged with rounds 22 and 23; golden set re-hashed; gate:check R23c.
+- 2026-12-15: gate:check on the merged engine (R23c, 90 of 93 live).
+- 2026-12-14: capture merged with rounds 22 and 23; golden set re-hashed.
 - 2026-12-11: capture's whole gate (R22c, 70,400 runs).
 - 2026-12-12: round 22's whole gate (72,000 runs); the last-slot fix; the cuts refitted; the two
   draft frames, levels and works.
