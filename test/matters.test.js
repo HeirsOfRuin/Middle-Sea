@@ -50,3 +50,30 @@ test('every matter has two or three answers (a ransom four), and its last can al
   }
   assert.ok(seen > 30 && s.ended);
 });
+
+// The author's Castile century (2026-12-14): matters ran out after 1150, and gold answers were
+// taken every time at incomes of 75 to 157 gold a turn.
+import { mattersOf } from '../src/engine/matters.js';
+import { income } from '../src/engine/realm.js';
+import { D } from '../src/data/tuning.js';
+
+test('a quieter kind may not spend its century in the first quarter', () => {
+  const s = newGame({ seed: 3, start: 'castile' }), r = s.realms[s.player];
+  r.mattersN = { scholars: 1 };
+  s.t = 40;
+  assert.ok(!mattersOf(s, r).some((m) => m.kind === 'scholars' && !m.chained), 'a second scholars matter before 1125');
+  let seen = false;
+  for (s.t = 52; s.t < 120 && !seen; s.t += 2) seen = mattersOf(s, r).some((m) => m.kind === 'scholars');
+  assert.ok(seen, 'no second scholars matter in the second quarter');
+});
+
+test("a gold answer's price grows with the realm's income; what an answer pays does not", () => {
+  const s = newGame({ seed: 3, start: 'byz' }), r = s.realms[s.player];
+  r.gold = 10000;
+  const k = Math.max(1, income(s, r) / D.matters.priceIncome);
+  assert.ok(k > 2, `Byzantium's income ${income(s, r)} should price above the base`);
+  let found = null;
+  for (s.t = 0; s.t < 200 && !found; s.t += 2) found = mattersOf(s, r).find((m) => m.kind === 'scholars');
+  const patron = found.answers.find((a) => a.id === 'patron');
+  assert.equal(patron.gold, -Math.round(D.matters.scholarGold * k));
+});

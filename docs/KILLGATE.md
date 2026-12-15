@@ -52,6 +52,14 @@ floor of 10 by half a standard error), **Rum 22.0 ±2.9** (+7.5 ±3.2, the one m
 Jerusalem 19.0, Hungary 13.5, England 12.5, the Fatimids 14.0. Not refitted: the author's order
 (2026-12-15) is to refit again only if the whole gate puts a house outside the band.
 
+**With the matters spread and re-priced merged** (`3eec794`; a ransom already sized by income is
+not priced again; gate:best, 1,600 runs, code `a2c2573a35a6`, paired against `b49fbfc5dae0`):
+pooled **14.9 ±0.9%** (+0.6 ±1.2 ~), top three 6.4 ±0.6, survive 52.2. Byzantium 12.0, Castile
+16.0, **Sicily 9.5 ±2.1** (+0.5 ~, still under the floor by a quarter of a standard error), Rum
+18.5 (−3.5 ~), Jerusalem 14.5, Hungary 18.0, England 14.5, the Fatimids 16.0 (Legacy median +0.10
+±0.05, the one move past 2 SE). No win rate moved past 2 SE. This is the engine pushed to the
+default branch; the whole gate measures it next.
+
 **A fault in the fit, for the author.** `sim/hardlib.js` (line 83) floors each harder level's cut
 at the level below's, so a noisy bump cannot make a harder level easier. With the rivals' dials
 the harder levels are already harder at the same cut, and for three houses the floor binds:

@@ -93,11 +93,22 @@ export function mattersOf(s, r, skip = new Set()) {
   // A kind arises at most so many times a century, and the quieter kinds not again for years
   // (the author, 2026-12-02: the court "was just a co start repeat of the same ones").
   const pressing = (kind) => m.pressing.includes(kind) || CHAINED.includes(kind);
-  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - (pressing(kind) ? m.every : m.gap)) && (r.mattersN?.[kind] || 0) < (m.cap[kind] ?? m.capAll);
+  const capNow = (kind) => { const c = m.cap[kind] ?? m.capAll; return pressing(kind) ? c : Math.ceil(c * Math.min(1, (s.t + 1) / D.turns)); };
+  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - (pressing(kind) ? m.every : m.gap)) && (r.mattersN?.[kind] || 0) < capNow(kind);
   const out = [];
-  const add = (kind, at, facts, answers, chained = null) => { if (may(kind) || chained) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => ({ ok: true, why: '', ...a })), ...(chained ? { chained } : {}) }); };
+  // An answer's gold cost by the realm's means (priceIncome); a cost it cannot meet is refused.
+  // A sum already named (a ransom, sized by captive.js to the captive realm's income, and what is
+  // still owed of it) is `fixed`: priced again it would count the income twice.
+  const dear = Math.max(1, income(s, r) / m.priceIncome);
+  const priced = (a) => {
+    if (!(a.gold < 0) || a.every || a.fixed) return a;
+    const gold = -Math.round(-a.gold * dear);
+    return { ...a, gold, ...(a.ok !== false && r.gold < -gold ? { ok: false, why: `needs ${-gold} gold` } : {}) };
+  };
+  const add = (kind, at, facts, answers, chained = null) => { if (may(kind) || chained) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => priced({ ok: true, why: '', ...a })), ...(chained ? { chained } : {}) }); };
   const gold = r.gold;
-  const pay = (a, cost) => (gold >= cost ? a : { ...a, ok: false, why: `needs ${cost} gold` });
+  const pay = (a, cost) => (gold >= Math.round(cost * dear) ? a : { ...a, ok: false, why: `needs ${Math.round(cost * dear)} gold` });
+  const owe = (a, cost) => (gold >= cost ? { ...a, fixed: true } : { ...a, fixed: true, ok: false, why: `needs ${cost} gold` });
   const own = provsOf(s, r.id);
 
   // Rumours about a councillor whose loyalty has fallen under the line (council.js): the warning
@@ -132,8 +143,8 @@ export function mattersOf(s, r, skip = new Set()) {
     const heldFor = s.t - h.t;
     add('ransom', h.by, { who, name: p.name ?? null, price: h.price || null, land: asked, years: Math.floor(heldFor / 2) }, [
       // Only what the captor asked can be given: gold (whole or in parts) or the land.
-      ...(h.price ? [pay({ id: 'pay', gold: -h.price }, h.price),
-        r.ransom ? { id: 'instal', ok: false, why: 'a ransom is already being paid' } : pay({ id: 'instal', gold: -per, note: `then ${per} a half-year for ${CP.instal - 1} more half-years` }, per)] : []),
+      ...(h.price ? [owe({ id: 'pay', gold: -h.price }, h.price),
+        r.ransom ? { id: 'instal', ok: false, why: 'a ransom is already being paid' } : owe({ id: 'instal', gold: -per, note: `then ${per} a half-year for ${CP.instal - 1} more half-years` }, per)] : []),
       ...(h.ask ? [asked ? { id: 'cede', auth: -CP.cedeAuth } : { id: 'cede', ok: false, why: 'the land asked is no longer yours to give' }] : []),
       ...(who === 'ruler' ? [heldFor < CP.crownAfter ? { id: 'crown', ok: false, why: `not until he has been held ${CP.crownAfter / 2} years` }
         : !(heirOf(r) || r.kin > 0) ? { id: 'crown', ok: false, why: 'there is no one to crown' }
@@ -144,7 +155,7 @@ export function mattersOf(s, r, skip = new Set()) {
   if (r.ransom?.missed && s.realms[r.ransom.to]?.alive) {
     const rest = r.ransom.per * r.ransom.left;
     add('owed', r.ransom.to, { per: r.ransom.per, left: r.ransom.left, rest }, [
-      pay({ id: 'pay', gold: -rest }, rest),
+      owe({ id: 'pay', gold: -rest }, rest),
       { id: 'default', auth: -CP.defaultAuth, infamy: CP.defaultInfamy, note: 'they may make war on you without cost' },
     ]);
   }
@@ -186,7 +197,7 @@ export function mattersOf(s, r, skip = new Set()) {
     const from = byPower(s, alive(s).filter((x) => x.id !== r.id && !tied(r, x) && FAMILY[x.faith] === FAMILY[r.faith] && nTies(x) < D.maxTies && hops(r.capital, x.capital) <= m.offerReach && !atWarWith(s, r.id, x.id)), -1);
     const x = from.length ? from[Math.floor(roll.offer / ch.offer * from.length)] : null;
     if (x) add('offer', x.id, { theirs: r1(power(s, x)), ours: r1(power(s, r)) }, [
-      { id: 'accept', auth: power(s, x) > power(s, r) ? D.marryUp : 0 },
+      { id: 'accept', auth: power(s, x) > power(s, r) ? D.marryUp : 0, ...(power(s, r) > power(s, x) ? { note: 'their house will remember the courtesy' } : {}) },
       power(s, r) > power(s, x) ? { id: 'dowry', gold: m.dowryGold } : { id: 'dowry', ok: false, why: 'only the stronger house can ask a dowry' },
       { id: 'decline' },
     ]);
@@ -217,7 +228,7 @@ export function mattersOf(s, r, skip = new Set()) {
     const edge = provsOf(s, prey.id).filter((p) => own.some((q) => hops(p, q) === 1));
     const loot = Math.round(m.raidGold * Math.max(1, ...edge.map((p) => s.prov[p].dev)));
     add('raid', prey.id, { loot }, [
-      { id: 'allow', gold: loot, infamy: m.raidInfamy },
+      { id: 'allow', gold: loot, infamy: m.raidInfamy, note: 'their house will remember it' },
       { id: 'forbid', auth: -m.forbidAuth },
     ]);
   }
@@ -301,7 +312,7 @@ export function mattersOf(s, r, skip = new Set()) {
   const kin = neighbours(s, r).filter((x) => FAMILY[x.faith] === FAMILY[r.faith] && !atWarWith(s, r.id, x.id));
   if (kin.length && roll.refugee < ch.refugee) { const x = pickBy(kin, 'refugee'); add('refugee', x.id, {}, [
     pay({ id: 'shelter', gold: -m.shelterGold, note: 'one day he may ask for more' }, m.shelterGold),
-    { id: 'hand', gold: Math.min(m.handGold, Math.floor(x.gold)), infamy: m.handInfamy, note: 'his house pays for him' },
+    { id: 'hand', gold: Math.min(m.handGold, Math.floor(x.gold)), auth: -m.handAuth, infamy: m.handInfamy, note: 'his house pays for him; your lords call it shameful' },
     { id: 'away' },
   ]); }
   // Merchants offer a loan to a thin treasury.
@@ -314,7 +325,7 @@ export function mattersOf(s, r, skip = new Set()) {
   const pair = vs.length >= 2 ? [vs[0].id, vs[1].id] : notCap.length >= 3 ? [...notCap].sort((a, b) => s.prov[a].loy - s.prov[b].loy || (a < b ? -1 : 1)).slice(0, 2) : null;
   if (pair && roll.feud < ch.feud) add('feud', pair[0], { other: pair[1] }, [
     { id: 'judge', auth: -m.judgeAuth, loy: m.judgeLoy, note: 'both sides' },
-    { id: 'side', loy: m.sideLoy, note: `and −${m.sideLoy} to the other side` },
+    { id: 'side', loy: m.sideLoy, auth: m.sideAuth, note: `and −${m.sideLoy} to the other side` },
     { id: 'ignore', loy: -m.feudLoy, note: 'both sides' },
   ]);
   // A great feast and games.
@@ -368,6 +379,10 @@ export function answerMatters(s, r, answers = {}) {
   if (waiting.length) s.matters[r.id] = waiting; else delete s.matters[r.id];
 }
 
+/** x remembers what r did, for D.matters.mindTurns, in what it thinks of r (pacts.js attitude):
+ *  the latest deed replaces an earlier one. */
+function remember(s, x, r, v, why) { (x.mind ||= {})[r.id] = { v, why, until: s.t + M().mindTurns }; }
+
 /** A matter that will follow from this answer, on its turn (mattersOf reads r.chains). */
 function chain(r, kind, at, due) { (r.chains ||= []).push({ kind, at, due }); }
 
@@ -390,6 +405,7 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id !== 'decline' && x?.alive && !tied(r, x)) {
         r.wed = s.t; wed(s, r, x, rng);
         if (a.id === 'dowry') x.gold = Math.max(0, x.gold - a.gold);
+        if (a.id === 'accept' && power(s, r) > power(s, x)) remember(s, x, r, m.matchFavour, 'a match without a dowry');
       }
       break;
     }
@@ -402,7 +418,7 @@ function apply(s, r, mt, a, rng, m) {
       r.orderAsked = s.t;
       break;
     case 'raid':
-      if (a.id === 'allow') { const x = s.realms[mt.at]; if (x?.alive) x.gold = Math.max(0, x.gold - a.gold); r.infamy = (r.infamy || 0) + a.infamy; }
+      if (a.id === 'allow') { const x = s.realms[mt.at]; if (x?.alive) { x.gold = Math.max(0, x.gold - a.gold); remember(s, x, r, -m.raidWrong, 'it raided our land'); } r.infamy = (r.infamy || 0) + a.infamy; }
       break;
     case 'call': s.zeal[mt.at] = clamp(s.zeal[mt.at] + a.zeal, 0, 100); break;
     case 'see': if (a.id === 'defer') for (const pid of provsOf(s, r.id)) if (s.prov[pid].faith === r.faith) s.prov[pid].loy = clamp(s.prov[pid].loy + a.loy, 0, 100); break;

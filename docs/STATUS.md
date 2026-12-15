@@ -17,11 +17,11 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
   better (a share turned to strategic play), fight harder against the player only, and earn more;
   standard aims at 15% for the bot, no house under 10%. **Refitted with capture** (round 24,
-  15,200 runs): gate:best 13.9 ±0.9% pooled, every house 11.5 to 15.5 (1,600 runs). Battle
-  losses merged in (gate:best 14.3 ±0.9, paired +0.3 ±1.0 ~; Sicily 9.0 ±2.0, Rum 22.0 ±2.9,
-  +7.5 ±3.2). Merged into the default branch (the author, 2026-12-15); the whole gate runs there
-  next, for capture, the refit, levels and losses together. Refit again only if it puts a house
-  outside 10 to 35.
+  15,200 runs): gate:best 13.9 ±0.9% pooled, every house 11.5 to 15.5 (1,600 runs). With battle
+  losses merged: 14.3 ±0.9 (paired +0.3 ±1.0 ~; Sicily 9.0 ±2.0, Rum 22.0 ±2.9, +7.5 ±3.2). With
+  the matters spread and re-priced merged too: 14.9 ±0.9 (paired +0.6 ±1.2 ~; Sicily 9.5 ±2.1, Rum 18.5 ±2.7). All of it goes into the default
+  branch (the author, 2026-12-15); the whole gate runs there next, for capture, the refit,
+  levels, losses and matters together. Refit again only if it puts a house outside 10 to 35.
 - **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
 - **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
   Phase 4.
@@ -34,10 +34,8 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 ## Planned (from the author's Castile century, 2026-12-14)
 
-- **a. Matters run dry after 1150**: 39 and 37 in the first two quarter-centuries, then 5, then 2.
-  Each kind may come up only 4 times a century. Spread or renew them.
-- **b. One-answer matters**: 9 of 21 kinds always got the same answer (garrison 10 of 10 on
-  unrest, gift 10 of 10 on vassals). Make each a real choice; measure the answers as parts.
+- **a and b are built** (2026-12-15; SPEC): matters spread over the century; gold prices by
+  means; a raid and a courteous match remembered; refugee and feud answers re-costed.
 - **c. Castile's pacing**: the Almoravid war of the first winter decides the century; nothing
   threatened after 1121. A softer opening; a late rival or coalition.
 - **d. Late gold**: all 10 provinces at wealth 6, about 1,140 gold to gifts and piety. Bohemia,
@@ -64,6 +62,10 @@ gate:check only at the end of a phase, never on an unmerged branch.
   dials Byzantium, Sicily and the Fatimids take one cut at all three levels, and Byzantium's
   harder levels win 3.0 and 0.5 against aims of 7.5 and 3.8 (round 24). A floor on the win
   would fix it; it moves numbers, so it waits for the author.
+- The Fatimids rose 8.0 ±3.5 with the re-priced matters (on round 23's cuts): read a trace
+  before tuning anything.
+- A matter's gold price follows gross income; the bar shows net income. Say so on the answer's
+  detail tap.
 - Three rising answers change no end state at 40 seeds (round 22, R23c): rare, not inert by design.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
@@ -71,18 +73,14 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 ## Recently done
 
-- 2026-12-15: battle losses by matchup and the portraits merged with capture.
-- 2026-12-15: the cuts refitted with capture and levels (round 24).
-- 2026-12-15: levels merged into the capture branch; gate:check R23c on the merge before them.
-- 2026-12-14: capture merged with rounds 22 and 23 (this branch). Levels built (dials, the per-level fit, the picker's words); the era picker;
-  `gate:best`; the author's six answers in the SPEC.
-- 2026-12-12: round 22's whole gate (72,000 runs); the last-slot fix; the cuts refitted (round
-  23); the draft frames, levels and works.
-- 2026-12-10: good play wary of the border; night maps in each house's colour; a sitter on
-  matters; rounds 1 to 16 archived; the SPEC's Rejected table.
+- 2026-12-15: capture merged with rounds 22 and 23, levels, battle losses and the spread matters
+  (a ransom is not priced again); gate:check R23c; the cuts refitted (round 24). On the default
+  branch: matters spread and re-costed (Castile items a and b), portraits for all, battle losses.
+- 2026-12-14: levels built; the era picker; `gate:best`; the author's six answers in the SPEC.
+- 2026-12-12: round 22's whole gate (72,000 runs); the last-slot fix; round 23's cuts.
 
 ## Branches
 
-- `ccr-b8901e1a-bbp9z2` (the capture branch) holds rounds 22, 23, the slot fix and levels with
-  capture. The refit and the whole gate run on it.
+- `ccr-b8901e1a-bbp9z2` (the capture branch) is merged into the default branch (2026-12-15);
+  the whole gate runs on the default branch.
 - `ccr-1cf0cb85` (2026-12-01) is stale and left unmerged on purpose.

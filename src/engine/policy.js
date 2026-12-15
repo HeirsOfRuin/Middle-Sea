@@ -7,7 +7,7 @@ import { FAMILY } from '../data/era1100.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './authority.js';
 import { ADJ, hops } from './geo.js';
-import { buildPrice, landIncome, power, byPower } from './realm.js';
+import { buildPrice, income, landIncome, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, excuse, joinExcused, PLANS, prize, warKey, willProtect } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactTaken, pactWith } from './pacts.js';
@@ -583,36 +583,38 @@ export function matterAnswer(o, s, r, mt) {
   if (forced) return ok(forced) ? forced : last;
   if (o.matters === 'ignore') return last;
   if (o.matters === 'spend') return first;
-  const m = margin(s, r), M = D.matters;
+  // Spending is weighed against the answer's price, which grows with the realm's means
+  // (matters.js priceIncome): k is that factor, 1 at base prices.
+  const m = margin(s, r), M = D.matters, k = Math.max(1, income(s, r) / M.priceIncome);
   switch (mt.kind) {
     case 'debt': return m > 10 && ok('plate') ? 'plate' : ok('borrow') ? 'borrow' : 'disband';
-    case 'unrest': return mt.facts.loy < 35 ? (ok('garrison') && r.gold >= M.garrisonGold + 15 ? 'garrison' : m > 8 ? 'grant' : 'ignore') : 'ignore';
-    case 'threat': return ok('levy') && r.gold >= 40 ? 'levy' : ok('bribe') ? 'bribe' : 'ignore';
-    case 'vassal': return m >= 0 ? 'demand' : ok('gift') && r.gold >= 40 ? 'gift' : 'ignore';
+    case 'unrest': return mt.facts.loy < 35 ? (ok('garrison') && r.gold >= (M.garrisonGold + 15) * k ? 'garrison' : m > 8 ? 'grant' : 'ignore') : 'ignore';
+    case 'threat': return ok('levy') && r.gold >= 40 * k ? 'levy' : ok('bribe') ? 'bribe' : 'ignore';
+    case 'vassal': return m >= 0 ? 'demand' : ok('gift') && r.gold >= 40 * k ? 'gift' : 'ignore';
     case 'offer': return o.marry === 'none' ? 'decline' : ok('dowry') ? 'dowry' : 'accept';
     case 'merchants': return r.gold < 30 ? 'tax' : o.trade !== 'none' || m > 5 ? 'charter' : 'refuse';
-    case 'order': return o.patron !== 'never' && ok('patron') && r.gold >= 50 ? 'patron' : 'decline';
+    case 'order': return o.patron !== 'never' && ok('patron') && r.gold >= 50 * k ? 'patron' : 'decline';
     case 'raid': return o.war === 'always' || o.war === 'opportunist' || (o.war === 'strategic' && (r.infamy || 0) < D.infamyCap - 1) ? 'allow' : 'forbid';
     case 'call': return o.holyCall ? 'preach' : 'quiet';
-    case 'rumours': return ok('bribe') && r.gold >= 50 ? 'bribe' : mt.facts.loy < 20 ? 'dismiss' : 'trust';
-    case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
+    case 'rumours': return ok('bribe') && r.gold >= 50 * k ? 'bribe' : mt.facts.loy < 20 ? 'dismiss' : 'trust';
+    case 'clergy': return m < 8 && ok('endow') && r.gold >= 45 * k ? 'endow' : r.gold < 20 && m > 15 ? 'tithe' : 'ignore';
     // The deeper court (2026-12-02).
     case 'see': return m < 8 ? 'appoint' : r.gold < 40 ? 'sell' : 'defer';
-    case 'famine': return ok('grain') && r.gold >= 50 ? 'grain' : m > 5 ? 'remit' : 'ignore';
-    case 'pilgrims': return ok('escort') && r.gold >= 60 && m < 15 ? 'escort' : r.gold < 30 ? 'toll' : 'ignore';
-    case 'relic': return ok('buy') && r.gold >= 90 && m < 10 ? 'buy' : 'decline';
-    case 'heresy': return (mt.facts.skill || 3) >= 6 ? 'debate' : ok('suppress') && r.gold >= 40 ? 'suppress' : 'tolerate';
+    case 'famine': return ok('grain') && r.gold >= 50 * k ? 'grain' : m > 5 ? 'remit' : 'ignore';
+    case 'pilgrims': return ok('escort') && r.gold >= 60 * k && m < 15 ? 'escort' : r.gold < 30 ? 'toll' : 'ignore';
+    case 'relic': return ok('buy') && r.gold >= 90 * k && m < 10 ? 'buy' : 'decline';
+    case 'heresy': return (mt.facts.skill || 3) >= 6 ? 'debate' : ok('suppress') && r.gold >= 40 * k ? 'suppress' : 'tolerate';
     case 'sect': return r.men >= 4 && !s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id)) ? 'root' : 'accommodate';
-    case 'refugee': return o.war === 'strategic' || o.war === 'opportunist' ? (ok('shelter') && r.gold >= 40 ? 'shelter' : 'away') : r.gold < 30 ? 'hand' : 'away';
+    case 'refugee': return o.war === 'strategic' || o.war === 'opportunist' ? (ok('shelter') && r.gold >= 40 * k ? 'shelter' : 'away') : r.gold < 30 ? 'hand' : 'away';
     case 'claimant': return o.war === 'never' || o.war === 'careful' ? 'refuse' : 'back';
     case 'loan': return r.gold < 25 ? 'take' : 'decline';
-    case 'creditors': return ok('pay') && r.gold >= 50 ? 'pay' : m > 10 ? 'concession' : 'default';
+    case 'creditors': return ok('pay') && r.gold >= 50 * k ? 'pay' : m > 10 ? 'concession' : 'default';
     case 'feud': return m > 6 ? 'judge' : 'side';
-    case 'feast': return ok('host') && r.gold >= 80 && (o.marry !== 'none' || m < 10) ? 'host' : 'decline';
-    case 'bastard': return ok('pension') && r.gold >= 50 ? 'pension' : r.kin < 1 ? 'acknowledge' : 'deny';
-    case 'pretender': return r.men >= 5 ? 'crush' : ok('buy') && r.gold >= 50 ? 'buy' : 'ignore';
-    case 'fire': return ok('rebuild') && r.gold >= 60 ? 'rebuild' : 'corvee';
-    case 'scholars': return ok('patron') && r.gold >= 60 && (o.war === 'strategic' || o.trade === 'heavy') ? 'patron' : 'decline';
+    case 'feast': return ok('host') && r.gold >= 80 * k && (o.marry !== 'none' || m < 10) ? 'host' : 'decline';
+    case 'bastard': return ok('pension') && r.gold >= 50 * k ? 'pension' : r.kin < 1 ? 'acknowledge' : 'deny';
+    case 'pretender': return r.men >= 5 ? 'crush' : ok('buy') && r.gold >= 50 * k ? 'buy' : 'ignore';
+    case 'fire': return ok('rebuild') && r.gold >= 60 * k ? 'rebuild' : 'corvee';
+    case 'scholars': return ok('patron') && r.gold >= 60 * k && (o.war === 'strategic' || o.trade === 'heavy') ? 'patron' : 'decline';
     // A captive (captive.js). The captor keeps a ruler while the war with his realm goes on (his
     // realm bargains from weakness), asks land if it makes war at all, else names a ransom.
     case 'captive': {

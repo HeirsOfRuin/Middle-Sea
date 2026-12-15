@@ -421,6 +421,19 @@ export const D = {
     capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10 }, gap: 8,
     // A captive's matters (captive.js) are pressing: they come first and recur while he is held.
     pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed'],
+    // Spread over the century (the author's Castile century, 2026-12-14: 39 and 37 matters in the
+    // first two quarter-centuries, then 5, then 2): a quieter kind's cap is reached only by the
+    // century's end; by each point in it, that share of the cap, rounded up (one by 1125, two by
+    // 1150 for a cap of four). The pressing kinds arise as the realm's state calls for them.
+    // Priced by means (the same century: garrison 76 of 79 times, a gift 59 of 69, at incomes of
+    // 75 to 157 gold a turn): an answer's gold cost is its base times the realm's income a turn
+    // over priceIncome, never below the base. What an answer pays in gold stays as it is. A sum
+    // already named (a ransom, sized to the captive realm's income) is not priced again.
+    priceIncome: 12,
+    // Remembered (2026-12-15): a raid allowed on a house, and a match taken without a dowry from
+    // a weaker one, are remembered by that house for mindTurns, in what it thinks of the realm
+    // (pacts.js attitude).
+    mindTurns: 20, raidWrong: 20, matchFavour: 15, handAuth: 2, sideAuth: 1,
     seeChance: 0.15, seeAuth: 3, seeLoy: 3, seeDeferAuth: 1, seeGold: 25, seeSellAuth: 2,
     famineChance: 0.2, famineGold: 20, famineLoy: 10, remitGold: 10, remitLoy: 6, remitAuth: 1, starveLoy: 12, starveDev: 0.3,
     pilgrimChance: 0.15, escortGold: 10, escortAuth: 2, tollGold: 12, tollAuth: 1,
@@ -429,7 +442,7 @@ export const D = {
     sectChance: 0.6, sectAfter: [8, 14], rootMen: 0.1, rootLoy: 10, rootAuth: 2, accommodateLoy: 12, accommodateAuth: 3,
     refugeeChance: 0.1, shelterGold: 10, handGold: 15, handInfamy: 0.3, claimAfter: [10, 20], claimTurns: 10, claimAuth: 1, claimRefuse: 1,
     loanChance: 0.25, loanGold: 60, loanPay: 6, loanTurns: 12, loanBelow: 60, creditorsGold: 15, creditorsPay: 30, concessionAuth: 2, defaultAuth: 5, defaultInfamy: 0.5,
-    feudChance: 0.15, judgeAuth: 1, judgeLoy: 8, sideLoy: 15, feudLoy: 8,
+    feudChance: 0.15, judgeAuth: 3, judgeLoy: 8, sideLoy: 15, feudLoy: 8,
     feastChance: 0.12, feastGold: 25, feastAuth: 3, feastMarry: 0.15, feastTurns: 4,
     bastardChance: 0.06, ackAuth: 2, pensionGold: 15, pretenderChance: 0.5, pretenderAfter: [10, 20], crushMen: 0.15, crushLoy: 10, buyGold: 30, pretenderLoy: 25,
     fireChance: 0.06, rebuildGold: 30, corveeLoy: 10,
