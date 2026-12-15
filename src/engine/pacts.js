@@ -47,6 +47,9 @@ export function attitude(s, x, r) {
   add('a truce after a war', (s.truce[[r.id, x.id].sort().join('|')] ?? -1) > s.t ? A.truce : 0);
   add('it has grown by conquest', A.infamy * (r.infamy || 0));
   add('it broke a pact', r.broke !== undefined && s.t - r.broke < P().brokenTurns ? -P().brokenAtt : 0);
+  // A deed it remembers (matters.js remember): a raid on its land, a match without a dowry.
+  const deed = x.mind?.[r.id];
+  if (deed && deed.until > s.t) add(deed.why, deed.v);
   // A common foe: x's strongest neighbour, stronger than x, that r also borders.
   const px = power(s, x), pr = power(s, r);
   const foe = neighbours(s, x).filter((y) => y.id !== r.id && power(s, y) > px).sort((a, b) => power(s, b) - power(s, a) || (a.id < b.id ? -1 : 1))[0];
