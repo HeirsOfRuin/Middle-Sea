@@ -16,6 +16,77 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R28 Round 28: eight houses for 1347, chosen for variety (2026-12-16)
+
+The author: "each era needs its own house selection list, focusing on the best houses for that
+era. Best meaning a good variety in width, breadth, depth, and play styles". He chose eight
+(SPEC, 2026-12-16): Hungary, France, England, Aragon, Lithuania, the Mamluks, the Ottomans and
+Byzantium. Castile and Serbia stay as rivals with their real rulers. The three new houses span what
+the old five lacked:
+
+| House | Provinces | Income | How it plays |
+|---|---|---|---|
+| Mamluks | 16 | 75 | the giant: the richest realm, a boy sultan under a regent |
+| Aragon | 6 | 14 | a merchant crown at sea: Sardinia, Sicily, Naples |
+| Lithuania | 4 | 5 | pagan, wide and poor, crusaders and Rus on every side |
+
+(Seed 1, the first winter, from the engine.) Five rule and data changes came with them:
+- **A child ruler starts under a regent** (`d.regent` in `turn.js` newGame): Sultan Hasan, 12,
+  rules under one until grown. No 1100 realm sets it, so 1100 is unchanged (golden 12/12).
+- **Lithuania's land** (JUDGEMENT, `HISTORY.md` §9b): Vilnius wealth 3, walls 2; Polotsk and
+  Turov wealth 2. It still lost its capital in 20 of 20 strategic centuries before the fit, now
+  between 1366 and 1417 rather than at once.
+- **The aims page built a world of 1100** whatever the era (`aimsFor` in `game.js`), so a 1347
+  house was shown 1100's aims, and a house 1100 lacks broke it. It builds the era asked for now.
+- **The house picker showed 1100's houses under the 1347 button.** The title switched back to
+  1100 to paint its map, and the New game sheet repaints the title behind it. The title now
+  returns to the era chosen. The 1347 smoke picks the Mamluks, a house 1100 lacks, so a picker
+  showing the wrong list fails the check.
+- Each era's title shows its own houses' arms; each house of 1347 has six historic aims.
+
+**The fit** (`node sim/hard.js 200 --era=era1347 --standard`, code bf89f7ec0e61, seeds 13 + 7907i,
+6,000 runs, 2 h 27 min). Standard level only; the harder levels keep the standard cut.
+
+| House | Uncut | Tried (cut: win) | Cut |
+|---|---|---|---|
+| Hungary | 49.5 ±3.5 | 25%: 10.0, 22%: 16.0, 23%: 14.5 | 23% |
+| France | 30.5 ±3.3 | 16%: 15.0, 36%: 4.5 | 16% |
+| England | 63.5 ±3.4 | 27%: 15.0, 47%: 1.5 | 27% |
+| Aragon | 21.5 ±2.9 | 10%: 15.5, 30%: 0.0, 11%: 12.0 | 10% |
+| Lithuania | 1.0 ±0.7 | −10%: 5.0, −30%: 16.0, −28%: 16.5 | −26% (more income and levy) |
+| Mamluks | 26.0 ±3.1 | 10%: 23.0, 30%: 2.5, 18%: 11.0 | 15% |
+| Ottomans | 5.0 ±1.5 | −25%: 15.5, −24%: 16.0, −22%: 15.0 | −22% (more) |
+| Byzantium | 59.0 ±3.5 | 27%: 12.0, 25%: 12.0, 23%: 13.5 | 22% |
+
+**Confirmed on the gate's seeds** (`node sim/best.js 200 --era=era1347`, code 9acdb7358de5, 1,600
+runs, 38 min): pooled **15.1 ±0.9%**, every house inside 10 to 35.
+
+| House | Win | Top 3 | Survive | Legacy median |
+|---|---|---|---|---|
+| Hungary | 14.5 ±2.5 | 1.5 ±0.9 | 56.0 ±3.5 | 0.99 |
+| France | 13.5 ±2.4 | 0.0 ±0.5 | 77.5 ±3.0 | 1.32 |
+| England | 13.5 ±2.4 | 0.0 ±0.5 | 69.0 ±3.3 | 1.15 |
+| Aragon | **10.5 ±2.2** | 1.5 ±0.9 | 29.0 ±3.2 | 0.46 |
+| Lithuania | 16.5 ±2.6 | 4.5 ±1.5 | 31.5 ±3.3 | 0.61 |
+| Mamluks | 12.5 ±2.3 | 0.0 ±0.5 | 93.5 ±1.7 | 1.33 |
+| Ottomans | 16.5 ±2.6 | 6.5 ±1.7 | 27.5 ±3.2 | 0.35 |
+| Byzantium | **23.0 ±3.0** | 4.5 ±1.5 | 34.5 ±3.4 | 1.00 |
+
+What it shows:
+- **The variety shows in survival, not wins.** The cuts bring every house near 15%, but the
+  Mamluks last the era 93.5 runs in 100 and France 77.5, while Aragon, Lithuania, the Ottomans
+  and Byzantium last about 30. Safe-and-rich houses and houses that live on the edge, as asked.
+- **Aragon is at the floor.** Its win falls steeply with the cut (15.5 at 10%, 12.0 at 11%, 0.0
+  at 30%), so a point either way moves it several. The next fit should try 8 to 9%.
+- **Byzantium is above the aim** (23.0 against the fit's 13.5 at 23%, on other seeds; 9.5 points
+  apart, about 2.5 SE). Inside the ceiling; refit if a second read agrees.
+- **Lithuania and the Ottomans win only with help**: 26% and 22% more income and levy than their
+  land gives. Uncut, Lithuania wins 1 in 100. Whether a house that needs that much help belongs in
+  the roster is the author's call.
+- **The bot does not find Byzantium hard.** Uncut it wins 59.0%, second only to England; the
+  picker's lozenges (judgement) call it the hardest house. Its survival, 34.5 at its cut, is the
+  hard part. The lozenges should follow a measured axis, or say what they measure.
+
 ## R27 Round 27: 1347's standard level sized (2026-12-16)
 
 Two changes on R26, then the fit. **Dyrrachium to Serbia** (JUDGEMENT, `HISTORY.md` §11: the map

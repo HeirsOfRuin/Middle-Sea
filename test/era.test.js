@@ -29,7 +29,7 @@ test('1100, then 1347, then 1100 again: the second 1100 is the first', () => {
 test('1347 opens in 1347 with its own houses, and its tables are refilled in place', () => {
   chooseEra('era1347');
   assert.equal(ERA.id, 'era1347');
-  assert.deepEqual([...PLAYABLE].sort(), ['byz', 'castile', 'england', 'france', 'hungary', 'ottoman', 'serbia']);
+  assert.deepEqual([...PLAYABLE].sort(), ['aragon', 'byz', 'england', 'france', 'hungary', 'lithuania', 'mamluk', 'ottoman']);
   for (const [id, , , own] of PROVINCES) assert.ok(REALMS[own], `${id} held by a realm that exists`);
   const s = newGame({ seed: 3, start: 'hungary', era: 'era1347' });
   const v = view(s);

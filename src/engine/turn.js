@@ -82,6 +82,9 @@ export function newGame(seed, opts = {}) {
     // The children's abilities (laws.js), from a stream of their own so the start draws as before.
     const gift = streamFor(seed, 0, 'gifts:' + id);
     for (const k of ruler.kids) giftKid(k, gift);
+    // A ruler who starts the era a child rules under a regent until grown, as an heir crowned a
+    // child does (authority.js succeed): al-Nasir Hasan of 1347, raised at twelve by his emirs.
+    if (d.regent && ruler.age < D.adult) r.regent = { until: Math.ceil(2 * (D.adult - ruler.age)) };
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }

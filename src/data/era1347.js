@@ -2,7 +2,8 @@
 // 2026-12-09; built ahead of Phase 4 at the author's word of 2026-12-16, "BC to get to the point
 // that the new era is playtest-able").
 //
-// HISTORY: who held what (docs/HISTORY.md §11), the seven rulers (§9) and their families (§10)
+// HISTORY: who held what (docs/HISTORY.md §11), the eight playable rulers (§9, §9b) and their
+// families (§10, §10b), and Castile's and Serbia's, rivals since 2026-12-16,
 // are checked to the depth those sections say, row by row; the rest is JUDGEMENT. Rulers'
 // abilities, every province's wealth and walls, and the faith and tongue of each province's people
 // are judgement, not sourced. Every number is TUNED, NOT SOURCED, and none is tuned yet.
@@ -130,6 +131,9 @@ const CHANGED = {
   prussia: ['latin', null, 2, 2], livonia: ['latin', null, null, 1], courland: ['latin', null, null, null],
   estonia: ['latin', null, null, 1], pomerania: ['latin', null, 2, 1], finland: ['latin', null, null, null],
   karelia: ['orthodox', null, null, null],
+  // Lithuania: by 1347 a great power of castles (Vilnius, Trakai) and the Rus lands it ruled, no
+  // longer 1100's forest tribes (with 1100's wealth it fell in all of 20 strategic centuries).
+  lithuania: [null, null, 3, 2], polotsk: [null, null, 2, null], turov: [null, null, 2, null],
   // The great towns of the age.
   paris: [null, null, 4, 3], flanders: [null, null, 4, 2], venice: [null, null, 5, 3], genoa: [null, null, 4, 2],
   lombardy: [null, null, 4, 3], tuscany: [null, null, 4, 2], bohemia: [null, null, 3, 2], novgorod: [null, null, 3, 2],
@@ -151,8 +155,9 @@ const PROVINCES = P1100.map(([id, lat, lon, , faith, culture, dev, walls, ...fla
 const HOLY = { jerusalem: ['latin', 'orthodox', 'sunni'], rome: ['latin'], constantinople: ['orthodox'], baghdad: ['sunni'],
   cairo: ['sunni'] };
 
-// The realms of 1347. The seven playable houses carry their rulers (HISTORY §9-10): [age,
-// martial, stewardship, diplomacy]; ages at the start of 1347, abilities JUDGEMENT. over: bound to.
+// The realms of 1347. The eight playable houses carry their rulers (HISTORY §9-10, §9b-10b), and
+// so do Castile and Serbia, playable until 2026-12-16 and rivals now: [age, martial,
+// stewardship, diplomacy]; ages at the start of 1347, abilities JUDGEMENT. over: bound to.
 const REALMS = {
   // The tutorial house. Louis I, b. 5 Mar 1326; Margaret of Bohemia, b. 1335; no children;
   // his heir his brother Stephen (kin).
@@ -176,6 +181,23 @@ const REALMS = {
   // Süleyman (b. 1316, disputed) and Murad (b. 1326).
   ottoman: { faith: 'sunni', culture: 'turkic', capital: 'nicaea', auth: 55,
     ruler: [66, 7, 7, 6], spouse: 15, kids: [[31, 'm'], [21, 'm']], kin: 0 },
+  // Peter IV the Ceremonious, b. 5 Sep 1319; Maria of Navarre died Apr 1347 and he married
+  // Eleanor of Portugal (b. 1328) that year; Constance (1343) and Joanna (1344), no son. His
+  // brother and heir James of Urgell died 15 Nov 1347; the Union of Aragon was in arms over the
+  // succession (HISTORY §9b): authority low. Kin: his half-brothers Ferdinand and John.
+  aragon: { faith: 'latin', culture: 'occitan', capital: 'barcelona', auth: 45,
+    ruler: [27, 6, 8, 7], spouse: 18, kids: [[3, 'f'], [2, 'f']], kin: 2 },
+  // Algirdas, b. c. 1296, grand duke from 1345 with his brother Kestutis; pagan. Maria of Vitebsk
+  // died c. 1346 and he married Uliana of Tver only in 1349 or 1350: no wife in 1347. Five sons
+  // by Maria: Andrei (1325) and Dmitry (1327) checked; Vladimir checked as a son, his age and
+  // the other two JUDGEMENT (HISTORY §10b).
+  lithuania: { faith: 'pagan', culture: 'baltic', capital: 'lithuania', auth: 55,
+    ruler: [50, 8, 6, 8], kids: [[22, 'm'], [20, 'm'], [17, 'm'], [15, 'm'], [13, 'm']], kin: 2 },
+  // A boy sultan: al-Nasir Hasan, b. 1334/35, raised in Dec 1347 by the emirs who killed his
+  // brother Hajji; the emirs governed (HISTORY §9b). Unwed; his brothers, sons of al-Nasir
+  // Muhammad, are the kin the emirs raise next.
+  mamluk: { faith: 'sunni', culture: 'turkic', capital: 'cairo', auth: 45,
+    ruler: [12, 4, 6, 5], kids: [], kin: 3, regent: true },
   // The hardest house. John VI, in Constantinople from Feb 1347 (b. c. 1292, from memory); Irene
   // Asanina (age JUDGEMENT); Matthew (c. 1325), Manuel (c. 1326), Helena (who marries John V).
   byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 35,
@@ -183,15 +205,12 @@ const REALMS = {
 
   portugal: { faith: 'latin', culture: 'iberian', capital: 'lisbon' },
   navarre: { faith: 'latin', culture: 'iberian', capital: 'pamplona' },
-  aragon: { faith: 'latin', culture: 'occitan', capital: 'barcelona', auth: 55 },
   granada: { faith: 'sunni', culture: 'andalusi', capital: 'granada' },
   marinid: { faith: 'sunni', culture: 'berber', capital: 'fez', auth: 60 },
   hafsid: { faith: 'sunni', culture: 'arab', capital: 'tunis', auth: 35 },
   thabit: { faith: 'sunni', culture: 'arab', capital: 'tripolitania' },
   fezzan: { faith: 'sunni', culture: 'berber', capital: 'fezzan' },
   barqa: { faith: 'sunni', culture: 'arab', capital: 'barqa' },
-  // A boy sultan, al-Nasir Hasan, ruled by his emirs.
-  mamluk: { faith: 'sunni', culture: 'turkic', capital: 'cairo', auth: 45 },
   hejaz: { faith: 'sunni', culture: 'arab', capital: 'medina', over: 'mamluk' },
   cilicia: { faith: 'orthodox', culture: 'armenian', capital: 'cilicia' },
   cyprus: { faith: 'latin', culture: 'frankish', capital: 'cyprus' },
@@ -253,7 +272,6 @@ const REALMS = {
   bavaria: { faith: 'latin', culture: 'german', capital: 'bavaria' },
   habsburg: { faith: 'latin', culture: 'german', capital: 'austria' },
   poland: { faith: 'latin', culture: 'west_slav', capital: 'krakow', auth: 60 },
-  lithuania: { faith: 'pagan', culture: 'baltic', capital: 'lithuania', auth: 55 },
   horde: { faith: 'sunni', culture: 'cuman', capital: 'volga_steppe', auth: 60 },
   kiev: { faith: 'orthodox', culture: 'rus', capital: 'kiev', over: 'horde' },
   smolensk: { faith: 'orthodox', culture: 'rus', capital: 'smolensk' },
@@ -264,11 +282,14 @@ const REALMS = {
   ahsa: { faith: 'sunni', culture: 'arab', capital: 'al_ahsa' },
 };
 
-const PLAYABLE = ['hungary', 'france', 'england', 'castile', 'serbia', 'ottoman', 'byz'];
+// The eight houses (the author, 2026-12-16: "focusing on the best houses for that era. Best
+// meaning a good variety in width, breadth, depth, and play styles"): four faiths, every part of
+// the map, 1 province to 16, and eight ways to play. Castile and Serbia were the first draft's.
+const PLAYABLE = ['hungary', 'france', 'england', 'aragon', 'lithuania', 'mamluk', 'ottoman', 'byz'];
 
 /** The custom of succession in 1347. JUDGEMENT, from memory: the western crowns go to the eldest
  *  son by now; the Ottomans and Byzantium name an heir; the rest by faith and culture as in 1100. */
-const CUSTOMS = { castile: 'eld', hungary: 'eld', france: 'eld', england: 'eld', serbia: 'eld', byz: 'des', ottoman: 'des',
+const CUSTOMS = { castile: 'eld', hungary: 'eld', france: 'eld', england: 'eld', serbia: 'eld', aragon: 'eld', byz: 'des', ottoman: 'des',
   mamluk: 'des', poland: 'eld', bohemia: 'eld', horde: 'part', lithuania: 'part', moscow: 'part' };
 const customOf = (id, faith, culture) => CUSTOMS[id]
   || (faith === 'pagan' || culture === 'turkic' || culture === 'rus' || culture === 'cuman' ? 'part'
@@ -309,10 +330,13 @@ const FAMILIES = {
   serbia: { ruler: 'Stefan', spouse: 'Helena', kids: ['Uroš'] },
   ottoman: { ruler: 'Orhan', spouse: 'Theodora', kids: ['Süleyman', 'Murad'] },
   byz: { ruler: 'John', spouse: 'Irene', kids: ['Matthew', 'Manuel', 'Helena'] },
+  aragon: { ruler: 'Peter', spouse: 'Eleanor', kids: ['Constance', 'Joanna'] },
+  lithuania: { ruler: 'Algirdas', spouse: null, kids: ['Andrei', 'Dmitry', 'Vladimir', null, null] },
+  mamluk: { ruler: 'Hasan', spouse: null, kids: [] },
 };
 /** The ruling houses' names, from memory. */
 const HOUSES = { hungary: 'Anjou', france: 'Valois', england: 'Plantagenet', castile: 'Ivrea', serbia: 'Nemanjić',
-  ottoman: 'Osman', byz: 'Kantakouzenos' };
+  ottoman: 'Osman', byz: 'Kantakouzenos', aragon: 'Barcelona', lithuania: 'Gediminas', mamluk: 'Qalawun' };
 
 /** What the realms of 1347 are called (on top of 1100's names for the ids both eras share). */
 const REALM_NAMES = {
@@ -339,7 +363,7 @@ const HOUSE_COLOURS = {
   bulgaria: '#5c7a2e', wallachia: '#3a5f8a', trebizond: '#7d4a8c', zealots: '#8f6aa0', athens: '#c98a3a',
 };
 
-/** Aims for the seven houses (FRAME-objectives kinds). JUDGEMENT: what each house went on to
+/** Aims for the houses (FRAME-objectives kinds). JUDGEMENT: what each house went on to
  *  attempt, from memory, with the year; to be checked into docs/HISTORY.md. */
 const HISTORIC = {
   hungary: [
@@ -388,6 +412,30 @@ const HISTORIC = {
     { id: 'ott-sofia', kind: 'take', pids: ['sofia'], n: 1, text: 'Take Sofia', why: 'Taken in 1382.' },
     { id: 'ott-byz', kind: 'bind', realms: ['byz'], n: 1, text: 'The emperors as vassals', why: 'John V paid tribute from the 1370s.' },
     { id: 'ott-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'Constantinople', why: 'Taken by Mehmed II, 29 May 1453.' },
+  ],
+  aragon: [
+    { id: 'arg-sardinia', kind: 'keep', pids: ['sardinia'], text: 'Hold Sardinia all century', why: 'Arborea and Genoa fought Aragon for it from 1353.' },
+    { id: 'arg-corsica', kind: 'take', pids: ['corsica'], n: 1, text: 'Take Corsica from Genoa', why: 'Granted to Aragon by the pope in 1297 and never held.' },
+    { id: 'arg-sicily', kind: 'tie', realms: ['sicily'], text: 'A marriage with Sicily', why: 'Constance married Frederick III of Sicily.' },
+    { id: 'arg-sicily-bind', kind: 'bind', realms: ['sicily'], n: 1, text: 'Sicily back under Aragon', why: 'Joined to the crown of Aragon in 1409.' },
+    { id: 'arg-naples', kind: 'take', pids: ['naples', 'apulia'], n: 1, text: 'The crown of Naples', why: 'Alfonso V took Naples in 1442.' },
+    { id: 'arg-castile', kind: 'keep', pids: ['valencia', 'zaragoza'], text: 'Hold Valencia and the Ebro against Castile', why: 'The war of the two Peters, 1356-1369.' },
+  ],
+  lithuania: [
+    { id: 'lit-kiev', kind: 'take', pids: ['kiev'], n: 1, text: 'Take Kiev', why: 'Algirdas took it after the Blue Waters, 1362.' },
+    { id: 'lit-rus', kind: 'grow', factor: 2, text: 'Gather the lands of Rus', why: 'Lithuania about doubled under Algirdas.' },
+    { id: 'lit-smolensk', kind: 'bind', realms: ['smolensk'], n: 1, text: 'Bring Smolensk under Lithuania', why: 'Its princes swung between Lithuania and Moscow.' },
+    { id: 'lit-moscow', kind: 'take', pids: ['suzdal'], n: 1, text: 'Take Moscow', why: 'Algirdas besieged it in 1368 and 1370 and failed.' },
+    { id: 'lit-keep', kind: 'keep', pids: ['lithuania'], text: 'Hold Lithuania against the Order', why: 'The Teutonic Order raided it almost every year.' },
+    { id: 'lit-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by marriage', why: 'Jogaila married Jadwiga in 1386.' },
+  ],
+  mamluk: [
+    { id: 'mam-keep', kind: 'keep', pids: ['cairo', 'damascus'], text: 'Hold Cairo and Damascus all century', why: 'Timur sacked Damascus in 1401.' },
+    { id: 'mam-alex', kind: 'keep', pids: ['alexandria'], text: 'Hold Alexandria', why: 'Peter I of Cyprus sacked it in 1365.' },
+    { id: 'mam-jerusalem', kind: 'keep', pids: ['jerusalem'], text: 'Keep Jerusalem', why: 'Held by the sultans from 1260 to 1517.' },
+    { id: 'mam-cilicia', kind: 'take', pids: ['cilicia'], n: 1, text: 'Take Armenian Cilicia', why: 'Sis fell to the Mamluks in 1375.' },
+    { id: 'mam-cyprus', kind: 'bind', realms: ['cyprus'], n: 1, text: 'Cyprus as a tributary', why: 'Barsbay made Cyprus pay tribute in 1426.' },
+    { id: 'mam-baghdad', kind: 'take', pids: ['baghdad'], n: 1, text: 'Take Baghdad', why: 'The caliph sat in Cairo; Baghdad was the Mongols\' from 1258.' },
   ],
   byz: [
     { id: 'byz-city', kind: 'keep', pids: ['constantinople'], text: 'Hold the City until the end', why: 'It fell in 1453.' },

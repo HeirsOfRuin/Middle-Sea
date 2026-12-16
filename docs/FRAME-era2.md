@@ -100,6 +100,10 @@ peace, a Church split between two popes, and bombards that make walls a poor bet
 | The Ottomans | Orhan, a beylik in Bithynia; Gallipoli in 1354 | The underdog that must grow |
 | Byzantium (the hardest) | John VI Kantakouzenos with the young John V, after civil war | A few provinces and a great name: Jerusalem's role |
 
+**Changed 2026-12-16** (the author: "a good variety in width, breadth, depth, and play styles";
+SPEC): eight houses, Hungary, France, England, Aragon, Lithuania, the Mamluks, the Ottomans and
+Byzantium. Castile and Serbia are rivals. HISTORY §9b-10b.
+
 Others for later: Aragon (Peter IV), Naples (Joanna I), Poland (Casimir III), Lithuania
 (Algirdas, pagan), the Golden Horde (Jani Beg), the Mamluks (al-Nasir Hasan, a boy ruled by his
 emirs), the Marinids, Granada, Venice and Genoa (republics, still large work).
