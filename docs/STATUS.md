@@ -22,16 +22,16 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   (1,600 runs; KILLGATE R25). It is on the default branch, and **the whole gate runs on it now**
   (started 2026-12-16, about a day). Refit again only if the whole gate puts a house outside
   10 to 35.
-- **Binding from own land** (2026-12-16, Castile item d) is on the default branch after round 25.
-  The whole gate started on `02030c2`, before it. Re-measured on round 25 (gate:best, 1,600 runs,
-  paired with round 25 alone): +0.8 ±1.1 ~ pooled, no house moved by 2 SE; Castile 8.5, under
-  the floor (−2.0 ±2.5 ~ against round 25's 10.5).
+- **Binding from own land** (Castile item d) is on the default branch; re-measured on round 25:
+  +0.8 ±1.1 ~ pooled (1,600 runs), Castile 8.5, under the floor (−2.0 ±2.5 ~).
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
   era is playtest-able"). The title opens it; seven houses; the plague in waves with four matters.
   Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
   1347's map, it uses 1100's research tree and buildings, it has no house cuts or harder levels,
-  and nothing in it is tuned. Rulers killed in the first wave: 6 to 9 of about 90 (FRAME-plague
-  aims at one in seven). Its first gate:best read (`--era=era1347`) follows in the next commit.
+  and nothing in it is tuned. First read, uncut (`KILLGATE.md` R26, 1,400 runs): pooled 40.7
+  ±1.3%; five houses over the ceiling, Serbia 0.0% (it never grows past two provinces), the
+  Ottomans 9.5%. Next: Dyrrachium to Serbia, the plague's death chance to 0.08 (one ruler in
+  seven in the first wave), and the standard level's cuts fitted (`sim/hard.js --era=era1347`).
 
 ## Testing (the author, 2026-12-14)
 
@@ -76,7 +76,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Recently done
 
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
-  opens 1347; both eras in the phone smoke; binding re-measured on round 25.
+  opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
+  lens; the plague matters' lines; 1347's first read (R26).
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.

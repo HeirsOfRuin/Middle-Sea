@@ -623,7 +623,9 @@ function guideCard(v) {
 let guideSeen = -1;
 const guideOff = () => { try { return localStorage.getItem('middlesea.guideOff') === '1'; } catch { return false; } };
 function mapTab(v, n) {
-  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['reach', 'Reach'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal']];
+  // The Plague lens is the Pestilence's (1347); an era without the plague has none.
+  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['reach', 'Reach'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal'], ...(v.plague ? [['plague', 'Plague']] : [])];
+  if (mode === 'plague' && !v.plague) mode = 'held';
   return `<div class="mapwrap"><canvas id="map" aria-label="map of Europe and the Middle East"></canvas>
       <div class="modes">${modes.map(([id, l]) => `<button class="chip ${mode === id ? 'on' : ''}" data-mode="${id}">${l}</button>`).join('')}</div>
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
@@ -640,6 +642,7 @@ function legend(v) {
     faith: Object.entries(FAITH_TINT).map(([f, c]) => [c, FAITHS[f]]),
     bound: [[colourOf(state.player), 'yours'], [mix(colourOf(state.player), '#f6f0e2', 0.45), 'bound to you, loyal'], [WAVER, 'bound to you, wavering'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "bound to another, in its liege's shade"], [fade('#8a7f70', 0.62), 'tied to you by marriage'], ['#e3dac5', 'free']],
     sway: [[colourOf(state.player), 'your influence'], ['linear-gradient(90deg,#d9c79a 50%,#b9c1cf 50%)', "another's, in its colour"], ['#e3dac5', 'none from outside'], ['#e3dac5;border:1.5px dashed #8c1c1c;border-radius:50%', 'contested']],
+    plague: [['#5b3a2e', v.plague?.wave ? `stricken: wave ${v.plague.wave.n}, from ${v.plague.wave.from} in ${v.plague.wave.since}` : 'stricken'], ['#b59a86', 'scarred: dues and levy cut'], ['#e3dac5', 'clean']],
     zeal: [...Object.entries(v.zeal || {}).map(([f, z]) => [FAITH_TINT[f], `${FAITHS[f]} zeal ${Math.round(z)}${v.zealRest?.[f] ? `, no call before ${v.zealRest[f]}` : z >= v.lens.call ? ', a call may come' : ''}`]), ['#e3dac5', 'other faiths']],
   }[mode];
   return `<div class="legend">${L.map(([c, t], i) => `<span><i style="background:${toneAll(c, i === 0 && c === colourOf(state.player))}"></i>${esc(t)}</span>`).join('')}</div>`;
@@ -708,6 +711,7 @@ function paintMap(v) {
   const sway = new Map((v.trade?.sway || []).map((x) => [x.id, x.share]));
   const lens = v.lens?.sway || {};
   const envR = new Set(v.lens?.reach?.envoy || []), warR = new Set(v.lens?.reach?.war || []);
+  const plagueNow = new Set(v.plague?.stricken || []), plagueScar = new Set(v.plague?.scarred || []);
   // A realm's bloc is its topmost liege; the bound mode shows the realms you are tied to by marriage.
   const top = (id) => { for (let k = 0; k < 8 && state.realms[id]?.over && state.realms[state.realms[id].over]?.alive; k++) id = state.realms[id].over; return id; };
   const ties = new Set(Object.entries(state.realms[me]?.ties || {}).filter(([, u]) => u > 0).map(([id]) => id));
@@ -717,6 +721,8 @@ function paintMap(v) {
     const base = colourOf(p.owner);
     if (mode === 'faith') fills[p.id] = FAITH_TINT[p.faith] || base;
     // Zeal: each faith's land, deeper as its pool nears a call; the rest plain.
+    // Plague: where the wave is now, and where it has passed and left the land poorer.
+    else if (mode === 'plague') fills[p.id] = plagueNow.has(p.id) ? '#5b3a2e' : plagueScar.has(p.id) ? '#b59a86' : '#e3dac5';
     else if (mode === 'zeal') { const f = ZEAL_OF[p.faith]; fills[p.id] = f && v.zeal?.[f] !== undefined ? mix('#ece4d2', FAITH_TINT[f], 0.2 + 0.8 * Math.min(1, v.zeal[f] / 100)) : '#e3dac5'; }
     // Influence: who sways the province from outside it (a realm's sway over its own land is
     // left out), in the leader's colour, deeper with its share; marked contested where two
@@ -808,6 +814,7 @@ function provinceCard(v, pid) {
     `wealth ${pv.wealth}, walls ${pv.walls}${pv.hub ? ', a trade hub' : ''}${pv.holy ? `, holy to the ${pv.holy.map((f) => FAITHS[f]).join(' and ')}` : ''}`,
     `${FAITHS[pv.faith]}, ${esc(pv.culture.replace(/_/g, ' '))}`,
     pv.occupied ? `<span class="bad">occupied by ${esc(pv.occupied)}</span>` : '',
+    pv.plague ? (pv.plague.now ? `<span class="bad">the plague is here until ${pv.plague.until}; scarred until ${pv.plague.scar} (dues −${pv.plague.tax}%, levy −${pv.plague.levy}%)</span>` : `scarred by the plague until ${pv.plague.scar} (dues −${pv.plague.tax}%, levy −${pv.plague.levy}%)`) : '',
     pv.siege > 0 ? `<span class="bad">besieged, ${r0(pv.siege * 100)}% of the way</span>` : '',
     o?.mine ? `loyalty ${pv.loyalty}; it weighs ${pv.cost} on your authority` : o ? `strength ${o.power}; ${pv.distance} ${pv.distance === 1 ? 'step' : 'steps'} from your capital` : '',
     pv.sway.length ? `trade influence: ${pv.sway.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : '',
@@ -1157,7 +1164,7 @@ const LEDGER = {
     ['rung', 'Rung', (r) => r.standing.rung ?? '', (r) => r.standing.rung ?? 999, true],
     ['legacy', 'Legacy', (r) => r.standing.legacy?.toFixed(2) ?? '–', (r) => r.standing.legacy ?? -1],
     ['weight', 'Weight', (r) => r.standing.weight, (r) => r.standing.weight],
-    ['trend', `Since ${eraNow().start}`, (r) => spark(r.standing.trend), (r) => r.standing.trend.at(-1) - r.standing.trend[0]],
+    ['trend', () => `Since ${eraNow().start}`, (r) => spark(r.standing.trend), (r) => r.standing.trend.at(-1) - r.standing.trend[0]],
     ['provinces', 'Land', (r) => r.standing.provinces, (r) => r.standing.provinces],
     ['sway', 'Sway', (r) => r.standing.sway, (r) => r.standing.sway]] },
   strength: { name: 'Strength', sort: 'power', cols: [
@@ -1208,7 +1215,7 @@ function housesTab(v) {
     <div class="seg ledger-filter">${FILTERS.map(([k, n]) => `<button data-act="lfilter" data-id="${k}" class="${ledgerFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
     ${ledgerPage === 'standing' ? `<p class="hint">A win needs Legacy ${L.winLegacy} or more at ${eraNow().end} and a rung in the top ${L.winRung} of ${L.of}. Weight is what a house holds, binds and sways now; the line is its weight every ${L.every} years since ${eraNow().start}.</p>` : ''}
     <div class="ledger-wrap"><table class="ledger">
-      <thead><tr><th class="house">House</th>${P.cols.map((c) => `<th><button data-act="lsort" data-id="${c[0]}" class="${c[0] === key ? 'on' : ''}">${c[1]}${c[0] === key ? (asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
+      <thead><tr><th class="house">House</th>${P.cols.map((c) => `<th><button data-act="lsort" data-id="${c[0]}" class="${c[0] === key ? 'on' : ''}">${typeof c[1] === 'function' ? c[1]() : c[1]}${c[0] === key ? (asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r.you ? 'you' : ''}" data-act="lhouse" data-id="${r.id}"><th class="house">${arms(r.id, r.faith, 14)}${esc(r.name)}${r.over ? `<small>bound to ${esc(r.over)}</small>` : ''}</th>${P.cols.map((c) => `<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></div>
     <p class="hint">${rows.length} ${rows.length === 1 ? 'house' : 'houses'}. Tap a column to sort by it, a house to open it.</p>`;

@@ -397,5 +397,7 @@ const HISTORIC = {
   ],
 };
 
+// The house cuts of 1347 (sim/hard.js --era=era1347).
+import { HARD } from './hard-era1347.js';
 export const E1347 = { ERA, PROVINCES, SEA: SEA1100, HOLY, REALMS, PLAYABLE, customOf, stylesOf, FAMILIES, HOUSES,
-  REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD: {}, DIFFICULTY: {}, OUTREMER: [], HELD };
+  REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD, DIFFICULTY: {}, OUTREMER: [], HELD };

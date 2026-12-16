@@ -302,6 +302,8 @@ export function province(s, pid, options = null) {
     occupied: p.occ ? realmName(s, p.occ) : null, siege: r1(p.siege), loyalty: mine ? Math.round(p.loy) : null,
     cost: mine ? r1(cost(s, me, pid)) : null, distance: hops(me.capital, pid),
     sway: shares.slice(0, 4),
+    // The plague here (1347): stricken now, or scarred (dues and levy cut) until a year.
+    plague: p.sick && (p.sick.until > s.t || p.sick.scar > s.t) ? { now: p.sick.until > s.t, until: year(p.sick.until), scar: year(p.sick.scar), tax: Math.round(100 * D.plague.tax), levy: Math.round(100 * D.plague.levy) } : null,
     atWar: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(p.owner)) || (w.d.includes(me.id) && w.a.includes(p.owner))),
     actions: [],
     slots: owner ? slotsView(s, pid) : null,

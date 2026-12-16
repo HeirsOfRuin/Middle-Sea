@@ -16,6 +16,45 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R26 Round 26: the first read of 1347 (2026-12-16)
+
+The second era (the Pestilence, 1347 to 1453) as first built (`7acc66f`; FRAME-era2, FRAME-plague
+B, FRAME-seam B), uncut: no house cuts exist for it yet. `node sim/best.js 200 --era=era1347`,
+code 9e472568a06f, strategic play at the standard level (the rivals' dials on), 200 seeds a
+house, 1,400 runs, 37 minutes on four cores. ±1 SE.
+
+| House | Win | Top 3 | Survive | Legacy median | How it ends when it does not survive |
+|---|---|---|---|---|---|
+| Hungary | 48.5 ±3.5 | 18.0 ±2.7 | 73.5 ±3.1 | 1.88 | capital 42, extinct 11 |
+| France | 42.0 ±3.5 | 0.5 ±0.5 | 90.5 ±2.1 | 1.75 | capital 11, extinct 8 |
+| England | 61.5 ±3.4 | 9.5 ±2.1 | 90.0 ±2.1 | 2.10 | |
+| Castile | 71.5 ±3.2 | 6.0 ±1.7 | 92.0 ±1.9 | 2.21 | |
+| Serbia | 0.0 ±0.5 | 0.0 ±0.5 | 30.0 ±3.2 | 0.28 | capital 121, extinct 19 |
+| Ottomans | 9.5 ±2.1 | 3.0 ±1.2 | 13.5 ±2.4 | 0.24 | capital 158, extinct 15 |
+| Byzantium | 52.0 ±3.5 | 22.0 ±2.9 | 64.5 ±3.4 | 2.08 | capital 65, extinct 6 |
+| pooled | 40.7 ±1.3 | 8.4 ±0.7 | 64.9 ±1.3 | 1.63 | |
+
+What it shows:
+- **Uncut, five houses are over the ceiling (35%), as 1100's were before their cuts** (Sicily
+  needed a 39% cut, the Fatimids 48%). The cuts are the dial for that: `sim/hard.js
+  --era=era1347` fits them.
+- **Serbia cannot be cut into shape: it loses.** It starts on two provinces (Raška and Duklja)
+  and holds two all century in a traced run (seed 31677: two lost wars with Naples and Bulgaria,
+  the capital taken by Athens in 1404 with an army of 36 against 6). The 1100 map has few Balkan
+  provinces; Dušan's empire of Serbia, Macedonia and Albania came out as two, with Albania
+  (Dyrrachium) given to Naples for the Angevin port of Durazzo, which the holder table marks
+  "from memory, unsure".
+- **The Ottomans are the underdog by design (one province) and die 86 times in 100**, mostly
+  their capital taken by the 75th half-year.
+- **Byzantium, meant as the hardest house, wins half its runs.**
+- **The plague, first wave, over 30 runs × 82 realms (Hungary, seeds 1 to 30): one ruler
+  in 11.9 dies of it** at a death chance of 0.05 a half-year in a stricken capital; FRAME-plague
+  aims at one in seven. At 0.08: one in 7.3; at 0.09: one in 6.5.
+
+Next (this branch): the death chance to 0.08; Dyrrachium to Serbia (judgement: the region was
+Dušan's, the port Angevin; the map has one province for both); then the standard level's cuts
+fitted for the seven houses.
+
 ## R25 Round 25: the cuts refitted on the whole merge (2026-12-16)
 
 The author (2026-12-15): "Run the refit and the whole gate on the merge that includes both

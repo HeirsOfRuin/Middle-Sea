@@ -5,6 +5,39 @@
 // the orders' serves a realm of any faith.
 
 export const LINES = {
+  // The Pestilence (1347). The ports, the court, the labourers, the penitents.
+  ports: [
+    ['ports1', 'A galley from the east lies off {place} with half its oars shipped and no one on deck.'],
+    ['ports2', 'The harbour master of {place} has stopped going down to the quay.'],
+    ['ports3', 'Bales of silk wait on the mole at {place}; the men who unloaded them have not come back to work.'],
+    ['ports4', 'The fishermen of {place} have hauled their boats up the beach and will not say why.'],
+    ['ports5', 'A merchant offers twice the usual toll to land his cargo at {place}, and pays it in advance.'],
+    ['ports6', 'The bells of {place} have been ringing for the dead since the morning tide.'],
+  ],
+  court: [
+    ['court1', 'Two of the household are dead in {place} since the last market day, one of them the cook.'],
+    ['court2', 'The physicians have burned juniper in every room of the palace at {place}, and the smoke hangs in the hall.'],
+    ['court3', 'Carts with the dead go out of {place} at night by the lower gate.'],
+    ['court4', 'The chancellor has had the summer palace aired and the horses shod.'],
+    ['court5', 'Petitioners still queue in the yard at {place}; the guards stand further off from them than they did.'],
+    ['court6', 'The clergy of {place} pray for the court now with the doors shut and the street empty.'],
+  ],
+  wages: [
+    ['wages1', 'Half the fields around {place} stand unreaped, and the men who are left have put down their sickles.'],
+    ['wages2', 'A ploughman from {place} has walked to the next lordship, where they pay him in coin.'],
+    ['wages3', 'The reeve of {place} brings a list of tenancies with no one left to hold them.'],
+    ['wages4', 'The masons at {place} have struck their tools and will not lift them for the old rate.'],
+    ['wages5', 'In {place} the widows are taking on their husbands’ holdings, and their husbands’ dues.'],
+    ['wages6', 'The mill at {place} grinds three days a week now; the miller asks for a share of the flour.'],
+  ],
+  penitents: [
+    ['penitents1', 'A column of barefoot men comes down the road from {place}, chanting, and carrying nothing to sell.'],
+    ['penitents2', 'The penitents in {place} have taken the market square and keep it from dawn to dark.'],
+    ['penitents3', 'A preacher in {place} says the plague is the reckoning for the lords’ sins, and names some.'],
+    ['penitents4', 'The guilds of {place} walk barefoot behind their banners, praying aloud in the street.'],
+    ['penitents5', 'The roads out of {place} are full of pilgrims who do not say where they are going.'],
+    ['penitents6', 'The town council of {place} asks what it should do with the crowds sleeping in its burial ground.'],
+  ],
   debt: [
     ['debt1', 'The steward lays the accounts on the table and does not sit down.'],
     ['debt2', 'The garrison at the gate has not been paid since the autumn, and has begun to say so.'],

@@ -33,6 +33,7 @@ import { dealView } from './views.js';
 import { attention, notices, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
+import { plagueOn, waveNow } from './plague.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
 export const SAVE_VERSION = 9;
@@ -104,6 +105,8 @@ export function view(s) {
     house: s.player, ended: s.ended, hard: s.opts.hard || 0,
     standing: { ...s.standing },
     zeal: { ...s.zeal },
+    // The Pestilence (1347): the wave abroad, if any, and which provinces it holds or has scarred.
+    plague: plagueOn(s) ? plagueView(s) : null,
     // The year each faith may next call a holy war (D.holyRest after its last call); null when it may now.
     zealRest: Object.fromEntries(Object.keys(s.zeal).map((f) => { const t = (s.holyLast?.[f] ?? -Infinity) + D.holyRest; return [f, t > s.t ? year(t) : null]; })),
     legacy: lad.mine, rung: lad.rank, of: lad.of,
@@ -429,3 +432,11 @@ export function counterOffer(s, key, ids) {
 /** The reckoning of the player's draft deal (the house sheet asks it as the deal is built). */
 export const appraiseDeal = (s, deal) => dealView(s, deal);
 export const provinceView = (s, pid) => province(s, pid, s.realms[s.player].alive ? options(s, s.realms[s.player]) : null);
+/** The plague for the map's Plague lens: the provinces stricken now and those scarred, the wave
+ *  abroad (its number and the year it began), and how many of the player's provinces it holds. */
+function plagueView(s) {
+  const now = [], scar = [];
+  for (const p of Object.values(s.prov)) if (p.sick) { if (p.sick.until > s.t) now.push(p.id); else if (p.sick.scar > s.t) scar.push(p.id); }
+  const w = waveNow(s), mine = new Set(provsOf(s, s.player));
+  return { wave: w ? { n: w.n, since: year(w.t), from: placeName(w.from) } : null, stricken: now, scarred: scar, mine: now.filter((x) => mine.has(x)).length, waves: s.plague?.waves?.length || 0 };
+}
