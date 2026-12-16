@@ -16,6 +16,38 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R25 Round 25: the cuts refitted on the whole merge (2026-12-16)
+
+The author (2026-12-15): "Run the refit and the whole gate on the merge that includes both
+72c51d6 and 3eec794." On `615f441` (capture, rounds 22 to 24, levels, battle losses by matchup,
+the matters spread and re-priced; the default branch) the cuts were refitted (`node sim/hard.js
+200`, **15,000 runs**, 3,418 s of play on four cores, seeds other than the gate's). Aims as in
+round 24: 15% at standard, 7.5% and 3.8% at the harder levels.
+
+| House | Uncut at standard | Cuts, round 25 | Wins at the fitted cut | Cuts, round 24 |
+|---|---|---|---|---|
+| Byzantium | 41.5 | 10%, 10%, 10% | 17.5 ±2.7, **3.0**, **0.5** | 11, 11, 11 |
+| Castile | 16.5 | 3, 3, 3 | 16.5 ±2.6, 6.5, 2.5 | −2, 4, 6 |
+| Sicily | 86.5 | 39, 42, 42 | 13.5 ±2.4, 7.0, **0.0** | 42, 42, 42 |
+| Rum | 13.5 | −4, 4, 5 | 17.0 ±2.7, 8.0, 3.5 | −2, 4, 9 |
+| Jerusalem | 15.0 | 0, 29, 34 | 15.0 ±2.5, 7.5, 2.0 | 10, 37, 49 |
+| Hungary | 13.5 | −5, 7, 9 | 13.0 ±2.4, 5.5, 2.0 | −1, 5, 6 |
+| England | 37.5 | 17, 22, 22 | 16.5 ±2.6, 9.5, 2.5 | 18, 21, 25 |
+| Fatimids | 83.5 | 48, 50, 50 | 14.0 ±2.5, 9.0, 2.0 | 48, 49, 49 |
+
+The fault in the fit (round 24, below) now binds for Byzantium and Castile, which take one cut at
+every level; Byzantium's harder levels and Sicily's hardest fall far under their aims. The
+standard level, which the gate measures, is not touched by it.
+
+**gate:best on the refitted cuts** (the gate's seeds, 200 a house, **1,600 runs**, 2,425 s, code
+`aa6f92c93fad`, paired by seed against `a2c2573a35a6`, the same engine on round 24's cuts):
+strategic play wins **15.9 ±0.9%** pooled (+1.1 ±1.0 ~), top three 7.0 ±0.6, survives 52.1.
+Byzantium 15.0, **Castile 10.5 ±2.2** (−5.5 ±2.8 ~, half a standard error over the floor;
+Legacy median −0.22 ±0.06), Sicily 16.0 (+6.5 ±3.1, back over the floor), Rum 19.0, Jerusalem
+18.5 (Legacy +0.18 ±0.08), Hungary 17.0, England 15.5, the Fatimids 16.0 (their cut did not move
+at standard, so the run is the same). **Every house is inside the band.** These are the cuts the
+whole gate measures.
+
 ## R24 Round 24: the cuts refitted with capture and levels (2026-12-15)
 
 On the engine with capture, rounds 22 and 23 and levels merged (`84c499b`), the cuts were
