@@ -1,4 +1,4 @@
-# Status (2026-12-15)
+# Status (2026-12-16)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -16,12 +16,12 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   loss follows how it met the enemy (`army.js lossOf`; SPEC 2026-12-15).
 - **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
   better (a share turned to strategic play), fight harder against the player only, and earn more;
-  standard aims at 15% for the bot, no house under 10%. **Refitted with capture** (round 24,
-  15,200 runs): gate:best 13.9 ±0.9% pooled, every house 11.5 to 15.5 (1,600 runs). With battle
-  losses merged: 14.3 ±0.9 (paired +0.3 ±1.0 ~; Sicily 9.0 ±2.0, Rum 22.0 ±2.9, +7.5 ±3.2). With
-  the matters spread and re-priced merged too: 14.9 ±0.9 (paired +0.6 ±1.2 ~; Sicily 9.5 ±2.1, Rum 18.5 ±2.7). All of it goes into the default
-  branch (the author, 2026-12-15); the whole gate runs there next, for capture, the refit,
-  levels, losses and matters together. Refit again only if it puts a house outside 10 to 35.
+  standard aims at 15% for the bot, no house under 10%. **Refitted on the whole merge** (round
+  25, the author 2026-12-15: capture, levels, battle losses and the re-priced matters together;
+  15,000 runs): gate:best **15.9 ±0.9%** pooled, every house 10.5 (Castile) to 19.0 (Rum)
+  (1,600 runs; KILLGATE R25). It is on the default branch, and **the whole gate runs on it now**
+  (started 2026-12-16, about a day). Refit again only if the whole gate puts a house outside
+  10 to 35.
 - **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
 - **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
   Phase 4.
@@ -58,10 +58,10 @@ gate:check only at the end of a phase, never on an unmerged branch.
   engine's whole gate; a one-house capture rule only if Castile and Rum are still below there.
 - The ransom is almost never paid whole (0.6 a run against 8.4 by instalments). Kept at 10
   half-years by the author; flag it again if held rulers stall games in playtests.
-- The fit floors each harder level's cut at the level below's (`sim/hardlib.js`); with the rival
-  dials Byzantium, Sicily and the Fatimids take one cut at all three levels, and Byzantium's
-  harder levels win 3.0 and 0.5 against aims of 7.5 and 3.8 (round 24). A floor on the win
-  would fix it; it moves numbers, so it waits for the author.
+- The fit floors each harder level's cut at the level below's (`sim/hardlib.js`). In round 25
+  Byzantium and Castile take one cut at all three levels: Byzantium's harder levels win 3.0 and
+  0.5 against aims of 7.5 and 3.8, Sicily's hardest 0.0 against 3.8. A floor on the win would
+  fix it; it moves numbers, so it waits for the author.
 - The Fatimids rose 8.0 ±3.5 with the re-priced matters (on round 23's cuts): read a trace
   before tuning anything.
 - A matter's gold price follows gross income; the bar shows net income. Say so on the answer's
@@ -73,6 +73,7 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 ## Recently done
 
+- 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.
 - 2026-12-15: capture merged with rounds 22 and 23, levels, battle losses and the spread matters
   (a ransom is not priced again); gate:check R23c; the cuts refitted (round 24). On the default
   branch: matters spread and re-costed (Castile items a and b), portraits for all, battle losses.
