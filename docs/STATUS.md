@@ -1,4 +1,4 @@
-# Status (2026-12-15)
+# Status (2026-12-16)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -17,12 +17,13 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   one whole gate measures capture, refit and levels together. Until then `src/data/hard.js` holds
   round 23's cuts, fitted without the dials.
 - **Measured since the levels** (gate:best, 1,600 runs each, paired): the dials alone 16.4 ±0.9%
-  (−11.9 ±1.3 from 28.3); regiment losses by matchup 14.9 ±0.9 (−1.4 ±1.0); details in the commits.
-- **With the matters spread and re-priced** (gate:best, 1,600 runs, paired with ced937fc1695):
-  16.6 ±0.9% (+1.7 ±1.2); top three 6.9 ±0.6. Byzantium 9.5 (under the floor; −2.0 ±2.8, inside
-  the noise), Castile 16.5, Sicily 10.5, Rum 16.5, Jerusalem 18.0, Hungary 15.5, England 24.0,
-  the Fatimids 22.5 (+8.0 ±3.5, the one change past 2 SE; not yet traced). The cut refit, run
-  on the merged engine, is what brings each house back into its band.
+  (−11.9 ±1.3 from 28.3); regiment losses by matchup 14.9 ±0.9 (−1.4 ±1.0); matters re-priced
+  16.6 ±0.9 (+1.7 ±1.2); details in the commits.
+- **Latest, with binding from own land** (gate:best, 1,600 runs, paired with 573282c1e941, the
+  re-priced matters): 16.3 ±0.9% (−0.4 ±1.1); top three 6.6 ±0.6; no house moved by 2 SE, none
+  under the floor. Byzantium 14.5, Castile 13.5, Sicily 10.5, Rum 16.5, Jerusalem 16.5, Hungary
+  18.5, England 22.0, the Fatimids 18.0. The matters build had Byzantium at 9.5 and the Fatimids
+  at 22.5 (+8.0 ±3.5); both came back inside the noise.
 - **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
 - **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
   Phase 4.
@@ -37,16 +38,16 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 - **a and b are built** (2026-12-15; SPEC): matters spread over the century; gold prices by
   means; a raid and a courteous match remembered; refugee and feud answers re-costed.
-- **c. Castile's pacing**: the Almoravid war of the first winter decides the century; nothing
-  threatened after 1121. A softer opening; a late rival or coalition.
-- **d. Late gold**: all 10 provinces at wealth 6, about 1,140 gold to gifts and piety. Bohemia,
-  Bergen, Estonia and Lithuania became vassals for 40 to 50 gold each. Not a missing check: envoy
-  reach (`world.js reachOf`, 4 hops) counts from every bound realm's land and every trading-post
-  hub as well as the realm's own, so each vassal carries the reach on to the next. Proposed:
-  binding counts reach from the realm's own land only. `FRAME-works.md` (draft) is the outlet
-  proposed for the gold.
+- **c. Castile's pacing**: proposed in `FRAME-threat.md` (draft): a quiet opening for every
+  house, and a league against a realm that towers over its neighbours.
+- **d. Late gold**: all 10 provinces at wealth 6, about 1,140 gold to gifts and piety.
+  `FRAME-works.md` (draft) is the outlet proposed for the gold. Its vassals from across Europe
+  are mended (2026-12-16): binding reaches from the realm's own land only.
 
 ## Waiting on the author
+
+- `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
+  three questions at its end.
 
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
 - `FRAME-story.md`: what a story in the campaign is, and which house is the slice.
@@ -54,7 +55,6 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 ## Open faults
 
-- The Fatimids rose 8.0 ±3.5 with the re-priced matters: read a trace before tuning anything.
 - A matter's gold price follows gross income; the bar shows net income. Say so on the answer's
   detail tap.
 - Three rising answers change no end state at 40 seeds (round 22): rare, not inert by design.
@@ -64,6 +64,7 @@ gate:check only at the end of a phase, never on an unmerged branch.
 
 ## Recently done
 
+- 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`.
 - 2026-12-15: matters spread over the century and the one-answer matters re-costed (Castile
   items a and b); the portrait set for everyone; each side's losses in a battle report; regiment
   losses by matchup.

@@ -163,7 +163,7 @@ export const D = {
   postDip: 4, postAuth: 50,                  // posts kept: 1, plus 1 a postDip points of diplomacy and a postAuth of authority
   // Reach (world.js reachOf; the author, 2026-12-07, "4 hops" and "2 hops"): hops, by land or
   // sea lane, from a realm's land (and its vassals' land and, for envoys, its trading posts).
-  reach: { envoy: 4, war: 2 },
+  reach: { envoy: 4, war: 2, bind: 4 },
   mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
   // ...or this share of the treasury, whichever is more (the author, 2026-12-07, agreeing: hiring
   // with all but 10 gold emptied his treasury every half-year at war).

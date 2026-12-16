@@ -57,6 +57,7 @@ export function itemBar(s, r, x, it) {
   if (it.kind === 'bound') {
     if (g.id === s.player) return 'your house bends the knee to no one by a deal';
     if (g.over || boundTo(s, g.id).length) return 'they are bound to another, or hold vassals of their own';
+    if (!inReach(s, h, g, 'bind')) return `a house is bound only within ${D.reach.bind} days' road of its lord's own land`;
     if (provsOf(s, g.id).length > D.deal.bindMaxProvs) return `only a house of ${D.deal.bindMaxProvs} provinces or fewer`;
     if (power(s, h) < D.deal.bindRatio * power(s, g)) return `only to a house ${D.deal.bindRatio} times its strength`;
     return null;

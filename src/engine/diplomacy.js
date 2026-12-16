@@ -38,7 +38,7 @@ export function offerBond(s, r, x, rng) {
   const no = (why) => note(s, r, 'refused', { what: 'vassalize', at: x?.id, why });
   if (!x || !x.alive || x.over || boundTo(s, x.id).length || x.id === s.player) return no('they are bound to another, or hold vassals of their own');
   if (!tied(r, x)) return no('only a house tied to yours by marriage will hear it');
-  if (!inReach(s, r, x, 'envoy')) return no('they are beyond your reach');
+  if (!inReach(s, r, x, 'bind')) return no(`they are beyond your reach: a house is bound only within ${D.reach.bind} days' road of your own land`);
   if (power(s, r) < 2.5 * power(s, x)) return no('you are not two and a half times their strength');
   if (provsOf(s, x.id).length > 3) return no('they hold more than three provinces');
   if (!rng.chance(0.3 + 0.04 * r.ruler.dip)) return no('they refused this winter; a better diplomat is heard more often');

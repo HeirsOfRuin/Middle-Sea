@@ -74,17 +74,21 @@ export function neighbours(s, r) {
  *    envoy  from r's land, its bound realms' land and the hubs of its trading posts: envoys,
  *           pacts, deals, marriages and binding (D.reach.envoy, 4)
  *    war    from r's land and its bound realms' land: declaring a war (D.reach.war, 2). A holy
- *           war, an ally's call and a vassal's rising go where they must. */
+ *           war, an ally's call and a vassal's rising go where they must.
+ *    bind   from r's own land only: taking a house as a vassal without a war, by an envoy's
+ *           offer or a deal (D.reach.bind, 4). The author's Castile century (2026-12-14):
+ *           Bohemia, Bergen, Estonia and Lithuania bound for 40 to 50 gold each, each vassal
+ *           carrying the envoy's reach on to the next. */
 export function reachOf(s, r, kind) {
   const ix = index(s); ix.reach ||= {};
   const key = `${r.id}:${kind}:${kind === 'envoy' ? (r.posts || []).join(',') : ''}`;
   if (ix.reach[key]) return ix.reach[key];
-  const from = [...provsOf(s, r.id), ...boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)), ...(kind === 'envoy' ? r.posts || [] : [])];
+  const from = [...provsOf(s, r.id), ...(kind === 'bind' ? [] : boundTo(s, r.id).flatMap((b) => provsOf(s, b.id))), ...(kind === 'envoy' ? r.posts || [] : [])];
   const n = D.reach[kind], out = new Set();
   for (const pid of s.order) { const o = s.prov[pid].owner; if (o !== r.id && !out.has(o) && from.some((q) => HOPS[q][pid] <= n)) out.add(o); }
   return (ix.reach[key] = out);
 }
-/** Is house x within r's reach of `kind` ('envoy' or 'war')? A house bound to r, or r's liege, always is. */
+/** Is house x within r's reach of `kind` ('envoy', 'war' or 'bind')? A house bound to r, or r's liege, always is. */
 export const inReach = (s, r, x, kind) => !!x && (x.over === r.id || r.over === x.id || reachOf(s, r, kind).has(x.id));
 
 // ---------------------------------------------------------------------------------------

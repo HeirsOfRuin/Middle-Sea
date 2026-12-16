@@ -308,7 +308,7 @@ export function policy(parts = {}) {
 
     // Binding and folding in.
     if (o.vassalize) {
-      const t = byPower(s, alive(s).filter((x) => tied(r, x) && !x.over && provsOf(s, x.id).length <= 3), 1)[0];
+      const t = byPower(s, alive(s).filter((x) => tied(r, x) && !x.over && provsOf(s, x.id).length <= 3 && inReach(s, r, x, 'bind')), 1)[0];
       if (t) d.vassalize = t.id;
     }
     if (o.integrate) {

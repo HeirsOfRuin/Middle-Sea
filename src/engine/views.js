@@ -15,7 +15,7 @@ const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { aheadIn, BEATS, canAttack, commitOf, excuse, occupiedValue, PLANS, sidesWith, targets, warKey } from './war.js';
-import { adult, alive, annual, boundTo, neighbours, provsOf, tied } from './world.js';
+import { adult, alive, annual, boundTo, inReach, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
 import { met } from './objectives.js';
@@ -309,7 +309,10 @@ export function province(s, pid, options = null) {
     const war = find(options.war, o); out.actions.push(war ? { kind: 'war', id: o, ok: true, label: `Declare war on ${realmName(s, o)}`, why: '', note: war.tied ? 'your houses are tied by marriage' : '' } : { kind: 'war', id: o, ok: false, why: blocked(options.war) || warBar(s, me, owner) || 'not a neighbour' });
     const m = find(options.marry, o); out.actions.push(m ? { kind: 'marry', id: o, ok: true, label: `Seek a marriage with ${realmName(s, o)}`, why: '' } : { kind: 'marry', id: o, ok: false, why: blocked(options.marry) || (tied(me, owner) ? 'already tied by marriage' : FAMILY[me.faith] !== FAMILY[owner.faith] ? 'another faith' : 'too far away') });
     if (owner.over === me.id) out.actions.push({ kind: 'integrate', id: o, ok: true, label: `Fold ${realmName(s, o)} into the crown`, why: '' });
-    else if (!owner.over && tied(me, owner)) out.actions.push({ kind: 'vassalize', id: o, ok: true, label: `Ask ${realmName(s, o)} to bend the knee`, why: '' });
+    else if (!owner.over && tied(me, owner)) {
+      const far = !inReach(s, me, owner, 'bind');
+      out.actions.push({ kind: 'vassalize', id: o, ok: !far, label: `Ask ${realmName(s, o)} to bend the knee`, why: far ? `a house is bound only within ${D.reach.bind} days' road of your own land` : '' });
+    }
     if (p.hub) { const ps = find(options.post, pid); out.actions.push(ps ? { kind: 'post', id: pid, cost: ps.cost, ok: ps.ok, why: ps.why, label: 'Open a trading post' } : { kind: 'post', ok: false, why: blocked(options.post) || ((me.posts || []).includes(pid) ? 'you keep a post here' : 'beyond reach, or at war with its holder') }); }
   }
   return out;
