@@ -90,7 +90,7 @@ function load() {
 const ERAS = [
   { year: '1100', name: 'The Crusades', play: true, era: 'era1100', tutorial: true },
   // Playable from 2026-12-16 (the author: "the new era is playtest-able"): a first pass.
-  { year: '1347', name: 'The Pestilence', play: true, era: 'era1347', note: 'new: a first pass, not yet balanced' },
+  { year: '1347', name: 'The Pestilence', play: true, era: 'era1347', note: 'new: a first pass, sized by the bot, not yet played' },
   { year: '323 BCE', name: 'Successors of Alexander', state: 'dev' },
   { year: '527 CE', name: 'Justinian and the Sasanians', state: 'dev' },
 ];
@@ -152,13 +152,13 @@ const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easi
 const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
 /** The houses of 1347 as designed (FRAME-era2 §4: Hungary the easy start, Byzantium the hardest).
- *  Not measured yet: the picker says so. */
-const DIFFICULTY_1347 = { hungary: 'Meant as the easiest house; not yet measured', byz: 'Meant as the hardest house; not yet measured',
-  ottoman: 'The underdog: one province; not yet measured', france: 'Not yet measured', england: 'Not yet measured', castile: 'Not yet measured', serbia: 'Not yet measured' };
+ *  Their standard cuts are fitted (src/data/hard-era1347.js); no one has played them yet. */
+const DIFFICULTY_1347 = { hungary: 'Meant as the easiest house; sized by the bot, not yet played', byz: 'Meant as the hardest house; sized by the bot, not yet played',
+  ottoman: 'The underdog: one province; sized by the bot, not yet played', france: 'Sized by the bot, not yet played', england: 'Sized by the bot, not yet played', castile: 'Sized by the bot, not yet played', serbia: 'Sized by the bot, not yet played' };
 function picker() {
   const all = starts(), e1347 = eraNow().id === 'era1347';
   const order = e1347 ? all.map((h) => h.id) : ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
-  const diff = (id) => (e1347 ? DIFFICULTY_1347[id] || 'Not yet measured' : DIFFICULTY[id]);
+  const diff = (id) => (e1347 ? DIFFICULTY_1347[id] || 'Sized by the bot, not yet played' : DIFFICULTY[id]);
   const startName = (id) => (e1347 ? all.find((h) => h.id === id)?.name || id : STARTNAME[id]);
   // How hard, in lozenges: the tutorial's house one, the easier houses two, the hard three, the hardest four.
   const pips = (id) => { const n = e1347 ? (id === 'hungary' ? 1 : id === 'byz' ? 4 : id === 'ottoman' ? 3 : 2) : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };

@@ -59,9 +59,11 @@ const HELD = {
   zealots: ['thessalonica'],
   athens: ['thebes'],
   venice: ['venice', 'crete', 'dalmatia'],
-  naples: ['naples', 'apulia', 'calabria', 'provence', 'dyrrachium'],
+  naples: ['naples', 'apulia', 'calabria', 'provence'],
   sicily: ['palermo', 'syracuse'],
-  serbia: ['raska', 'duklja'],
+  // Dyrrachium: Albania was Dušan's, the port of Durazzo Angevin; one province on the map
+  // (JUDGEMENT, 2026-12-16: with two provinces Serbia never grew, KILLGATE R26).
+  serbia: ['raska', 'duklja', 'dyrrachium'],
   bulgaria: ['sofia', 'paristrion'],
   wallachia: ['wallachia'],
   hungary: ['esztergom', 'alfold', 'transylvania', 'slavonia'],
@@ -377,7 +379,7 @@ const HISTORIC = {
     { id: 'srb-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'The emperor of the Serbs and Greeks in Constantinople', why: 'Dušan\'s aim from his crowning in 1346.' },
     { id: 'srb-keep', kind: 'keep', pids: ['raska', 'duklja'], text: 'Hold the empire together', why: 'It broke apart after 1355.' },
     { id: 'srb-bulgaria', kind: 'bind', realms: ['bulgaria'], n: 1, text: 'Bulgaria under the Serbian crown', why: 'Dušan was the Bulgarian tsar\'s brother-in-law.' },
-    { id: 'srb-coast', kind: 'take', pids: ['dyrrachium', 'thebes'], n: 1, text: 'The Adriatic and the Greek south', why: 'Epirus and Thessaly were his by 1348.' },
+    { id: 'srb-coast', kind: 'take', pids: ['thessalonica', 'thebes'], n: 1, text: 'Thessalonica or the Greek south', why: 'Epirus and Thessaly were his by 1348; Thessalonica never was.' }
   ],
   ottoman: [
     { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Cross into Europe: take Adrianople', why: 'Taken by Murad I about 1369.' },

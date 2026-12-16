@@ -16,6 +16,53 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R27 Round 27: 1347's standard level sized (2026-12-16)
+
+Two changes on R26, then the fit. **Dyrrachium to Serbia** (JUDGEMENT, `HISTORY.md` §11: the map
+has one province for Albania, Dušan's by about 1345, and the Angevin port of Durazzo). **The
+plague's death chance 0.05 to 0.08** (one ruler in 7.3 dies in the first wave, 30 runs; R26).
+
+**The fit** (`node sim/hard.js 200 --era=era1347 --standard`, code 13eb28c4172e, seeds 13 + 7907i,
+5,600 runs, 2 h 19 min): strategic play at the standard level, cut searched toward 15% in three
+rounds. The harder levels are not fitted; each keeps the standard cut and its rivals' dials make
+it harder (1100's fitted levels cut a median 5 points more than standard). The report line
+crashed after the runs; the fix changed the code hash and no rule, so the cache was copied to
+the new hash and the fit read from it.
+
+| House | Uncut | Tried (cut: win) | Cut |
+|---|---|---|---|
+| Hungary | 44.5 ±3.5 | 10%: 27.0, 30%: 8.0, 23%: 18.0 | 25% |
+| France | 32.0 ±3.3 | 10%: 21.0, 30%: 4.5, 17%: 14.5 | 16% |
+| England | 64.0 ±3.4 | 10%: 48.5, 30%: 12.0, 28%: 13.0 | 27% |
+| Castile | 69.5 ±3.3 | 10%: 53.5, 30%: 20.5, 60%: 0.0 | 38% (interpolated) |
+| Serbia | 6.5 ±1.7 | −10%: 6.0, −30%: 22.0, −21%: 15.0 | −21% (more income and levy) |
+| Ottomans | 5.5 ±1.6 | −10%: 9.5, −30%: 17.5, −24%: 14.5 | −25% |
+| Byzantium | 50.5 ±3.5 | 10%: 36.0, 30%: 9.0, 26%: 17.0 | 27% |
+
+**Confirmed on the gate's seeds** (`node sim/best.js 200 --era=era1347`, code 8819d918ca95, 1,400
+runs): pooled **13.9 ±0.9%**.
+
+| House | Win | Top 3 | Survive | Legacy median |
+|---|---|---|---|---|
+| Hungary | 13.5 ±2.4 | 1.0 ±0.7 | 46.5 ±3.5 | 0.83 |
+| France | 14.5 ±2.5 | 0.0 ±0.5 | 77.5 ±3.0 | 1.37 |
+| England | 17.0 ±2.7 | 1.0 ±0.7 | 65.0 ±3.4 | 1.08 |
+| Castile | **7.0 ±1.8** | 0.0 ±0.5 | 32.0 ±3.3 | 0.68 |
+| Serbia | 17.0 ±2.7 | 7.5 ±1.9 | 50.0 ±3.5 | 0.62 |
+| Ottomans | 16.0 ±2.6 | 8.0 ±1.9 | 30.0 ±3.2 | 0.42 |
+| Byzantium | 12.0 ±2.3 | 2.0 ±1.0 | 24.5 ±3.0 | 0.80 |
+
+What it shows:
+- Six houses sit between 12 and 17 against an aim of 15. **Castile is under the floor**: its cut
+  was read across a gap (20.5% at a 30% cut, 0.0% at 60%) and overshot. Between this read and the
+  fit's 30% point, about 33% would give 15; the next fit should try it.
+- **A cut costs survival as well as wins**: Castile survives 91 runs in 100 uncut and 32 at its
+  cut; Byzantium 57 and 24.5. The cut takes income and levy, and a house with less of both is
+  taken more often. 1100's houses have not been read this way; read them before deciding whether
+  it matters.
+- Serbia and the Ottomans reach the aim only with more income and levy than their land gives
+  (−21% and −25%): the land the map gives them is too little to win on.
+
 ## R26 Round 26: the first read of 1347 (2026-12-16)
 
 The second era (the Pestilence, 1347 to 1453) as first built (`7acc66f`; FRAME-era2, FRAME-plague

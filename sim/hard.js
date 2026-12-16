@@ -32,18 +32,20 @@ const { fit, rows } = await fitLevels(bases, aims, seeds, (name, lv) => HARD[bar
 const se = (p) => Math.sqrt((p * (100 - p)) / per);
 
 console.log(`LEVELS, SIZED TO EACH HOUSE  ${era}${only0 ? ', standard only' : ''}; strategic play, ${per} seeds an arm; ${rows.length} runs in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
-console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a.toFixed(1)}%`).join(', ')}; rivals' dials ${D.hard.map((h, lv) => `L${lv} think ${h.think} edge ${h.edge} income ${h.income}`).join(' | ')}`);
+console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a === null ? 'not fitted' : `${a.toFixed(1)}%`}`).join(', ')}; rivals' dials ${D.hard.map((h, lv) => `L${lv} think ${h.think} edge ${h.edge} income ${h.income}`).join(' | ')}`);
 const out = {};
 for (const st of PLAYABLE) {
   const f = fit[nameOf(st)];
-  // An unfitted harder level cuts at least what the level below it cuts.
-  for (let lv = 1; lv < f.cuts.length; lv++) if (!f.tried[lv].length) f.cuts[lv] = Math.max(f.cuts[lv], f.cuts[lv - 1]);
+  // An unfitted harder level (--standard) keeps the level below's cut, and its rivals' dials make
+  // it harder. D.hard's flat cut would take a boosted house (Serbia, -21%) to +25% in one step;
+  // 1100's fitted levels cut a median 5 points more than standard (src/data/hard.js, 8 houses).
+  for (let lv = 1; lv < f.cuts.length; lv++) if (!f.tried[lv].length) f.cuts[lv] = f.cuts[lv - 1];
   // The win recorded is the one measured at the cut tried nearest the chosen cut.
   const wins = f.cuts.map((c, lv) => (f.tried[lv].length ? nearest(f.tried[lv], c)[1] : null));
   out[st] = { cut: f.cuts, win: wins.map((w) => (w === null ? null : Math.round(w * 10) / 10)) };
   console.log(`  ${st.padEnd(10)} uncut at standard ${f.w0.toFixed(1)}±${se(f.w0).toFixed(1)}`);
   for (let lv = 0; lv < f.cuts.length; lv++) {
-    if (!f.tried[lv].length) { console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}% (flat, not fitted)`); continue; }
+    if (!f.tried[lv].length) { console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}% (the level below's, not fitted)`); continue; }
     const n = nearest(f.tried[lv], f.cuts[lv]);
     console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}%  win ${n[1].toFixed(1)}±${se(n[1]).toFixed(1)} at cut ${Math.round(n[0] * 100)}% (aim ${f.aims[lv].toFixed(1)})  tried ${f.tried[lv].map(([c, w]) => `${Math.round(c * 100)}%:${w.toFixed(1)}`).join(' ')}`);
   }

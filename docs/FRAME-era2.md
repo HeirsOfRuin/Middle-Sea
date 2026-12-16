@@ -220,3 +220,8 @@ turn comes). The seam's frame found one trap: the phone's bundle copies imports 
 keeping live bindings, so an era swapped by reassigning a binding would play on in Node and fail
 on the phone. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.
+
+2026-12-16: the seam, the world of 1347 and the plague are built ahead of Phase 4, as a first
+pass to playtest (the author: "the new era is playtest-able"; SPEC). Its gaps: 19 of 1100's
+provinces are not in it; it uses 1100's research tree and buildings; its house cuts are being
+fitted (KILLGATE R26).

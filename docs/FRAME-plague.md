@@ -102,3 +102,10 @@ by the plague and made harder by the player's own answer.
 ## Status
 
 Approved 2026-12-09. Nothing built; building waits for Phase 4 (FRAME-era2 §1).
+
+**Built, 2026-12-16 (`7acc66f`)**, ahead of Phase 4 on the author's word (SPEC):
+`src/engine/plague.js`, `D.plague` in `tuning.js`, the four matters in `matters.js`, the map's
+Plague lens. Measured so far: the first wave over 200 seeds strikes 154 of 199 provinces, ports
+inside two half-years of Caffa, Moscow at 13 (the frame's pass); one ruler in 11.9 died of it at
+a death chance of 0.05, so it is 0.08 (one in 7.3, 30 runs). The rest of the table above waits
+for the era's gate (KILLGATE R26 onward).

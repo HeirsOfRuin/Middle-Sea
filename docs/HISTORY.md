@@ -381,9 +381,9 @@ one the model would take.
 | The Zealots of Thessalonica (1342-1350) | thessalonica | from memory | A city republic in revolt against John VI |
 | Catalan Athens | thebes | checked: the Catalan Company held Athens and Thebes from 1311 | Under the Aragonese kings of Sicily |
 | Venice (Andrea Dandolo) | venice, crete, dalmatia | dalmatia checked: Zadar surrendered to Venice 21 Dec 1346 | Hungary claims Dalmatia: war in 1356-1358 |
-| Naples (Joanna I) | naples, apulia, calabria, provence, dyrrachium | dyrrachium from memory, unsure | Louis of Hungary invades Nov 1347 |
+| Naples (Joanna I) | naples, apulia, calabria, provence | from memory | Louis of Hungary invades Nov 1347. Dyrrachium moved to Serbia, 2026-12-16 (below) |
 | Sicily (Louis, a child, Aragonese line) | palermo, syracuse | from memory | |
-| Serbia (Stefan Dušan) | raska, duklja | checked for the empire; Epirus and Thessaly conquered by 1348 | Neither has a province on the 1100 map |
+| Serbia (Stefan Dušan) | raska, duklja, dyrrachium | checked for the empire; Epirus and Thessaly conquered by 1348. Dyrrachium JUDGEMENT (2026-12-16): the map has one province for Albania and the port of Durazzo; Albania was Dušan's by about 1345 (from memory), the port Angevin. Given to Serbia because with two provinces it never grew (KILLGATE R26) | Epirus and Thessaly have no province on the 1100 map |
 | Bulgaria (Ivan Alexander) | sofia, paristrion | from memory | Dobruja under Balik from 1346: unsure |
 | Wallachia (Basarab I) | wallachia | from memory | |
 | Hungary (Louis I) | esztergom, alfold, transylvania, slavonia | from memory, sure | |

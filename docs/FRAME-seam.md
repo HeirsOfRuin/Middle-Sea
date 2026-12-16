@@ -110,3 +110,10 @@ proved to switch eras exactly as Node does.
 ## Status
 
 Draft for the author, 2026-12-10. Built after Phase 3 (FRAME-era2's order).
+
+**Built, 2026-12-16 (`7acc66f`), option B**, on the author's word of that day ("BC to get to the
+point that the new era is playtest-able"; SPEC). `src/data/era.js` refills the era's tables in
+place; derived tables rebuild through `onEra`. A 1100 game stores no era, so saves stay at
+version 9. Measured: the golden set unchanged; `test/era.test.js` plays 1100, 1347 and 1100 again
+in one process and the second 1100 equals the first; the phone smoke starts a game of each era
+in the bundle (`npm run smoke:1347`).

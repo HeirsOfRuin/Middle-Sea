@@ -27,11 +27,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
   era is playtest-able"). The title opens it; seven houses; the plague in waves with four matters.
   Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
-  1347's map, it uses 1100's research tree and buildings, it has no house cuts or harder levels,
-  and nothing in it is tuned. First read, uncut (`KILLGATE.md` R26, 1,400 runs): pooled 40.7
-  ±1.3%; five houses over the ceiling, Serbia 0.0% (it never grows past two provinces), the
-  Ottomans 9.5%. Next: Dyrrachium to Serbia, the plague's death chance to 0.08 (one ruler in
-  seven in the first wave), and the standard level's cuts fitted (`sim/hard.js --era=era1347`).
+  1347's map; it uses 1100's research tree and buildings; its harder levels are not fitted.
+  Sized (`KILLGATE.md` R27): Dyrrachium given to Serbia, the plague kills one ruler in seven,
+  and each house's standard cut fitted: 13.9 ±0.9% pooled (1,400 runs), six houses 12 to 17, **Castile 7.0, under the floor** (its cut overshot; try 33%).
 
 ## Testing (the author, 2026-12-14)
 
@@ -77,7 +75,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
   opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
-  lens; the plague matters' lines; 1347's first read (R26).
+  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27).
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.

@@ -88,7 +88,7 @@ export const D = {
   //     stricken capital; later: a later wave's strength against the first; gap: half-years
   //     between waves, least and most
   plague: { sea: 0.6, road: 0.35, land: 0.18, hub: 0.3, lasts: 3, scar: 8, tax: 0.3, levy: 0.4, loy: 10,
-    death: 0.05, later: 0.6, gap: [20, 30],
+    death: 0.08, later: 0.6, gap: [20, 30],
     // The matters' answers (FRAME-plague §4): closed ports halve the spread by sea and stop the
     // province's trade; a ruler who leaves halves the risk and loses authority (fled), one who
     // stays and lives gains it (stayed); wages held keep the dues and cost loyalty; let rise,
