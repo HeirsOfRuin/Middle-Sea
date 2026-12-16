@@ -9,11 +9,14 @@
 //   node sim/hard.js [seeds=200] [--era=era1347] [--standard]
 // --era fits another era's houses and writes src/data/hard-<era>.js; --standard fits the standard
 // level only (the harder levels keep D.hard's flat cut), a third of the runs.
+//   node sim/hard.js [seeds=200] --era=era1347 --set=castile:0.33
+// --set puts one house at a cut the author chose (every level, as --standard does), plays it at
+// standard to record its win, and leaves every other house's line in the file as it was.
 import { writeFileSync } from 'node:fs';
 import { PLAYABLE, useEra } from '../src/data/era.js';
 import { D } from '../src/data/tuning.js';
 import { HARD } from '../src/data/hard.js';
-import { fitLevels, nearest } from './hardlib.js';
+import { fitLevels, nearest, levelArm, playAll, winPct } from './hardlib.js';
 
 const args = process.argv.slice(2);
 const per = Number(args.find((a) => /^\d+$/.test(a)) || 200);
@@ -28,8 +31,24 @@ const t0 = Date.now();
 const bases = PLAYABLE.map((start) => ({ name: nameOf(start), start, pol: 'strategic', ...(other ? { world: { era } } : {}) }));
 const aims = () => D.hard.map((h, lv) => (only0 && lv ? null : h.share * D.standardAim));
 const bare = (name) => (other ? name.slice(era.length + 1) : name);
-const { fit, rows } = await fitLevels(bases, aims, seeds, (name, lv) => HARD[bare(name)]?.cut?.[lv] ?? null);
 const se = (p) => Math.sqrt((p * (100 - p)) / per);
+const setArg = (args.find((a) => a.startsWith('--set=')) || '').slice(6);
+if (setArg) {
+  const [house, cs] = setArg.split(':'), c = Number(cs);
+  if (!PLAYABLE.includes(house) || !Number.isFinite(c)) throw new Error(`--set=house:cut, house one of ${PLAYABLE.join(' ')}`);
+  const file = new URL(other ? `../src/data/hard-${era}.js` : '../src/data/hard.js', import.meta.url);
+  const { HARD: now, HARD_N } = await import(file.href);
+  const base = bases.find((b) => b.start === house), arm = levelArm(base, 0, c);
+  const rs = await playAll(seeds.map((seed) => ({ arm, seed })));
+  const w = winPct(rs), lines = (await import('node:fs')).readFileSync(file, 'utf8').split('\n');
+  console.log(`SET ${era} ${house} cut ${Math.round(c * 100)}% (was ${Math.round((now[house]?.cut?.[0] ?? 0) * 100)}%): win ${w.toFixed(1)}±${se(w).toFixed(1)} over ${rs.length} runs`);
+  if (per !== HARD_N) throw new Error(`the file was fitted at ${HARD_N} seeds; set at the same`);
+  const i = lines.findIndex((l) => l.startsWith(`  ${house}: `));
+  lines[i] = `  ${house}: ${JSON.stringify({ cut: [c, c, c], win: [Math.round(w * 10) / 10, null, null] })},   // set by the author, not fitted`;
+  writeFileSync(file, lines.join('\n'));
+  process.exit(0);
+}
+const { fit, rows } = await fitLevels(bases, aims, seeds, (name, lv) => HARD[bare(name)]?.cut?.[lv] ?? null);
 
 console.log(`LEVELS, SIZED TO EACH HOUSE  ${era}${only0 ? ', standard only' : ''}; strategic play, ${per} seeds an arm; ${rows.length} runs in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a === null ? 'not fitted' : `${a.toFixed(1)}%`}`).join(', ')}; rivals' dials ${D.hard.map((h, lv) => `L${lv} think ${h.think} edge ${h.edge} income ${h.income}`).join(' | ')}`);

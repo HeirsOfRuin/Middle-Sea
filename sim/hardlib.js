@@ -35,7 +35,7 @@ export function pickCut(cuts, wins, target) {
  *  one before. Returns { name: { w0, cuts, tried: [[[cut, win], ...] a level] } } and the rows. */
 const STEP = 0.1, LO = -0.6, HI = 0.8;
 const r2 = (x) => Math.round(x * 100) / 100;
-const levelArm = (base, lv, c) => ({ ...base, name: `${base.name}~${lv}@${r2(c)}`, world: { ...(base.world || {}), cut: r2(c), ...(lv ? { hard: lv } : {}) } });
+export const levelArm = (base, lv, c) => ({ ...base, name: `${base.name}~${lv}@${r2(c)}`, world: { ...(base.world || {}), cut: r2(c), ...(lv ? { hard: lv } : {}) } });
 export async function fitLevels(bases, aimsOf, seeds, prior = () => null) {
   const tasksOf = (arms) => arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
   const rows = [];

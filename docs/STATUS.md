@@ -85,8 +85,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
   opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
   lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27).
-  1347's own eight houses (R28): Aragon, Lithuania and the Mamluks in, Castile and Serbia rivals;
-  a child ruler starts under a regent; the picker and the aims read the chosen era.
+  Castile's 1347 cut set at 33% (R27), then Castile made a rival. 1347's own eight houses
+  (R28): Aragon, Lithuania and the Mamluks in, Castile and Serbia rivals; a child ruler starts
+  under a regent; the picker and the aims read the chosen era.
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.
