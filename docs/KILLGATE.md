@@ -63,6 +63,17 @@ What it shows:
 - Serbia and the Ottomans reach the aim only with more income and levy than their land gives
   (−21% and −25%): the land the map gives them is too little to win on.
 
+### Castile set at 33% (the author, 2026-12-16)
+
+The author: "Refit Castile's cut at 33%". The cut is set, not searched: `node sim/hard.js 200
+--era=era1347 --set=castile:0.33` plays Castile at standard on the fitter's seeds and writes its
+line, leaving the other six as they were (12.5 ±2.3%, 200 runs). On the gate's seeds
+(`node sim/best.js 200 --era=era1347 --vs=8819d918ca95`, code bf4991858b44, 1,400 runs; the six
+unchanged houses' 1,200 runs carried from 8819d918ca95, since no rule moved, and Castile's 200
+replayed): **Castile 13.5 ±2.4** (from 7.0, +6.5 ±2.9 paired), top 3 0.5, survives 49.0 ±3.5
+(from 32.0), Legacy median 0.95 (+0.24 ±0.06). Pooled **14.8 ±0.9%**; every house of 1347 now
+sits between 12.0 (Byzantium) and 17.0 (England, Serbia), above the floor.
+
 ## R26 Round 26: the first read of 1347 (2026-12-16)
 
 The second era (the Pestilence, 1347 to 1453) as first built (`7acc66f`; FRAME-era2, FRAME-plague

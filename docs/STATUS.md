@@ -29,7 +29,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
   1347's map; it uses 1100's research tree and buildings; its harder levels are not fitted.
   Sized (`KILLGATE.md` R27): Dyrrachium given to Serbia, the plague kills one ruler in seven,
-  and each house's standard cut fitted: 13.9 ±0.9% pooled (1,400 runs), six houses 12 to 17, **Castile 7.0, under the floor** (its cut overshot; try 33%).
+  and each house's standard cut fitted; Castile's cut then set at 33% (the author). gate:best
+  14.8 ±0.9% pooled (1,400 runs), every house 12.0 to 17.0, Castile 13.5 ±2.4.
 
 ## Testing (the author, 2026-12-14)
 
@@ -75,7 +76,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
   opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
-  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27).
+  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27);
+  Castile's cut set at 33% (R27).
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.

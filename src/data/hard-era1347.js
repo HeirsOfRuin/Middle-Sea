@@ -8,7 +8,7 @@ export const HARD = {
   hungary: {"cut":[0.25,0.25,0.25],"win":[18,null,null]},
   france: {"cut":[0.16,0.16,0.16],"win":[14.5,null,null]},
   england: {"cut":[0.27,0.27,0.27],"win":[13,null,null]},
-  castile: {"cut":[0.38,0.38,0.38],"win":[20.5,null,null]},
+  castile: {"cut":[0.33,0.33,0.33],"win":[12.5,null,null]},   // set by the author, not fitted
   serbia: {"cut":[-0.21,-0.21,-0.21],"win":[15,null,null]},
   ottoman: {"cut":[-0.25,-0.25,-0.25],"win":[14.5,null,null]},
   byz: {"cut":[0.27,0.27,0.27],"win":[17,null,null]},
