@@ -23,12 +23,15 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   (started 2026-12-16, about a day). Refit again only if the whole gate puts a house outside
   10 to 35.
 - **Binding from own land** (2026-12-16, Castile item d) is on the default branch after round 25.
-  The whole gate started on `02030c2`, before it. Measured on the round 24 merge (gate:best,
-  1,600 runs, paired with 615f441): −0.5 ±1.0 ~, no house moved by 2 SE. Re-measured on round 25
-  in the commit after this one.
-- **The title is the era picker**: 1100 opens; 1347 says coming soon; two more are in development.
-- **The second era** (the Pestilence, `FRAME-era2.md`): the seam after Phase 3, the era after
-  Phase 4.
+  The whole gate started on `02030c2`, before it. Re-measured on round 25 (gate:best, 1,600 runs,
+  paired with round 25 alone): +0.8 ±1.1 ~ pooled, no house moved by 2 SE; Castile 8.5, under
+  the floor (−2.0 ±2.5 ~ against round 25's 10.5).
+- **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
+  era is playtest-able"). The title opens it; seven houses; the plague in waves with four matters.
+  Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
+  1347's map, it uses 1100's research tree and buildings, it has no house cuts or harder levels,
+  and nothing in it is tuned. Rulers killed in the first wave: 6 to 9 of about 90 (FRAME-plague
+  aims at one in seven). Its first gate:best read (`--era=era1347`) follows in the next commit.
 
 ## Testing (the author, 2026-12-14)
 
@@ -43,6 +46,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
+- A first play of 1347 (any house; Hungary is meant as the easiest).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
@@ -71,16 +75,15 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
+  opens 1347; both eras in the phone smoke; binding re-measured on round 25.
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.
 - 2026-12-15: capture merged with rounds 22 and 23, levels, battle losses and the spread matters
   (a ransom is not priced again); gate:check R23c; the cuts refitted (round 24). On the default
   branch: matters spread and re-costed (Castile items a and b), portraits for all, battle losses.
-- 2026-12-14: levels built; the era picker; `gate:best`; the author's six answers in the SPEC.
 
 ## Branches
 
-- `ccr-b8901e1a-bbp9z2` (the capture branch) is merged into the default branch (2026-12-15);
-  the whole gate runs on the default branch.
 - `ccr-1cf0cb85` (2026-12-01) is stale and left unmerged on purpose.

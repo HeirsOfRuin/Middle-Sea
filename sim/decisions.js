@@ -6,7 +6,7 @@
 // armies and plans are still there to change; those are not counted).
 //   node sim/decisions.js [seeds per house = 20]
 import { newGame, advance, view } from '../src/engine/game.js';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { TEMPERS } from '../src/engine/policy.js';
 import { decide } from './bot.js';
 

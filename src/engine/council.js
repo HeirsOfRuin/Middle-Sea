@@ -16,7 +16,7 @@
 // enemy, or side with a faction of vassals or a foreign court. The first sign comes as a matter
 // (matters.js, "rumours").
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { namesFor } from '../data/names.js';
 import { D } from '../data/tuning.js';
 import { authOf, heirOf, margin } from './authority.js';

@@ -1,0 +1,401 @@
+// The second era's world: winter 1347 to 1453, the Pestilence (docs/FRAME-era2.md, approved
+// 2026-12-09; built ahead of Phase 4 at the author's word of 2026-12-16, "BC to get to the point
+// that the new era is playtest-able").
+//
+// HISTORY: who held what (docs/HISTORY.md §11), the seven rulers (§9) and their families (§10)
+// are checked to the depth those sections say, row by row; the rest is JUDGEMENT. Rulers'
+// abilities, every province's wealth and walls, and the faith and tongue of each province's people
+// are judgement, not sourced. Every number is TUNED, NOT SOURCED, and none is tuned yet.
+//
+// FIRST PASS (2026-12-16): the era is drawn on 1100's 199 provinces, their places, sea lanes and
+// trade routes. The 19 provinces 1347 needs that the map lacks (Caffa, Thessaly, Epirus, Bosnia,
+// Rhodes, Chios, Pera, Ragusa, Gibraltar, Calais, Gallipoli, Karasi, Saruhan, Menteshe, Larende,
+// Brandenburg, Silesia, Moscow apart from Vladimir, Nizhny Novgorod; HISTORY §11) wait for the map
+// to be built per era (FRAME-seam step 5). The research tree is 1100's.
+
+import { SEA as SEA1100, PROVINCES as P1100, STYLE_BY_CULTURE, STYLE_DEFAULT } from './era1100.js';
+
+const ERA = { id: 'era1347', start: 1347, turns: 212, name: 'The Pestilence',
+  // The plague (src/engine/plague.js): the first wave starts where the Horde besieged Caffa.
+  // galleys: the ports the Genoese and Venetian galleys joined, which pass it to each other
+  // (HISTORY §13: Caffa to Constantinople, Messina, Alexandria and Marseille inside a year).
+  plague: { origin: 'crimea', galleys: ['crimea', 'constantinople', 'trebizond', 'alexandria', 'acre', 'cyprus', 'crete',
+    'palermo', 'genoa', 'venice', 'provence', 'pisa', 'dalmatia'] } };
+
+// Holder in winter 1347, by realm (HISTORY §11; its row's status holds).
+const HELD = {
+  castile: ['compostela', 'leon', 'burgos', 'toledo', 'badajoz', 'cordoba', 'seville', 'murcia'],
+  portugal: ['coimbra', 'lisbon'],
+  navarre: ['pamplona'],
+  aragon: ['huesca', 'zaragoza', 'barcelona', 'valencia', 'mallorca', 'sardinia'],
+  granada: ['granada'],
+  marinid: ['fez', 'marrakesh', 'sus', 'sijilmasa', 'tlemcen'],
+  hafsid: ['tunis', 'mahdia', 'gabes', 'bejaia', 'constantine', 'algiers', 'zab'],
+  thabit: ['tripolitania'],
+  fezzan: ['fezzan'],
+  barqa: ['barqa'],
+  mamluk: ['alexandria', 'cairo', 'qus', 'ascalon', 'jerusalem', 'jaffa', 'acre', 'tyre', 'tripoli', 'damascus', 'homs',
+    'shaizar', 'aleppo', 'antioch', 'malatya', 'edessa'],
+  hejaz: ['medina'],
+  cilicia: ['cilicia'],
+  cyprus: ['cyprus'],
+  jalayirid: ['baghdad', 'khuzestan', 'mosul', 'basra'],
+  chobanid: ['tabriz', 'ganja', 'hamadan', 'rayy', 'ahlat'],
+  zakarid: ['ani'],
+  injuid: ['isfahan', 'fars'],
+  bavandids: ['tabaristan'],
+  shirvan: ['shirvan', 'derbent'],
+  georgia: ['tbilisi', 'kutaisi'],
+  trebizond: ['trebizond'],
+  eretnid: ['caesarea', 'sivas', 'erzincan', 'erzurum'],
+  karaman: ['konya', 'aksaray'],
+  germiyan: ['amorium'],
+  candarid: ['paphlagonia'],
+  ahis: ['ancyra'],
+  aydin: ['smyrna'],
+  teke: ['attaleia'],
+  ottoman: ['nicaea'],
+  byz: ['constantinople', 'adrianople', 'peloponnese'],
+  zealots: ['thessalonica'],
+  athens: ['thebes'],
+  venice: ['venice', 'crete', 'dalmatia'],
+  naples: ['naples', 'apulia', 'calabria', 'provence', 'dyrrachium'],
+  sicily: ['palermo', 'syracuse'],
+  serbia: ['raska', 'duklja'],
+  bulgaria: ['sofia', 'paristrion'],
+  wallachia: ['wallachia'],
+  hungary: ['esztergom', 'alfold', 'transylvania', 'slavonia'],
+  genoa: ['genoa', 'corsica'],
+  pisa: ['pisa'],
+  milan: ['lombardy'],
+  florence: ['tuscany'],
+  papacy: ['rome', 'ancona'],
+  savoy: ['savoy'],
+  france: ['paris', 'orleans', 'normandy', 'champagne', 'anjou', 'toulouse', 'poitou'],
+  blois: ['blois'],
+  auvergne: ['auvergne'],
+  brittany: ['brittany'],
+  flanders: ['flanders'],
+  burgundy: ['burgundy'],
+  england: ['london', 'wessex', 'mercia', 'york', 'wales', 'gwynedd', 'aquitaine', 'dublin'],
+  scotland: ['scotland', 'moray'],
+  norway: ['norway', 'bergen', 'viken', 'halogaland', 'orkney'],
+  sweden: ['sweden', 'gotaland', 'norrland', 'finland', 'scania'],
+  denmark: ['denmark', 'jutland'],
+  teutonic: ['prussia', 'pomerania', 'livonia', 'courland', 'estonia'],
+  leinster: ['leinster'], connacht: ['connacht'], ailech: ['ailech'], munster: ['munster'],
+  franconia: ['franconia'], swabia: ['swabia'], westphalia: ['westphalia'], thuringia: ['thuringia'], lorraine: ['lorraine'],
+  bohemia: ['bohemia'],
+  bavaria: ['bavaria'],
+  saxony: ['saxony'],
+  habsburg: ['austria', 'carinthia'],
+  holland: ['holland'],
+  poland: ['krakow', 'greater_poland', 'galicia'],
+  lithuania: ['lithuania', 'polotsk', 'turov', 'volhynia'],
+  horde: ['crimea', 'chernigov', 'pereyaslavl', 'cumania', 'lukomorye', 'don_steppe', 'volga_steppe', 'volga_bulgaria',
+    'mordvinia', 'bashkiria', 'alania'],
+  kiev: ['kiev'],
+  smolensk: ['smolensk'],
+  moscow: ['suzdal'],
+  murom: ['murom'],
+  novgorod: ['novgorod', 'pskov', 'karelia', 'zavolochye', 'dvina', 'perm', 'pechora'],
+  sami: ['sapmi'],
+  ahsa: ['al_ahsa'],
+};
+
+// Where the people's faith or tongue, the land's wealth or its walls differ from 1100. JUDGEMENT:
+// two centuries of conquest and settlement, from memory. [faith, culture, wealth, walls]; null keeps 1100's.
+const LATIN_IB = ['latin', 'iberian', null, null];
+const TURK = ['sunni', 'turkic', null, null];
+const KIPCHAK = ['sunni', 'cuman', null, null];
+const CHANGED = {
+  // The Reconquista: Toledo to Seville, the Ebro and the Balearics Christian by 1248.
+  zaragoza: LATIN_IB, cordoba: ['latin', 'iberian', 3, 2], seville: ['latin', 'iberian', 3, 3], badajoz: LATIN_IB,
+  murcia: LATIN_IB, lisbon: ['latin', 'iberian', 3, 2], valencia: ['latin', 'occitan', 3, 2], mallorca: ['latin', 'occitan', 2, 2],
+  barcelona: [null, null, 3, 2],
+  // Sicily and the south Latin; the Levant Muslim after 1291.
+  palermo: ['latin', 'italian', 3, 2], syracuse: ['latin', 'italian', null, null], calabria: ['latin', 'italian', null, null],
+  naples: [null, null, 3, 3], jerusalem: ['sunni', 'arab', 2, 1], antioch: ['sunni', 'arab', 1, 1], edessa: ['sunni', 'arab', null, null],
+  cairo: [null, null, 6, 3], baghdad: [null, null, 3, 2], kiev: [null, null, 2, 1],
+  // Anatolia Turkish.
+  ancyra: TURK, amorium: TURK, smyrna: TURK, attaleia: TURK, nicaea: TURK, paphlagonia: TURK, erzurum: TURK,
+  erzincan: TURK, malatya: TURK,
+  constantinople: [null, null, 4, 4],
+  // The Horde Muslim since Özbeg (1313); the steppe Kipchak.
+  crimea: KIPCHAK, cumania: KIPCHAK, lukomorye: KIPCHAK, don_steppe: KIPCHAK, volga_steppe: KIPCHAK,
+  bashkiria: ['sunni', null, null, null], wallachia: ['orthodox', 'south_slav', null, null],
+  // The Baltic crusades: Prussia, Livonia and Estonia under the Order; Finland Swedish and Latin.
+  prussia: ['latin', null, 2, 2], livonia: ['latin', null, null, 1], courland: ['latin', null, null, null],
+  estonia: ['latin', null, null, 1], pomerania: ['latin', null, 2, 1], finland: ['latin', null, null, null],
+  karelia: ['orthodox', null, null, null],
+  // The great towns of the age.
+  paris: [null, null, 4, 3], flanders: [null, null, 4, 2], venice: [null, null, 5, 3], genoa: [null, null, 4, 2],
+  lombardy: [null, null, 4, 3], tuscany: [null, null, 4, 2], bohemia: [null, null, 3, 2], novgorod: [null, null, 3, 2],
+  dublin: [null, 'english', null, null], london: [null, null, 4, 2],
+};
+
+const OWNER = {};
+for (const [realm, pids] of Object.entries(HELD)) for (const pid of pids) {
+  if (OWNER[pid]) throw new Error(`era1347: ${pid} held twice`);
+  OWNER[pid] = realm;
+}
+const PROVINCES = P1100.map(([id, lat, lon, , faith, culture, dev, walls, ...flags]) => {
+  if (!OWNER[id]) throw new Error(`era1347: no holder for ${id}`);
+  const c = CHANGED[id] || [];
+  return [id, lat, lon, OWNER[id], c[0] ?? faith, c[1] ?? culture, c[2] ?? dev, c[3] ?? walls, ...flags.filter((f) => f !== 'holy')];
+});
+
+// Holy places in 1347. The Abbasid caliph sat in Cairo under the Mamluks from 1261 (from memory).
+const HOLY = { jerusalem: ['latin', 'orthodox', 'sunni'], rome: ['latin'], constantinople: ['orthodox'], baghdad: ['sunni'],
+  cairo: ['sunni'] };
+
+// The realms of 1347. The seven playable houses carry their rulers (HISTORY §9-10): [age,
+// martial, stewardship, diplomacy]; ages at the start of 1347, abilities JUDGEMENT. over: bound to.
+const REALMS = {
+  // The tutorial house. Louis I, b. 5 Mar 1326; Margaret of Bohemia, b. 1335; no children;
+  // his heir his brother Stephen (kin).
+  hungary: { faith: 'latin', culture: 'magyar', capital: 'esztergom', auth: 65,
+    ruler: [21, 7, 7, 7], spouse: 12, kids: [], kin: 1 },
+  // Philip VI, b. 1293 (from memory), after Crécy; Joan the Lame, b. c. 1293; John (1319), Philip (1336).
+  france: { faith: 'latin', culture: 'frankish', capital: 'paris', auth: 40,
+    ruler: [53, 4, 5, 5], spouse: 53, kids: [[27, 'm'], [10, 'm']], kin: 1 },
+  // Edward III, b. 13 Nov 1312; Philippa of Hainault, b. c. 1314; eight children living in 1347
+  // (Edward 1330, Isabella 1332, Joan 1333, Lionel 1338, John 1340, Edmund 1341, Mary 1344, Margaret 1346).
+  england: { faith: 'latin', culture: 'english', capital: 'london', auth: 70,
+    ruler: [34, 9, 6, 7], spouse: 33, kids: [[16, 'm'], [14, 'f'], [13, 'f'], [8, 'm'], [6, 'm'], [5, 'm'], [2, 'f'], [0, 'f']], kin: 0 },
+  // Alfonso XI, b. Aug 1311; Maria of Portugal (b. 1313, from memory); Peter, b. 1334. His ten
+  // children by Eleanor de Guzmán (Henry of Trastámara among them) stand as kin.
+  castile: { faith: 'latin', culture: 'iberian', capital: 'toledo', auth: 60,
+    ruler: [35, 8, 6, 5], spouse: 33, kids: [[12, 'm']], kin: 2 },
+  // Stefan Dušan, b. c. 1308, emperor from 1346; Helena of Bulgaria (age JUDGEMENT); Uroš, b. c. 1336.
+  serbia: { faith: 'orthodox', culture: 'south_slav', capital: 'raska', auth: 70,
+    ruler: [39, 9, 7, 6], spouse: 32, kids: [[11, 'm']], kin: 0 },
+  // Orhan, b. c. 1281 (disputed); Theodora Kantakouzene, married 1346 (age JUDGEMENT);
+  // Süleyman (b. 1316, disputed) and Murad (b. 1326).
+  ottoman: { faith: 'sunni', culture: 'turkic', capital: 'nicaea', auth: 55,
+    ruler: [66, 7, 7, 6], spouse: 15, kids: [[31, 'm'], [21, 'm']], kin: 0 },
+  // The hardest house. John VI, in Constantinople from Feb 1347 (b. c. 1292, from memory); Irene
+  // Asanina (age JUDGEMENT); Matthew (c. 1325), Manuel (c. 1326), Helena (who marries John V).
+  byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 35,
+    ruler: [55, 6, 6, 7], spouse: 47, kids: [[22, 'm'], [21, 'm'], [14, 'f']], kin: 1 },
+
+  portugal: { faith: 'latin', culture: 'iberian', capital: 'lisbon' },
+  navarre: { faith: 'latin', culture: 'iberian', capital: 'pamplona' },
+  aragon: { faith: 'latin', culture: 'occitan', capital: 'barcelona', auth: 55 },
+  granada: { faith: 'sunni', culture: 'andalusi', capital: 'granada' },
+  marinid: { faith: 'sunni', culture: 'berber', capital: 'fez', auth: 60 },
+  hafsid: { faith: 'sunni', culture: 'arab', capital: 'tunis', auth: 35 },
+  thabit: { faith: 'sunni', culture: 'arab', capital: 'tripolitania' },
+  fezzan: { faith: 'sunni', culture: 'berber', capital: 'fezzan' },
+  barqa: { faith: 'sunni', culture: 'arab', capital: 'barqa' },
+  // A boy sultan, al-Nasir Hasan, ruled by his emirs.
+  mamluk: { faith: 'sunni', culture: 'turkic', capital: 'cairo', auth: 45 },
+  hejaz: { faith: 'sunni', culture: 'arab', capital: 'medina', over: 'mamluk' },
+  cilicia: { faith: 'orthodox', culture: 'armenian', capital: 'cilicia' },
+  cyprus: { faith: 'latin', culture: 'frankish', capital: 'cyprus' },
+  jalayirid: { faith: 'sunni', culture: 'persian', capital: 'baghdad' },
+  chobanid: { faith: 'sunni', culture: 'turkic', capital: 'tabriz' },
+  zakarid: { faith: 'orthodox', culture: 'armenian', capital: 'ani' },
+  injuid: { faith: 'sunni', culture: 'persian', capital: 'isfahan' },
+  bavandids: { faith: 'shia', culture: 'persian', capital: 'tabaristan' },
+  shirvan: { faith: 'sunni', culture: 'persian', capital: 'shirvan' },
+  georgia: { faith: 'orthodox', culture: 'georgian', capital: 'tbilisi' },
+  trebizond: { faith: 'orthodox', culture: 'greek', capital: 'trebizond' },
+  eretnid: { faith: 'sunni', culture: 'turkic', capital: 'sivas' },
+  karaman: { faith: 'sunni', culture: 'turkic', capital: 'konya' },
+  germiyan: { faith: 'sunni', culture: 'turkic', capital: 'amorium' },
+  candarid: { faith: 'sunni', culture: 'turkic', capital: 'paphlagonia' },
+  ahis: { faith: 'sunni', culture: 'turkic', capital: 'ancyra' },
+  aydin: { faith: 'sunni', culture: 'turkic', capital: 'smyrna' },
+  teke: { faith: 'sunni', culture: 'turkic', capital: 'attaleia' },
+  zealots: { faith: 'orthodox', culture: 'greek', capital: 'thessalonica' },
+  // The Catalan Company's Athens, under the Aragonese kings of Sicily.
+  athens: { faith: 'latin', culture: 'occitan', capital: 'thebes', over: 'sicily' },
+  venice: { faith: 'latin', culture: 'italian', capital: 'venice' },
+  naples: { faith: 'latin', culture: 'frankish', capital: 'naples' },
+  sicily: { faith: 'latin', culture: 'occitan', capital: 'palermo' },
+  bulgaria: { faith: 'orthodox', culture: 'south_slav', capital: 'sofia' },
+  wallachia: { faith: 'orthodox', culture: 'south_slav', capital: 'wallachia' },
+  genoa: { faith: 'latin', culture: 'italian', capital: 'genoa' },
+  pisa: { faith: 'latin', culture: 'italian', capital: 'pisa' },
+  milan: { faith: 'latin', culture: 'italian', capital: 'lombardy' },
+  florence: { faith: 'latin', culture: 'italian', capital: 'tuscany' },
+  papacy: { faith: 'latin', culture: 'italian', capital: 'rome' },
+  savoy: { faith: 'latin', culture: 'occitan', capital: 'savoy' },
+  blois: { faith: 'latin', culture: 'frankish', capital: 'blois', over: 'france' },
+  auvergne: { faith: 'latin', culture: 'occitan', capital: 'auvergne', over: 'france' },
+  brittany: { faith: 'latin', culture: 'breton', capital: 'brittany', over: 'france' },
+  flanders: { faith: 'latin', culture: 'frankish', capital: 'flanders', over: 'france' },
+  burgundy: { faith: 'latin', culture: 'frankish', capital: 'burgundy', over: 'france' },
+  // David II a prisoner in England since Neville's Cross, 1346 (HISTORY §11): a guardian governs.
+  scotland: { faith: 'latin', culture: 'celtic', capital: 'scotland', held: 'england' },
+  norway: { faith: 'latin', culture: 'norse', capital: 'bergen' },
+  sweden: { faith: 'latin', culture: 'norse', capital: 'sweden' },
+  denmark: { faith: 'latin', culture: 'norse', capital: 'denmark' },
+  teutonic: { faith: 'latin', culture: 'german', capital: 'prussia', auth: 60 },
+  leinster: { faith: 'latin', culture: 'celtic', capital: 'leinster' },
+  connacht: { faith: 'latin', culture: 'celtic', capital: 'connacht' },
+  ailech: { faith: 'latin', culture: 'celtic', capital: 'ailech' },
+  munster: { faith: 'latin', culture: 'celtic', capital: 'munster' },
+  // The Empire as its princes, bound to Charles IV, King of Bohemia and King of the Romans
+  // (SPEC 2026-12-09, as recommended). Louis IV of Bavaria, the rival emperor, and the Habsburgs
+  // are not bound. Which prince holds which province is JUDGEMENT.
+  bohemia: { faith: 'latin', culture: 'west_slav', capital: 'bohemia', auth: 60 },
+  franconia: { faith: 'latin', culture: 'german', capital: 'franconia', over: 'bohemia' },
+  swabia: { faith: 'latin', culture: 'german', capital: 'swabia', over: 'bohemia' },
+  westphalia: { faith: 'latin', culture: 'german', capital: 'westphalia', over: 'bohemia' },
+  thuringia: { faith: 'latin', culture: 'german', capital: 'thuringia', over: 'bohemia' },
+  lorraine: { faith: 'latin', culture: 'german', capital: 'lorraine', over: 'bohemia' },
+  saxony: { faith: 'latin', culture: 'german', capital: 'saxony', over: 'bohemia' },
+  holland: { faith: 'latin', culture: 'german', capital: 'holland', over: 'bohemia' },
+  bavaria: { faith: 'latin', culture: 'german', capital: 'bavaria' },
+  habsburg: { faith: 'latin', culture: 'german', capital: 'austria' },
+  poland: { faith: 'latin', culture: 'west_slav', capital: 'krakow', auth: 60 },
+  lithuania: { faith: 'pagan', culture: 'baltic', capital: 'lithuania', auth: 55 },
+  horde: { faith: 'sunni', culture: 'cuman', capital: 'volga_steppe', auth: 60 },
+  kiev: { faith: 'orthodox', culture: 'rus', capital: 'kiev', over: 'horde' },
+  smolensk: { faith: 'orthodox', culture: 'rus', capital: 'smolensk' },
+  moscow: { faith: 'orthodox', culture: 'rus', capital: 'suzdal', over: 'horde' },
+  murom: { faith: 'orthodox', culture: 'rus', capital: 'murom' },
+  novgorod: { faith: 'orthodox', culture: 'rus', capital: 'novgorod' },
+  sami: { faith: 'pagan', culture: 'finnic', capital: 'sapmi' },
+  ahsa: { faith: 'sunni', culture: 'arab', capital: 'al_ahsa' },
+};
+
+const PLAYABLE = ['hungary', 'france', 'england', 'castile', 'serbia', 'ottoman', 'byz'];
+
+/** The custom of succession in 1347. JUDGEMENT, from memory: the western crowns go to the eldest
+ *  son by now; the Ottomans and Byzantium name an heir; the rest by faith and culture as in 1100. */
+const CUSTOMS = { castile: 'eld', hungary: 'eld', france: 'eld', england: 'eld', serbia: 'eld', byz: 'des', ottoman: 'des',
+  mamluk: 'des', poland: 'eld', bohemia: 'eld', horde: 'part', lithuania: 'part', moscow: 'part' };
+const customOf = (id, faith, culture) => CUSTOMS[id]
+  || (faith === 'pagan' || culture === 'turkic' || culture === 'rus' || culture === 'cuman' ? 'part'
+    : faith === 'sunni' || faith === 'shia' ? 'des' : 'eld');
+
+/** How each house plays as a rival. JUDGEMENT, a reading of each house's century. */
+const STYLES = {
+  hungary: [['wide', 2], ['dynastic', 2], ['strategic', 1]],
+  france: [['careful', 2], ['dynastic', 2], ['strategic', 1]],
+  england: [['wide', 2], ['strategic', 2], ['dynastic', 1]],
+  castile: [['wide', 2], ['strategic', 2], ['dynastic', 1]],
+  serbia: [['wide', 3], ['strategic', 2]],
+  ottoman: [['wide', 3], ['strategic', 2], ['blob', 1]],
+  byz: [['careful', 3], ['dynastic', 2], ['merchant', 1]],
+  mamluk: [['careful', 2], ['strategic', 2], ['wide', 1]],
+  horde: [['wide', 2], ['blob', 1], ['careful', 1]],
+  marinid: [['wide', 3], ['strategic', 1]],
+  venice: [['merchant', 4], ['careful', 1]],
+  genoa: [['merchant', 4], ['careful', 1]],
+  milan: [['strategic', 2], ['wide', 1]],
+  florence: [['merchant', 3], ['careful', 1]],
+  papacy: [['careful', 3], ['tall', 1]],
+  bohemia: [['dynastic', 3], ['careful', 1], ['strategic', 1]],
+  poland: [['strategic', 2], ['tall', 1], ['dynastic', 1]],
+  lithuania: [['wide', 3], ['strategic', 1]],
+  teutonic: [['wide', 2], ['strategic', 1]],
+  aragon: [['merchant', 2], ['wide', 1], ['strategic', 1]],
+  naples: [['dynastic', 2], ['careful', 1]],
+};
+const stylesOf = (id, culture) => STYLES[id] || STYLE_BY_CULTURE[culture] || STYLE_DEFAULT;
+
+// The families by name (HISTORY §10). A null is a name not checked: drawn.
+const FAMILIES = {
+  hungary: { ruler: 'Louis', spouse: 'Margaret', kids: [] },
+  france: { ruler: 'Philip', spouse: 'Joan', kids: ['John', 'Philip'] },
+  england: { ruler: 'Edward', spouse: 'Philippa', kids: ['Edward', 'Isabella', 'Joan', 'Lionel', 'John', 'Edmund', 'Mary', 'Margaret'] },
+  castile: { ruler: 'Alfonso', spouse: 'Maria', kids: ['Peter'] },
+  serbia: { ruler: 'Stefan', spouse: 'Helena', kids: ['Uroš'] },
+  ottoman: { ruler: 'Orhan', spouse: 'Theodora', kids: ['Süleyman', 'Murad'] },
+  byz: { ruler: 'John', spouse: 'Irene', kids: ['Matthew', 'Manuel', 'Helena'] },
+};
+/** The ruling houses' names, from memory. */
+const HOUSES = { hungary: 'Anjou', france: 'Valois', england: 'Plantagenet', castile: 'Ivrea', serbia: 'Nemanjić',
+  ottoman: 'Osman', byz: 'Kantakouzenos' };
+
+/** What the realms of 1347 are called (on top of 1100's names for the ids both eras share). */
+const REALM_NAMES = {
+  byz: 'Byzantium', castile: 'Castile', portugal: 'Portugal', navarre: 'Navarre', granada: 'Granada',
+  marinid: 'the Marinids', hafsid: 'the Hafsids', thabit: 'the Banu Thabit', fezzan: 'the Fezzan', barqa: 'Barqa',
+  mamluk: 'the Mamluks', hejaz: 'the Hejaz', cilicia: 'Armenian Cilicia', cyprus: 'Cyprus', jalayirid: 'the Jalayirids',
+  chobanid: 'the Chobanids', zakarid: 'the Zakarids', injuid: 'the Injuids', trebizond: 'Trebizond', eretnid: 'the Eretnids',
+  karaman: 'Karaman', germiyan: 'Germiyan', candarid: 'the Candarids', ahis: 'the Ahis of Ankara', aydin: 'Aydin',
+  teke: 'Teke', ottoman: 'the Ottomans', zealots: 'the Zealots of Thessalonica', athens: 'Catalan Athens', naples: 'Naples',
+  sicily: 'Sicily', bulgaria: 'Bulgaria', wallachia: 'Wallachia', milan: 'Milan', florence: 'Florence', teutonic: 'the Teutonic Order',
+  franconia: 'Nuremberg', swabia: 'Württemberg', westphalia: 'Cologne', thuringia: 'Meissen', lorraine: 'Lorraine',
+  saxony: 'Saxony', bavaria: 'Bavaria', habsburg: 'Austria', lithuania: 'Lithuania', horde: 'the Golden Horde', kiev: 'Kiev',
+  smolensk: 'Smolensk', moscow: 'Moscow', novgorod: 'Novgorod', ahsa: 'al-Ahsa', bohemia: 'Bohemia', aragon: 'Aragon',
+};
+
+/** Colours of the new realms (JUDGEMENT; the convention a modern reader knows them by). A realm
+ *  of both eras keeps 1100's colour. */
+const HOUSE_COLOURS = {
+  hungary: '#a8322e', france: '#2b4c9b', england: '#b8282e', castile: '#b0302c', serbia: '#8a2433', ottoman: '#3d7a46',
+  byz: '#6a2c70', portugal: '#2f6db0', navarre: '#9b3b5a', granada: '#4f8a5e', marinid: '#6f5a3a', hafsid: '#c8a96b',
+  mamluk: '#d1a640', jalayirid: '#567d8c', chobanid: '#7c8f4f', injuid: '#8c6d9e', eretnid: '#5b8f87', karaman: '#2f8f83',
+  naples: '#c46b2b', milan: '#3c6e5a', florence: '#b03a48', teutonic: '#3a3a3a', lithuania: '#7a8f3a', horde: '#b8863b',
+  moscow: '#8b4a2b', novgorod: '#a0603a', bohemia: '#c0c0c0', bavaria: '#4a86c5', habsburg: '#b33b3b', aragon: '#d6a12b',
+  bulgaria: '#5c7a2e', wallachia: '#3a5f8a', trebizond: '#7d4a8c', zealots: '#8f6aa0', athens: '#c98a3a',
+};
+
+/** Aims for the seven houses (FRAME-objectives kinds). JUDGEMENT: what each house went on to
+ *  attempt, from memory, with the year; to be checked into docs/HISTORY.md. */
+const HISTORIC = {
+  hungary: [
+    { id: 'hun-naples', kind: 'take', pids: ['naples', 'apulia'], n: 1, text: 'Avenge Andrew: take Naples', why: 'Louis marched on Naples in November 1347.' },
+    { id: 'hun-dalmatia', kind: 'take', pids: ['dalmatia'], n: 1, text: 'Win Dalmatia from Venice', why: 'Venice gave it up at Zadar in 1358.' },
+    { id: 'hun-wallachia', kind: 'bind', realms: ['wallachia'], n: 1, text: 'Hold Wallachia as a vassal', why: 'The voivodes swore to the Hungarian crown.' },
+    { id: 'hun-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by kinship', why: 'Louis became king of Poland in 1370.' },
+    { id: 'hun-serbia', kind: 'bind', realms: ['serbia', 'bulgaria'], n: 1, text: 'Bring a Balkan crown under Hungary', why: 'Louis took Vidin in 1365.' },
+    { id: 'hun-keep', kind: 'keep', pids: ['esztergom', 'transylvania'], text: 'Lose nothing of the kingdom', why: 'The Angevin peace at home.' },
+  ],
+  france: [
+    { id: 'fra-aquitaine', kind: 'take', pids: ['aquitaine'], n: 1, text: 'Drive the English from Guyenne', why: 'Charles V won most of it back in the 1370s.' },
+    { id: 'fra-paris', kind: 'keep', pids: ['paris', 'normandy'], text: 'Hold Paris and Normandy all century', why: 'Lost to the English in 1419-20.' },
+    { id: 'fra-brittany', kind: 'bind', realms: ['brittany'], n: 1, text: 'Keep Brittany sworn to France', why: 'Its war of succession ran 1341-1364.' },
+    { id: 'fra-flanders', kind: 'tie', realms: ['flanders'], text: 'A marriage with Flanders', why: 'Philip the Bold married its heiress in 1369.' },
+    { id: 'fra-burgundy', kind: 'bind', realms: ['burgundy', 'flanders'], n: 2, text: 'Burgundy and Flanders bound to the crown', why: 'Both went to a son of France by 1384.' },
+    { id: 'fra-grow', kind: 'grow', factor: 1.5, text: 'A crown half again as great', why: 'France came out of the war larger than it went in.' },
+  ],
+  england: [
+    { id: 'eng-france', kind: 'take', pids: ['paris', 'normandy', 'orleans', 'champagne'], n: 1, text: 'Make good the claim to France', why: 'Henry V held Paris in 1420.' },
+    { id: 'eng-aquitaine', kind: 'keep', pids: ['aquitaine'], text: 'Hold Gascony all century', why: 'Lost at Castillon in 1453.' },
+    { id: 'eng-poitou', kind: 'take', pids: ['poitou', 'anjou'], n: 1, text: 'Greater Aquitaine', why: 'Won at Brétigny in 1360.' },
+    { id: 'eng-scots', kind: 'bind', realms: ['scotland'], n: 1, text: 'Bring Scotland to terms', why: 'David II was Edward\'s prisoner from 1346.' },
+    { id: 'eng-brittany', kind: 'bind', realms: ['brittany'], n: 1, text: 'A Montfort Brittany at England\'s side', why: 'Edward backed the Montforts from 1341.' },
+    { id: 'eng-castile', kind: 'tie', realms: ['castile'], text: 'A marriage with Castile', why: 'Joan was sent to marry Peter in 1348; John of Gaunt married Constance in 1371.' },
+  ],
+  castile: [
+    { id: 'cas-granada', kind: 'take', pids: ['granada'], n: 1, text: 'Finish the Reconquista: take Granada', why: 'It fell only in 1492.' },
+    { id: 'cas-south', kind: 'keep', pids: ['seville', 'cordoba'], text: 'Hold Andalusia all century', why: 'Won in 1236-48 and kept.' },
+    { id: 'cas-navarre', kind: 'bind', realms: ['navarre'], n: 1, text: 'Bring Navarre under Castile', why: 'Peter and Henry fought over it.' },
+    { id: 'cas-aragon', kind: 'take', pids: ['valencia', 'zaragoza'], n: 1, text: 'Win the war of the two Peters', why: 'Castile and Aragon fought 1356-1369.' },
+    { id: 'cas-portugal', kind: 'tie', realms: ['portugal'], text: 'A marriage with Portugal', why: 'John I of Castile married Beatrice of Portugal in 1383.' },
+    { id: 'cas-africa', kind: 'take', pids: ['fez', 'tlemcen', 'sus'], n: 1, text: 'Carry the war into Africa', why: 'Gibraltar and the Strait were the prize of 1340-50.' },
+  ],
+  serbia: [
+    { id: 'srb-thessalonica', kind: 'take', pids: ['thessalonica'], n: 1, text: 'Take Thessalonica', why: 'Dušan besieged it and never took it.' },
+    { id: 'srb-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'The emperor of the Serbs and Greeks in Constantinople', why: 'Dušan\'s aim from his crowning in 1346.' },
+    { id: 'srb-keep', kind: 'keep', pids: ['raska', 'duklja'], text: 'Hold the empire together', why: 'It broke apart after 1355.' },
+    { id: 'srb-bulgaria', kind: 'bind', realms: ['bulgaria'], n: 1, text: 'Bulgaria under the Serbian crown', why: 'Dušan was the Bulgarian tsar\'s brother-in-law.' },
+    { id: 'srb-coast', kind: 'take', pids: ['dyrrachium', 'thebes'], n: 1, text: 'The Adriatic and the Greek south', why: 'Epirus and Thessaly were his by 1348.' },
+  ],
+  ottoman: [
+    { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Cross into Europe: take Adrianople', why: 'Taken by Murad I about 1369.' },
+    { id: 'ott-ankara', kind: 'take', pids: ['ancyra'], n: 1, text: 'Take Ankara from the Ahis', why: 'Taken in 1354, and for good in 1362.' },
+    { id: 'ott-grow', kind: 'grow', factor: 4, text: 'From a beylik to an empire', why: 'One province in 1347; an empire by 1453.' },
+    { id: 'ott-sofia', kind: 'take', pids: ['sofia'], n: 1, text: 'Take Sofia', why: 'Taken in 1382.' },
+    { id: 'ott-byz', kind: 'bind', realms: ['byz'], n: 1, text: 'The emperors as vassals', why: 'John V paid tribute from the 1370s.' },
+    { id: 'ott-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'Constantinople', why: 'Taken by Mehmed II, 29 May 1453.' },
+  ],
+  byz: [
+    { id: 'byz-city', kind: 'keep', pids: ['constantinople'], text: 'Hold the City until the end', why: 'It fell in 1453.' },
+    { id: 'byz-morea', kind: 'keep', pids: ['peloponnese'], text: 'Hold the Morea', why: 'Manuel ruled it as despot from 1349.' },
+    { id: 'byz-thess', kind: 'take', pids: ['thessalonica'], n: 1, text: 'Bring Thessalonica back from the Zealots', why: 'John VI entered it in 1350.' },
+    { id: 'byz-bithynia', kind: 'take', pids: ['nicaea'], n: 1, text: 'Win back Bithynia', why: 'Lost to Orhan in 1331.' },
+    { id: 'byz-serbia', kind: 'tie', realms: ['serbia'], text: 'A marriage with the Serbian emperor', why: 'Peace with Dušan was the empire\'s want.' },
+    { id: 'byz-grow', kind: 'grow', factor: 2, text: 'A greater empire than John VI found', why: 'Three provinces and a great name in 1347.' },
+  ],
+};
+
+export const E1347 = { ERA, PROVINCES, SEA: SEA1100, HOLY, REALMS, PLAYABLE, customOf, stylesOf, FAMILIES, HOUSES,
+  REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD: {}, DIFFICULTY: {}, OUTREMER: [], HELD };

@@ -37,6 +37,11 @@ export const MATTER = {
   captive: { title: 'A prisoner from {name}', answers: { ransom: 'Name a ransom', terms: 'Ask land for him', keep: 'Keep him' } },
   ransom: { title: 'Held by {name}', answers: { pay: 'Pay the ransom', instal: 'Pay it by instalments', cede: 'Give the land', crown: 'Crown the heir', leave: 'Leave him there' } },
   owed: { title: 'The ransom owed to {name}', answers: { pay: 'Pay the rest now', default: 'Refuse to pay' } },
+  // The Pestilence (the engine's plague.js; docs/FRAME-plague.md §4).
+  ports: { title: 'The pestilence in the port across from {name}', answers: { close: 'Close the ports', trade: 'Keep trading' } },
+  court: { title: 'The pestilence in {name}, where the court sits', answers: { leave: 'The court leaves the city', stay: 'The ruler stays' } },
+  wages: { title: 'The labourers of {name} ask for higher wages', answers: { hold: 'Hold wages by law', free: 'Grant freedoms for service', rise: 'Let wages rise' } },
+  penitents: { title: 'Penitents on the roads of {name}', answers: { lead: 'Lead the processions', forbid: 'Forbid them' } },
 };
 // Research and buildings (src/data/advances.js, buildings.js): names, and the words for what they do.
 export const ADV = {
@@ -278,6 +283,9 @@ function said(e, name) {
     case 'broke free': return [`${name(e.who)} broke free of ${v(e.who, 'its', 'their')} bond${e.cause === 'plot' ? ' in a plot' : ''}.`, 'bad'];
     case 'defected': return [`${at(e.pid)} went over to ${name(e.to)}.`, 'bad'];
     case 'broke away': return [`${e.n} ${e.n === 1 ? 'province' : 'provinces'} broke away in ${e.cause === 'succession' ? 'the succession' : 'revolt'}.`, 'bad'];
+    case 'plague begins': return [e.n === 1 ? `The pestilence has broken out at ${at(e.at)}. The ships carry it.` : `The pestilence has come back, at ${at(e.at)}.`, 'bad'];
+    case 'plague': return [`The pestilence is in ${at(e.at)}. Its dues and levy will be short for years.`, 'bad'];
+    case 'plague death': return [e.who === 'ruler' ? `${e.name || 'The ruler'} has the pestilence.` : `${e.name || `The ruler's ${e.who}`} has died of the pestilence.`, 'bad'];
     case 'holy war': return [e.mine ? `You called a holy war on ${at(e.on)}.` : `A holy war is called by ${FAITH[e.faith] || e.faith}, through ${name(e.caller)}: on ${at(e.on)}.`, 'war'];
     case 'answered': return [`The call came to your court, and by your standing order you ${ANSWER[e.answer] || e.answer}.`, ''];
     case 'holy election': return [`${name(e.preacher)} ${v(e.preacher, 'preaches', 'preach')} a ${e.faith === 'sunni' ? 'jihad' : 'crusade'}. The faith's greatest houses choose its leader${e.voter ? ', and yours has a vote' : ''}.`, 'war'];

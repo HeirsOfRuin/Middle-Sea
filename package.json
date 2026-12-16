@@ -16,10 +16,11 @@
     "fixture": "node tools/make-fixture.mjs",
     "build": "node tools/bundle.js",
     "smoke": "node tools/smoke.mjs",
+    "smoke:1347": "ERA=1347 SHOTS=out/shots-1347 node tools/smoke.mjs",
     "inventory": "node tools/inventory.mjs",
     "check-bundle": "node tools/check-bundle.mjs",
     "icons": "node tools/make-icons.mjs",
-    "check": "node --test \"test/*.test.js\" && node sim/run.js --runs=6 --by=policy && node tools/bundle.js && node tools/check-bundle.mjs && node tools/smoke.mjs",
+    "check": "node --test \"test/*.test.js\" && node sim/run.js --runs=6 --by=policy && node tools/bundle.js && node tools/check-bundle.mjs && node tools/smoke.mjs && ERA=1347 SHOTS=out/shots-1347 node tools/smoke.mjs",
     "serve": "python3 -m http.server 8000"
   },
   "engines": { "node": ">=20" }

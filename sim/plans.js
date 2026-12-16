@@ -4,7 +4,7 @@
 //   node sim/plans.js [seeds per house = 40]
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { paired } from './stats.js';
 
 const per = Number(process.argv[2] || 40);

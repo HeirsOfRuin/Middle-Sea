@@ -4,7 +4,8 @@ import { ladder, great, won } from '../src/engine/legacy.js';
 import { provsOf, alive } from '../src/engine/world.js';
 import { policy, TEMPERS, policyFor } from '../src/engine/policy.js';
 import { met as objMet } from '../src/engine/objectives.js';
-import { FAMILY, REALMS } from '../src/data/era1100.js';
+import { REALMS } from '../src/data/era.js';
+import { FAMILY } from '../src/data/faiths.js';
 import { D } from '../src/data/tuning.js';
 
 // Syria and Egypt: where the jihad unified the Muslim houses (Zengi, Nur ad-Din, Saladin).

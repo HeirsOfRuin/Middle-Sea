@@ -7,7 +7,7 @@
 // carries `v`; MIGRATIONS[v] upgrades version v to v + 1; every version that ships gets a
 // fixture in test/fixtures/ that must load and play on.
 
-import { PLAYABLE, PROVINCES, REALMS } from '../data/era1100.js';
+import { PLAYABLE, PROVINCES, REALMS, ERA, enterEra, useEra, yearOf, endYear } from '../data/era.js';
 import { REALM_NAMES } from '../data/names.js';
 import { DIFFICULTY } from '../data/difficulty.js';
 import { HARD, HARD_N } from '../data/hard.js';
@@ -24,7 +24,7 @@ import { seedTech } from './tech.js';
 import { giftKid, startLaw } from './laws.js';
 import { marchPreview } from './armies.js';
 import { canPost, influence } from './trade.js';
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { load, authOf, margin } from './authority.js';
 import { buildPrice, manpower, income, power, purse } from './realm.js';
 import { ladder, legacy, won, great } from './legacy.js';
@@ -43,11 +43,12 @@ export const ZCODE_PREFIX = 'MSEA2.';   // a save compressed, then base64 (2026-
 export const STANDING = ['holyAnswer', 'terms', 'hire', 'hireKeep', 'holyCall'];
 const standingOf = (parts = {}) => Object.fromEntries(STANDING.map((k) => [k, parts[k] ?? DEFAULT[k]]));
 
-export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false, hard = 0 } = {}) {
+export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = null, objectives = null, lord = null, tutorial = false, hard = 0, era = 'era1100' } = {}) {
+  useEra(era);
   if (lord) { start = lord.kingdom; if (!founder) throw new Error('a lord is a house of your own: it needs a founder'); }
   if (founder ? !REALMS[start] : !PLAYABLE.includes(start)) throw new Error(`not a playable house: ${start}`);
   if (hard && (tutorial || lord || !D.hard[hard])) throw new Error(`no harder start here: ${start}${tutorial ? ', the tutorial' : lord ? ', a lord' : ''}`);
-  const s = newWorld(seed >>> 0, { start, ...(tutorial ? { tutorial } : {}), ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard, cut: hardCut(start, !!founder, hard) } : {}) });
+  const s = newWorld(seed >>> 0, { start, ...(era !== 'era1100' ? { era } : {}), ...(tutorial ? { tutorial } : {}), ...(founder ? { founder } : {}), ...(objectives ? { objectives } : {}), ...(lord ? { lord } : {}), ...(hard ? { hard, cut: hardCut(start, !!founder, hard) } : {}) });
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)
@@ -70,6 +71,7 @@ function playerPolicy(s, decisions, cards = {}) {
  *  decisions (FRAME-turn: one kind of turn). Standing orders change only when given. */
 export function advance(prev, input = {}) {
   if (prev.ended) throw new Error('the era is over');
+  enterEra(prev);
   const s = structuredClone(prev);
   if (input.standing) s.standing = standingOf({ ...s.standing, ...input.standing });
   const mine = playerPolicy(s, input.decisions, input.decisions?.cards || {});
@@ -89,15 +91,16 @@ export function advance(prev, input = {}) {
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
 }
 
-const year = (t) => 1100 + Math.floor(t / 2);
+const year = (t) => yearOf(t);
 const season = (t) => (t % 2 === 0 ? 'winter' : 'summer');
 
 /** Everything a screen shows, computed by the engine. The screens compute nothing. */
 export function view(s) {
+  enterEra(s);
   const me = s.realms[s.player];
   const lad = ladder(s);
   const out = {
-    t: s.t, year: year(s.t), season: season(s.t), turns: D.turns,
+    t: s.t, year: year(s.t), season: season(s.t), turns: D.turns, era: { id: ERA.id, name: ERA.name, start: ERA.start, end: endYear() },
     house: s.player, ended: s.ended, hard: s.opts.hard || 0,
     standing: { ...s.standing },
     zeal: { ...s.zeal },
@@ -238,7 +241,7 @@ export function hardLevels(start, founded = false) {
     think: Math.round(h.think * 100), edge: Math.round((h.edge - 1) * 100), income: Math.round((h.income - 1) * 100) }));
 }
 export function starts() {
-  return PLAYABLE.map((id) => ({ id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
+  return PLAYABLE.map((id) => ({ id, name: REALM_NAMES[id] || id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
 }
 
 /** MIGRATIONS[v](save) returns the save at version v + 1. Add one per version bump. */
@@ -368,8 +371,13 @@ export function migrate(save) {
     if (!next) throw new Error(`no migration from save version ${s.v}`);
     s = next(s);
   }
+  enterEra(s);   // a loaded game plays in its own era (src/data/era.js)
   return s;
 }
+
+/** The new-game screens list the houses of the era chosen on the title; choose it first. */
+export const chooseEra = (id) => useEra(id);
+export const eraNow = () => ({ id: ERA.id, name: ERA.name, start: ERA.start, end: endYear() });
 export const serialize = (state) => JSON.stringify(state);
 export const deserialize = (text) => migrate(JSON.parse(text));
 /** A save as text, to move between devices. */

@@ -7,7 +7,7 @@
 // decision (d.pact), the other side answers by its attitude, a rival on the spot and the player
 // on a card (cards.js).
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { power } from './realm.js';
 import { addAuth, addCard, alive, inReach, neighbours, note, tied } from './world.js';

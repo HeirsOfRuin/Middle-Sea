@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { aimsFor, appraiseDeal, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
+import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { MapView, drawThumb, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -17,7 +17,7 @@ import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
 import { say, fold, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
-import { PROVINCES, REALMS } from '../data/era1100.js';
+import { PROVINCES, REALMS } from '../data/era.js';
 import { armsOf, armsSvg } from './arms.js';
 import { STORAGE_OK, lsGet, lsSet } from './storage.js';
 import { applyTheme, chosen as themeChosen, choose as chooseTheme, onThemeChange, tone, toneAll, isDark } from './theme.js';
@@ -28,6 +28,8 @@ const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
 let armySel = null;   // the army being commanded on the map, if any
 let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null, pending = null;
+let eraPick = 'era1100';   // the era chosen on the title for a new game (src/data/era.js)
+const listOf = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
 let afterStop = null;   // where the screen opens once a year's wait has stopped early (FRAME-century B)
 
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
@@ -63,7 +65,7 @@ const tabMark = (id) => `<svg class="tabic" viewBox="0 0 24 24" fill="none" stro
 // (cloud.js): the autosave every turn and three slots by hand.
 const SAVED_AT = 'middlesea.savedAt';
 let cloudSaves = [];
-const entryOf = (s, code) => ({ code, house: realmName(s, s.player) || '', when: `${1100 + Math.floor(s.t / 2)} ${s.t % 2 === 0 ? 'winter' : 'summer'}`, at: Date.now(), v: s.v });
+const entryOf = (s, code) => ({ code, house: realmName(s, s.player) || '', when: `${eraNow().start + Math.floor(s.t / 2)} ${s.t % 2 === 0 ? 'winter' : 'summer'}`, at: Date.now(), v: s.v });
 function save() {
   if (!state) return;
   lsSet(SAVE_KEY, serialize(state)); lsSet(SAVED_AT, String(Date.now()));
@@ -86,12 +88,14 @@ function load() {
  *  its name; the Pestilence of 1347 is the next (docs/FRAME-era2.md); two more are named and
  *  greyed. */
 const ERAS = [
-  { year: '1100', name: 'The Crusades', play: true },
-  { year: '1347', name: 'The Pestilence', state: 'soon' },
+  { year: '1100', name: 'The Crusades', play: true, era: 'era1100', tutorial: true },
+  // Playable from 2026-12-16 (the author: "the new era is playtest-able"): a first pass.
+  { year: '1347', name: 'The Pestilence', play: true, era: 'era1347', note: 'new: a first pass, not yet balanced' },
   { year: '323 BCE', name: 'Successors of Alexander', state: 'dev' },
   { year: '527 CE', name: 'Justinian and the Sasanians', state: 'dev' },
 ];
 function title() {
+  chooseEra('era1100');   // the title's map and arms are 1100's
   const saved = newest();
   // The eight houses that can be played, their arms in a row under the title.
   const houses = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
@@ -113,8 +117,9 @@ function title() {
       <h4 class="erah">Choose an era</h4>
       <div class="stack eras">${ERAS.map((e) => e.play
         ? `<section class="era-open"><p class="era-name"><span class="yr">${e.year}</span><strong>${e.name}</strong></p>
-          <button ${saved ? '' : 'class="primary"'} data-act="newgame">New game <small>a house of 1100, or one of your own</small></button>
-          <button data-act="new">Tutorial <small>Sicily, the easiest house</small></button></section>`
+          ${e.note ? `<p class="hint">${e.note}</p>` : ''}
+          <button ${saved || !e.tutorial ? '' : 'class="primary"'} data-act="newgame" data-era="${e.era}">New game <small>a house of ${e.year}, or one of your own</small></button>
+          ${e.tutorial ? '<button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>' : ''}</section>`
         : `<button class="era ${e.state}" disabled><span class="yr">${e.year}</span><strong>${e.name}</strong><small>${e.state === 'soon' ? 'Coming soon' : 'In development'}</small></button>`).join('')}</div>
       <div class="stack">
         ${cloudSaves.length ? '<button data-act="saves">Saved games <small>in your account</small></button>' : ''}
@@ -146,13 +151,19 @@ const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easi
  *  was taken in 1207" reads as a thing that happened in the player's run. */
 const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
+/** The houses of 1347 as designed (FRAME-era2 §4: Hungary the easy start, Byzantium the hardest).
+ *  Not measured yet: the picker says so. */
+const DIFFICULTY_1347 = { hungary: 'Meant as the easiest house; not yet measured', byz: 'Meant as the hardest house; not yet measured',
+  ottoman: 'The underdog: one province; not yet measured', france: 'Not yet measured', england: 'Not yet measured', castile: 'Not yet measured', serbia: 'Not yet measured' };
 function picker() {
-  const order = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
-  const all = starts();
+  const all = starts(), e1347 = eraNow().id === 'era1347';
+  const order = e1347 ? all.map((h) => h.id) : ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
+  const diff = (id) => (e1347 ? DIFFICULTY_1347[id] || 'Not yet measured' : DIFFICULTY[id]);
+  const startName = (id) => (e1347 ? all.find((h) => h.id === id)?.name || id : STARTNAME[id]);
   // How hard, in lozenges: the tutorial's house one, the easier houses two, the hard three, the hardest four.
-  const pips = (id) => { const n = id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const pips = (id) => { const n = e1347 ? (id === 'hungary' ? 1 : id === 'byz' ? 4 : id === 'ottoman' ? 3 : 2) : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
   return `<h2>Choose your house</h2><div class="houses">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
-    <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(STARTNAME[h.id])}</strong>${pips(h.id)}<small>${esc(DIFFICULTY[h.id])}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
+    <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(startName(h.id))}</strong>${pips(h.id)}<small>${esc(diff(h.id))}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <p class="hint">Every house can be played harder: the choice comes with your aims.</p>
     <button data-act="close">Back</button>`;
 }
@@ -160,7 +171,7 @@ function picker() {
 function aimsSheet() {
   const list = aimsFor(pending);
   const n = pending.aims.length;
-  return `<h2>Your aims for the century</h2><p class="hint">Choose three. Each one met by 1200 adds to your Legacy. They do not win by themselves.</p>
+  return `<h2>Your aims for the century</h2><p class="hint">Choose three. Each one met by ${eraNow().end} adds to your Legacy. They do not win by themselves.</p>
     <div class="acts">${list.map((o) => { const on = pending.aims.includes(o.id); return `<button data-act="aim-pick" data-id="${o.id}" class="${on ? 'on' : ''}" ${!on && n >= 3 ? 'disabled' : ''}>${on ? '✓ ' : ''}${esc(o.text)}<small>${esc(inHistory(o.why))}</small></button>`; }).join('')}</div>
     ${hardSeg()}
     <div class="stack"><button class="primary" data-act="begin" ${n === 3 ? '' : 'disabled'}>${n === 3 ? 'Begin' : `Choose ${3 - n} more`}</button><button data-act="newgame">Back</button></div>`;
@@ -178,8 +189,8 @@ function hardSeg() {
 }
 function newGameSheet() {
   return `<h2>A new game</h2><div class="stack">
-    <button data-act="choose"><strong>A house of 1100</strong> <small>Rule a real family of the age: Byzantium, England, Castile, Sicily, Hungary, the Fatimids, Rum or Jerusalem.</small></button>
-    <button data-act="create"><strong>Found your own house</strong> <small>Name it, shape its founder, and take any throne of 1100 bound to no one.</small></button>
+    <button data-act="choose"><strong>A house of ${eraNow().start}</strong> <small>Rule a real family of the age: ${listOf(starts().map((h) => h.name))}.</small></button>
+    <button data-act="create"><strong>Found your own house</strong> <small>Name it, shape its founder, and take any throne of ${eraNow().start} bound to no one.</small></button>
   </div><button data-act="close">Back</button>`;
 }
 const DIFF = (m) => (!m ? '' : m.win >= 30 ? 'easier' : m.win >= 15 ? 'hard' : m.win >= 5 ? 'very hard' : 'near hopeless');
@@ -204,9 +215,9 @@ function creatorSheet() {
     <div class="founder"><div>${face}<button class="chip" data-act="reface">Another face</button></div>
       <div class="form"><label>House<input data-cfield="house" value="${esc(c.house)}" placeholder="the house's name" maxlength="30"></label>
       <label>Founder<input data-cfield="name" value="${esc(c.name)}" placeholder="a name, or leave it to the court" maxlength="30"></label></div></div>
-    <div class="looks">${looks}</div>${c.sex === 'f' ? '<p class="hint">A lady of 1100 wears her hair under a veil; her children take its colour and cut.</p>' : ''}
+    <div class="looks">${looks}</div>${c.sex === 'f' ? `<p class="hint">A lady of ${eraNow().start} wears her hair under a veil; her children take its colour and cut.</p>` : ''}
     ${seg('sex', ['m', 'f'], c.sex, (x) => (x === 'm' ? 'A lord' : 'A lady'), 'data-cset')}
-    ${seg('mode', ['throne', 'lord'], c.mode || 'throne', (x) => (x === 'throne' ? 'A throne of your own<small>rule a realm of 1100</small>' : 'A fief in a kingdom<small>serve a king, and rise</small>'), 'data-cset')}
+    ${seg('mode', ['throne', 'lord'], c.mode || 'throne', (x) => (x === 'throne' ? `A throne of your own<small>rule a realm of ${eraNow().start}</small>` : 'A fief in a kingdom<small>serve a king, and rise</small>'), 'data-cset')}
     ${lord ? `<label class="pick">Kingdom<select data-cfield="kingdom">${ks.map((k) => `<option value="${k.id}" ${k.id === king.id ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}</select></label>
       <label class="pick">Your lands<select data-cfield="pid">${king.provinces.map((p) => `<option value="${p.id}" ${p.id === fief.id ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
       <p class="hint">Your house holds ${esc(fief.name)}, bound to ${esc(king.name)}: a fifth of your income goes to the king, and when he goes to war he summons you. Serve him for favour and land, marry into his line, or rise against him when he is weak.</p>` : `<label class="pick">Throne<select data-cfield="start">${Object.entries(groups).map(([f, xs]) => `<optgroup label="${FAITHS[f]}">${xs.map((x) => `<option value="${x.id}" ${x.id === realm.id ? 'selected' : ''}>${esc(x.name)}, ${x.provinces} ${x.provinces === 1 ? 'province' : 'provinces'}${x.liege ? `, vassal of ${esc(x.liege)}` : ''}${x.measured ? `, ${DIFF(x.measured)}` : ''}</option>`).join('')}</optgroup>`).join('')}</select></label>
@@ -1146,7 +1157,7 @@ const LEDGER = {
     ['rung', 'Rung', (r) => r.standing.rung ?? '', (r) => r.standing.rung ?? 999, true],
     ['legacy', 'Legacy', (r) => r.standing.legacy?.toFixed(2) ?? '–', (r) => r.standing.legacy ?? -1],
     ['weight', 'Weight', (r) => r.standing.weight, (r) => r.standing.weight],
-    ['trend', 'Since 1100', (r) => spark(r.standing.trend), (r) => r.standing.trend.at(-1) - r.standing.trend[0]],
+    ['trend', `Since ${eraNow().start}`, (r) => spark(r.standing.trend), (r) => r.standing.trend.at(-1) - r.standing.trend[0]],
     ['provinces', 'Land', (r) => r.standing.provinces, (r) => r.standing.provinces],
     ['sway', 'Sway', (r) => r.standing.sway, (r) => r.standing.sway]] },
   strength: { name: 'Strength', sort: 'power', cols: [
@@ -1195,7 +1206,7 @@ function housesTab(v) {
   rows.sort((a, b) => (asc ? 1 : -1) * (col[3](a) - col[3](b)) || a.name.localeCompare(b.name));
   return `${head}
     <div class="seg ledger-filter">${FILTERS.map(([k, n]) => `<button data-act="lfilter" data-id="${k}" class="${ledgerFilter === k ? 'on' : ''}">${n}</button>`).join('')}</div>
-    ${ledgerPage === 'standing' ? `<p class="hint">A win needs Legacy ${L.winLegacy} or more at 1200 and a rung in the top ${L.winRung} of ${L.of}. Weight is what a house holds, binds and sways now; the line is its weight every ${L.every} years since 1100.</p>` : ''}
+    ${ledgerPage === 'standing' ? `<p class="hint">A win needs Legacy ${L.winLegacy} or more at ${eraNow().end} and a rung in the top ${L.winRung} of ${L.of}. Weight is what a house holds, binds and sways now; the line is its weight every ${L.every} years since ${eraNow().start}.</p>` : ''}
     <div class="ledger-wrap"><table class="ledger">
       <thead><tr><th class="house">House</th>${P.cols.map((c) => `<th><button data-act="lsort" data-id="${c[0]}" class="${c[0] === key ? 'on' : ''}">${c[1]}${c[0] === key ? (asc ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
       <tbody>${rows.map((r) => `<tr class="${r.you ? 'you' : ''}" data-act="lhouse" data-id="${r.id}"><th class="house">${arms(r.id, r.faith, 14)}${esc(r.name)}${r.over ? `<small>bound to ${esc(r.over)}</small>` : ''}</th>${P.cols.map((c) => `<td>${c[2](r)}</td>`).join('')}</tr>`).join('')}</tbody>
@@ -1211,7 +1222,7 @@ function houseSheet(v, id) {
   const line = (P) => LEDGER[P].cols.filter((c) => c[0] !== 'trend').map((c) => `<li><span>${c[1]}</span><b>${c[2](r) === '' ? '–' : c[2](r)}</b></li>`).join('');
   return `<h2>${arms(r.id, r.faith, 24)}${esc(r.name)}${r.you ? ' <small>your house</small>' : ''}</h2>
     <p class="hint">${[FAITHS[r.faith] || r.faith, r.over && `bound to ${esc(r.over)}`, r.bound && `${r.bound} ${r.bound === 1 ? 'house' : 'houses'} bound to it`, r.neighbour && 'your neighbour'].filter(Boolean).join(' · ')}</p>
-    ${r.standing.trend.length > 1 ? `<p>${spark(r.standing.trend)} <small>its weight every ${v.ledger.every} years: ${r.standing.trend[0]} in 1100, ${r.standing.weight} now</small></p>` : ''}
+    ${r.standing.trend.length > 1 ? `<p>${spark(r.standing.trend)} <small>its weight every ${v.ledger.every} years: ${r.standing.trend[0]} in ${eraNow().start}, ${r.standing.weight} now</small></p>` : ''}
     <div class="house-grid">${Object.keys(LEDGER).map((P) => `<section><h4>${LEDGER[P].name}</h4><ul class="kv">${line(P)}</ul></section>`).join('')}</div>
     ${d ? `<h4>Toward you</h4><p>They are <b>${MOOD(d.attitude)}</b> (${d.attitude > 0 ? '+' : ''}${d.attitude}) <small>${d.why.map((w) => `${esc(w.why)} ${w.v > 0 ? '+' : ''}${w.v}`).join(' · ')}</small></p>
       ${d.tribute.length ? `<p>${d.tribute.map((t) => `${t.theyPay ? 'They pay you' : 'You pay them'} ${t.gold} gold a year until ${t.until}`).join('; ')}.</p>` : ''}
@@ -1414,14 +1425,14 @@ function stopWords(a) {
   return a.held ? `${a.name} is held by ${a.held}.` : `${a.name} is under siege.`;
 }
 function waitReport(recs, stop, gold) {
-  const when = (rec) => `${rec.t % 2 ? 'Summer' : 'Winter'} ${1100 + Math.floor(rec.t / 2)}`;
+  const when = (rec) => `${rec.t % 2 ? 'Summer' : 'Winter'} ${eraNow().start + Math.floor(rec.t / 2)}`;
   return `<h2>${stop ? 'Stopped after one season' : 'A year passes'}</h2>${stop ? `<p class="warn">${esc(stopWords(stop))}</p>` : ''}
     ${recs.map((r) => `<h3>${when(r)}</h3>${reportList(r)}`).join('')}
     ${gold ? `<p>Treasury: ${gold[0]} gold, now ${gold[1]}.</p>` : ''}
     <button class="primary" data-act="close">${stop ? 'See to it' : 'Continue'}</button>`;
 }
 function report(rec) {
-  return `<h2>${rec.t % 2 ? 'Summer' : 'Winter'} ${1100 + Math.floor(rec.t / 2)}</h2>${reportList(rec)}<button class="primary" data-act="close">Continue</button>`;
+  return `<h2>${rec.t % 2 ? 'Summer' : 'Winter'} ${eraNow().start + Math.floor(rec.t / 2)}</h2>${reportList(rec)}<button class="primary" data-act="close">Continue</button>`;
 }
 function fail(err) {
   console.error(err);
@@ -1531,8 +1542,8 @@ app.addEventListener('click', (e) => {
     } else {
       const act = ds.act;
       if (act === 'choose') { modal = picker(); }
-      else if (act === 'newgame') { modal = newGameSheet(); }
-      else if (act === 'create') { creator ||= { start: 'aragon', house: '', name: '', sex: 'm', mar: 5, stw: 5, dip: 5, age: 'settled', portrait: 1 }; modal = creatorSheet(); }
+      else if (act === 'newgame') { eraPick = ds.era || eraPick || 'era1100'; chooseEra(eraPick); creator = null; modal = newGameSheet(); }
+      else if (act === 'create') { creator ||= { start: foundable()[0]?.id || 'aragon', house: '', name: '', sex: 'm', mar: 5, stw: 5, dip: 5, age: 'settled', portrait: 1 }; modal = creatorSheet(); }
       else if (act === 'reface') { creator.portrait++; creator.look = {}; modal = creatorSheet(); }
       else if (act === 'found') {
         const c = creator;
@@ -1541,11 +1552,11 @@ app.addEventListener('click', (e) => {
         pending = { start: lord ? lord.kingdom : c.start, lord, founder: { house: c.house, name: c.name, sex: c.sex, mar: c.mar, stw: c.stw, dip: c.dip, age: c.age, portrait: c.portrait, genes: founderGenes(c) }, aims: [] };
         modal = aimsSheet();
       }
-      else if (act === 'new') { state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: 'sicily', tutorial: true }); tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save(); }
+      else if (act === 'new') { eraPick = 'era1100'; state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: 'sicily', tutorial: true }); tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save(); }
       else if (act === 'pick') { pending = { start: ds.house, aims: [] }; modal = aimsSheet(); }
       else if (act === 'aim-pick') { pending.aims = pending.aims.includes(ds.id) ? pending.aims.filter((x) => x !== ds.id) : [...pending.aims, ds.id].slice(0, 3); modal = aimsSheet(); }
       else if (act === 'begin') {
-        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims, lord: pending.lord || null, hard: pending.hard || 0 });
+        state = newGame({ seed: (Math.random() * 2 ** 31) >>> 0, start: pending.start, founder: pending.founder || null, objectives: pending.aims, lord: pending.lord || null, hard: pending.hard || 0, era: eraPick });
         pending = null; tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
       }
       else if (act === 'continue') { const n = newest(); if (n?.cloud) later(() => loadSave(n.cloud.code)); else { state = load(); tab = 'map'; mapView = null; } }

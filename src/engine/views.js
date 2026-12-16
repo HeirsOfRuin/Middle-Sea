@@ -2,7 +2,8 @@
 // war's front, the family, the trade network, and one province for the map's tap. The screens
 // compute nothing (CLAUDE.md); every number here comes from the rules that use it.
 
-import { FAMILY, HOLY } from '../data/era1100.js';
+import { HOLY, ERA, yearOf } from '../data/era.js';
+import { FAMILY } from '../data/faiths.js';
 import { HOUSES, REALM_NAMES } from '../data/names.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, heirOf, load, loyTarget, margin, riseChance, riskWith } from './authority.js';
@@ -34,7 +35,7 @@ import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
-const year = (t) => 1100 + Math.floor(t / 2);
+const year = (t) => yearOf(t);
 const when = (t) => ({ year: year(t), season: t % 2 === 0 ? 'winter' : 'summer' });
 /** A province's name on the screen, from its id. */
 export const placeName = (pid) => pid.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -367,7 +368,7 @@ export function summary(s) {
   const battles = s.log.filter((e) => e.kind === 'battle' && e.battle);
   const held = me.alive ? provsOf(s, me.id) : [];
   return {
-    house: realmName(s, me.id), from: 1100, to: year(s.t), why: s.ended?.why || null,
+    house: realmName(s, me.id), from: ERA.start, to: year(s.t), why: s.ended?.why || null,
     land: { start: Object.values(st.startOwner).filter((o) => o === me.id).length, end: held.length, most: st.maxHeld, bound: me.alive ? boundTo(s, me.id).length : 0,
       gained: st.annexed, boundTaken: st.bound, lostToRevolt: st.lostToRevolt },
     wars: { declared: st.wars, won: st.warsWon, lost: st.warsLost },
@@ -532,7 +533,7 @@ export function ledger(s) {
         thinks: r.id === me.id ? null : Math.round(attitude(s, r, me).score) },
     };
   });
-  return { rows, of: legacies.length, winRung: Math.ceil(legacies.length * D.ladderTop), winLegacy: D.winFloor, every: D.ledgerEvery / 2, since: 1100 };
+  return { rows, of: legacies.length, winRung: Math.ceil(legacies.length * D.ladderTop), winLegacy: D.winFloor, every: D.ledgerEvery / 2, since: ERA.start };
 }
 
 /** The chronicle (DESIGN §5): each reign of the player's house, dated, with the land it held and

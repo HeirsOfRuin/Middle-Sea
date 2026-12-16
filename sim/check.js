@@ -10,7 +10,7 @@
 import { appendFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { codeHash } from './resume.js';
 import { runArm } from './runs.js';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { alive } from '../src/engine/world.js';
 
 const n = Number(process.argv[2] || 40);

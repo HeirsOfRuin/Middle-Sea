@@ -11,12 +11,14 @@
 import { ADVANCES, ADVANCE_IDS, CHEAPER_AT } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { D } from '../data/tuning.js';
+import { yearOf } from '../data/era.js';
+import { plagueFx } from './plague.js';
 import { alive, neighbours, note, provsOf, tied } from './world.js';
 import { streamFor } from './rng.js';
 import { authOf, load } from './authority.js';
 
 const T = () => D.tech;
-export const calYear = (t) => 1100 + Math.floor(t / 2);
+export const calYear = (t) => yearOf(t);
 export const has = (r, id) => r?.tech?.[id] !== undefined;
 
 /** Every realm's advances in 1100 (src/data/advances.js `start`), and the empty slots. */
@@ -52,6 +54,8 @@ export function cheapFor(s, r, type) {
 }
 /** One effect of a province's own buildings, for its holder r. */
 export function provFx(s, p, r, key) {
+  // A plague's scar on the province's dues and levy (plague.js); none outside an era with one.
+  if (p.sick) return plagueFx(s, p, key) + provFx(s, { ...p, sick: null }, r, key);
   if (s.opts.noBuildings || !p.bld?.length) return 0;
   let v = 0;
   for (const b of p.bld) {

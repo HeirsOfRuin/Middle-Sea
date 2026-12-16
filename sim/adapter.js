@@ -5,7 +5,7 @@
 import { newGame, advance } from '../src/engine/game.js';
 import { ladder, won, great } from '../src/engine/legacy.js';
 import { provsOf } from '../src/engine/world.js';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { TEMPERS } from '../src/engine/policy.js';
 import { decide, POLICIES } from './bot.js';
 

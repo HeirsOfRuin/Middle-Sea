@@ -10,7 +10,7 @@
 // besieges it or raids it; an army in its own occupied province frees it. One rule for the
 // player and every rival (game-building rule 7).
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { troopNames } from '../data/army.js';
 import { D } from '../data/tuning.js';
 import { ADJ, hops } from './geo.js';

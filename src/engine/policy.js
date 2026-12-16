@@ -3,11 +3,11 @@
 //
 // A part that changes nothing is decoration; check.js fails it.
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './authority.js';
 import { ADJ, hops } from './geo.js';
-import { buildPrice, income, landIncome, power, byPower } from './realm.js';
+import { buildPrice, income, landIncome, manpower, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
 import { canAttack, excuse, joinExcused, PLANS, prize, warKey, willProtect } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactTaken, pactWith } from './pacts.js';
@@ -633,6 +633,14 @@ export function matterAnswer(o, s, r, mt) {
       return 'leave';
     }
     case 'owed': return ok('pay') && r.gold >= -mt.answers[0].gold + 20 ? 'pay' : 'default';
+    // The Pestilence. A careful realm closes its ports if it can bear the loss; a ruler with a
+    // grown heir stays, one whose heir is a child or who has none leaves; a realm whose
+    // authority carries its load holds wages, one short of men frees the labourers, the rest
+    // let wages rise; a strong ruler leads the penitents, a weak one forbids them.
+    case 'ports': return ok('close') && (o.war === 'careful' || o.war === 'strategic') && r.gold >= -mt.answers[0].gold + 20 ? 'close' : 'trade';
+    case 'court': { const h = heirOf(r); return h && h.age >= D.adult && m >= 0 ? 'stay' : 'leave'; }
+    case 'wages': return m > 10 ? 'hold' : r.men < 0.5 * manpower(s, r.id) ? 'free' : 'rise';
+    case 'penitents': return m > 0 && o.war !== 'strategic' ? 'lead' : 'forbid';
     default: return last;
   }
 }

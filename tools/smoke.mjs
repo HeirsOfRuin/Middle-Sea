@@ -8,7 +8,11 @@
 // It also proves PROGRESS through the UI: the clock must move on every turn.
 //
 // ---- ADAPT THESE to the game's screens (the rest is generic) ---------------
-export const START = ['[data-act="new"]'];           // clicks that begin a game
+// ERA=1347 begins the Pestilence as Hungary with the first three aims (npm run check runs both).
+const AIM = '[data-act="aim-pick"]:not(.on):not([disabled])';
+export const START = process.env.ERA === '1347'
+  ? ['[data-act="newgame"][data-era="era1347"]', '[data-act="choose"]', '[data-act="pick"][data-house="hungary"]', AIM, AIM, AIM, '[data-act="begin"]']
+  : ['[data-act="new"]'];                             // clicks that begin a game
 export const CLOCK = '.hud .turn';                    // element whose text is the game clock
 export const TABS = ['[data-tab="map"]', '[data-tab="court"]', '[data-tab="war"]', '[data-tab="diplo"]', '[data-tab="family"]', '[data-tab="menu"]'];   // Trade is a page of the court (2026-12-08)
 export const TURNS = Number(process.env.TURNS || 10);

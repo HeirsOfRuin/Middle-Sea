@@ -4,7 +4,7 @@
 //   node sim/lords.js [seeds = 20]
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { PROVINCES, REALMS } from '../src/data/era1100.js';
+import { PROVINCES, REALMS } from '../src/data/era.js';
 
 const per = Number(process.argv[2] || 20);
 const seeds = Array.from({ length: per }, (_, i) => 23 + i * 7907);

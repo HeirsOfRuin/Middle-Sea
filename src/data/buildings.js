@@ -22,10 +22,11 @@
 // Realm fx: auth (authority each winter), slots (regiments kept), cheap (a type of regiment costs
 // this share less: { type, by }).
 
-import { SEA } from './era1100.js';
+import { SEA, onEra } from './era.js';
 import { ROUTES } from './trade.js';
 
-const COAST = new Set(SEA.flat());
+const COAST = new Set();
+onEra(() => { COAST.clear(); for (const p of SEA.flat()) COAST.add(p); });
 const ON_ROUTE = new Set(ROUTES.flatMap((rt) => rt.path));
 const CHRISTIAN = (r) => r.faith === 'latin' || r.faith === 'orthodox';
 const MUSLIM = (r) => r.faith === 'sunni' || r.faith === 'shia';

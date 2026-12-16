@@ -2,7 +2,8 @@
 // Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
-import { HOLY, FAMILY } from '../data/era1100.js';
+import { HOLY } from '../data/era.js';
+import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { authOf } from './authority.js';
 import { ADJ, hops } from './geo.js';

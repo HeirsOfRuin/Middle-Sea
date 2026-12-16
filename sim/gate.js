@@ -7,7 +7,7 @@
 
 import { availableParallelism } from 'node:os';
 import { playResumable } from './resume.js';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { D } from '../src/data/tuning.js';
 import { seRate, paired, summarize, quantile } from './stats.js';
 

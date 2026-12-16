@@ -10,7 +10,8 @@
 // Each answer carries its cost and its effect as numbers, so the screen shows them and never
 // computes them. Whether each answer is best on some seeds is measured by sim/matters.js.
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
+import { yearOf } from '../data/era.js';
 import { LINES } from '../data/matters.text.js';
 import { D } from '../data/tuning.js';
 import { margin } from './authority.js';
@@ -23,6 +24,7 @@ import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, provsOf, tied } from './world.js';
 import { askOf, free, heldBy, heldOf, personOf, priceOf, tally } from './captive.js';
 import { heirOf } from './laws.js';
+import { plagueOn, stricken, scarred, waveNow, laneFrom } from './plague.js';
 import { transfer } from './realm.js';
 
 const M = () => D.matters;
@@ -238,7 +240,7 @@ export function mattersOf(s, r, skip = new Set()) {
   // crusades came 14 a century (gate round 5, 26,400 runs) against a target of 2 to 5.
   const faith = r.faith === 'latin' || r.faith === 'sunni' ? r.faith : null;
   if (faith && roll.call < ch.call && r.auth >= D.callAuth && s.zeal[faith] >= D.zealCall - m.callBand && !s.wars.some((w) => w.holy === faith))
-    add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall, rest: (s.holyLast?.[faith] ?? -Infinity) + D.holyRest > s.t ? 1100 + Math.floor(((s.holyLast?.[faith] ?? 0) + D.holyRest) / 2) : null }, [
+    add('call', faith, { zeal: Math.round(s.zeal[faith]), needs: D.zealCall, rest: (s.holyLast?.[faith] ?? -Infinity) + D.holyRest > s.t ? yearOf((s.holyLast?.[faith] ?? 0) + D.holyRest) : null }, [
       { id: 'preach', zeal: m.preachZeal, auth: -m.preachAuth },
       { id: 'quiet', zeal: -m.quietZeal, auth: m.quietAuth },
     ]);
@@ -351,6 +353,39 @@ export function mattersOf(s, r, skip = new Set()) {
     pay({ id: 'patron', gold: -m.scholarGold, note: `+${m.scholarRp} research` }, m.scholarGold),
     { id: 'decline' },
   ]);
+
+  // The Pestilence (plague.js; FRAME-plague §4): four matters while a wave is abroad. No roll:
+  // each arises from the map as it stands, so an era without a plague draws as before.
+  if (plagueOn(s) && waveNow(s)) {
+    const X = D.plague;
+    // The plague in a neighbour's port: a coast of ours one lane from a stricken province of another realm.
+    const port = own.find((p) => !stricken(s, p) && laneFrom(p).some((q) => stricken(s, q) && s.prov[q].owner !== r.id));
+    if (port && !(r.ports?.until > s.t)) {
+      const lost = Math.round(2 * (s.tradeIncome?.[r.id] || 0));
+      add('ports', port, { lost }, [
+        { id: 'close', gold: -lost, fixed: true, note: 'the ships are turned away for two years: half the danger by sea' },
+        { id: 'trade', note: 'the trade goes on, and the danger with it' },
+      ]);
+    }
+    // The court in a stricken city.
+    if (stricken(s, r.capital) && s.prov[r.capital].owner === r.id && !r.ruler.held) add('court', r.capital, {}, [
+      { id: 'leave', auth: -X.fled, note: 'half the danger to the family; a ruler who runs is watched' },
+      { id: 'stay', note: 'the full danger; the realm honours a ruler who stays and lives' },
+    ]);
+    // The labourers, few after the wave, ask higher wages.
+    const scar = own.filter((p) => scarred(s, s.prov[p]));
+    if (scar.length && !(r.wages?.until > s.t) && !(r.freed?.until > s.t)) add('wages', scar[0], { n: scar.length }, [
+      { id: 'hold', note: `the dues are kept; loyalty −${X.holdLoy} where the plague passed` },
+      { id: 'free', note: `the levy refills; the land pays ${Math.round(100 * X.freeIncome)}% less for ${X.freeTurns / 2} years` },
+      { id: 'rise', note: `the land pays ${Math.round(100 * X.riseTax)}% less while it heals; loyalty +${X.riseLoy} where the plague passed` },
+    ]);
+    // Penitents on the roads of a stricken province.
+    const pen = own.find((p) => stricken(s, p));
+    if (pen && !(r.procession?.until > s.t)) add('penitents', pen, {}, [
+      { id: 'lead', auth: X.leadAuth, note: 'the processions carry it further' },
+      { id: 'forbid', auth: -X.forbidAuth },
+    ]);
+  }
 
   // The pressing kinds and those that follow from an earlier answer come first; the rest in the
   // order their rolls fell, so the quieter kinds take turns.
@@ -482,6 +517,17 @@ function apply(s, r, mt, a, rng, m) {
       break;
     }
     case 'scholars': if (a.id === 'patron') r.rp = (r.rp || 0) + m.scholarRp; break;
+    // The Pestilence (plague.js reads what these set).
+    case 'ports': if (a.id === 'close') r.ports = { until: s.t + 4 }; break;
+    case 'court': if (a.id === 'leave') r.fled = { until: s.t + 3 }; else r.stayed = { until: s.t + 1 }; break;
+    case 'wages': {
+      const X = D.plague, scar = provsOf(s, r.id).filter((p) => scarred(s, s.prov[p]));
+      if (a.id === 'hold') { for (const p of scar) s.prov[p].loy = clamp(s.prov[p].loy - X.holdLoy, 0, 100); r.wages = { how: 'hold', until: s.t + X.scar }; }
+      if (a.id === 'rise') { for (const p of scar) s.prov[p].loy = clamp(s.prov[p].loy + X.riseLoy, 0, 100); r.wages = { how: 'rise', until: s.t + X.scar }; }
+      if (a.id === 'free') r.freed = { until: s.t + X.freeTurns };
+      break;
+    }
+    case 'penitents': if (a.id === 'lead') r.procession = { pid: mt.at, until: s.t + 3 }; break;
     // A captive (captive.js). The captor's answer, on the person still held by it.
     case 'captive': {
       const x = s.realms[mt.at], p = personOf(x, r.id, mt.facts.who);

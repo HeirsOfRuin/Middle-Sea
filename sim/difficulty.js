@@ -6,7 +6,7 @@
 // the harder levels aim at their share of what it wins.
 //   node sim/difficulty.js [seeds=40]
 import { writeFileSync } from 'node:fs';
-import { REALMS } from '../src/data/era1100.js';
+import { REALMS } from '../src/data/era.js';
 import { D } from '../src/data/tuning.js';
 import { DIFFICULTY } from '../src/data/difficulty.js';
 import { fitLevels, nearest } from './hardlib.js';

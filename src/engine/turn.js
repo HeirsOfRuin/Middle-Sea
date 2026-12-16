@@ -2,7 +2,8 @@
 // Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
-import { PROVINCES, REALMS, HOLY } from '../data/era1100.js';
+import { PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
+import { pestilence } from './plague.js';
 import { D } from '../data/tuning.js';
 import { FAMILIES } from '../data/names.js';
 import { HARD } from '../data/hard.js';
@@ -50,6 +51,7 @@ const dialsOf = (o) => {
 };
 
 export function newGame(seed, opts = {}) {
+  useEra(opts.era || 'era1100');   // the era's world (src/data/era.js); 1100 unless named
   if (standardCut(opts)) opts = { ...opts, cut: standardCut(opts) };
   if (dialsOf(opts)) opts = { ...opts, dials: dialsOf(opts) };
   const rng = streamFor(seed, 0, 'start');
@@ -58,6 +60,7 @@ export function newGame(seed, opts = {}) {
     stats: { live: [], crises: [], successions: [], revolts: 0, lostToRevolt: 0, wars: 0, warsWon: 0, warsLost: 0,
       annexed: 0, bound: 0, unions: 0, crusades: 0, maxHeld: 0, built: 0, startOwner: {}, ends: {},
       holy: [], called: 0, answers: {}, jerChanges: 0, patronOf: null, orderMenMax: 0 } };
+  if (opts.era && opts.era !== 'era1100') s.era = opts.era;   // a game without one is 1100
   // Zeal for each faith that calls holy war (docs/FRAME-holywar.md), and the military orders.
   s.zeal = { ...D.zeal0 };
   s.orders = D.orders.map((id) => ({ id, men: 0, patrons: [] }));
@@ -356,12 +359,14 @@ export function judge(s) {
 
 /** One half-year: the court, then the campaign, in either season (winter slows it). */
 export function step(s, policies) {
+  enterEra(s);   // a game is played in its own era, whichever was last in play
   // The player's cards from the half-year before are answered after every realm has made its
   // plan (the player plans with the card still open), before anything is carried out.
   court(s, policies);
   campaign(s, policies);
   economy(s);
   growth(s);
+  pestilence(s);   // an era with a plague (plague.js): the waves, the spread, the deaths
   if (isWinter(s)) loyalty(s, policies);
   else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);

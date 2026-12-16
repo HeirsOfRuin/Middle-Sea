@@ -16,7 +16,7 @@
 // carried out in court(); rivals choose them by policy (policy.js, `family`).
 
 import { D } from '../data/tuning.js';
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { streamFor } from './rng.js';
 import { councilMarry } from './council.js';
 import { nTies } from './diplomacy.js';

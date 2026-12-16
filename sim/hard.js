@@ -8,7 +8,7 @@
 // Founded thrones are sized the same way by sim/difficulty.js.
 //   node sim/hard.js [seeds=200]
 import { writeFileSync } from 'node:fs';
-import { PLAYABLE } from '../src/data/era1100.js';
+import { PLAYABLE } from '../src/data/era.js';
 import { D } from '../src/data/tuning.js';
 import { HARD } from '../src/data/hard.js';
 import { fitLevels, nearest } from './hardlib.js';

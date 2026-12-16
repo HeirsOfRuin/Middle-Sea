@@ -5,7 +5,7 @@
 // list (src/data/objectives.js), every other realm and a founded house from one made by rule
 // from its position in 1100.
 
-import { FAMILY } from '../data/era1100.js';
+import { FAMILY } from '../data/faiths.js';
 import { HISTORIC } from '../data/objectives.js';
 import { D } from '../data/tuning.js';
 import { ADJ } from './geo.js';

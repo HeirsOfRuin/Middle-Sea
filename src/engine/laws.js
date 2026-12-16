@@ -15,7 +15,7 @@
 // for the player and every rival.
 
 import { D } from '../data/tuning.js';
-import { customOf } from '../data/era1100.js';
+import { customOf } from '../data/era.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { newRealm } from './realm.js';

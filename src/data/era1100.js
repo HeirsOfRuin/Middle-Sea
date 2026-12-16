@@ -11,6 +11,9 @@
 // out from distance (D.linkKm), and the sea lanes that distance misses are listed in
 // SEA. The model refuses a map that is not connected.
 
+/** The era: its first winter's year and its length in half-years (FRAME-seam step 4). */
+export const ERA = { id: 'era1100', start: 1100, turns: 200, name: 'The Crusades' };
+
 // [id, lat, lon, holder in 1100, faith, culture, wealth (1-6), walls (0-4), flags]
 export const PROVINCES = [
   // Iberia and the Maghreb
@@ -452,5 +455,5 @@ export const REALMS = {
 
 export const PLAYABLE = ['byz', 'castile', 'sicily', 'rum', 'jerusalem', 'hungary', 'england', 'fatimid'];
 
-// Faiths that marry each other's houses.
-export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'muslim', shia: 'muslim', pagan: 'pagan' };
+// Faiths that marry each other's houses: the same in every era, now in faiths.js.
+export { FAMILY } from './faiths.js';

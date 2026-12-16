@@ -3,7 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
-import { stylesOf } from '../data/era1100.js';
+import { stylesOf } from '../data/era.js';
 import { streamFor } from './rng.js';
 import { councilIncome, skillOf } from './council.js';
 import { tradeHalfYear } from './routes.js';

@@ -76,6 +76,26 @@ export const D = {
   // chance a rival's drawn temperament is turned to strategic play (drawn again at each
   // succession); `edge`, rivals' strength in battle against the player only; `income`, rivals'
   // income. None in the tutorial, and none in a save begun before them (turn.js newGame).
+  // The Pestilence (docs/FRAME-plague.md, option B, approved 2026-12-09; built 2026-12-16). Only an
+  // era that names a plague (src/data/era1347.js) has one. Starting values from the frame, then
+  // the spread's odds tuned so the first wave crosses the map in about ten half-years, as it did
+  // from Caffa (1346-47) to Moscow (1353; docs/HISTORY.md §13). TUNED, NOT SOURCED.
+  //   sea, road, land: the chance a half-year that a stricken province passes it to a neighbour by
+  //     a sea lane, a trade route or land; hub: to each other great port, by the galleys
+  //   lasts: half-years a province is stricken; scar: half-years its dues and levy stay cut
+  //   tax, levy: the share of dues and men lost while scarred; loy: loyalty lost when struck
+  //   death: the chance a half-year that the ruler, the spouse or a child dies, living in a
+  //     stricken capital; later: a later wave's strength against the first; gap: half-years
+  //     between waves, least and most
+  plague: { sea: 0.6, road: 0.35, land: 0.18, hub: 0.3, lasts: 3, scar: 8, tax: 0.3, levy: 0.4, loy: 10,
+    death: 0.05, later: 0.6, gap: [20, 30],
+    // The matters' answers (FRAME-plague §4): closed ports halve the spread by sea and stop the
+    // province's trade; a ruler who leaves halves the risk and loses authority (fled), one who
+    // stays and lives gains it (stayed); wages held keep the dues and cost loyalty; let rise,
+    // the dues fall further and loyalty rises; freedoms refill the levy and cut income for ten
+    // years; processions raise authority and the spread from the province, forbidding them costs it.
+    closed: 0.5, fled: 4, stayed: 3, holdLoy: 12, riseTax: 0.15, riseLoy: 8, freeTurns: 20, freeIncome: 0.1,
+    leadAuth: 3, leadSpread: 1.5, forbidAuth: 2 },
   hard: [{ share: 1, cut: 0, think: 0.25, edge: 1.05, income: 1.05 }, { share: 0.5, cut: 0.25, think: 0.5, edge: 1.1, income: 1.1 }, { share: 0.25, cut: 0.35, think: 0.75, edge: 1.15, income: 1.2 }],
   // What strategic play wins at standard: every house is cut (or boosted) to about this share,
   // and the harder levels step down from it (the author, 2026-12-14: "new standard: bot wins
@@ -418,9 +438,9 @@ export const D = {
     // capAll times a century (cap: the pressing kinds), and not again within gap turns (the
     // pressing kinds: `every`). Twelve new kinds and four that follow from an earlier answer
     // (sect, claimant, creditors, pretender), each `After` a range of turns. Tuned.
-    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10 }, gap: 8,
+    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10, ports: 12, court: 12, wages: 12, penitents: 12 }, gap: 8,
     // A captive's matters (captive.js) are pressing: they come first and recur while he is held.
-    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed'],
+    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed', 'ports', 'court', 'wages', 'penitents'],
     // Spread over the century (the author's Castile century, 2026-12-14: 39 and 37 matters in the
     // first two quarter-centuries, then 5, then 2): a quieter kind's cap is reached only by the
     // century's end; by each point in it, that share of the cap, rounded up (one by 1125, two by
