@@ -39,6 +39,8 @@ for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no deals`, s
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/one list`, start, pol: 'strategic', world: { oneList: true } });
 // Objectives (FRAME-objectives): strategic play with their reward taken away, and not steering toward them.
 for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no objectives`, start, pol: 'strategic', parts: { aims: false }, world: { noObjectives: true } });
+// A ruler taken in battle (FRAME-captive): good play in a world with no capture.
+for (const start of PLAYABLE) arms.push({ name: `${start}/strategic/no capture`, start, pol: 'strategic', world: { noCapture: true } });
 
 // ---------------------------------------------------------------------------------------
 // Each finished run is kept on disk (sim/resume.js): a gate cut off by a restart picks up where
@@ -75,7 +77,7 @@ for (const st of PLAYABLE) {
   console.log(`  ${st}`);
   for (const pol of POLS) line(`    ${pol}`, A(`${st}/${pol}`));
 }
-console.log('  pooled over the six houses');
+console.log(`  pooled over the ${PLAYABLE.length} houses`);
 for (const pol of POLS) line(`    ${pol}`, pool(pol));
 const FOUR = ['careful', 'strategic', 'tall', 'merchant', 'wide', 'dynastic'];
 function bestOn(rowsFor, value, set = FOUR) {
@@ -108,7 +110,7 @@ for (const st of PLAYABLE) {
   const g = ['careful', 'wide', 'blob'].map((pol) => { const p = paired(A(`${st}/${pol}`).map((r) => +r.won), S.map((r) => +r.won)); if (p.diff > 0 && p.real) beats[pol]++; return `${pol} ${(100 * p.diff).toFixed(1)}±${(100 * p.se).toFixed(1)}${p.real ? '' : ' ~'}`; });
   console.log(`    ${pad(st, 10)} ${g.join(' | ')}`);
 }
-console.log(`    houses where strategic is ahead past the noise: over careful ${beats.careful} of 6, over wide ${beats.wide} of 6, over blob ${beats.blob} of 6`);
+console.log(`    houses where strategic is ahead past the noise: over careful ${beats.careful} of ${PLAYABLE.length}, over wide ${beats.wide} of ${PLAYABLE.length}, over blob ${beats.blob} of ${PLAYABLE.length}`);
 console.log('  win %, the peaceful roads, by house:');
 for (const st of PLAYABLE) console.log(`    ${pad(st, 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(A(`${st}/${pol}`), (r) => r.won)}`).join(' | ')}`);
 console.log(`    ${pad('pooled', 10)} ${['passive', 'tall', 'merchant'].map((pol) => `${pol} ${rate(pool(pol), (r) => r.won)}`).join(' | ')}`);
@@ -226,4 +228,19 @@ for (const who of ['careful', 'strategic', 'merchant']) {
   const k = (f) => mean(rs.map(f)).toFixed(2);
   console.log(`    wars declared ${k((r) => r.wars)}, won ${k((r) => r.warsWon)}, lost ${k((r) => r.warsLost)}; provinces annexed ${k((r) => r.annexed)}; realms bound ${k((r) => r.bound)}; unions ${k((r) => r.unions)}; revolts ${k((r) => r.revolts)}; built ${k((r) => r.built)}; walls ${k((r) => r.walls)}; posts ${k((r) => r.posts)}; coalitions faced ${k((r) => r.coalitions)}; vassal plots ${k((r) => r.plots)}; crusades joined ${k((r) => r.crusades)}`);
   console.log(`    provinces held: in 1100 ${k((r) => r.startHeld)}, at most ${k((r) => r.maxHeld)}, at the end ${k((r) => r.endHeld)}`);
+}
+
+// ---------------------------------------------------------------------------------------
+// A ruler taken in battle (docs/FRAME-captive.md). Its claims: capture is not decoration; it does
+// not end games by itself (good play's wins on seeds where the ruler was taken within 15 points of
+// seeds where he was not); the core holds (THE CORE and THE AUTHOR'S RULE above).
+console.log('\nCAPTURE  a ruler taken in battle (FRAME-captive)');
+{
+  const rs = pool('strategic'), off = pool('strategic', '/no capture');
+  const hit = rs.filter((r) => r.taken > 0), clean = rs.filter((r) => !r.taken);
+  console.log(`  strategic play: the ruler taken at least once on ${rate(rs, (r) => r.taken > 0)} of runs; wins where taken ${hit.length ? rate(hit, (r) => r.won) : '-'} (${hit.length} runs), where not ${rate(clean, (r) => r.won)} (${clean.length} runs)`);
+  console.log(`  strategic play with capture minus without, paired: win ${gap(off, rs, (r) => r.won)}, top three ${gap(off, rs, (r) => r.great)}, Legacy ${gapRaw(off, rs, (r) => r.legacy)}`);
+  for (const st of PLAYABLE) { const a = A(`${st}/strategic`), b = A(`${st}/strategic/no capture`); console.log(`    ${pad(st, 10)} taken ${pad(rate(a, (r) => r.taken > 0), 9)} | win with ${pad(rate(a, (r) => r.won), 9)} without ${pad(rate(b, (r) => r.won), 9)} | with minus without ${gap(b, a, (r) => r.won)}`); }
+  const c = {}; for (const r of rs) for (const [k, v] of Object.entries(r.capt || {})) c[k] = (c[k] || 0) + v;
+  console.log(`  the world's captivities, a run (strategic arms): ${Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${(v / rs.length).toFixed(2)}`).join(', ')}`);
 }

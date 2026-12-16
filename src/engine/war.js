@@ -167,8 +167,9 @@ export function planOf(s, w, r, role, policies) {
   if (opp && w.leaked?.[opp.id] > s.t) p = COUNTER[w.orders?.[opp.id]?.plan || 'pitched'];
   return role === 'def' && p === 'siege' ? 'hold' : p;
 }
-/** Who leads: the ruler in person (his martial, and his life at risk) or a captain. */
-export const leadsInPerson = (w, r) => (w.orders?.[r.id]?.lead || (r.tasks?.marshal?.id === 'lead' && r.council?.marshal ? 'captain' : 'ruler')) === 'ruler';
+/** Who leads: the ruler in person (his martial, and his life at risk) or a captain. A ruler held
+ *  prisoner (captive.js) cannot. */
+export const leadsInPerson = (w, r) => !r.ruler.held && (w.orders?.[r.id]?.lead || (r.tasks?.marshal?.id === 'lead' && r.council?.marshal ? 'captain' : 'ruler')) === 'ruler';
 /** The general's martial: the ruler's in person, else the marshal's (council.js), else a captain's. */
 export const generalOf = (w, r) => (leadsInPerson(w, r) ? r.ruler.mar : marshalMar(r));
 export const plansFor = (myAdv, planA, planD) => (myAdv ? { mine: planA, theirs: planD } : { mine: planD, theirs: planA });

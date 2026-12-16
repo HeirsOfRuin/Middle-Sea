@@ -25,7 +25,7 @@ export function marry(s, r, x, rng) {
 export function wed(s, r, x, rng) {
   const until = s.t + D.tieTurns;
   r.ties[x.id] = until; x.ties[r.id] = until;
-  if (!r.ruler.spouse && adult(r.ruler.age)) {
+  if (!r.ruler.spouse && adult(r.ruler.age) && !r.ruler.held) {   // not a ruler held prisoner (captive.js)
     r.ruler.spouse = clamp(r.ruler.age - rng.range(0, 10), 16, 45);
     if (r.id === s.player) { r.ruler.spouseName = christen(s, r, r.ruler.sex === 'f' ? 'm' : 'f', x.culture, x.faith, 'wed'); r.ruler.spouseFrom = x.id; r.ruler.spouseGenes = newGenes(s, 'wed:' + x.id); }
   }

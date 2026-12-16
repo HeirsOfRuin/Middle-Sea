@@ -33,14 +33,17 @@ test('a matter left unanswered waits a turn, then takes its last answer, and the
   }
 });
 
-test('every matter has two or three answers, and its last can always be given', () => {
+// A captive's realm (captive.js) answers a ransom with four: pay it, pay it in parts, crown the
+// heir instead, or leave him (FRAME-captive, approved 2026-12-09). Every other matter has two or three.
+const most = (kind) => (kind === 'ransom' ? 4 : 3);
+test('every matter has two or three answers (a ransom four), and its last can always be given', () => {
   const s = play(77, { start: 'castile', policy: policy(TEMPERS.careful), policyFor });
   let seen = 0;
   let t = newGame({ seed: 77, start: 'castile' });
   for (let k = 0; k < 30 && !t.ended; k++) {
     for (const list of Object.values(t.matters || {})) for (const m of list) {
       seen++;
-      assert.ok(m.answers.length >= 2 && m.answers.length <= 3, `${m.kind}: ${m.answers.length} answers`);
+      assert.ok(m.answers.length >= 2 && m.answers.length <= most(m.kind), `${m.kind}: ${m.answers.length} answers`);
       assert.ok(m.answers[m.answers.length - 1].ok, `${m.kind}: its last answer is shut`);
     }
     t = advance(t, {}).state;

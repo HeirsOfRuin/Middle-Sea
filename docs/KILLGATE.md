@@ -16,6 +16,88 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R24 Round 24: the cuts refitted with capture and levels (2026-12-15)
+
+On the engine with capture, rounds 22 and 23 and levels merged (`84c499b`), the cuts were
+refitted with each level's rival dials on (`node sim/hard.js 200`, **15,200 runs**, 5,704 s of play
+on four cores; seeds other than the gate's). Standard aims at 15% for every house (the author,
+2026-12-14), each harder level at its share: 7.5% and 3.8%.
+
+| House | Uncut at standard | Cuts, round 24 | Wins at the cut tried nearest | Cuts, round 23 |
+|---|---|---|---|---|
+| Byzantium | 31.5 | 11%, 11%, 11% | 17.5 ±2.7, **3.0**, **0.5** | 10, 20, 29 |
+| Castile | 14.0 | −2, 4, 6 | 20.0 ±2.8, 9.0, 2.0 | 0, 9, 21 |
+| Sicily | 82.5 | 42, 42, 42 | 14.5 ±2.5, 5.5, 1.5 | 42, 48, 53 |
+| Rum | 11.5 | −2, 4, 9 | 18.0 ±2.7, 7.5, 3.0 | 0, 14, 24 |
+| Jerusalem | 18.0 | 10, 37, 49 | 15.0 ±2.5, 7.5, 4.0 | 0, 27, 48 |
+| Hungary | 14.5 | −1, 5, 6 | 14.5 ±2.5, 6.5, 2.0 | 0, 7, 21 |
+| England | 45.0 | 18, 21, 25 | 11.0 ±2.2, 5.0, 3.5 | 10, 23, 30 |
+| Fatimids | 85.5 | 48, 49, 49 | 9.0 ±2.0, 5.5, 2.5 | 44, 50, 55 |
+
+A negative cut adds to the player's income and levy: Castile, Rum and Hungary win under 15% at
+standard uncut, now that the rivals think, fight and earn harder.
+
+**gate:best on the refitted cuts** (`npm run gate:best`, the gate's seeds, 200 a house, **1,600
+runs**, 2,895 s, code `7c771f70f613`): strategic play wins **13.9 ±0.9%** pooled (top three 4.6
+±0.5, survives 52.8 ±1.2, Legacy median 1.00). By house: Byzantium 11.5 ±2.3, Castile 14.5,
+Sicily 11.5, Rum 14.5, Jerusalem 15.5, Hungary 15.5, England 15.0, the Fatimids 13.5 (each ±2.3
+to 2.6). **Every house is inside the band** (floor 10, ceiling 35). No baseline cache on these
+seeds exists for the merged engine, so the change is not paired; the default branch's dials alone
+on round 23's cuts (618b6fb) won 16.4 ±0.9.
+
+**With battle losses merged** (`72c51d6`, regiments lose by matchup; gate:best, 1,600 runs, code
+`b49fbfc5dae0`, paired by seed against the round 24 run above): pooled **14.3 ±0.9%** (+0.3 ±1.0 ~),
+top three 5.4 ±0.6. Byzantium 11.5, Castile 12.5, **Sicily 9.0 ±2.0** (−2.5 ±2.5 ~, under the
+floor of 10 by half a standard error), **Rum 22.0 ±2.9** (+7.5 ±3.2, the one move past 2 SE),
+Jerusalem 19.0, Hungary 13.5, England 12.5, the Fatimids 14.0. Not refitted: the author's order
+(2026-12-15) is to refit again only if the whole gate puts a house outside the band.
+
+**With the matters spread and re-priced merged** (`3eec794`; a ransom already sized by income is
+not priced again; gate:best, 1,600 runs, code `a2c2573a35a6`, paired against `b49fbfc5dae0`):
+pooled **14.9 ±0.9%** (+0.6 ±1.2 ~), top three 6.4 ±0.6, survive 52.2. Byzantium 12.0, Castile
+16.0, **Sicily 9.5 ±2.1** (+0.5 ~, still under the floor by a quarter of a standard error), Rum
+18.5 (−3.5 ~), Jerusalem 14.5, Hungary 18.0, England 14.5, the Fatimids 16.0 (Legacy median +0.10
+±0.05, the one move past 2 SE). No win rate moved past 2 SE. This is the engine pushed to the
+default branch; the whole gate measures it next.
+
+**A fault in the fit, for the author.** `sim/hardlib.js` (line 83) floors each harder level's cut
+at the level below's, so a noisy bump cannot make a harder level easier. With the rivals' dials
+the harder levels are already harder at the same cut, and for three houses the floor binds:
+Byzantium, Sicily and the Fatimids take one cut at all three levels. Byzantium's harder levels
+then fall far under their aims, **3.0 and 0.5 against 7.5 and 3.8**: at a cut of −10% its second
+level wins 32.5, so the cut its aim wants lies between, below the standard level's 11%. Sicily's
+second level (5.5 against 7.5) is near. A floor on the win (each level no easier than the one
+below) in place of the floor on the cut would let the fit reach those aims. Not changed: it moves
+numbers. The invariant test of the cut now reads a house whose cuts differ from the fitted table
+(Sicily's no longer do).
+
+## R23c Capture merged with rounds 22 and 23: gate:check on 771289b (2026-12-15)
+
+Named R23c so it does not clash with the default branch's round 23. `771289b` merges the default
+branch (`4343a57`: round 22's wariness and saving for posts, the last-slot fix, round 23's cuts)
+into the capture line (`7bab640`, measured alone in R22c). With capture switched off the merged
+engine is byte-identical to `4343a57` on 12 of 12 golden centuries, so the merge itself moved
+nothing; the golden set was re-hashed for capture on. `npm run check`: 66 tests pass, smoke clean.
+
+gate:check (`node sim/check.js`, code hash `2ca7f45bb3f0`, 40 seeds a part, floor 4), started
+2026-12-14 17:22 UTC, finished 2026-12-15 01:35 after two container restarts (both resumed from
+its cache): deterministic over 320 runs, and every run ended, moved its clock, kept its numbers
+finite and its land held. Of the **93** policy parts and world switches (round 22's 92 and
+noCapture), **90 change the end state**.
+
+- **noCapture** 40 of 40 seeds, **wary: off** 30 of 40 (round 22: 28), **posts: after** 40 of 40
+  (round 22: 39), the last two against strategic play. None is decoration.
+- **Three are flagged**, the same three as round 22: the answers to a rising, put down, treat and
+  release, 3 of 40 each (round 22: 2, 1, 2; R22c on the capture line: 4 to 5). The card is rare,
+  not dead (round 21 counted it in 7 of 40 strategic runs). The exit code is 1 on these alone.
+- The weakest of the rest: keeping the law 4 of 40, ignoring the crown's warning and the family
+  without the church 5, never raising a monument 8, raising the first, the heir's oaths and
+  integrating 9, the heir's kin and riding, the family without the army and never releasing 10.
+
+**Not run, on the author's word (2026-12-13):** the whole gate. He holds it until he answers
+`FRAME-levels.md`, so that one full run measures capture, the refit and the levels together.
+Strategic against wide (Castile and Rum below the line in R22c) is re-read on that run.
+
 ## R23 Round 23: the last-slot fix, and the cuts refitted (2026-12-12)
 
 The last-slot fix (`d64f77b`, merged in `1a5f84c`): a building begun in a province's last free
@@ -199,6 +281,82 @@ The rest is as in round 21:
 
 **Next:** the last-slot fix (`fix-last-slot`, measured −1.3 ±3.4 points over 160 paired runs)
 joins. Then the cuts are refitted on that engine, and round 23 is its gate:check and gate.
+
+## R22c Capture in battle: the whole gate on 7bab640 (2026-12-11)
+
+Named R22c because the default branch's round 22 (`6f144a8`, wariness and saving for posts) was
+committed while this ran; the two changes are not yet merged, and the merged engine needs a gate
+of its own. This round measures capture alone, on the round 21 engine.
+
+**What was measured.** `7bab640` adds capture (`docs/FRAME-captive.md`, approved by the author):
+a ruler who leads in person and loses a battle is taken on 6% of losses, beside the 4% death;
+captor and captive then answer matters each winter (ransom, terms, keep; pay, instalments, cede,
+crown the heir, leave). The gate gained eight arms, `<house>/strategic/no capture`: the same
+seeds with capture switched off. With capture off the engine is byte-identical to round 21 (12 of
+12 golden centuries), and the no-capture arm reproduces round 21's strategic wins on every house
+(England 40.5, the Fatimids 31.5, Byzantium 29.5, Jerusalem 27.0, Sicily 25.0, Rum 24.5, Hungary
+21.5, Castile 17.0), so the paired gap is capture and nothing else.
+
+352 arms, 70,400 runs, 200 seeds an arm. gate:check: deterministic over 320 runs; all 91 parts
+and switches change the end state (noCapture 40 of 40 seeds; the thinnest rising: release 4 and
+rising: treat 5 of 40, at the floor of 4: rare matters under careful play, not dead ones). The
+container restarted ten times; the gate resumed from its cache each time, and the inert check
+ran from a resumable copy of `sim/check.js` part 3 (`tools/_check22.mjs`, not committed: the same
+parts list read from `sim/check.js`, the same 40 seeds and floor).
+
+| | Round 21 | With capture |
+|---|---|---|
+| Strategic wins, top three | 27.1 ±1.1%, 12.7 ±0.8% | 26.1 ±1.1%, 11.0 ±0.8% |
+| Survival, careful and strategic | 45.0, 58.0 | 46.1, 56.1 |
+| Strategic minus careful, wide, blob, pooled | +17.6 ±1.2, +15.3 ±1.3, +25.1 ±1.1 | +16.8 ±1.2, +14.4 ±1.3, +23.9 ±1.1 |
+| Strategic ahead of careful, wide, blob past the noise (houses) | 8, 6, 8 of 8 | **7, 4, 8 of 8** |
+| Strategic minus blob, with and without authority | +25.1 ±1.1, +2.1 ±0.8 | +23.9 ±1.1, +2.5 ±0.8 |
+
+**Capture costs good play nothing measurable pooled.** Strategic play with capture minus without,
+paired over 1,600 runs: wins −0.9 ±1.3 ~, top three −1.7 ±1.0 ~, Legacy −0.05 ±0.03 ~. The ruler
+is taken at least once on 25.0 ±1.1% of strategic runs; those runs win 14.5 ±1.8% (400 runs)
+against 30.0 ±1.3% where he was not (1,200), but that split is mostly which runs fight in person,
+not what capture does: the paired gap is the measure.
+
+**It moves wins between houses.** With minus without, by house (points of wins, paired):
+
+| House | Taken | Wins with | Wins without | With minus without |
+|---|---|---|---|---|
+| Sicily | 28.5% | 33.0 | 25.0 | +8.0 ±4.2 ~ |
+| Fatimids | 26.5% | 38.0 | 31.5 | +6.5 ±3.5 ~ |
+| Byzantium | 16.5% | 30.5 | 29.5 | +1.0 ±4.0 ~ |
+| Hungary | 28.5% | 20.5 | 21.5 | −1.0 ±3.7 ~ |
+| England | 20.5% | 36.0 | 40.5 | −4.5 ±4.2 ~ |
+| Castile | 26.0% | 12.0 | 17.0 | −5.0 ±2.7 ~ |
+| Rum | 30.0% | 19.5 | 24.5 | −5.0 ±3.8 ~ |
+| **Jerusalem** | 23.5% | 19.5 | 27.0 | **−7.5 ±3.7** |
+
+Only Jerusalem's loss is past two SE. The land-frontier houses that fight their own wars (Castile,
+Rum, Jerusalem) lose; the sea houses gain, plausibly from taking rivals' kings. Castile at 12.0%
+is the lowest house and near the floor of the 10 to 35% band.
+
+**The author's rule, against wide play, is at the edge.** Strategic play leads wide past the noise
+on 4 of 8 houses (6 of 8 without capture). The two that fall below are capture's losers: Castile
+−0.5 ±3.0 (+4.5 without) and Rum +6.5 ±3.5 (+11.5 without); Jerusalem +2.0 ±3.7 (+9.5 without).
+Pooled the lead is +14.4 ±1.3 against +15.4 without. Strategic play still leads careful and blob
+play on 7 and 8 of 8, and passive play still wins 1.3%.
+
+**The core holds.** Authority is worth 21.4 points of good play's lead over the blob (+23.9 with,
++2.5 without), against 23.0 in round 21: inside the noise.
+
+**The world's captivities**, a run, over the strategic arms: 25.2 rulers taken; the captor's matter
+answered keep 19.7, ransom 12.5, terms 2.4 times; the captive realm's leave 16.5, instalments 8.4,
+crown the heir 3.3, cede 1.1, pay at once 0.6; 2.9 died held, 2.7 instalments defaulted, 0.7
+escaped. Sons are almost never taken (0.03 a run: they rarely lead in person). Paying at once is
+the rarest way out (0.6 a run against 8.4 by instalments): at 10 half-years of income the whole
+price is beyond nearly every treasury, and the most common answer is to leave the ruler where he
+is. Whether that is the period (ransoms were ruinous) or too heavy for play is for the author.
+
+**Carried.** (1) Jerusalem −7.5 ±3.7 and the author's rule over wide play at 4 of 8: re-read on
+the merged engine before any change; a capture tuned to spare one house would be the first
+house-specific rule. (2) The ransom price: the author's call. (3) The gate's printout had the
+capture gap the wrong way round (printed without minus with under a "with minus without" label)
+and "of 6" where there are eight houses; both labels fixed in `sim/gate.js` (output only).
 
 ## R21 Round 21: eight houses (2026-12-09)
 

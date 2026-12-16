@@ -122,6 +122,18 @@ export const D = {
   death: [[15, 0.04], [40, 0.015], [50, 0.03], [60, 0.05], [70, 0.09], [200, 0.16]],
   birth: 0.4, fertileTo: 42, rulerFertileTo: 60, adult: 16,
   battleDeathLost: 0.04, battleDeathWon: 0.01,
+  // A ruler taken in battle (src/engine/captive.js; docs/FRAME-captive.md, approved 2026-12-09).
+  // Starting values, to be measured. A ruler leading in person in a lost battle is taken `taken`
+  // of the time (beside the death above, never as well); a son leading the second army the same.
+  // While held his authority falls authFall a half-year. The captor's ransom is `price` of his
+  // realm's half-years of income (a son's sonPrice of that), paid whole or in `instal`
+  // half-yearly parts; land ceded costs cedeAuth (as a lost war); the realm may crown the heir
+  // once he has been held crownAfter half-years, and a ruler set aside comes back as a pretender
+  // `claimant` of the time. A captor who keeps him is asked again after `review` half-years, and
+  // while the war goes on his realm bargains from weakness: keepScore a half-year to the captor's
+  // side. A missed instalment, refused, costs defaultAuth and defaultInfamy.
+  captive: { taken: 0.06, authFall: 2, price: 10, sonPrice: 0.5, instal: 10, cedeAuth: 8, crownAfter: 8, review: 4,
+    keepScore: 0.1, defaultAuth: 6, defaultInfamy: 1, claimant: 0.5, claimantAfter: [2, 8] },
   tieTurns: 40, maxTies: 3, marryAccept: 0.7,
   union: 0.5, kinGrow: 0.04,                       // a tied house inherits a realm whose line ends
 
@@ -406,14 +418,17 @@ export const D = {
     // capAll times a century (cap: the pressing kinds), and not again within gap turns (the
     // pressing kinds: `every`). Twelve new kinds and four that follow from an earlier answer
     // (sect, claimant, creditors, pretender), each `After` a range of turns. Tuned.
-    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2 }, gap: 8, pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal'],
+    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10 }, gap: 8,
+    // A captive's matters (captive.js) are pressing: they come first and recur while he is held.
+    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed'],
     // Spread over the century (the author's Castile century, 2026-12-14: 39 and 37 matters in the
     // first two quarter-centuries, then 5, then 2): a quieter kind's cap is reached only by the
     // century's end; by each point in it, that share of the cap, rounded up (one by 1125, two by
     // 1150 for a cap of four). The pressing kinds arise as the realm's state calls for them.
     // Priced by means (the same century: garrison 76 of 79 times, a gift 59 of 69, at incomes of
     // 75 to 157 gold a turn): an answer's gold cost is its base times the realm's income a turn
-    // over priceIncome, never below the base. What an answer pays in gold stays as it is.
+    // over priceIncome, never below the base. What an answer pays in gold stays as it is. A sum
+    // already named (a ransom, sized to the captive realm's income) is not priced again.
     priceIncome: 12,
     // Remembered (2026-12-15): a raid allowed on a house, and a match taken without a dowry from
     // a weaker one, are remembered by that house for mindTurns, in what it thinks of the realm

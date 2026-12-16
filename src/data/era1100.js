@@ -361,7 +361,9 @@ export const REALMS = {
   ammar: { faith: 'shia', culture: 'arab', capital: 'tripoli' },
   damascus: { faith: 'sunni', culture: 'turkic', capital: 'damascus' },
   aleppo: { faith: 'sunni', culture: 'turkic', capital: 'aleppo' },
-  antioch: { faith: 'latin', culture: 'frankish', capital: 'antioch' },
+  // Bohemond was taken by the Danishmend Gazi Gümüshtigin near Melitene in the summer of 1100 and
+  // ransomed in May 1103 for 100,000 bezants (docs/HISTORY.md §12): he starts the era a prisoner.
+  antioch: { faith: 'latin', culture: 'frankish', capital: 'antioch', held: 'danishmend' },
   edessa: { faith: 'latin', culture: 'frankish', capital: 'edessa' },
   seljuk: { faith: 'sunni', culture: 'turkic', capital: 'isfahan', auth: 35 },
   georgia: { faith: 'orthodox', culture: 'georgian', capital: 'kutaisi' },

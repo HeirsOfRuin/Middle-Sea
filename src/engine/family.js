@@ -41,6 +41,7 @@ export function actBar(s, r, i, act, to) {
   const k = r.ruler.kids[i], F = D.family;
   if (s.opts?.noFamily) return 'the family acts nowhere in this world';
   if (!k) return 'there is no such child';
+  if (k.held) return 'they are held prisoner';
   if (k.church) return 'given to the church';
   if (act === 'church') return null;
   if (act === 'tutor') {

@@ -804,3 +804,17 @@ half-year's gold is shown in the top bar with each line in the treasury.
 round 21, on `281898b`, is the first full measurement since round 17. Phase 2's exit (the
 author plays a century on a phone and says what is wrong) is met three times over. Phase 3 is
 framed in `docs/FRAME-phase3.md`.
+
+## 25. A ruler taken in battle (2026-12-10), as built
+
+`docs/FRAME-captive.md` (approved 2026-12-09), built in `src/engine/captive.js`, in the one
+engine, so in both eras. A ruler leading in person in a lost battle is taken 6% of the time
+(besides the 4% death); a son leading the second army the same. A captive stays ruler, loses 2
+authority a half-year, cannot lead, marry or father children. Three matters carry the rest, for
+the player and every rival alike: the captor's (`captive`: ransom, land or keep), the captive
+realm's (`ransom`: pay, instalments, cede, crown the heir after four years, leave him) and a
+missed instalment's (`owed`). Bohemond starts 1100 a prisoner of the Danishmends. The screens:
+the house's notices and the Family page say who is held, by whom, since when and what is asked;
+the chronicle says who was set aside or died a prisoner. With capture switched off the golden
+set ends byte-identical to round 21; with it on, the golden set was re-written and the gate is
+re-run (KILLGATE, round 22).

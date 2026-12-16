@@ -60,5 +60,7 @@ export function row(arm, seed, s) {
     orderMenMax: s.stats.orderMenMax, patronOf: s.stats.patronOf,
     posts: s.stats.posts || 0, coalitions: s.stats.coalitions || 0, plots: s.stats.plots || 0,
     built: s.stats.built, walls: s.stats.walls || 0, crusades: s.stats.crusades,
+    // A ruler taken in battle (captive.js): the player's rulers taken, and the world's captivities.
+    taken: s.stats.taken || 0, capt: s.stats.capt || {},
   };
 }

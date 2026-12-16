@@ -210,5 +210,13 @@ decisions); the captive king widened by the author to capture in battle (`docs/F
 - **The Empire in 1347.** Recommended: draw it as its real princes (Bohemia, Bavaria, Austria,
   Saxony and the rest as realms), bound to an emperor by the vassal rules, not one realm; the
   title of King of the Romans as a matter between them. Charles IV starts as King of Bohemia
-  holding the title. After Phase 3: the seam (piece A). After Phase 4: the era
+  holding the title.
+
+2026-12-10, while the round-22 gate ran: the 1347 holders of the 19 provinces the map lacks
+(`HISTORY.md` §11, after the table; Karasi stays judgement, Moldavia is not yet a realm), the
+plague's first wave by region as the played wave's target (§13; `FRAME-plague.md`'s measurement
+table), and the seam's inventory and recommended shape (`docs/FRAME-seam.md`, a draft for when its
+turn comes). The seam's frame found one trap: the phone's bundle copies imports instead of
+keeping live bindings, so an era swapped by reassigning a binding would play on in Node and fail
+on the phone. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.

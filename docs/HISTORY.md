@@ -427,6 +427,34 @@ quarantine, 1377), Gibraltar, Calais, Gallipoli (the Ottoman crossing of 1354), 
 Menteshe, Larende (Karaman), Brandenburg, Silesia, Moscow apart from Vladimir-Suzdal, Nizhny
 Novgorod (Konstantin's seat from 1350). That is about 19 provinces; the era would have about 230.
 
+**The missing provinces' holders in 1347** (2026-12-10; for `build-map` when piece B is built;
+positions to be taken from Natural Earth by the build, not written here):
+
+| Province to add | Holder in winter 1347 | Status | Note |
+|---|---|---|---|
+| Thessaly (Trikala) | Byzantium, falling to Serbia | checked: Preljub took it for Dušan in 1348 and was made caesar and governor at Trikala | [Wikipedia, Preljub](https://en.wikipedia.org/wiki/Preljub), [Serbian Empire](https://en.wikipedia.org/wiki/Serbian_Empire) |
+| Epirus (Ioannina, Arta) | Byzantium (taken from the Orsini 1337-40), falling to Serbia | checked: Dušan's conquest of Epirus and Thessaly complete by the end of 1348 (one account); Symeon Uroš governed Epirus | [Britannica, Stefan Dušan](https://www.britannica.com/biography/Stefan-Dusan) |
+| Bosnia | Stephen II Kotromanić, ban 1322-1353 | checked | Became Catholic in 1347 (one source) [Wikipedia, Stephen II](https://en.wikipedia.org/wiki/Stephen_II,_Ban_of_Bosnia) |
+| Moldavia | not yet a realm: the Horde's steppe, with Hungary pushing east | checked that the founding is disputed: Dragoș's coming dated 1345, 1347, 1352 or 1359 | Recommend: the Horde's in 1347, a Hungarian march to be founded in play [Wikipedia, Dragoș](https://en.wikipedia.org/wiki/Drago%C8%99,_Voivode_of_Moldavia) |
+| Rhodes | The Hospitallers | from memory, sure (from 1310) | A military order holding land: the 1100 model has orders without land |
+| Chios (with Phocaea) | Genoa, through the Maona | checked: taken by Simone Vignoso in 1346; the Maona agreed 26 Feb 1347; a Greek revolt put down in 1347 | [Wikipedia, Maona of Chios and Phocaea](https://en.wikipedia.org/wiki/Maona_of_Chios_and_Phocaea) |
+| Caffa | Genoa | checked: besieged by Jani Beg 1343-1346/47 | The plague's door [Wikipedia, Siege of Caffa](https://en.wikipedia.org/wiki/Siege_of_Caffa) |
+| Pera (Galata) | Genoa | from memory, sure | Across the Golden Horn from Constantinople |
+| Ragusa | Venice (tribute since 1205) | checked: free of Venice by the treaty of Zadar (18 Feb 1358) and Visegrád (27 May 1358), under a loose Hungarian lordship | [Wikipedia, Treaty of Zadar](https://en.wikipedia.org/wiki/Treaty_of_Zadar), [Republic of Ragusa](https://en.wikipedia.org/wiki/Republic_of_Ragusa) |
+| Gibraltar | The Marinids | from memory, sure (1333) | Alfonso XI dies besieging it, 1350 |
+| Calais | England | from memory, sure (Aug 1347) | |
+| Gallipoli | Byzantium | from memory, sure | The Ottomans cross in 1354 |
+| Karasi (Balıkesir) | disputed: the last Karasids or the Ottomans | checked that it is obscure: the Karasid line is dated to about 1345, the Ottoman conquest put in 1345 by some and 1361 by others, from 15th-century sources that disagree | Recommend: Ottoman, as most modern maps of 1350 draw it; **judgement** [Wikipedia, Karasids](https://en.wikipedia.org/wiki/Karasids), [Sanjak of Karasi](https://en.wikipedia.org/wiki/Sanjak_of_Karasi) |
+| Saruhan (Manisa) | Saruhan: Fahrüddin İlyas, 1346-1362 | checked (one list) | [Britannica, Saruhan dynasty](https://www.britannica.com/topic/Saruhan-dynasty) |
+| Menteshe | the Menteshe beys | checked only that it stood until 1390 and 1426; its bey in 1347 not found | [Wikipedia, Menteshe](https://en.wikipedia.org/wiki/Menteshe) |
+| Larende (Karaman) | The Karamanids | from memory, sure | |
+| Brandenburg | Louis V of Bavaria (the Brandenburger, Wittelsbach), margrave since 1323 | checked: the False Waldemar appears in 1348 and Charles IV invests him on 2 Oct 1348; Louis the Roman takes the march in Dec 1351 | A pretender with the emperor behind him: the rules' pretender matter, in the era's first years [Wikipedia, False Waldemar](https://en.wikipedia.org/wiki/False_Waldemar) |
+| Silesia | its Piast dukes, fiefs of the Bohemian crown | checked: Treaty of Trentschin, 24 Aug 1335 | Bound to Bohemia by the vassal rules [Wikipedia, Treaty of Trentschin](https://en.wikipedia.org/wiki/Treaty_of_Trentschin) |
+| Moscow (apart from Vladimir) | Simeon the Proud | checked (above, the suzdal row) | |
+| Nizhny Novgorod | Konstantin of Suzdal | checked (above, the suzdal row) | His seat from 1350 |
+
+Smyrna, held by the crusading league since 1344 (from memory), is a candidate twentieth.
+
 **Second pass, 2026-12-09:** the weak rows (Anatolia, Persia, the Rus and the Horde) checked.
 Moved: Konya to the Karamanids, Ankara to the Ahis (a new holder), Erzurum to the Eretnids, Kiev
 and Murom to their own princes. Still not found: Hamadan, Rayy, Ani, Ahlat, Mosul, Basra,
@@ -446,8 +474,49 @@ too. Of the 212 provinces, every holder is now either sourced or marked judgemen
 | The Dauphin Charles governed in his father's captivity and ratified Brétigny | checked for the ratification; the regency in detail from memory | [Wikipedia, Treaty of Brétigny](https://en.wikipedia.org/wiki/Treaty_of_Br%C3%A9tigny) |
 | Bohemond I of Antioch taken by the Danishmendid Gazi Gümüshtigin in 1100 (Melitene); released May 1103 for 100,000 bezants raised with his allies' help | checked | [Wikipedia, Battle of Melitene](https://en.wikipedia.org/wiki/Battle_of_Melitene), [Gazi Gümüshtigin](https://en.wikipedia.org/wiki/Gazi_G%C3%BCm%C3%BCshtigin) |
 | Baldwin of Bourcq (count of Edessa, later Baldwin II of Jerusalem) and Joscelin taken at Harran, 1104; a ransom paid, Joscelin freed before 1108, Baldwin by 1108 or 1109 | checked | [Wikipedia, Battle of Harran](https://en.wikipedia.com/wiki/Battle_of_Harran) |
-| Baldwin II of Jerusalem taken by Balak in 1123, freed 1124 after Balak's death | unchecked: one index entry without dates | |
+| Baldwin II of Jerusalem taken by Balak (Belek Ghazi) in April 1123 near Gargar on the Euphrates, held at Kharput; freed in August 1124 by Timurtash, after Balak's death, for 80,000 dinars and the cession of Atarib, Zardana, Azaz and other fortresses of Antioch; he then besieged Aleppo (Oct 1124 to Jan 1125) | checked; the sources differ on where he was held and name Timurtash, not Balak, in the ransom | [Wikipedia, Baldwin II of Jerusalem](https://en.wikipedia.org/wiki/Baldwin_II_of_Jerusalem), [Siege of Aleppo (1124)](https://en.wikipedia.com/wiki/Siege_of_Aleppo_(1124)) |
 
 **For the model:** the map of 1100 starts Bohemond free in Antioch. He was a prisoner from the
 summer of 1100 (Tancred governed). If the capture rule comes to the first era, Antioch starts
 with its prince held by the Danishmendids.
+
+## 13. The plague's first wave, 1346-1353 (`docs/FRAME-plague.md`), 2026-12-10
+
+The frame starts the first wave from history at Caffa and lets it spread by the rules. These
+dates are what a played first wave is held against: a measured run's arrivals should fall near
+them, in the same order. Tertiary sources; where they disagree both dates are given.
+
+| Where | When it came | Status | Source |
+|---|---|---|---|
+| Caffa, the Horde's camp before it | 1346, the siege ending 1346 or 1347 | checked; the catapulted corpses are one notary's story and not used (§9) | [Wikipedia, Siege of Caffa](https://en.wikipedia.org/wiki/Siege_of_Caffa) |
+| Constantinople, Trebizond | 1347 (May, by one timeline) | checked | [Britannica, Black Death](https://www.britannica.com/event/Black-Death/Cause-and-outbreak), [History.com timeline](https://www.history.com/news/black-death-timeline) |
+| Messina | Sept or Oct 1347 | checked | as above |
+| Alexandria | autumn 1347 | checked; that Egypt came before Syria rests on one source | [Wikipedia, Black Death in the Middle East](https://en.wikipedia.org/wiki/Black_Death_in_the_Middle_East) |
+| Marseille | Nov 1347 | checked | [History.com timeline](https://www.history.com/news/black-death-timeline) |
+| Ragusa, Split, Zadar | the turn of 1347-48 (Ragusa before 13 Jan 1348), by Venetian galleys | checked | [Cambridge, The Complete History of the Black Death](https://cambridge.org/core/books/complete-history-of-the-black-death/balkan-countries-and-northeastern-italy-the-role-of-venetian-galleys-in-the-spread-of-the-black-death-on-the-eastern-coast-of-the-adriatic-sea-to-venice/2B6D51296DD773B29B6D5E0F4D6D545B) |
+| Genoa, Pisa | Jan 1348 | checked | [Britannica, Italy 1340-80](https://www.britannica.com/place/Italy/Famine-war-and-plague-1340-80), [Wikipedia, Black Death in Italy](https://en.wikipedia.org/wiki/Black_Death_in_Italy) |
+| Venice | Jan or Feb 1348 | checked | as above |
+| Mallorca | Feb 1348 (the first news) | checked | [Wikipedia, Black Death in Spain](https://en.wikipedia.org/wiki/Black_Death_in_Spain) |
+| Florence | Mar to Jul 1348 | checked | [Wikipedia, Black Death in Italy](https://en.wikipedia.org/wiki/Black_Death_in_Italy) |
+| Barcelona, Valencia; Almería | May 1348; Jun 1348 | checked | [Wikipedia, Black Death in Spain](https://en.wikipedia.org/wiki/Black_Death_in_Spain) |
+| Paris (Roissy) | Jun 1348, to Jan 1349 | checked | [Wikipedia, Black Death in France](https://en.wikipedia.org/wiki/Black_Death_in_France) |
+| Bavaria (Mühldorf am Inn) | 29 Jun 1348 | checked | [Wikipedia, Black Death in the Holy Roman Empire](https://en.wikipedia.org/wiki/Black_Death_in_the_Holy_Roman_Empire) |
+| England | Jun (Bristol Channel) or Aug 1348 (Melcombe); London Feb to May 1349 | checked; the sources disagree | [History.com timeline](https://www.history.com/news/black-death-timeline) |
+| Damascus | summer 1348 | checked | [Wikipedia, Black Death in the Middle East](https://en.wikipedia.org/wiki/Black_Death_in_the_Middle_East) |
+| Tunis | 1348-49 (Ibn Khaldun's parents) | checked | [Wikipedia, Ibn Khaldun](https://www.wikipedia.org/wiki/Ibn_Khaldon), [Britannica](https://www.britannica.com/biography/Ibn-Khaldun) |
+| Cairo | Sept to Dec 1348; the sultan left the city | checked | [Wikipedia, Black Death in the Middle East](https://en.wikipedia.org/wiki/Black_Death_in_the_Middle_East) |
+| Vienna; Hungary | May to Sept 1349; 1348 or 1349 (the sources disagree) | checked for Vienna | [Wikipedia, Black Death in the Holy Roman Empire](https://en.wikipedia.org/wiki/Black_Death_in_the_Holy_Roman_Empire) |
+| Norway | Jun 1349, an English ship | checked | [History.com timeline](https://www.history.com/news/black-death-timeline) |
+| The Rhineland to Cologne | summer to Dec 1349 | checked | [Wikipedia, Black Death in the Holy Roman Empire](https://en.wikipedia.org/wiki/Black_Death_in_the_Holy_Roman_Empire) |
+| Castile | 1348-50; Alfonso XI dies of it before Gibraltar, Mar 1350 | checked (§9); poorly documented | [Wikipedia, Black Death in Spain](https://en.wikipedia.org/wiki/Black_Death_in_Spain) |
+| Poland | by the Baltic ports, eastward | checked only as a route | [Wikipedia, Black Death in the Holy Roman Empire](https://en.wikipedia.org/wiki/Black_Death_in_the_Holy_Roman_Empire) |
+| Bohemia | spared, by the traditional account; doubted | checked as a tradition | as above |
+| Pskov, Novgorod | spring 1352 | checked | [Wikipedia, Black Death in Russia](https://en.wikipedia.org/wiki/Black_Death_in_Russia) |
+| Moscow | 1353: Simeon the Proud and his sons die | checked (§11) | as above |
+
+**For the model.** The wave took about five years to cross the map, from Caffa (1346-47) to
+Moscow (1353): about ten half-years. It went by sea first and fastest (Caffa to Messina, Alexandria
+and Marseille inside a year), up the rivers and roads second, and reached the inland north and
+east last. Bohemia's sparing, if it is kept, is the one case where land travel alone held it off.
+A played first wave that crosses the map in eight to fourteen half-years, ports first, passes.
+

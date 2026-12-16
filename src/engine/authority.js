@@ -182,20 +182,23 @@ export function lives(s, policies) {
     for (const k of ru.kids) { k.age += 0.5; if (!k.dead && rng.chance(annual(k.age) / 2)) k.dead = true; }
     ru.kids = ru.kids.filter((k) => !k.dead);
     if (ru.spouse) { ru.spouse += 0.5; if (rng.chance(annual(ru.spouse) / 2)) ru.spouse = null; }
-    if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && rng.chance(D.birth)) {
+    // A ruler held prisoner (captive.js) fathers no children and makes no match at home.
+    if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && !ru.held && rng.chance(D.birth)) {
       // Abilities from the child's own stream, so the birth draws nothing more from the life stream.
       const k = giftKid({ age: 0, sex: rng.chance(0.5) ? 'm' : 'f' }, streamFor(s.seed, s.t, 'kid:' + r.id));
       if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); k.genes = childGenes(s, 'born' + ru.kids.length, ru.genes, ru.spouseGenes); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
       ru.kids.push(k);
     }
-    if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && rng.chance(0.5)) {   // a match at home
+    if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && !ru.held && rng.chance(0.5)) {   // a match at home
       ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);
       if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
     }
     ru.age += 0.5;
     lawTurn(s, r);
     if (isWinter(s) && r.kin < 2 && rng.chance(D.kinGrow)) r.kin++;
-    if (ru.dying || rng.chance(annual(ru.age) / 2)) succeed(s, r, rng, policies);
+    // A captive set aside by his realm (matters.js 'ransom': crown) gives way to the heir as a
+    // death would.
+    if (ru.dying || ru.setAside || rng.chance(annual(ru.age) / 2)) succeed(s, r, rng, policies);
     else if (r.regent) {
       // Its own stream, so a realm with no regent draws exactly as before.
       if (adult(ru.age)) { r.regent = null; note(s, r, 'regency over', { name: ru.name }); }
@@ -276,10 +279,11 @@ export function crownNow(s, r) {
 export function succeed(s, r, rng, policies, usurp = false) {
   // A usurping regent comes to the throne as a kinsman would: the child is set aside.
   const old = r.ruler, heir = usurp ? null : heirOf(r);
+  if (old.held) (s.stats.capt ||= {})[old.setAside ? 'set aside' : 'died held'] = (s.stats.capt[old.setAside ? 'set aside' : 'died held'] || 0) + 1;
   r.regent = null; r.crowned = s.t;
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
   // died, for its map. Recorded only; no rule reads it.
-  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
+  if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), ...(old.setAside ? { setAside: true } : old.held ? { captive: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });
   // The law's part (laws.js): shares to younger sons under partition, and sons who rise.
   const split = divide(s, r, heir);
   let base;
@@ -288,6 +292,8 @@ export function succeed(s, r, rng, policies, usurp = false) {
     // Under seniority the senior kinsman leaves the kin to take the throne.
     if (heir.senior) { r.kin = Math.max(0, r.kin - 1); delete r.senior; }
     const ru = newRuler(rng); ru.age = heir.age;
+    // A son held prisoner inherits in captivity (captive.js).
+    if (heir.held) ru.held = heir.held;
     // The heir's abilities, rolled at birth (laws.js giftKid); a child of an old save has none.
     if (heir.mar != null) { ru.mar = Math.round(heir.mar); ru.stw = Math.round(heir.stw); ru.dip = Math.round(heir.dip); }
     // What the heir learnt on the council comes into the reign.
