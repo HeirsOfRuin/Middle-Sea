@@ -212,9 +212,11 @@ export function foundable() {
 }
 export const FOUNDER = D.founder;
 
-/** The aims a new game's house can choose from (FRAME-objectives), before the game begins. */
-export function aimsFor({ start, founder = null, lord = null }) {
-  const s = newWorld(1, { start: lord ? lord.kingdom : start, ...(founder ? { founder } : {}), ...(lord ? { lord } : {}) });
+/** The aims a new game's house can choose from (FRAME-objectives), before the game begins, in the
+ *  era chosen (until 2026-12-16 it built a 1100 world whatever the era: a house of 1347 was shown
+ *  1100's aims, the era turned back to 1100 under the picker, and a house 1100 lacks broke it). */
+export function aimsFor({ start, founder = null, lord = null, era = ERA.id }) {
+  const s = newWorld(1, { start: lord ? lord.kingdom : start, ...(era !== 'era1100' ? { era } : {}), ...(founder ? { founder } : {}), ...(lord ? { lord } : {}) });
   return objectiveList(s, s.realms[s.player]).map((o) => aimView(s, o, s.realms[s.player]));
 }
 /** The kingdoms a lord can serve (FRAME-newhouse A): realms of three provinces or more bound to

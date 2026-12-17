@@ -341,6 +341,34 @@ John VI's daughter marries John V. A marriage between two playable houses is his
 option to invent. Hungary starts with a child queen and no son: its heir is a brother, which the
 succession rules already carry.
 
+## 9b. Three more houses of 1347: Aragon, Lithuania, the Mamluks, 2026-12-16
+
+The author (2026-12-16) asked for 1347's houses to be chosen for "a good variety in width,
+breadth, depth, and play styles". Aragon, Lithuania and the Mamluks replace Castile and Serbia as
+playable houses (SPEC 2026-12-16); Castile and Serbia keep their rulers as rivals. Checked from
+web search summaries of tertiary sources, the depth of §9.
+
+| House | Claim | Status | Source |
+|---|---|---|---|
+| Aragon | Peter IV the Ceremonious, b. 5 Sep 1319 at Balaguer: 27 in 1347. His brother James I of Urgell (b. 1321), the presumptive heir while Peter had no son, died 15 Nov 1347; many suspected Peter of poisoning him. The Union of Aragon rose in 1347 over the succession and was beaten at Épila, 21 Jul 1348 | checked; the poisoning a suspicion only, **not to be used** as fact | [Wikipedia, Peter IV](https://en.wikipedia.org/wiki/Peter_IV_of_Aragon), [James I of Urgell](https://en.wikipedia.org/wiki/James_I,_Count_of_Urgell), [Battle of Épila](https://en.wikipedia.org/wiki/Battle_of_%C3%89pila) |
+| Lithuania | Algirdas, b. c. 1296: about 50 in 1347; grand duke from 1345 to his death, 24 May 1377, having taken power with his brother Kęstutis, his co-ruler. Pagan | checked; the birth year approximate | [Wikipedia, Algirdas](https://en.wikipedia.org/wiki/Algirdas) |
+| The Mamluks | al-Nasir Hasan, b. 1334/35 in Cairo: 12 when raised in Dec 1347, after Circassian mamluks rose against his brother al-Muzaffar Hajji, who was killed near Cairo. First reign Dec 1347 to Aug 1351, second Oct 1354 to Mar 1361. The emirs governed (Shaykhu among them); his role largely ceremonial. That Baybugha al-Qasimi was regent: one source only, **not to be used** | checked | [Wikipedia, al-Nasir Hasan](https://en.wikipedia.org/wiki/Al-Nasir_Hasan), [al-Muzaffar Hajji](https://en.wikipedia.org/wiki/Al-Muzaffar_Hajji), [Shaykhu](https://en.wikipedia.org/wiki/Shaykhu) |
+
+**For the model:** the Mamluks start under a regent (`regent: true`, src/engine/turn.js): a
+ruler who starts the era a child rules as an heir crowned a child does, until grown. Aragon
+starts with authority 45, the Union in arms. The aims of the three houses (`src/data/era1347.js`
+HISTORIC) are from memory, like the first seven's: to be checked.
+
+## 10b. The families of the three houses, 2026-12-16
+
+Same depth as §9b. Ages at the start of 1347.
+
+| House | Claim | Status | Source |
+|---|---|---|---|
+| Aragon | Peter IV's first wife Maria of Navarre (m. 1338) died 29 Apr 1347; their daughters Constance (b. 1343, later queen of Sicily by Frederick III) and Joanna (b. 7 Nov 1344, later countess of Ampurias). His second wife Eleanor of Portugal (1328-1348), married 1347, died 1348; no children. That she died of the plague, and the month of the marriage (Nov 1347): from memory. His half-brothers Ferdinand and John, the kin: from memory | checked in part | [Wikipedia, Maria of Navarre](https://en.wikipedia.org/wiki/Maria_of_Navarre), [Encyclopedia.com, Eleanor of Portugal](https://www.encyclopedia.com/women/encyclopedias-almanacs-transcripts-and-maps/eleanor-portugal-1328-1348), [genealogieonline (the daughters' dates)](https://www.genealogieonline.nl/genealogie-daemen/I4898.php) |
+| Lithuania | Algirdas's first wife Maria of Vitebsk (m. c. 1318) died c. 1346; she bore five sons. Andrei of Polotsk (b. 1325, the eldest) and Dmitry of Bryansk (b. 1327) checked; Vladimir (prince of Kiev 1362-1394) checked as a son, his birth not found; the other two sons not found (drawn names, ages JUDGEMENT). His second wife Uliana of Tver (b. 1325), married 1349 or 1350: so no wife in winter 1347. Jogaila was her son | checked in part | [Wikipedia, Maria of Vitebsk](https://en.wikipedia.org/wiki/Maria_of_Vitebsk), [Uliana of Tver](https://en.wikipedia.org/wiki/Uliana_of_Tver), [Andrei of Polotsk](https://wikiwand.com/EN/Andrei_of_Polotsk), [Vladimir Olgerdovich](https://en.wikipedia.org/wiki/Vladimir_Olgerdovich) |
+| The Mamluks | Hasan unwed in 1347. His brothers, sons of al-Nasir Muhammad, were the sultans the emirs raised and put down before and after him (the kin): from memory | from memory | as §9b |
+
 ## 11. Who held what in 1347: the first draft, 2026-12-09
 
 The 212 provinces of the 1100 map, given a holder for winter 1347. **Mostly from memory.** Rows

@@ -19,18 +19,23 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   standard aims at 15% for the bot, no house under 10%. **Refitted on the whole merge** (round
   25, the author 2026-12-15: capture, levels, battle losses and the re-priced matters together;
   15,000 runs): gate:best **15.9 ±0.9%** pooled, every house 10.5 (Castile) to 19.0 (Rum)
-  (1,600 runs; KILLGATE R25). It is on the default branch, and **the whole gate runs on it now**
-  (started 2026-12-16, about a day). Refit again only if the whole gate puts a house outside
-  10 to 35.
+  (1,600 runs; KILLGATE R25). **The whole gate runs on the default branch's tip** (`80af409`,
+  with binding from own land; the author 2026-12-16: "Restart on the tip"), resumed 15:20 UTC
+  2026-12-16 after 1347's houses were fitted; about a day. Refit again only if it puts a house outside 10 to 35.
 - **Binding from own land** (Castile item d) is on the default branch; re-measured on round 25:
   +0.8 ±1.1 ~ pooled (1,600 runs), Castile 8.5, under the floor (−2.0 ±2.5 ~).
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
-  era is playtest-able"). The title opens it; seven houses; the plague in waves with four matters.
+  era is playtest-able"). The title opens it; the plague in waves with four matters. **Eight
+  houses, chosen for variety** (the author, 2026-12-16; SPEC): Hungary, France, England, Aragon,
+  Lithuania, the Mamluks, the Ottomans, Byzantium; Castile and Serbia are rivals. Each era shows
+  its own houses on the title and in the picker, and a 1347 house is shown 1347's aims (both
+  showed 1100's).
   Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
   1347's map; it uses 1100's research tree and buildings; its harder levels are not fitted.
-  Sized (`KILLGATE.md` R27): Dyrrachium given to Serbia, the plague kills one ruler in seven,
-  and each house's standard cut fitted; Castile's cut then set at 33% (the author). gate:best
-  14.8 ±0.9% pooled (1,400 runs), every house 12.0 to 17.0, Castile 13.5 ±2.4.
+  Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
+  10.5 (Aragon, at the floor; try a cut of 8 to 9%) to 23.0 (Byzantium; refit if a second read
+  agrees). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
+  win only with 26% and 22% more income and levy than their land gives.
 
 ## Testing (the author, 2026-12-14)
 
@@ -46,6 +51,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Waiting on the author
 
 - A first play of 1347 (any house; Hungary is meant as the easiest).
+- 1347's roster (R28): keep Lithuania, which wins only with a 26% boost? The picker's lozenges
+  are judgement and call Byzantium the hardest; uncut the bot wins with it 59 in 100: base them
+  on a measured axis (survival?) or say what they mean.
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
@@ -79,14 +87,13 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
   opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
-  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27);
-  Castile's cut set at 33% (R27).
+  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27).
+  Castile's 1347 cut set at 33% (R27), then Castile made a rival. 1347's own eight houses
+  (R28): Aragon, Lithuania and the Mamluks in, Castile and Serbia rivals; a child ruler starts
+  under a regent; the picker and the aims read the chosen era.
 - 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
   drafted (Castile item c).
 - 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.
-- 2026-12-15: capture merged with rounds 22 and 23, levels, battle losses and the spread matters
-  (a ransom is not priced again); gate:check R23c; the cuts refitted (round 24). On the default
-  branch: matters spread and re-costed (Castile items a and b), portraits for all, battle losses.
 
 ## Branches
 

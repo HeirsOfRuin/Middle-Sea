@@ -94,12 +94,19 @@ const ERAS = [
   { year: '323 BCE', name: 'Successors of Alexander', state: 'dev' },
   { year: '527 CE', name: 'Justinian and the Sasanians', state: 'dev' },
 ];
+/** The houses of 1100 in the order the picker and the title show them. */
+const ORDER_1100 = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
 function title() {
-  chooseEra('era1100');   // the title's map and arms are 1100's
+  // Each era's houses, their arms in a row under its name (the author, 2026-12-16: "each era needs
+  // its own house selection list"): read from the era itself, then back to 1100 for the map.
+  const rows = {};
+  for (const e of ERAS.filter((x) => x.play)) {
+    chooseEra(e.era);
+    const hs = starts(), order = e.era === 'era1100' ? ORDER_1100 : hs.map((h) => h.id);
+    rows[e.era] = order.map((id) => hs.find((h) => h.id === id)).map((h) => armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 24, uid: `t${e.era}${h.id}` })).join('');
+  }
+  chooseEra('era1100');   // the title's map is 1100's
   const saved = newest();
-  // The eight houses that can be played, their arms in a row under the title.
-  const houses = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
-  const faithOf = Object.fromEntries(starts().map((h) => [h.id, h.faith]));
   app.innerHTML = `
     <main class="title">
       <div class="vignette" aria-hidden="true"><canvas id="titlemap"></canvas></div>
@@ -107,7 +114,6 @@ function title() {
         <h1>Borrowed Crowns</h1>
         <p class="era">A century at a time</p>
         <p class="motto">Rule a dynasty on the map of its age, for a hundred years</p>
-        <div class="armsrow" aria-hidden="true">${houses.map((id) => armsSvg(armsOf(id, colourOfId(id), faithOf[id]), { size: 26, uid: 't' + id })).join('')}</div>
       </header>
       ${STORAGE_OK ? '' : '<p class="warn">This browser is refusing to store anything for this page, so progress will not be kept. Open the game in its own tab, or copy a save code from the menu before you leave.</p>'}
       ${banner ? `<p class="warn">${esc(banner)}</p>` : ''}
@@ -117,6 +123,7 @@ function title() {
       <h4 class="erah">Choose an era</h4>
       <div class="stack eras">${ERAS.map((e) => e.play
         ? `<section class="era-open"><p class="era-name"><span class="yr">${e.year}</span><strong>${e.name}</strong></p>
+          <div class="armsrow" aria-hidden="true">${rows[e.era]}</div>
           ${e.note ? `<p class="hint">${e.note}</p>` : ''}
           <button ${saved || !e.tutorial ? '' : 'class="primary"'} data-act="newgame" data-era="${e.era}">New game <small>a house of ${e.year}, or one of your own</small></button>
           ${e.tutorial ? '<button data-act="new">Tutorial <small>Sicily, the easiest house</small></button>' : ''}</section>`
@@ -129,6 +136,9 @@ function title() {
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   paintTitleMap();
+  // Back to the era chosen for a new game: the New game sheet re-renders the title behind it,
+  // and the picker read 1100's houses under the 1347 button (found 2026-12-16).
+  chooseEra(eraPick);
 }
 /** The title's map: the sea of the title as it stood in 1100, every realm in the faded shade it
  *  wears on the Realms map, the eight houses' capitals marked, and the sea named as the maps of
@@ -142,7 +152,7 @@ function paintTitleMap() {
   mv.centre([(17 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 38.5) / MAP.dLat], 150);
   const fills = {}, owner = {};
   for (const [id, , , own] of PROVINCES) { owner[id] = own; fills[id] = tone(fade(colourOfId(own), 0.58)); }
-  const marks = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'].map((id) => ({ pid: REALMS[id].capital, kind: 'capital' }));
+  const marks = ORDER_1100.map((id) => ({ pid: REALMS[id].capital, kind: 'capital' }));
   const labels = [{ at: [(21 - MAP.lon0) / MAP.dLon, (MAP.lat1 - 34.1) / MAP.dLat], text: 'Mare Mediterraneum', sea: true }];
   mv.paint({ fills, owner, marks, labels, selected: null, mine: null });
 }
@@ -151,17 +161,28 @@ const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easi
  *  was taken in 1207" reads as a thing that happened in the player's run. */
 const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
-/** The houses of 1347 as designed (FRAME-era2 §4: Hungary the easy start, Byzantium the hardest).
- *  Their standard cuts are fitted (src/data/hard-era1347.js); no one has played them yet. */
-const DIFFICULTY_1347 = { hungary: 'Meant as the easiest house; sized by the bot, not yet played', byz: 'Meant as the hardest house; sized by the bot, not yet played',
-  ottoman: 'The underdog: one province; sized by the bot, not yet played', france: 'Sized by the bot, not yet played', england: 'Sized by the bot, not yet played', castile: 'Sized by the bot, not yet played', serbia: 'Sized by the bot, not yet played' };
+/** The eight houses of 1347 (the author, 2026-12-16: variety "in width, breadth, depth, and play
+ *  styles"), each with the way it plays. Hungary is meant as the easiest, Byzantium the hardest
+ *  (FRAME-era2 §4); every standard cut is fitted by the bot (src/data/hard-era1347.js), and no one
+ *  has played them yet. pips: how hard, one to four lozenges. */
+const HOUSES_1347 = {
+  hungary: { pips: 1, text: 'The easiest house: a strong crown with a claim on Naples' },
+  france: { pips: 2, text: 'A crown weaker than its princes: hold the vassals, win the war' },
+  england: { pips: 2, text: 'A small kingdom with a war across the sea' },
+  aragon: { pips: 2, text: 'A merchant crown at sea, its barons in arms' },
+  mamluk: { pips: 2, text: 'The giant: the richest realm, a boy sultan, his emirs' },
+  lithuania: { pips: 3, text: 'Pagan, wide and poor, with crusaders and Rus on every side' },
+  ottoman: { pips: 3, text: 'The underdog: one province, and a holy war to grow by' },
+  byz: { pips: 4, text: 'The hardest house: a great name and three provinces' },
+};
 function picker() {
   const all = starts(), e1347 = eraNow().id === 'era1347';
-  const order = e1347 ? all.map((h) => h.id) : ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
-  const diff = (id) => (e1347 ? DIFFICULTY_1347[id] || 'Sized by the bot, not yet played' : DIFFICULTY[id]);
-  const startName = (id) => (e1347 ? all.find((h) => h.id === id)?.name || id : STARTNAME[id]);
+  const order = e1347 ? all.map((h) => h.id) : ORDER_1100;
+  const diff = (id) => (e1347 ? `${HOUSES_1347[id]?.text || 'A house of 1347'}; sized by the bot, not yet played` : DIFFICULTY[id]);
+  // A realm's name opens a button: "The Mamluks", not "the Mamluks".
+  const startName = (id) => (e1347 ? (all.find((h) => h.id === id)?.name || id).replace(/^the /, 'The ') : STARTNAME[id]);
   // How hard, in lozenges: the tutorial's house one, the easier houses two, the hard three, the hardest four.
-  const pips = (id) => { const n = e1347 ? (id === 'hungary' ? 1 : id === 'byz' ? 4 : id === 'ottoman' ? 3 : 2) : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  const pips = (id) => { const n = e1347 ? HOUSES_1347[id]?.pips || 2 : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
   return `<h2>Choose your house</h2><div class="houses">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(startName(h.id))}</strong>${pips(h.id)}<small>${esc(diff(h.id))}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <p class="hint">Every house can be played harder: the choice comes with your aims.</p>
