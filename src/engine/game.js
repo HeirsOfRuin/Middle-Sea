@@ -245,6 +245,17 @@ export function hardLevels(start, founded = false) {
   return D.hard.map((h, level) => ({ level, cut: Math.round(hardCut(start, founded, level) * 100), win: wins[level] ?? null, n,
     think: Math.round(h.think * 100), edge: Math.round((h.edge - 1) * 100), income: Math.round((h.income - 1) * 100) }));
 }
+/** How hard a house is, read from how often the bot's best play lasts the era with it at the
+ *  standard level (the author, 2026-12-17: "base the pips on survival"; the win is sized to about
+ *  15% for every house, so it cannot rank them). survive: of 100 runs, as measured by the fit
+ *  (src/data/hard*.js); pips: one to four lozenges, 75 and over one, 50 two, 30 three, under 30
+ *  four. Null where the fit has not recorded survival (1100's houses until their next fit). */
+const SURVIVE_PIPS = [75, 50, 30];
+export function houseRisk(start) {
+  const s = HARD[start]?.survive?.[0];
+  if (s === null || s === undefined) return null;
+  return { survive: Math.round(s), pips: 1 + SURVIVE_PIPS.filter((t) => s < t).length };
+}
 export function starts() {
   return PLAYABLE.map((id) => ({ id, name: REALM_NAMES[id] || id, capital: REALMS[id].capital, faith: REALMS[id].faith }));
 }

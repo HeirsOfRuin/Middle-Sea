@@ -9,7 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
+import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, houseRisk, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { MapView, drawThumb, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
@@ -96,13 +96,16 @@ const ERAS = [
 ];
 /** The houses of 1100 in the order the picker and the title show them. */
 const ORDER_1100 = ['sicily', 'fatimid', 'byz', 'england', 'castile', 'hungary', 'rum', 'jerusalem'];
+/** Another era's houses, the one most often lasting the era first (houseRisk), as 1100's run
+ *  from the easiest. Read in the era chosen. */
+const orderOf = (hs) => hs.map((h) => [h.id, houseRisk(h.id)?.survive ?? 0]).sort((a, b) => b[1] - a[1]).map(([id]) => id);
 function title() {
   // Each era's houses, their arms in a row under its name (the author, 2026-12-16: "each era needs
   // its own house selection list"): read from the era itself, then back to 1100 for the map.
   const rows = {};
   for (const e of ERAS.filter((x) => x.play)) {
     chooseEra(e.era);
-    const hs = starts(), order = e.era === 'era1100' ? ORDER_1100 : hs.map((h) => h.id);
+    const hs = starts(), order = e.era === 'era1100' ? ORDER_1100 : orderOf(hs);
     rows[e.era] = order.map((id) => hs.find((h) => h.id === id)).map((h) => armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 24, uid: `t${e.era}${h.id}` })).join('');
   }
   chooseEra('era1100');   // the title's map is 1100's
@@ -162,27 +165,29 @@ const DIFFICULTY = { sicily: 'The easiest house; the tutorial start', byz: 'Easi
 const inHistory = (w) => (w ? `In history: ${w}` : '');
 const STARTNAME = { sicily: 'Sicily', byz: 'Byzantium', castile: 'León and Castile', hungary: 'Hungary', rum: 'Rum', jerusalem: 'Jerusalem', england: 'England', fatimid: 'The Fatimids' };
 /** The eight houses of 1347 (the author, 2026-12-16: variety "in width, breadth, depth, and play
- *  styles"), each with the way it plays. Hungary is meant as the easiest, Byzantium the hardest
- *  (FRAME-era2 §4); every standard cut is fitted by the bot (src/data/hard-era1347.js), and no one
- *  has played them yet. pips: how hard, one to four lozenges. */
+ *  styles"), each with the way it plays. How hard each is comes from the engine (houseRisk: how
+ *  often the bot's best play lasts the era; the author, 2026-12-17), and no one has played them yet. */
 const HOUSES_1347 = {
-  hungary: { pips: 1, text: 'The easiest house: a strong crown with a claim on Naples' },
-  france: { pips: 2, text: 'A crown weaker than its princes: hold the vassals, win the war' },
-  england: { pips: 2, text: 'A small kingdom with a war across the sea' },
-  aragon: { pips: 2, text: 'A merchant crown at sea, its barons in arms' },
-  mamluk: { pips: 2, text: 'The giant: the richest realm, a boy sultan, his emirs' },
-  lithuania: { pips: 3, text: 'Pagan, wide and poor, with crusaders and Rus on every side' },
-  ottoman: { pips: 3, text: 'The underdog: one province, and a holy war to grow by' },
-  byz: { pips: 4, text: 'The hardest house: a great name and three provinces' },
+  hungary: 'A strong crown with a claim on Naples',
+  france: 'A crown weaker than its princes: hold the vassals, win the war',
+  england: 'A small kingdom with a war across the sea',
+  aragon: 'A merchant crown at sea, its barons in arms',
+  mamluk: 'The giant: the richest realm, a boy sultan, his emirs',
+  lithuania: 'Pagan, wide and poor, with crusaders and Rus on every side',
+  ottoman: 'The underdog: one province, and a holy war to grow by',
+  byz: 'A great name and three provinces',
 };
 function picker() {
   const all = starts(), e1347 = eraNow().id === 'era1347';
-  const order = e1347 ? all.map((h) => h.id) : ORDER_1100;
-  const diff = (id) => (e1347 ? `${HOUSES_1347[id]?.text || 'A house of 1347'}; sized by the bot, not yet played` : DIFFICULTY[id]);
+  const order = e1347 ? orderOf(all) : ORDER_1100;
+  const lasts = (id) => { const r = houseRisk(id); return r ? `; the bot's best play lasts to ${eraNow().end} in ${r.survive} runs of 100` : ''; };
+  const diff = (id) => (e1347 ? `${HOUSES_1347[id] || 'A house of 1347'}${lasts(id)}` : DIFFICULTY[id]);
   // A realm's name opens a button: "The Mamluks", not "the Mamluks".
   const startName = (id) => (e1347 ? (all.find((h) => h.id === id)?.name || id).replace(/^the /, 'The ') : STARTNAME[id]);
-  // How hard, in lozenges: the tutorial's house one, the easier houses two, the hard three, the hardest four.
-  const pips = (id) => { const n = e1347 ? HOUSES_1347[id]?.pips || 2 : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
+  // How hard, in lozenges. 1347: from how often the bot's best play lasts the era (houseRisk).
+  // 1100 (judgement until its next fit records survival): the tutorial's house one, the easier
+  // houses two, the hard three, the hardest four.
+  const pips = (id) => { const n = e1347 ? houseRisk(id)?.pips || 2 : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
   return `<h2>Choose your house</h2><div class="houses">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(startName(h.id))}</strong>${pips(h.id)}<small>${esc(diff(h.id))}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>
     <p class="hint">Every house can be played harder: the choice comes with your aims.</p>

@@ -35,7 +35,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon, at the floor; try a cut of 8 to 9%) to 23.0 (Byzantium; refit if a second read
   agrees). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
-  win only with 26% and 22% more income and levy than their land gives.
+  win only with 26% and 22% more income and levy than their land gives; Lithuania stays (the
+  author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
+  on survival"); 1100's stay judgement until its next fit records it.
 
 ## Testing (the author, 2026-12-14)
 
@@ -50,10 +52,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
-- A first play of 1347 (any house; Hungary is meant as the easiest).
-- 1347's roster (R28): keep Lithuania, which wins only with a 26% boost? The picker's lozenges
-  are judgement and call Byzantium the hardest; uncut the bot wins with it 59 in 100: base them
-  on a measured axis (survival?) or say what they mean.
+- A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { play } from '../src/engine/turn.js';
 import { policy, policyFor, TEMPERS } from '../src/engine/policy.js';
-import { newGame, advance, view, eraNow, chooseEra } from '../src/engine/game.js';
+import { newGame, advance, view, eraNow, chooseEra, houseRisk } from '../src/engine/game.js';
 import { PROVINCES, REALMS, PLAYABLE, ERA } from '../src/data/era.js';
 
 const hash = (s) => createHash('sha256').update(JSON.stringify(s)).digest('hex').slice(0, 16);
@@ -50,6 +50,22 @@ test('1347: a policy through the verbs plays exactly as through the rules', () =
     assert.equal(strip(s), strip(ruled), `1347 as ${start}, seed ${seed}`);
     assert.ok(ruled.log.some((e) => e.kind === 'plague'), 'the plague struck');
   }
+});
+
+test('every house of 1347 has a measured survival and one to four lozenges; 1100 none yet', () => {
+  // The picker's lozenges read the fit's survival (the author, 2026-12-17: "base the pips on
+  // survival"). A house the fit has not measured shows no number rather than a made-up one.
+  chooseEra('era1347');
+  try {
+    for (const id of PLAYABLE) {
+      const r = houseRisk(id);
+      assert.ok(r && r.survive >= 0 && r.survive <= 100, `${id} has no survival`);
+      assert.ok([1, 2, 3, 4].includes(r.pips), `${id}: ${r.pips} lozenges`);
+    }
+    const s = PLAYABLE.map((id) => houseRisk(id));
+    assert.ok(new Set(s.map((r) => r.pips)).size >= 3, 'the lozenges spread the houses');
+  } finally { chooseEra('era1100'); }
+  assert.equal(houseRisk('sicily'), null);
 });
 
 test('1100 never meets the plague', () => {

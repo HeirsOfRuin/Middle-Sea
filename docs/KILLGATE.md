@@ -89,6 +89,18 @@ What it shows:
   picker's lozenges (judgement) call it the hardest house. Its survival, 34.5 at its cut, is the
   hard part. The lozenges should follow a measured axis, or say what they measure.
 
+**Addendum (2026-12-17): the lozenges are survival.** The author: "Keep Lithuania, base the pips
+on survival." `sim/hard.js` now writes, beside each win, the share of the same runs that lasted
+the era. Replayed from the fit's cache (code ea4a4d558dcd, the cache copied from bf89f7ec0e61:
+the code changed by the new output and nothing the runs use; 163 runs replayed before the copy
+matched the cache byte for byte), with cuts and wins unchanged. Survival at the standard level,
+200 runs a house, the fit's seeds: Mamluks 94.5, France 78.0, England 66.0, Hungary 46.0, Aragon
+34.5, Lithuania 33.0, Ottomans 28.5, Byzantium 26.0. One lozenge at 75 and over, two at 50,
+three at 30, four under 30. Near the 30 line the seeds decide: on the gate's seeds (above)
+Byzantium lasts 34.5 and Aragon 29.0, which would swap their lozenges (8.5 and 5.5 points from
+the fit's reads, under 2 SE). The lozenges are a band, not a ranking, and the number beside them
+is the fit's.
+
 ## R27 Round 27: 1347's standard level sized (2026-12-16)
 
 Two changes on R26, then the fit. **Dyrrachium to Serbia** (JUDGEMENT, `HISTORY.md` §11: the map
