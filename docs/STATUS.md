@@ -1,4 +1,4 @@
-# Status (2026-12-16)
+# Status (2026-12-17)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -65,14 +65,17 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   fix it; it moves numbers, so it waits for the author.
 - The Fatimids rose 8.0 ±3.5 with the re-priced matters (on round 23's cuts), and came back to
   18.0 (−4.5 ±3.2) with binding from own land: read the whole gate before tracing it.
-- A matter's gold price follows gross income; the bar shows net income. Say so on the answer's
-  detail tap.
+- Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
+  322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Three rising answers change no end state at 40 seeds (round 22, R23c): rare, not inert by design.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
 - The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 
 ## Recently done
+
+- 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
+  gold is asked (gross, not net).
 
 - 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
   opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
