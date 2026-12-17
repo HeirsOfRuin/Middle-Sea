@@ -381,6 +381,19 @@ E and F built (2026-12-08 to 2026-12-10), presentation only, the golden set unch
   (`who`), drawn as the other cards draw theirs. Rumours and matters of your own realm have none.
   The revolt has no one to sit for it.
 
+**Re-measured on the default branch (2026-12-17)**, the same three saves, after the rules and
+pages added since (capture, levels, battle losses, posts along routes). Three pages were over
+their bars and were folded, display only (`src/ui/app.js`; the golden set unchanged):
+
+| Page | Before | After | Pass? |
+|---|---|---|---|
+| Family, 1150 | 157-166 words, 2.1 screens (six children, each a portrait and buttons) | 131-134 words, 1.7-1.8 screens: the eldest three and the heir in view, the rest behind "N more children", open when a plan concerns one | words yes; one screen no, as before |
+| War at war, Byzantium 1195 | 427 words, 3.3 screens: eleven places to strike, four battles, a standing note | 322 words, 2.8 screens: four places (the chosen first) and "More within reach"; the last battle and "N earlier battles"; how armies move behind a tap; "no new war: you are already waging one" left out | 22 words over: the four battle plans' lines are the choice itself and stay |
+| Trade: Posts | 241-306 words, up to 2.5 screens (2.1 in 1105): it grew with posts along routes | 193-247 words, 1.6-2.0 screens: how posts grow behind a tap; two charters in view and "More hubs", open when one is planned | yes |
+
+The matters' box also says, behind "How gold is asked", that a price is sized by the realm's land
+and trade before upkeep, not by the net the top bar shows (an open fault since round 23).
+
 **The look, for the author's verdict** (section 7): the baseline sheets of 2026-12-08 (ten cards,
 the eight map modes and eight pages, before A-F) against the same cards, modes and pages today,
 light and dark, from the same saves (`out/look/`, not committed). What the sheets show:
