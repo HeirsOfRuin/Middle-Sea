@@ -2,7 +2,9 @@
 // (s.spent.matters), and a matter whose deck is dry is shown with its facts alone.
 // {place} is the province, {realm} the other realm, {order} the military order.
 // Plain and concrete: what is in front of the ruler, not what the ruler feels. Every line but
-// the orders' serves a realm of any faith.
+// the orders' serves a realm of any faith; the see and the relic are drawn for Christian realms
+// only (matters.js), Latin and Orthodox both, so no line of theirs names Rome. Read against these
+// rules on 2026-12-18, after the round-29 gate: eight lines made faith-neutral, ids kept.
 
 export const LINES = {
   // The Pestilence (1347). The ports, the court, the labourers, the penitents.
@@ -70,7 +72,7 @@ export const LINES = {
   offer: [
     ['offer1', 'An embassy from {realm} brings a portrait, a pedigree and an offer.'],
     ['offer2', '{realm} proposes a match, and has already sent the envoy who would see it done.'],
-    ['offer3', 'A letter from {realm}: a daughter of the house, and an alliance with her.'],
+    ['offer3', 'A letter from {realm}: a match within the house, and an alliance with it.'],
     ['offer4', 'The court of {realm} has let it be known that a marriage would be welcome.'],
     ['offer5', 'Two envoys of {realm} have been in the city a week, admiring everything.'],
   ],
@@ -111,7 +113,7 @@ export const LINES = {
   // The deeper court (2026-12-02).
   see: [
     ['see1', 'The bishop is buried, and three candidates for his chair are already in the city.'],
-    ['see2', 'The canons have sent a name, a letter from Rome supports another, and your chancellor has a third.'],
+    ['see2', 'The canons have sent a name, the neighbouring bishops support another, and your chancellor has a third.'],
     ['see3', 'A cathedral chapter writes to ask whom you would like them to elect, so that they may elect him.'],
     ['see4', 'The vacant see has rich lands, and several families have remembered how devout they are.'],
   ],
@@ -126,7 +128,7 @@ export const LINES = {
     ['pilgrims1', 'A company of pilgrims has camped outside the walls, and more are on the road behind them.'],
     ['pilgrims2', 'The innkeepers on the pilgrim road ask whether this year they may charge what they like.'],
     ['pilgrims3', 'Pilgrims were robbed at the ford last month; their abbot has written to say so, at length.'],
-    ['pilgrims4', 'Barefoot travellers with staffs and shells are asking the way to the coast.'],
+    ['pilgrims4', 'Barefoot travellers with staffs are asking the way to the shrines.'],
   ],
   relic: [
     ['relic1', 'A merchant from the East unwraps a silver box and says what is inside it.'],
@@ -135,15 +137,15 @@ export const LINES = {
     ['relic4', 'A knight home from the East has brought a relic, and debts, and would part with the first to settle the second.'],
   ],
   heresy: [
-    ['heresy1', 'A preacher in {place} says the priests are thieves and the sacraments are empty.'],
+    ['heresy1', 'A preacher in {place} says the holy men are thieves and their rites are empty.'],
     ['heresy2', 'In {place} they have stopped paying the tithe, and a wandering teacher tells them they are right.'],
-    ['heresy3', 'The priest of {place} writes that his church is empty on feast days and full on others.'],
-    ['heresy4', 'Men in {place} are meeting at night to read a book the bishop has not seen.'],
+    ['heresy3', 'The keeper of the great shrine in {place} writes that it stands empty on holy days and full on others.'],
+    ['heresy4', 'Men in {place} are meeting at night to read a book their teachers have not seen.'],
   ],
   sect: [
     ['sect1', 'The preacher of {place} has followers in three towns now, and a treasurer.'],
     ['sect2', 'In {place} the new teaching has its own priests, and they are well liked.'],
-    ['sect3', 'Your officers in {place} report that half the town will not swear on the gospels.'],
+    ['sect3', 'Your officers in {place} report that half the town will no longer swear the old oaths.'],
   ],
   refugee: [
     ['refugee1', 'A cousin of the house of {realm} arrives at the gate with six men and no baggage.'],
@@ -190,7 +192,7 @@ export const LINES = {
     ['pretender3', 'The pretender holds a castle in {place}, and the country around it feeds his men.'],
   ],
   fire: [
-    ['fire1', 'Half the lower town of {place} burned in the night; the cathedral stands, the market does not.'],
+    ['fire1', 'Half the lower town of {place} burned in the night; the citadel stands, the market does not.'],
     ['fire2', 'A fire in the wool sheds of {place} spread to the quays before it was stopped.'],
     ['fire3', 'The smoke from {place} could be seen from the next valley; the townsmen are counting what is left.'],
   ],

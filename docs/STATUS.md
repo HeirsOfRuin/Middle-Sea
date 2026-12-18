@@ -79,9 +79,11 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - Three rising answers change no end state at 40 seeds (round 22, R23c): rare, not inert by design.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
-- The matters' own lines (`src/data/matters.text.js`) have not had the prose pass.
 
 ## Recently done
+
+- 2026-12-18: round 29 (the whole gate) merged onto the default branch; the matters' lines read
+  for the prose pass (eight made faith-neutral); gate:check on `43a6fdf` running.
 
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).

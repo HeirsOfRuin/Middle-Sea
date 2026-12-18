@@ -361,7 +361,11 @@ golden set passes unchanged.
   report is titled "Winter 1102".
 
 Waiting on the gate: the matters' own lines (`src/data/matters.text.js`) are read for the same
-standard after the gate finishes, since that file is under the gate's hash.
+standard after the gate finishes, since that file is under the gate's hash. Done 2026-12-18, after round 29: the lines are plain and concrete and none tells the
+ruler what to feel; eight broke the file's own rule that every line serves a realm of any faith.
+Heresy, its sect, pilgrims and town fires are drawn for every faith, and spoke of priests,
+sacraments, a bishop, the gospels, shells and a cathedral; the see, drawn for Latin and Orthodox
+realms alike, had a letter from Rome; a marriage offer assumed a daughter. Rewritten, ids kept.
 
 E and F built (2026-12-08 to 2026-12-10), presentation only, the golden set unchanged:
 
