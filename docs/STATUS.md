@@ -6,7 +6,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 ## Stage
 
 - **Phase 3 is closed for the 1100 era** (the author, 2026-12-14: look sheets approved, light and
-  dark). Rounds 22 and 23 are in `KILLGATE.md`.
+  dark), its measurement finished 2026-12-18 (KILLGATE R30): gate:check on `43a6fdf` 92 of 97
+  parts live (five rare cards flagged, 3 of 40 seeds each), Castile refitted alone, and gate:best
+  puts **every house of 1100 in band**: 14.5 (Castile) to 20.5 (Hungary), pooled 17.4 ±0.9
+  (1,600 runs).
 - **Capture in battle** (`FRAME-captive.md`) is merged with rounds 22 and 23 and now with levels
   (2026-12-15, this branch). Measured alone on the round 21 engine (`KILLGATE.md` R22c, 70,400
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
@@ -25,7 +28,7 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   15,000 runs): gate:best **15.9 ±0.9%** pooled, every house 10.5 (Castile) to 19.0 (Rum)
   (1,600 runs; KILLGATE R25). **The whole gate on the default branch's tip** (`80af409`,
   with binding from own land, +0.8 ±1.1 ~ on gate:best; KILLGATE R29, 73,600 runs): strategic 16.7 ±0.9% pooled; seven
-  houses 15.5 to 20.5, **Castile 8.5 ±2.0, under the floor**. The author's rule holds (over
+  houses 15.5 to 20.5, Castile 8.5 ±2.0, under the floor (refitted since: R30). The author's rule holds (over
   wide play on 5 of 8; Castile and Rum now past the noise, so no one-house capture rule); the
   core holds (+15.9 with authority, +2.1 without); ransom does not stall games.
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
@@ -57,7 +60,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Waiting on the author
 
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
-  play (R29). Castile's 1100 cut refitted alone at his later word (below).
+  play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
@@ -76,7 +79,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   fix it; it moves numbers, so it waits for the author.
 - Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
-- Three rising answers change no end state at 40 seeds (round 22, R23c): rare, not inert by design.
+- Five rare cards and acts change the end state in 3 of 40 seeds (R30: the three rising answers,
+  keeping the law, the family without the church): rare, not inert by design.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
 
@@ -84,9 +88,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
   (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made
-  faith-neutral); gate:check on `43a6fdf` running. Castile's 1100 cut refitted alone
-  (`sim/hard.js --only=castile`, 1,800 runs): standard 3% to 1%, wins 13.5 ±2.4 (200 runs);
-  harder levels 3% and 4%. gate:best on it running.
+  faith-neutral). Round 30: gate:check on `43a6fdf`; Castile's 1100 cut refitted alone
+  (`sim/hard.js --only=castile`, 1,800 runs; standard 3% to 1%), 14.5 ±2.5 on gate:best.
 - 2026-12-18: round 29, the whole gate on `80af409`, merged onto the default branch.
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).
