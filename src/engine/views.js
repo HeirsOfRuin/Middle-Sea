@@ -437,6 +437,7 @@ export function matters(s) {
     name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
     ...(m.facts?.land ? { landName: placeName(m.facts.land) } : {}),
+    ...(m.facts?.since != null ? { sinceYear: when(m.facts.since).year } : {}),   // a thread's first beat (FRAME-story layer 2)
     who: m.kind !== 'rumours' && s.realms[m.at] && m.at !== s.player ? whoOf(s, m.at) : null,   // who sits for it (FRAME-phase3 F)
   }));
 }
@@ -542,15 +543,37 @@ export function ledger(s) {
  *  bound as the ruler died (the present reign: as it stands), and the events of the reign that
  *  shaped the realm. The words are the report's own (ui/text.js say). */
 const CHRONICLE = new Set(['war', 'peace', 'annex', 'bound', 'unites', 'outremer', 'granted', 'marriage', 'holy elected', 'succession', 'rebelled', 'inherits', 'broke free', 'ransomed', 'tribute', 'integrate', 'release', 'converted', 'betrayed', 'attacked', 'joined', 'pact', 'pact ended']);
+/** A reign's epithet (FRAME-story layer 3: "the reign as a chapter"), earned from its record:
+ *  the first that fits, in this order, or none. The thresholds are judgement, set so most ended
+ *  reigns earn one (measured over 40 runs when built, 2026-12-18). A reign still running has none. */
+export const EPITHETS = [
+  ['the Prisoner', (x) => x.setAside],
+  ['the Captive', (x) => x.captive],
+  ['the Conqueror', (x) => x.land - x.landFrom >= 3],
+  ['the Unlucky', (x) => x.landFrom - x.land >= 2],
+  ['the Bold', (x) => x.fell],
+  ['the Brief', (x) => x.years < 3],
+  ['the Builder', (x) => x.built >= 6],
+  ['the Victorious', (x) => x.won >= 2 && x.won > x.lost],
+  ['the Peaceful', (x) => x.won + x.lost === 0 && x.years >= 12],
+  ['the Old', (x) => x.age >= 65],
+  ['the Steadfast', (x) => x.years >= 25],
+];
+export const epithetOf = (x) => (x.now ? null : EPITHETS.find(([, f]) => f(x))?.[0] ?? null);
 export function chronicle(s) {
   const me = s.realms[s.player];
   const reigns = (s.dynasty || []).map((d) => ({ name: d.name || 'unnamed', from: d.from, to: d.to, age: d.age, fell: d.fell, setAside: !!d.setAside, captive: !!d.captive, held: d.held || null, bound: d.bound || [] }));
   if (me.alive) reigns.push({ name: me.ruler.name || 'the ruler', from: me.ruler.from ?? (reigns.at(-1)?.to ?? 0), to: null, age: Math.floor(me.ruler.age), now: true, held: provsOf(s, me.id), bound: boundTo(s, me.id).flatMap((b) => provsOf(s, b.id)) });
   const events = s.log.filter((e) => CHRONICLE.has(e.kind) && (!e.news || e.mine));
+  const first = Object.values(s.stats?.startOwner ? Object.entries(s.stats.startOwner).filter(([, o]) => o === s.player) : []).length;
   return reigns.map((r, i) => {
     const end = r.to ?? s.t + 1, start = i === 0 ? 0 : r.from;
+    const mine = s.log.filter((e) => e.t >= start && e.t < end);
+    const record = { years: Math.floor((end - start) / 2), landFrom: i === 0 ? first : reigns[i - 1].held?.length ?? 0, land: r.held ? r.held.length : 0,
+      won: mine.filter((e) => e.kind === 'peace' && e.outcome === 'won').length, lost: mine.filter((e) => e.kind === 'peace' && e.outcome === 'lost').length,
+      built: mine.filter((e) => e.kind === 'built' || e.kind === 'grew').length };
     return { name: r.name, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, setAside: !!r.setAside, captive: !!r.captive, now: !!r.now, held: r.held, bound: r.bound,
-      land: r.held ? r.held.length : null, events: events.filter((e) => e.t >= start && e.t < end).map((e) => ({ ...e, year: year(e.t) })) };
+      land: r.held ? r.held.length : null, record, epithet: epithetOf({ ...r, ...record }), events: events.filter((e) => e.t >= start && e.t < end).map((e) => ({ ...e, year: year(e.t) })) };
   }).reverse();
 }
 

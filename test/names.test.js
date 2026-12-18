@@ -31,3 +31,43 @@ test('every ruler crowned in play has a name from the culture\'s list', () => {
   }
   assert.ok(crowned > 20, `only ${crowned} rivals crowned in a century`);
 });
+
+// A thread carries its person (FRAME-story layer 2): the exile you shelter is the claimant who
+// comes back, by the same name, with the year it began.
+import { answerMatters, drawMatters } from '../src/engine/matters.js';
+import { neighbours } from '../src/engine/world.js';
+import { matters as matterView } from '../src/engine/views.js';
+
+test('the exile you shelter comes back as the claimant, by name', () => {
+  const s = newGame({ seed: 11, start: 'sicily' });
+  const r = s.realms[s.player], x = neighbours(s, r)[0];
+  r.gold = 500;
+  s.matters = { [r.id]: [{ key: 'k', kind: 'refugee', at: x.id, t: s.t, due: s.t, facts: { person: 'Tancred' },
+    answers: [{ id: 'shelter', ok: true, gold: -10 }, { id: 'away', ok: true }] }] };
+  // The chance a chain is drawn is the engine's own; shelter always makes one.
+  answerMatters(s, r, { k: 'shelter' });
+  const c = r.chains.find((y) => y.kind === 'claimant');
+  assert.deepEqual([c.person, c.since, c.at], ['Tancred', 0, x.id]);
+  c.due = s.t = 4;
+  r.mattersAt = {}; r.mattersN = {};
+  drawMatters(s);
+  const m = matterView(s).find((y) => y.kind === 'claimant');
+  assert.ok(m, 'the claimant did not come');
+  assert.equal(m.facts.person, 'Tancred');
+  assert.equal(m.sinceYear, 1100);
+});
+
+// The reign as a chapter (FRAME-story layer 3): an ended reign earns an epithet from its record,
+// the first that fits; a reign still running earns none.
+import { epithetOf } from '../src/engine/views.js';
+
+test('an ended reign earns its epithet from what it did', () => {
+  const base = { years: 10, landFrom: 5, land: 5, won: 0, lost: 0, built: 0, age: 40 };
+  assert.equal(epithetOf({ ...base, land: 9 }), 'the Conqueror');
+  assert.equal(epithetOf({ ...base, land: 2 }), 'the Unlucky');
+  assert.equal(epithetOf({ ...base, built: 7 }), 'the Builder');
+  assert.equal(epithetOf({ ...base, years: 1, fell: true }), 'the Bold');
+  assert.equal(epithetOf({ ...base, land: 9, captive: true }), 'the Captive');
+  assert.equal(epithetOf({ ...base, land: 9, now: true }), null);
+  assert.equal(epithetOf(base), null);
+});

@@ -138,5 +138,65 @@ SPEC). Step 1, first part, built: rivals' rulers have names (`world.js nameRival
 era's start is named only where the family is checked; every ruler crowned in play, by an heir,
 a kinsman or a new realm's founding, is named from the culture's list on a stream of its own. No
 end state moves (the golden set with the names taken out: 12 of 12 as recorded); the save stays
-at version 9. Next: threads carrying a person (step 1's second part), which moves numbers and is
-measured with gate:best.
+at version 9.
+
+**Built, 2026-12-18, step 1's second part and step 2's first.** Threads carry a person: the
+heresy's preacher, the exile who asks for a roof and the man who claims the ruler's blood are named
+(`world.js personName`, the culture of their house), and the chain they start brings the same
+person back with the year it began ("Tancred, at your court since 1112"; "Ademar, whose blood
+you denied in 1131"). The reign as a chapter: each ended reign earns an epithet from its record,
+the first that fits (the Prisoner, the Captive, the Conqueror at +3 provinces, the Unlucky at −2,
+the Bold if he fell, the Brief under 3 years, the Builder at 6 levels, the Victorious, the
+Peaceful, the Old, the Steadfast; `views.js EPITHETS`), and the chronicle gives each reign one
+line of what it did. Over 40 strategic runs 107 of 130 ended reigns earn one, spread over ten.
+Neither moves an end state (the golden set with the persons taken out: 12 of 12 as recorded).
+
+**Next, and these move numbers** (each measured with gate:best): a thread's third beat, ending in
+one of three ways; the inheritance card (layer 4). Then Sicily's moments, put to the author as a
+list first.
+
+## 10. Proposal for the author (2026-12-18): what is built next
+
+These three change play and move the gate's numbers, so they wait for the author's word. Each
+default below is what will be built if he says go.
+
+### A. Sicily's moments (step 3)
+
+Every moment has a window, a predicate on the state and three roads, and the history's road is one
+of them. "Checked" means checked in `HISTORY.md` (Sicily's century, 2026-12-18).
+
+| # | Moment | Window, predicate | The three roads (the history's first) | History |
+|---|---|---|---|---|
+| 1 | Apulia without an heir | 1115-1140; Apulia's ruler dies with a child heir or none; Sicily holds or borders Calabria | sail and take it (a war on a claim); buy the barons; recognise the new duke | checked |
+| 2 | A crown from a rival pope | 1125-1145; Sicily holds Apulia or binds it, and three or more provinces | take the crown from the antipope (authority up, Rome's regard down); wait for the true pope; buy recognition from Rome | checked |
+| 3 | The pope in your hands | 1130-1160; Sicily wins a battle against the Papacy | release him for his blessing on your crown; hold him for land; let him go for nothing | checked (Mignano) |
+| 4 | Across to Africa | 1135-1160; the realm holding Mahdia or Tripoli is weaker and at war elsewhere | take the coast (a war on a claim); make it pay tribute; trade only | checked |
+| 5 | The crusade passes Greece | 1140-1160; a crusade is called and Byzantium is at war or bound to it | raid Thebes and Corinth for silk workers (a silk workshop at Palermo); take Corfu; stay home | checked |
+| 6 | Peace with Rome | 1150-1170; Sicily and the Papacy at war or with regard under zero | terms: Rome recognises your land, you send no army north; fight on; pay | checked (Benevento) |
+| 7 | The barons and the admiral | 1150-1175; a councillor of high skill and two provinces under 40 loyalty | keep him; dismiss him; let the barons have him | checked (Maio, 1160) |
+| 8 | Africa rises | 1150-1175; Sicily holds land in Africa and a stronger realm of another faith borders it | hold it at a cost every year; let it go for a truce; fortify Mahdia alone | checked |
+| 9 | The last heir | 1180-1200; the heir is a daughter and the house has a grown kinsman | a kinsman crowned by the barons (Tancred); the daughter, married to an emperor; the daughter, married at home | checked |
+
+Pass: each fires in at least a quarter of Sicily's strategic runs; each road best on 15% to 70%
+of seeds (section 7). Sicily's win stays inside the 10 to 35% band.
+
+### B. A thread's third beat (step 1, the rest)
+
+A thread now runs two beats. The third closes it, in one of three ways decided by the answers:
+
+| Thread | Third beat | The three ends |
+|---|---|---|
+| The exile | You backed his claim, and won a war on his realm inside the claim | **set him on its throne, bound to you** (the realm is bound to you, its ruler named for him); keep the land you took and send him away (authority down); pension him at court (gold a year) |
+| The bastard | You bought him off; 8 to 16 years later he asks for land | **a province, held as your vassal** (a new realm bound to you, ruled by him); a place on the council; refuse (a pretender's rising) |
+| The preacher | You let the sect be; 10 to 20 years later its bishop asks to be recognised | **recognise it** (loyalty up there, authority down a little, the church resents it); suppress it now (men and loyalty); let it be (it spreads to a neighbour province) |
+
+Default: build all three, measured with gate:best and each end forced in turn.
+
+### C. The inheritance card (layer 4)
+
+When a ruler dies, the new ruler's first card lists what the reign left open, read from the state:
+an unpaid loan, a war, a claim not used, a thread with a person waiting, a law half changed. It
+offers one road for each of up to three of them ("pay the bankers first", "make peace with
+Aragon", "send for Tancred"), each a small, certain effect now (gold, a truce offered, the
+thread's next beat brought forward). Default: built after A and B, measured on the share of
+successions with something to hand on (60% or more, section 7).

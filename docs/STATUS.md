@@ -13,8 +13,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   parts live, the three rare rising answers flagged.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
-  "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Step 1 has begun: rivals'
-  rulers have names (no end state moves); threads carrying a person come next. Battles now give each side's losses, and a regiment's share of its side's
+  "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
+  name; threads that carry a named person; the reign's epithet and line in the chronicle (no end
+  state moves). Next (FRAME-story §10, waiting on the author): Sicily's moments, a thread's third beat, the
+  inheritance card. Battles now give each side's losses, and a regiment's share of its side's
   loss follows how it met the enemy (`army.js lossOf`; SPEC 2026-12-15).
 - **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
   better (a share turned to strategic play), fight harder against the player only, and earn more;
@@ -60,7 +62,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
-- Sicily's moments (FRAME-story step 3): the list goes to the author before any is written.
+- `FRAME-story.md` §10: Sicily's nine moments (history checked), a thread's third beat, the
+  inheritance card. Each moves numbers; built on his word.
 - Fourteen founded thrones never win in round 21: keep the spread or refit them.
 
 ## Open faults
@@ -80,7 +83,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
-- 2026-12-18: the whole gate on `80af409` (R29); rivals' rulers named (FRAME-story step 1).
+- 2026-12-18: the whole gate on `80af409` (R29); rivals' rulers named; threads carry a person;
+  epithets in the chronicle (FRAME-story steps 1 and 2).
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).
 
