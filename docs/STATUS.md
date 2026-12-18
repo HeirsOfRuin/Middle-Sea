@@ -52,7 +52,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
-- Castile at 8.5% after binding from own land: refit its 1100 cut, or accept it (R29).
 - Byzantium: merchant play beats good play by 10.5 ±4.0 (carried since R21).
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
@@ -83,7 +82,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Recently done
 
 - 2026-12-18: round 29 (the whole gate) merged onto the default branch; the matters' lines read
-  for the prose pass (eight made faith-neutral); gate:check on `43a6fdf` running.
+  for the prose pass (eight made faith-neutral); gate:check on `43a6fdf` running; Castile's
+  1100 cut refitting alone at the author's word (`sim/hard.js --only=castile`).
 
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).
