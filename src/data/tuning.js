@@ -419,6 +419,22 @@ export const D = {
     goalLoy: 70, orderTurns: 2,
     heirLearn: 0.25 },
 
+  // A house's moments (src/engine/moments.js; FRAME-story, approved 2026-12-18). Each comes once a
+  // run, inside its window of years, when the state allows. Gold and regard are judgement, on the
+  // matters' scale (a raid remembered at −20, a match at +15); measured with gate:best.
+  moments: {
+    claimTurns: 20,                                          // a claim from a moment: ten years
+    heirless: { from: 1115, to: 1140, buyGold: 120, buyBind: 0.55, bindLoy: 60, papalWrong: 15, truce: 20, favour: 20 },
+    antipope: { from: 1125, to: 1145, land: 3, auth: 10, wrong: 25, favour: 15, waitLoy: 5, buyGold: 100, buyAuth: 5 },
+    popetaken: { from: 1130, to: 1160, after: 8, blessAuth: 12, favour: 30, holdGold: 120, wrong: 30, infamy: 0.5, freeFavour: 15 },
+    africa: { from: 1135, to: 1160, weaker: 1.5, tributeGold: 80, wrong: 20, tradeGold: 40, favour: 15 },
+    greece: { from: 1140, to: 1160, loot: 100, wrong: 30, infamy: 0.5, homeLoy: 5 },
+    benevento: { from: 1150, to: 1170, below: 15, auth: 5, truce: 40, favour: 30, payGold: 80, payFavour: 15 },
+    admiral: { from: 1150, to: 1175, skill: 6, loy: 50, baronsAuth: 8, baronsLoy: 12, keepLoy: 5, dismissLoy: 5 },
+    africarise: { from: 1150, to: 1175, stronger: 0.6, truce: 30, holdGold: 60, holdLoy: 20, fortifyLoy: 8, wallsMax: 5 },
+    lastheir: { from: 1180, to: 1200, homeAuth: 6, claim: 40 },
+  },
+
   // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's
   // and every rival's; the last answer of each is what ignoring it costs.
   matters: {

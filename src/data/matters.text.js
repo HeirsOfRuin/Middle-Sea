@@ -7,6 +7,44 @@
 // rules on 2026-12-18, after the round-29 gate: eight lines made faith-neutral, ids kept.
 
 export const LINES = {
+  // Sicily's moments (moments.js). Lines say what is in front of the ruler; what happened is
+  // behind a tap (ui/text.js PAST).
+  heirless: [
+    ['heirless1', 'The duke of {place} is buried, and no son of his is old enough to hold a sword.'],
+    ['heirless2', 'Envoys from the barons of {place} wait in the hall; each of them speaks for himself.'],
+  ],
+  antipope: [
+    ['antipope1', 'Two men in Rome each call himself pope. One of them sends word that he would crown you.'],
+    ['antipope2', 'A cardinal of the other pope has landed with a bull, its seal still bright.'],
+  ],
+  popetaken: [
+    ['popetaken1', 'The pope who marched against you sits in your camp, his cardinals beside him.'],
+    ['popetaken2', 'Your son has brought the pope in under guard; he asks to be treated as his office requires.'],
+  ],
+  africa: [
+    ['africa1', 'The coast towns of {realm} pay their garrisons late, and your captains know the harbours.'],
+    ['africa2', 'Grain ships from {realm} have stopped coming; their emir is short of men and money.'],
+  ],
+  greece: [
+    ['greece1', 'The crusaders are on the road east, and the emperor has sent his fleet to watch them.'],
+    ['greece2', 'Your admiral reports the Greek coasts bare of ships and Thebes full of silk looms.'],
+  ],
+  benevento: [
+    ['benevento1', 'A legate has come from {realm} with a draft of terms and a short temper.'],
+    ['benevento2', 'The pope will not name you in his letters, and your bishops do not know whom to obey.'],
+  ],
+  admiral: [
+    ['admiral1', 'The barons say the realm is ruled by one man, and that man is not you.'],
+    ['admiral2', 'Swords were drawn in the palace corridor last night; the barons say they were for him.'],
+  ],
+  africarise: [
+    ['africarise1', 'The towns of the African coast have shut their gates on your garrisons.'],
+    ['africarise2', 'An army of {realm} is camped before your walls in Africa.'],
+  ],
+  lastheir: [
+    ['lastheir1', 'Your daughter is your heir, and the barons are counting their swords.'],
+    ['lastheir2', 'The barons ask whom they will kneel to after you; your kinsman does not answer for them.'],
+  ],
   // The Pestilence (1347). The ports, the court, the labourers, the penitents.
   ports: [
     ['ports1', 'A galley from the east lies off {place} with half its oars shipped and no one on deck.'],

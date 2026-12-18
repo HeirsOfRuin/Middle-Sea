@@ -575,6 +575,7 @@ export function councilChoice(o, s, r) {
 }
 /** A policy's answer to one matter. judge: what its temperament would do; ignore: the last
  *  answer always; spend: the first answer that can be given (usually the one that costs). */
+const warlike = (o) => o.war === 'always' || o.war === 'opportunist' || o.war === 'strategic';
 export function matterAnswer(o, s, r, mt) {
   const ok = (id) => mt.answers.some((a) => a.id === id && a.ok);
   const first = mt.answers.find((a) => a.ok)?.id, last = mt.answers[mt.answers.length - 1].id;
@@ -641,6 +642,17 @@ export function matterAnswer(o, s, r, mt) {
     case 'court': { const h = heirOf(r); return h && h.age >= D.adult && m >= 0 ? 'stay' : 'leave'; }
     case 'wages': return m > 10 ? 'hold' : r.men < 0.5 * manpower(s, r.id) ? 'free' : 'rise';
     case 'penitents': return m > 0 && o.war !== 'strategic' ? 'lead' : 'forbid';
+    // A house's moments (moments.js). A warlike temper takes the war; a realm short of authority
+    // takes what steadies it; a rich one pays where paying is offered.
+    case 'heirless': return warlike(o) ? 'take' : ok('buy') && r.gold >= 160 * k ? 'buy' : 'recognise';
+    case 'antipope': return m < 5 ? 'antipope' : ok('buy') && r.gold >= 140 * k ? 'buy' : 'wait';
+    case 'popetaken': return o.war === 'always' || o.war === 'opportunist' ? 'hold' : m < 10 ? 'bless' : 'free';
+    case 'africa': return warlike(o) ? 'take' : r.gold < 40 ? 'tribute' : 'trade';
+    case 'greece': return warlike(o) && (r.infamy || 0) < D.infamyCap - 1 ? 'raid' : o.war === 'always' ? 'corfu' : 'home';
+    case 'benevento': return o.war === 'always' ? 'fight' : m >= 5 && ok('pay') && r.gold >= 120 * k ? 'pay' : 'terms';
+    case 'admiral': return m > 10 ? 'keep' : m < 0 ? 'barons' : 'dismiss';
+    case 'africarise': return ok('hold') && r.gold >= 90 * k && m > 0 ? 'hold' : o.war === 'careful' || o.war === 'never' ? 'letgo' : 'fortify';
+    case 'lastheir': return ok('emperor') && o.marry !== 'none' && m < 10 ? 'emperor' : m < 0 ? 'kinsman' : 'home';
     default: return last;
   }
 }

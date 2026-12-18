@@ -2,14 +2,15 @@
 // chronicle ... a congratulatory screen showing me some stats and my map painted"). The view of
 // an ended game carries the summary, the chronicle and the ledger, a fallen house included, and
 // the map it paints is never empty for a house that held land. The seeds are the first that end
-// each way under the current rules (Sicily 1 lost its capital once capture was merged, 2026-12-15).
+// each way under the current rules (Sicily 1 lost its capital once capture was merged, 2026-12-15;
+// Jerusalem 6 kept it once Sicily's moments came, 2026-12-18, and Jerusalem 3 is the first to lose it).
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { policy, TEMPERS } from '../src/engine/policy.js';
 import { newGame, advance, view } from '../src/engine/game.js';
 
-for (const [start, seed, why] of [['sicily', 2, 'era'], ['jerusalem', 6, 'capital']]) {
+for (const [start, seed, why] of [['sicily', 2, 'era'], ['jerusalem', 3, 'capital']]) {
   test(`${start}: the end screen has its numbers (${why})`, () => {
     const bot = policy(TEMPERS.strategic);
     let s = newGame({ seed, start, standing: TEMPERS.strategic });

@@ -15,7 +15,7 @@ import { face as pixelFace } from './portrait.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
-import { say, fold, titleOf, lineOf, effects, MATTER, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
+import { say, fold, titleOf, lineOf, effects, MATTER, PAST, ADV, BLD, BRANCH, LAW, fxWords, verb } from './text.js';
 import { HOUSE_COLOURS } from '../data/colours.js';
 import { PROVINCES, REALMS } from '../data/era.js';
 import { armsOf, armsSvg } from './arms.js';
@@ -625,6 +625,8 @@ const PERSON = {
   sect: (m) => `${m.facts.person}'s teaching, let be in ${m.sinceYear}.`,
   claimant: (m) => `${m.facts.person}, at your court since ${m.sinceYear}.`,
   pretender: (m) => `${m.facts.person}, whose blood you denied in ${m.sinceYear}.`,
+  admiral: (m) => `${m.facts.person}, your ${m.facts.seat}.`,
+  lastheir: (m) => `Your heir is ${m.facts.person}.`,
 };
 const personLine = (m) => (PERSON[m.kind] && (m.facts.since == null || m.sinceYear != null) ? PERSON[m.kind](m) : '');
 
@@ -646,7 +648,7 @@ function mattersBox(v) {
       : m.facts?.person ? personLine(m)
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
-    return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${when}
+    return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${m.moment && PAST[m.kind] ? `<details class="why"><summary class="hint">In history</summary><p class="hint">${esc(PAST[m.kind])}</p></details>` : ''}${when}
       <div class="acts">${m.answers.map((a) => {
         const on = chosen === a.id, dflt = !chosen && a.id === m.last && m.dueNow;
         return a.ok ? `<button data-act="answer" data-key="${esc(m.key)}" data-id="${a.id}" class="${on ? 'on' : ''}">${on ? '✓ ' : ''}${esc(MATTER[m.kind].answers[a.id])}<small>${esc(effects(a))}${dflt ? ' (taken if you give no answer)' : ''}</small></button>`

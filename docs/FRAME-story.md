@@ -151,9 +151,16 @@ Peaceful, the Old, the Steadfast; `views.js EPITHETS`), and the chronicle gives 
 line of what it did. Over 40 strategic runs 107 of 130 ended reigns earn one, spread over ten.
 Neither moves an end state (the golden set with the persons taken out: 12 of 12 as recorded).
 
-**Next, and these move numbers** (each measured with gate:best): a thread's third beat, ending in
-one of three ways; the inheritance card (layer 4). Then Sicily's moments, put to the author as a
-list first.
+**Built, 2026-12-18: Sicily's moments (§10 A)**, on the author's "Yes, yes". Nine matters at
+court (`moments.js`), first in the tray, once a run, inside their windows; rivals' Sicily meets
+them too. The card names the moment and its three roads; what happened is behind "In history"
+(`ui/text.js PAST`, only what `HISTORY.md` marks checked). Three predicates were widened for a
+Sicily that seldom conquers (SPEC 2026-12-18). Measured (KILLGATE R30): gate:best pooled 16.3
+±0.9%, −0.4 ±0.7 ~ (1,600 runs); six of nine moments pass both bars of section 7; the pope's,
+Rome's terms and the daughter's do not yet.
+
+**Next** (each measured with gate:best): a thread's third beat (§10 B); the inheritance card
+(§10 C); the three moments' fixes with them.
 
 ## 10. Proposal for the author (2026-12-18): what is built next
 
