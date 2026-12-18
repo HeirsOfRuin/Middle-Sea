@@ -16,6 +16,104 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R29 The whole gate on 80af409: 1100 with round 25's cuts and binding from own land (2026-12-18)
+
+The author (2026-12-16): "Restart on the tip". `npm run gate` (`node sim/gate.js 200`) on the
+default branch's `80af409`, which carries round 25's cuts, binding from own land and the 1347
+sizing (1347 does not touch 1100's runs). 368 arms, **73,600 runs**, 200 seeds an arm, code hash
+`8819d918ca95`. It started at 15:20 UTC on 2026-12-16 and finished at 00:29 UTC on 2026-12-18.
+The container restarted twice; the gate resumed from its cache each time. gate:check was not run
+on this commit.
+
+All wins below are at the standard level, whose cuts aim at 15% for strategic play. They are not
+comparable with R22c's 26%, which was measured before levels existed.
+
+| | R22c (7bab640, no levels) | R29 (80af409, standard level) |
+|---|---|---|
+| Strategic play: wins, top three, survival | 26.1 ±1.1, 11.0 ±0.8, 56.1 | **16.7 ±0.9**, 7.7 ±0.7, 50.6 |
+| Strategic ahead of careful, wide, blob past the noise (houses) | 7, 4, 8 of 8 | **8, 5, 8 of 8** |
+| Strategic minus careful, wide, blob, pooled | +16.8, +14.4, +23.9 | +11.5 ±1.0, +8.1, +15.9 ±1.0 |
+| Strategic minus blob, with and without authority | +23.9 ±1.1, +2.5 ±0.8 | **+15.9 ±1.0, +2.1 ±0.8** |
+| Passive play wins | 1.3 | 0.7 ±0.2 |
+| Capture, strategic with minus without, pooled | −0.9 ±1.3 ~ | +0.8 ±1.1 ~ |
+
+**Each house against the band (10 to 35%), strategic play:**
+
+| House | Win | Top three | Survive | Strategic minus wide |
+|---|---|---|---|---|
+| Byzantium | 15.5 ±2.6 | 0.0 | 97.5 | +15.5 ±2.6 |
+| **Castile** | **8.5 ±2.0** | 3.5 | 20.5 | **+5.5 ±2.1** |
+| Sicily | 18.5 ±2.7 | 4.5 | 45.5 | +13.5 ±3.1 |
+| **Rum** | 16.0 ±2.6 | 11.0 | 37.5 | **+6.5 ±3.1** |
+| Jerusalem | 20.0 ±2.8 | 14.0 | 35.0 | +4.5 ±3.6 ~ |
+| Hungary | 20.5 ±2.9 | 13.5 | 49.5 | +2.5 ±3.6 ~ |
+| England | 18.5 ±2.7 | 12.0 | 45.5 | +1.0 ±3.5 ~ |
+| Fatimids | 16.0 ±2.6 | 3.0 | 74.0 | +16.0 ±2.6 |
+
+**Castile is under the floor.** At 8.5 ±2.0% it is under 10. This is the same number the
+binding-from-own-land gate:best gave on these seeds (STATUS), so binding moved it there, not the
+whole gate. It is 0.75 SE under the floor; every other house is inside the band. STATUS says to
+refit only if a house leaves 10 to 35, but a refit changes 1100's cuts, so it waits on the
+author's word.
+
+**The author's capture question is answered: no one-house rule is needed.** On 2026-12-13 he
+asked to re-read strategic against wide play on the merged engine, and to bring a capture rule for
+one house only if Castile and Rum were still below the line there. Both are now past the noise:
+Castile +5.5 ±2.1 (−0.5 in R22c), Rum +6.5 ±3.1 (+6.5 ~ in R22c). Capture costs no house past
+two SE; Castile −4.0 ±2.5 ~ is the largest loss. Jerusalem's −7.5 ±3.7 in R22c did not come
+back: it is +3.5 ±3.8 ~ here.
+
+**The author's rule holds on most houses, with the edge moved.** Strategic play leads careful
+and blob play on 8 of 8 houses and wide play on 5 of 8. The three where wide play is inside the
+noise are Jerusalem, Hungary and England, the land houses that win by taking land. Among single
+styles, wide is best on the same seed on 36%, 37% and 30% of their seeds: the most of any style
+there, but not most seeds. Sitting still loses: passive play wins 0.7%, and the peaceful roads
+that build and trade win 6.9% (tall) and 5.6% (merchant).
+
+**The core holds.** Authority is worth 13.8 points of good play's lead over the blob (+15.9 with,
++2.1 without). In R22c it was 21.4, but there every win rate was 1.6 times higher, so the share is
+about the same. Without authority, careful play wins more (11.1 against 5.2) and survives less
+(30.4 against 39.1). This is not new: careful minus blob without authority has been +2.3 to +4.8 in
+every round measured since R17. Authority keeps the careful realm alive and holds its reach down.
+
+**Byzantium: merchant play still beats good play.** Merchant 26.0 against strategic 15.5, a gap of
+−10.5 ±4.0 paired (R21: −14.5 ±4.4; R22: −8.0 ±4.4). Merchant play is best on the same seed on 50%
+of Byzantium's seeds, and on 60% among the single styles alone. It is the one house where a single
+style beats good play past the noise. The cause in R21 was good play's reach (21 provinces on
+authority 100 by 1120), not the merchant road. Strategic play also never reaches the top three
+with Byzantium (0.0 of 200); the Fatimids reach it on 3.0.
+
+**The parts of good play.** Taking away building costs 6.1 ±1.0 points, marriage 5.1, research
+4.8, the trade road 4.6, war 4.5, pacts 4.3, wariness 2.2 and the slots 1.6; each is past the
+noise. Inside the noise: choice of building, fighting on, trade, saving for posts and the crown
+read (−0.1 ±0.2: it almost never changes a decision). Building alone wins 6.9%; wide play with
+no building wins 4.5%, under wide play's 8.6%, so it is not viable.
+
+**The rest of the gate.**
+- Holy war: 3.93 crusades and 3.72 jihads a century; 94.4% of runs have 2 to 5 crusades.
+- Patronage of an order still costs Sicily 9.0 ±3.8 (12.5 in R22).
+- Objectives: −1.3 ±0.7 ~ pooled (Hungary −5.5 ±3.3 ~).
+- The forced answers at a succession, a rising and a quiet succession all sit within 0.04
+  Legacy of judged play.
+- A crisis in the last third: 91.5% of strategic runs.
+
+**Ransom (the author, 2026-12-13: "flag it again if held rulers stall games").** Over the
+strategic arms, a run averages:
+- 23.1 rulers taken; captors kept them 18.1 times and asked a ransom 11.2 times;
+- the held realm left its ruler in captivity 14.5 times, paid by instalments 7.9 times, paid at
+  once 0.55 times, and crowned the heir 2.8 times;
+- 2.6 rulers died held.
+
+This is much as in R22c. Strategic runs where the player's ruler was taken win 11.7%, against
+18.5% where he was not. The paired capture gap is nil, so the difference is which runs fight in
+person, not a stall. **Nothing to flag.**
+
+**Carried to the author.**
+1. Castile at 8.5%: refit its cut (which touches 1100's tuning), or accept it at the floor's
+   edge.
+2. Byzantium's merchant road beats good play by 10.5 ±4.0. This has been carried since R21.
+3. gate:check on this commit, if Phase 4's exit needs one.
+
 ## R28 Round 28: eight houses for 1347, chosen for variety (2026-12-16)
 
 The author: "each era needs its own house selection list, focusing on the best houses for that

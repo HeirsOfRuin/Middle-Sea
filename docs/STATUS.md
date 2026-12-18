@@ -1,4 +1,4 @@
-# Status (2026-12-17)
+# Status (2026-12-18)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -19,11 +19,11 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   standard aims at 15% for the bot, no house under 10%. **Refitted on the whole merge** (round
   25, the author 2026-12-15: capture, levels, battle losses and the re-priced matters together;
   15,000 runs): gate:best **15.9 ±0.9%** pooled, every house 10.5 (Castile) to 19.0 (Rum)
-  (1,600 runs; KILLGATE R25). **The whole gate runs on the default branch's tip** (`80af409`,
-  with binding from own land; the author 2026-12-16: "Restart on the tip"), resumed 15:20 UTC
-  2026-12-16 after 1347's houses were fitted; about a day. Refit again only if it puts a house outside 10 to 35.
-- **Binding from own land** (Castile item d) is on the default branch; re-measured on round 25:
-  +0.8 ±1.1 ~ pooled (1,600 runs), Castile 8.5, under the floor (−2.0 ±2.5 ~).
+  (1,600 runs; KILLGATE R25). **The whole gate on the default branch's tip** (`80af409`,
+  with binding from own land, +0.8 ±1.1 ~ on gate:best; KILLGATE R29, 73,600 runs): strategic 16.7 ±0.9% pooled; seven
+  houses 15.5 to 20.5, **Castile 8.5 ±2.0, under the floor**. The author's rule holds (over
+  wide play on 5 of 8; Castile and Rum now past the noise, so no one-house capture rule); the
+  core holds (+15.9 with authority, +2.1 without); ransom does not stall games.
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
   era is playtest-able"). The title opens it; the plague in waves with four matters. **Eight
   houses, chosen for variety** (the author, 2026-12-16; SPEC): Hungary, France, England, Aragon,
@@ -52,6 +52,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
+- Castile at 8.5% after binding from own land: refit its 1100 cut, or accept it (R29).
+- Byzantium: merchant play beats good play by 10.5 ±4.0 (carried since R21).
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
