@@ -57,7 +57,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Waiting on the author
 
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
-  play (R29). Castile's 1100 cut is being refitted alone at his later word.
+  play (R29). Castile's 1100 cut refitted alone at his later word (below).
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
@@ -84,8 +84,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
   (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made
-  faith-neutral); gate:check on `43a6fdf` running; Castile's 1100 cut refitting alone
-  (`sim/hard.js --only=castile`).
+  faith-neutral); gate:check on `43a6fdf` running. Castile's 1100 cut refitted alone
+  (`sim/hard.js --only=castile`, 1,800 runs): standard 3% to 1%, wins 13.5 ±2.4 (200 runs);
+  harder levels 3% and 4%. gate:best on it running.
 - 2026-12-18: round 29, the whole gate on `80af409`, merged onto the default branch.
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).
