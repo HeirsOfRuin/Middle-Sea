@@ -85,6 +85,9 @@ export function newGame(seed, opts = {}) {
     // A ruler who starts the era a child rules under a regent until grown, as an heir crowned a
     // child does (authority.js succeed): al-Nasir Hasan of 1347, raised at twelve by his emirs.
     if (d.regent && ruler.age < D.adult) r.regent = { until: Math.ceil(2 * (D.adult - ruler.age)) };
+    // Rivals are named only where the family is checked (names.js FAMILIES, HISTORY §1 and §9b);
+    // the others stay "the ruler of" their realm until an heir, a person born in play, is crowned.
+    if (FAMILIES[id]?.ruler) { ruler.name = FAMILIES[id].ruler; ruler.sex = 'm'; ruler.from = 0; }
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }

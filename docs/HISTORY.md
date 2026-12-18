@@ -130,8 +130,8 @@ the line is called history. The aims themselves are judgement (`FRAME-objectives
 | Byzantium | Hold Dyrrachium | Bohemond's siege, 1107 | unchecked |
 | Byzantium | Cilicia | John II's campaign, 1137 | unchecked |
 | Byzantium, Hungary | The Árpád marriage | John II and Piroska, c. 1105 | unchecked |
-| Sicily | Apulia; a crown | Roger II took Apulia 1127, crowned 1130 | unchecked |
-| Sicily | Mahdia; Tripoli | taken 1148 and 1146 | unchecked |
+| Sicily | Apulia; a crown | Duke William of Apulia died childless in 1127; Honorius II invested Roger II duke at Benevento, Aug 1128; crowned king at Palermo, Christmas 1130, by a bull of the antipope Anacletus II | checked, 2026-12-18 ([Wikipedia, Roger II](https://en.wikipedia.org/wiki/Roger_II_of_Sicily)) |
+| Sicily | Mahdia; Tripoli | Tripoli taken 1146 (a first attack failed in 1142/3), Mahdia 1148; Mahdia lost to the Almohads in 1160, the last of the African towns | checked, 2026-12-18 ([Wikipedia, Kingdom of Africa](https://en.wikipedia.org/wiki/Kingdom_of_Africa)) |
 | Castile | Toledo | taken 1085; Uclés 1108 | unchecked |
 | Castile | Zaragoza or Valencia | Valencia lost 1102; Zaragoza to Aragon 1118 | unchecked |
 | Castile | Aragon | Alfonso VII hailed emperor, 1135 | unchecked |
@@ -547,4 +547,21 @@ Moscow (1353): about ten half-years. It went by sea first and fastest (Caffa to 
 and Marseille inside a year), up the rivers and roads second, and reached the inland north and
 east last. Bohemia's sparing, if it is kept, is the one case where land travel alone held it off.
 A played first wave that crosses the map in eight to fourteen half-years, ports first, passes.
+
+## Sicily's century: the hinge points for its moments (FRAME-story, 2026-12-18)
+
+Checked against tertiary sources for the list of moments put to the author. A moment's card may
+state only what this table marks checked.
+
+| Event | What the sources say | Status | Source |
+|---|---|---|---|
+| Apulia | Duke William II died childless, 1127; Roger II invested duke by Honorius II at Benevento, Aug 1128, after a baronial league failed | checked | [Wikipedia, Roger II](https://en.wikipedia.org/wiki/Roger_II_of_Sicily) |
+| The crown | Roger backed the antipope Anacletus II; a bull of 27 Sep 1130 made him king; crowned at Palermo, Christmas 1130 | checked | [Wikipedia, Roger II](https://en.wikipedia.org/wiki/Roger_II_of_Sicily) |
+| Mignano | Innocent II, taken by Roger's son, invested Roger king at Mignano, 25 Jul 1139 | checked | [Wikipedia, Treaty of Mignano](https://en.wikipedia.org/wiki/Treaty_of_Mignano) |
+| Africa | Tripoli 1146, Mahdia 1148; risings 1156-57; Mahdia lost to the Almohads 1160 | checked | [Wikipedia, Kingdom of Africa](https://en.wikipedia.org/wiki/Kingdom_of_Africa), [Almohad conquest](https://en.wikipedia.org/wiki/Almohad_conquest_of_Norman_Africa) |
+| The raid on Greece | Autumn 1147, during the Second Crusade, after a marriage alliance with Manuel I failed: Corfu taken, Thebes and Corinth plundered | checked | [Wikipedia, Byzantine-Norman wars](https://en.wikipedia.org/wiki/Byzantine%E2%80%93Norman_wars) |
+| Benevento | Treaty of Benevento, 18 Jun 1156: Adrian IV recognised William I over Sicily, Apulia, Calabria and Campania | checked | [Wikipedia, Treaty of Benevento](https://en.wikipedia.org/wiki/Treaty_of_Benevento) |
+| The barons' plot | Maio of Bari, William I's admiral, killed in Palermo, 10 Nov 1160, by conspirators under Matthew Bonnellus; the palace then stormed, Tancred of Lecce among them | checked | [Wikipedia, Maio of Bari](https://en.wikipedia.org/wiki/Maio_of_Bari) |
+| The last Hauteville | Tancred of Lecce made king 1189 over Constance's claim; Henry VI's first invasion failed at Naples, 1191; after Tancred died (Feb 1194) Henry took Palermo, Nov 1194, crowned Christmas 1194 | checked | [Wikipedia, Henry VI's conquest of Sicily](https://en.wikipedia.org/wiki/Henry_VI%27s_conquest_of_Sicily), [Tancred](https://en.wikipedia.org/wiki/Tancred,_King_of_Sicily) |
+| William II and Joan of England, 1177; the sack of Thessalonica, 1185 | not found in two searches | from memory | |
 

@@ -49,6 +49,17 @@ export function christen(s, r, sex, culture = r.culture, faith = r.faith, salt =
   const free = list.filter((n) => !taken.has(n));
   return streamFor(s.seed, s.t, 'name:' + r.id + ':' + salt + ':' + r.ruler.kids.length).pick(free.length ? free : list);
 }
+/** A rival's ruler by name (FRAME-story §8, question 3: "a thread needs a person"). Drawn from
+ *  the culture's list on a stream of its own, so the game draws exactly as before; a name feeds
+ *  no rule. The player's family is named by christen above. */
+export function nameRival(s, r, sex = 'm', salt = '') {
+  const ru = r.ruler;
+  ru.sex = sex === 'f' ? 'f' : 'm'; ru.from = s.t;
+  ru.name = streamFor(s.seed, s.t, 'rname:' + r.id + ':' + salt).pick(namesFor(r.culture, r.faith)[ru.sex]);
+}
+/** A person a thread carries (FRAME-story layer 2: the exile you sheltered, the bastard you
+ *  denied, the preacher you let be), by the culture's list, on a stream of its own. */
+export const personName = (s, key, culture, faith, sex = 'm') => streamFor(s.seed, s.t, 'person:' + key).pick(namesFor(culture, faith)[sex === 'f' ? 'f' : 'm']);
 export function newRuler(rng, base) {
   const [age, mar, stw, dip] = base || [rng.range(20, 50), rng.range(2, 8), rng.range(2, 8), rng.range(2, 8)];
   return { age, mar, stw, dip, spouse: null, kids: [] };

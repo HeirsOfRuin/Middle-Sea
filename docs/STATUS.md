@@ -12,7 +12,11 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
   parts live, the three rare rising answers flagged.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
-  sitter (2026-12-15). Battles now give each side's losses, and a regiment's share of its side's
+  sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
+  "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
+  name; threads that carry a named person; the reign's epithet and line in the chronicle (no end
+  state moves). Next (FRAME-story §10, waiting on the author): Sicily's moments, a thread's third beat, the
+  inheritance card. Battles now give each side's losses, and a regiment's share of its side's
   loss follows how it met the enemy (`army.js lossOf`; SPEC 2026-12-15).
 - **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
   better (a share turned to strategic play), fight harder against the player only, and earn more;
@@ -52,27 +56,24 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
-- Byzantium: merchant play beats good play by 10.5 ±4.0 (carried since R21).
+- Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
+  play (R29). Castile's 1100 cut is being refitted alone at his later word.
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
-- `FRAME-story.md`: what a story in the campaign is, and which house is the slice.
+- `FRAME-story.md` §10: Sicily's nine moments (history checked), a thread's third beat, the
+  inheritance card. Each moves numbers; built on his word.
 - Fourteen founded thrones never win in round 21: keep the spread or refit them.
 
 ## Open faults
 
-- Capture (R22c): strategic play ahead of wide past the noise on 4 of 8 houses (6 without);
-  Castile and Rum fall below, Jerusalem loses 7.5 ±3.7 points. The author: re-read on the merged
-  engine's whole gate; a one-house capture rule only if Castile and Rum are still below there.
-- The ransom is almost never paid whole (0.6 a run against 8.4 by instalments). Kept at 10
-  half-years by the author; flag it again if held rulers stall games in playtests.
+- The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
+  it does not stall the bot's games (R29); flag it again if it stalls a playtest.
 - The fit floors each harder level's cut at the level below's (`sim/hardlib.js`). In round 25
   Byzantium and Castile take one cut at all three levels: Byzantium's harder levels win 3.0 and
   0.5 against aims of 7.5 and 3.8, Sicily's hardest 0.0 against 3.8. A floor on the win would
   fix it; it moves numbers, so it waits for the author.
-- The Fatimids rose 8.0 ±3.5 with the re-priced matters (on round 23's cuts), and came back to
-  18.0 (−4.5 ±3.2) with binding from own land: read the whole gate before tracing it.
 - Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Three rising answers change no end state at 40 seeds (round 22, R23c): rare, not inert by design.
@@ -81,10 +82,11 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
-- 2026-12-18: round 29 (the whole gate) merged onto the default branch; the matters' lines read
-  for the prose pass (eight made faith-neutral); gate:check on `43a6fdf` running; Castile's
-  1100 cut refitting alone at the author's word (`sim/hard.js --only=castile`).
-
+- 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
+  (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made
+  faith-neutral); gate:check on `43a6fdf` running; Castile's 1100 cut refitting alone
+  (`sim/hard.js --only=castile`).
+- 2026-12-18: round 29, the whole gate on `80af409`, merged onto the default branch.
 - 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
   gold is asked (gross, not net).
 

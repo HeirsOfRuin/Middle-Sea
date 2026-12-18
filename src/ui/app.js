@@ -603,17 +603,30 @@ function targetName(st, t) {
 }
 
 /** Who sits for a card (FRAME-phase3 F): the other house's ruler, or, when a reign begins, your
- *  own new ruler as the family page draws them. A rival's ruler has no name in the engine, so the
- *  caption names the house. */
+ *  own new ruler as the family page draws them. A rival's ruler is named once a person born in play
+ *  takes the throne, or from the start where the family is checked (FRAME-story §8); until then
+ *  the caption names the house. */
 function sitterOf(c) {
   const d = V.dynasty, mine = (c.kind === 'crown' || c.kind === 'reign') && d?.ruler;
   if (!c.who && !mine) return '';
   const p = c.who ? { name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }
     : { name: d.ruler.name, sex: d.ruler.sex, age: d.ruler.age, culture: d.culture, faith: d.faith, colour: colourOf(state.player), genes: d.ruler.genes || null, seed: `${d.house}|${d.ruler.name}|${d.ruler.sex}` };
   const id = c.who ? c.who.id : state.player, faith = c.who ? c.who.faith : d.faith;
-  const caption = p.name ? `${esc(p.name)}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
+  const caption = p.name ? `${esc(p.name)}${c.who ? ` of ${esc(name(id))}` : ''}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
   return `<div class="sitter">${pixelFace({ ...p, rank: 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
 }
+
+/** The person a thread carries (FRAME-story layer 2), named where they first come and again
+ *  when they come back, with the year it began. */
+const PERSON = {
+  heresy: (m) => `The preacher is ${m.facts.person}.`,
+  refugee: (m) => `He gives his name as ${m.facts.person}.`,
+  bastard: (m) => `He gives his name as ${m.facts.person}.`,
+  sect: (m) => `${m.facts.person}'s teaching, let be in ${m.sinceYear}.`,
+  claimant: (m) => `${m.facts.person}, at your court since ${m.sinceYear}.`,
+  pretender: (m) => `${m.facts.person}, whose blood you denied in ${m.sinceYear}.`,
+};
+const personLine = (m) => (PERSON[m.kind] && (m.facts.since == null || m.sinceYear != null) ? PERSON[m.kind](m) : '');
 
 /** The matters at court: each with its line, its facts and its answers, priced. */
 function mattersBox(v) {
@@ -630,6 +643,7 @@ function mattersBox(v) {
       : m.kind === 'captive' ? `${m.facts.who === 'ruler' ? `Their ruler${m.facts.name ? `, ${m.facts.name},` : ''}` : 'A son of their ruler'} is in your hands. A ransom would be ${m.facts.price} gold${m.landName ? `, or you may ask ${m.landName}` : ''}.`
       : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
       : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
+      : m.facts?.person ? personLine(m)
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
     return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${when}
@@ -1086,12 +1100,20 @@ function warCard(v, w) {
 // The chronicle (DESIGN §5): each reign, newest first, with the realm as the ruler died and the
 // events that shaped it, in the report's own words.
 let familyPage = 'family';
+/** What a reign did, in one line, from the engine's record of it (views.js chronicle). */
+function reignLine(r) {
+  const x = r.record, n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
+  const land = x.land === x.landFrom ? `held ${n(x.land, 'province', 'provinces')}` : `${x.land > x.landFrom ? 'grew' : 'fell'} from ${x.landFrom} to ${n(x.land, 'province', 'provinces')}`;
+  const wars = x.won + x.lost ? `won ${x.won} ${x.won === 1 ? 'war' : 'wars'}, lost ${x.lost}` : 'fought no war to its end';
+  return `${r.now ? 'So far:' : n(x.years, 'year', 'years') + ':'} ${land}; ${wars}${x.built ? `; ${n(x.built, 'level', 'levels')} built or grown` : ''}.`;
+}
 function chronicleTab(v) {
   const reigns = v.chronicle || [];
   const NOTED = { 'holy elected': 'war', war: 'war', peace: '', annex: 'good', bound: 'good' };
   return `<section class="chronicle">${reigns.map((r) => `<article class="reign">
-    <header><h3>${esc(r.name)}</h3><small>${r.now ? `since ${r.from}, now ${r.age}` : `${r.from} to ${r.to}, ${r.setAside ? `set aside at ${r.age}, a prisoner` : `died at ${r.age}${r.fell ? ', in battle' : r.captive ? ', a prisoner' : ''}`}`}</small></header>
+    <header><h3>${esc(r.name)}${r.epithet ? ` ${esc(r.epithet)}` : ''}</h3><small>${r.now ? `since ${r.from}, now ${r.age}` : `${r.from} to ${r.to}, ${r.setAside ? `set aside at ${r.age}, a prisoner` : `died at ${r.age}${r.fell ? ', in battle' : r.captive ? ', a prisoner' : ''}`}`}</small></header>
     ${r.held ? `<figure><canvas class="thumb" data-held="${r.held.join(',')}" data-bound="${r.bound.join(',')}" role="img" aria-label="The realm ${r.now ? 'now' : `in ${r.to}`}: ${r.land} provinces"></canvas><figcaption>${r.now ? 'The realm now' : `The realm in ${r.to}`}: ${r.land} ${r.land === 1 ? 'province' : 'provinces'}${r.bound.length ? `, and ${r.bound.length} bound to it` : ''}</figcaption></figure>` : ''}
+    ${r.record ? `<p class="hint">${reignLine(r)}</p>` : ''}
     ${r.events.length ? `<ul class="report">${r.events.map((e) => { const [t, tone] = say(e, name); return `<li class="${tone || NOTED[e.kind] || ''}">${e.year}: ${esc(t)}</li>`; }).join('')}</ul>` : '<p class="empty">A quiet reign: no war, no land gained or lost.</p>'}
   </article>`).join('')}</section>`;
 }
