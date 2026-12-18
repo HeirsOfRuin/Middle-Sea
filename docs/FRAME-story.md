@@ -132,3 +132,11 @@ opposed him, and Roger was invested duke in 1128. The numbers below are proposal
 ## Status
 
 Draft, 2026-12-10. Waiting on the author's answers to section 8.
+
+**Taken with its defaults, 2026-12-18** (the author: "No keep going! Follow the phase plans";
+SPEC). Step 1, first part, built: rivals' rulers have names (`world.js nameRival`). A ruler of the
+era's start is named only where the family is checked; every ruler crowned in play, by an heir,
+a kinsman or a new realm's founding, is named from the culture's list on a stream of its own. No
+end state moves (the golden set with the names taken out: 12 of 12 as recorded); the save stays
+at version 9. Next: threads carrying a person (step 1's second part), which moves numbers and is
+measured with gate:best.

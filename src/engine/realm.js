@@ -13,7 +13,7 @@ import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { alliesOf } from './pacts.js';
 import { startLaw } from './laws.js';
-import { addAuth, alive, bindTo, boundTo, bump, ended, newRuler, news, provsOf, setOwner } from './world.js';
+import { addAuth, alive, bindTo, boundTo, bump, ended, nameRival, newRuler, news, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
  *  (s.opts.cut, set when the game began) at a harder level, or at the standard level of a house
@@ -115,6 +115,7 @@ export function newRealm(s, pids, rng, why) {
     kin: rng.range(0, 2), over: null, loy: 70, ties: {}, gold: 10, men: 0, tax: 'normal', temper: null, zeroAuth: 0, capLost: 0, crown: 0, born: why,
     law: startLaw(s, null, p0.faith, p0.culture) };
   r.temper = drawTemper(s, r, rng);
+  nameRival(s, r, 'm', 'found');
   seedTech(r);
   s.realms[id] = r; bump(s);
   s.houses[id] = { id, start: 0, sum: 0, end: null };

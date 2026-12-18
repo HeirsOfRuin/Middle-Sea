@@ -603,15 +603,16 @@ function targetName(st, t) {
 }
 
 /** Who sits for a card (FRAME-phase3 F): the other house's ruler, or, when a reign begins, your
- *  own new ruler as the family page draws them. A rival's ruler has no name in the engine, so the
- *  caption names the house. */
+ *  own new ruler as the family page draws them. A rival's ruler is named once a person born in play
+ *  takes the throne, or from the start where the family is checked (FRAME-story §8); until then
+ *  the caption names the house. */
 function sitterOf(c) {
   const d = V.dynasty, mine = (c.kind === 'crown' || c.kind === 'reign') && d?.ruler;
   if (!c.who && !mine) return '';
   const p = c.who ? { name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }
     : { name: d.ruler.name, sex: d.ruler.sex, age: d.ruler.age, culture: d.culture, faith: d.faith, colour: colourOf(state.player), genes: d.ruler.genes || null, seed: `${d.house}|${d.ruler.name}|${d.ruler.sex}` };
   const id = c.who ? c.who.id : state.player, faith = c.who ? c.who.faith : d.faith;
-  const caption = p.name ? `${esc(p.name)}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
+  const caption = p.name ? `${esc(p.name)}${c.who ? ` of ${esc(name(id))}` : ''}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
   return `<div class="sitter">${pixelFace({ ...p, rank: 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
 }
 

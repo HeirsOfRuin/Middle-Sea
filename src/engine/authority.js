@@ -10,7 +10,7 @@ import { childGenes, newGenes } from './genes.js';
 import { divide, giftKid, heirOf, lawOf, lawTurn } from './laws.js';
 import { lordOf } from './family.js';
 import { provFx, realmFx } from './tech.js';
-import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, newRuler, note, provsOf, setOwner, tied } from './world.js';
+import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, nameRival, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
 
 // ---------------------------------------------------------------------------------------
@@ -299,6 +299,7 @@ export function succeed(s, r, rng, policies, usurp = false) {
     // What the heir learnt on the council comes into the reign.
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
+    if (r.id !== s.player) nameRival(s, r, heir.sex, 'heir');
     if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
     // A married grown heir comes to the throne with the children of their age, as the rulers of
     // 1100 do (turn.js newGame); before the laws every reign began childless, and a younger son
@@ -318,6 +319,7 @@ export function succeed(s, r, rng, policies, usurp = false) {
   } else if (r.kin > 0) {
     r.kin--;
     r.ruler = newRuler(rng); r.ruler.age = rng.range(18, 50);
+    if (r.id !== s.player) { nameRival(s, r, 'm', 'kin'); r.ruler.kinsman = true; }
     if (r.id === s.player) { r.ruler.name = christen(s, r, 'm', r.culture, r.faith, 'kin'); r.ruler.from = s.t; r.ruler.kinsman = true; r.ruler.genes = newGenes(s, 'kin'); }
     // A regent who seizes the throne has ruled the realm for years: he starts as a grown heir
     // would, not as a stranger kinsman (the author, 2026-12-06, after his usurper of 1183 began at
