@@ -44,7 +44,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   agrees). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
   win only with 26% and 22% more income and levy than their land gives; Lithuania stays (the
   author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
-  on survival"); 1100's stay judgement until its next fit records it.
+  on survival"). 1100's survival is recorded now (R30's gate:best, at the current cuts), but its
+  picker still shows judgement: see the question below. 1347's harder levels are being fitted
+  (`sim/hard.js --era=era1347 --harder`, the standard cuts kept).
 
 ## Testing (the author, 2026-12-14)
 
@@ -61,6 +63,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
+- 1100's picker lozenges by survival? Survival (R30, 200 runs a house) gives Byzantium one,
+  the Fatimids two, Hungary, Sicily, England, Rum and Jerusalem three, Castile four. That makes
+  Sicily, the tutorial house, three and Jerusalem, the hardest by the SPEC, no harder than Rum.
+  Recommend: keep 1100's judgement lozenges, and show the survival number in the text as 1347 does.
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.

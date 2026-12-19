@@ -52,7 +52,7 @@ test('1347: a policy through the verbs plays exactly as through the rules', () =
   }
 });
 
-test('every house of 1347 has a measured survival and one to four lozenges; 1100 none yet', () => {
+test('every house of both eras has a measured survival and one to four lozenges', () => {
   // The picker's lozenges read the fit's survival (the author, 2026-12-17: "base the pips on
   // survival"). A house the fit has not measured shows no number rather than a made-up one.
   chooseEra('era1347');
@@ -65,7 +65,8 @@ test('every house of 1347 has a measured survival and one to four lozenges; 1100
     const s = PLAYABLE.map((id) => houseRisk(id));
     assert.ok(new Set(s.map((r) => r.pips)).size >= 3, 'the lozenges spread the houses');
   } finally { chooseEra('era1100'); }
-  assert.equal(houseRisk('sicily'), null);
+  // 1100's are R30's gate:best at the current cuts; its picker still draws judgement (STATUS).
+  for (const id of PLAYABLE) assert.ok(houseRisk(id)?.survive >= 0, `1100 ${id} has no survival`);
 });
 
 test('1100 never meets the plague', () => {

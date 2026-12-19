@@ -36,7 +36,7 @@ export function pickCut(cuts, wins, target) {
 const STEP = 0.1, LO = -0.6, HI = 0.8;
 const r2 = (x) => Math.round(x * 100) / 100;
 export const levelArm = (base, lv, c) => ({ ...base, name: `${base.name}~${lv}@${r2(c)}`, world: { ...(base.world || {}), cut: r2(c), ...(lv ? { hard: lv } : {}) } });
-export async function fitLevels(bases, aimsOf, seeds, prior = () => null) {
+export async function fitLevels(bases, aimsOf, seeds, prior = () => null, fixed0 = () => 0) {
   const tasksOf = (arms) => arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
   const rows = [];
   const play = async (arms) => { const rs = await playAll(tasksOf(arms)); rows.push(...rs); return rs; };
@@ -74,7 +74,7 @@ export async function fitLevels(bases, aimsOf, seeds, prior = () => null) {
   for (const b of bases) {
     const f = fit[b.name];
     f.cuts = D.hard.map((_, lv) => {
-      if (!open(b.name, lv)) return lv ? D.hard[lv].cut : 0;   // a level with no aim (a throne never won): the flat cut
+      if (!open(b.name, lv)) return lv ? D.hard[lv].cut : fixed0(b.name);   // a level with no aim (a throne never won): the flat cut; standard left to sim/hard.js --harder: its cut as it stands
       const pts = [...f.tried[lv]].sort((x, y) => x[0] - y[0]);
       // Already under the aim at the least cut tried, or still over it at the most: that end.
       if (pts[0][1] <= f.aims[lv]) return pts[0][0];

@@ -12,6 +12,9 @@
 //   node sim/hard.js [seeds=200] --era=era1347 --set=castile:0.33
 // --set puts one house at a cut the author chose (every level, as --standard does), plays it at
 // standard to record its win, and leaves every other house's line in the file as it was.
+//   node sim/hard.js [seeds=200] --era=era1347 --harder
+// --harder fits the two harder levels only, each house's standard cut, win and survival kept as
+// they stand in the file (1347's standard was sized alone, its harder levels left unfitted).
 //   node sim/hard.js [seeds=200] --only=castile
 // --only fits one house's levels as the whole fit does and rewrites only its line; the others
 // keep theirs (a rule change that moved one house: R29, Castile under the floor).
@@ -28,6 +31,7 @@ const args = process.argv.slice(2);
 const per = Number(args.find((a) => /^\d+$/.test(a)) || 200);
 const era = (args.find((a) => a.startsWith('--era=')) || '').slice(6) || 'era1100';
 const only0 = args.includes('--standard');
+const harder = args.includes('--harder');
 useEra(era);
 const other = era !== 'era1100';
 // Another era's arms carry its name, so its rows never share a cache line with 1100's.
@@ -37,7 +41,7 @@ const t0 = Date.now();
 const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7);
 if (only && !PLAYABLE.includes(only)) throw new Error(`--only=house, one of ${PLAYABLE.join(' ')}`);
 const bases = PLAYABLE.filter((st) => !only || st === only).map((start) => ({ name: nameOf(start), start, pol: 'strategic', ...(other ? { world: { era } } : {}) }));
-const aims = () => D.hard.map((h, lv) => (only0 && lv ? null : h.share * D.standardAim));
+const aims = () => D.hard.map((h, lv) => ((only0 && lv) || (harder && !lv) ? null : h.share * D.standardAim));
 const bare = (name) => (other ? name.slice(era.length + 1) : name);
 const se = (p) => Math.sqrt((p * (100 - p)) / per);
 const setArg = (args.find((a) => a.startsWith('--set=')) || '').slice(6);
@@ -56,7 +60,10 @@ if (setArg) {
   writeFileSync(file, lines.join('\n'));
   process.exit(0);
 }
-const { fit, rows } = await fitLevels(bases, aims, seeds, (name, lv) => HARD[bare(name)]?.cut?.[lv] ?? null);
+// --harder starts each harder level 5 points a level over the standard cut (1100's fitted levels
+// cut a median 5 points more than standard), and keeps the standard cut as it stands.
+const cut0 = (name) => HARD[bare(name)]?.cut?.[0] ?? 0;
+const { fit, rows } = await fitLevels(bases, aims, seeds, harder ? (name, lv) => (lv ? cut0(name) + 0.05 * lv : null) : (name, lv) => HARD[bare(name)]?.cut?.[lv] ?? null, harder ? cut0 : undefined);
 
 console.log(`LEVELS, SIZED TO EACH HOUSE  ${era}${only0 ? ', standard only' : ''}; strategic play, ${per} seeds an arm; ${rows.length} runs in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a === null ? 'not fitted' : `${a.toFixed(1)}%`}`).join(', ')}; rivals' dials ${D.hard.map((h, lv) => `L${lv} think ${h.think} edge ${h.edge} income ${h.income}`).join(' | ')}`);
@@ -75,12 +82,28 @@ for (const st of PLAYABLE.filter((s) => !only || s === only)) {
   const lasted = f.cuts.map((c, lv) => (f.tried[lv].length ? survivePct(rows.filter((r) => r.arm === levelArm(base, lv, nearest(f.tried[lv], c)[0]).name)) : null));
   const r1 = (x) => (x === null ? null : Math.round(x * 10) / 10);
   out[st] = { cut: f.cuts, win: wins.map(r1), survive: lasted.map(r1) };
+  if (harder) { out[st].win[0] = HARD[st]?.win?.[0] ?? null; out[st].survive[0] = HARD[st]?.survive?.[0] ?? null; }
   console.log(`  ${st.padEnd(10)} uncut at standard ${f.w0.toFixed(1)}±${se(f.w0).toFixed(1)}`);
   for (let lv = 0; lv < f.cuts.length; lv++) {
+    if (harder && !lv) { console.log(`  ${''.padEnd(10)} L0 cut ${Math.round(f.cuts[0] * 100)}% (as it stands, not fitted)`); continue; }
     if (!f.tried[lv].length) { console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}% (the level below's, not fitted)`); continue; }
     const n = nearest(f.tried[lv], f.cuts[lv]);
     console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}%  win ${n[1].toFixed(1)}±${se(n[1]).toFixed(1)} at cut ${Math.round(n[0] * 100)}% (aim ${f.aims[lv].toFixed(1)})  tried ${f.tried[lv].map(([c, w]) => `${Math.round(c * 100)}%:${w.toFixed(1)}`).join(' ')}`);
   }
+}
+if (harder) {
+  const file = new URL(other ? `../src/data/hard-${era}.js` : '../src/data/hard.js', import.meta.url);
+  const { HARD_N } = await import(file.href);
+  if (per !== HARD_N) throw new Error(`the file was fitted at ${HARD_N} seeds; fit at the same`);
+  const lines = (await import('node:fs')).readFileSync(file, 'utf8').split('\n');
+  for (const st of Object.keys(out)) {
+    const k = lines.findIndex((l) => l.startsWith(`  ${st}: `));
+    lines[k] = `  ${st}: ${JSON.stringify(out[st])},`;
+  }
+  const h = lines.findIndex((l) => l.startsWith('export const HARD_N'));
+  if (!lines.some((l) => l.includes('harder levels fitted'))) lines.splice(h, 0, `// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, ${rows.length} runs).`);
+  writeFileSync(file, lines.join('\n'));
+  process.exit(0);
 }
 if (only) {
   const file = new URL(other ? `../src/data/hard-${era}.js` : '../src/data/hard.js', import.meta.url);
