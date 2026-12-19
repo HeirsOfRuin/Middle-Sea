@@ -92,6 +92,21 @@ for (const st of PLAYABLE.filter((s) => !only || s === only)) {
   }
 }
 if (harder) {
+  // A chosen cut read off the line between two points tried far apart is played, and what it
+  // measures is what is recorded (the aims page shows it): 200 runs a level not already tried.
+  const extra = [];
+  for (const st of Object.keys(out)) for (let lv = 1; lv < out[st].cut.length; lv++) {
+    const c = out[st].cut[lv], f = fit[nameOf(st)];
+    if (!f.tried[lv].some(([x]) => Math.round(x * 100) === Math.round(c * 100))) extra.push([st, lv, levelArm(bases.find((b) => b.start === st), lv, c)]);
+  }
+  const more = extra.length ? await playAll(extra.flatMap(([, , arm]) => seeds.map((seed) => ({ arm, seed })))) : [];
+  for (const [st, lv, arm] of extra) {
+    const rs = more.filter((r) => r.arm === arm.name), w = winPct(rs);
+    out[st].win[lv] = Math.round(w * 10) / 10; out[st].survive[lv] = Math.round(survivePct(rs) * 10) / 10;
+    console.log(`  played ${st} L${lv} at its chosen cut ${Math.round(out[st].cut[lv] * 100)}%: win ${w.toFixed(1)}±${se(w).toFixed(1)}`);
+  }
+  for (const st of Object.keys(out)) for (let lv = 2; lv < out[st].win.length; lv++)
+    if (out[st].win[lv] > out[st].win[lv - 1]) console.log(`  NOTE ${st}: L${lv} wins ${out[st].win[lv]} over L${lv - 1}'s ${out[st].win[lv - 1]} as played`);
   const file = new URL(other ? `../src/data/hard-${era}.js` : '../src/data/hard.js', import.meta.url);
   const { HARD_N } = await import(file.href);
   if (per !== HARD_N) throw new Error(`the file was fitted at ${HARD_N} seeds; fit at the same`);
@@ -101,7 +116,8 @@ if (harder) {
     lines[k] = `  ${st}: ${JSON.stringify(out[st])},`;
   }
   const h = lines.findIndex((l) => l.startsWith('export const HARD_N'));
-  if (!lines.some((l) => l.includes('harder levels fitted'))) lines.splice(h, 0, `// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, ${rows.length} runs).`);
+  const old = lines.findIndex((l) => l.includes('harder levels fitted')); if (old >= 0) lines.splice(old, 1);
+  if (true) lines.splice(h, 0, `// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, ${rows.length + more.length} runs); each harder win and survival is measured at the cut chosen.`);
   writeFileSync(file, lines.join('\n'));
   process.exit(0);
 }

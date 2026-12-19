@@ -31,8 +31,8 @@ export function pickCut(cuts, wins, target) {
  *  at cut 0 at standard (null: the level plays uncut). Round 0 plays every base at standard,
  *  uncut; then three rounds for each level: at its prior cut, a step of STEP toward the aim, and
  *  a secant through the two (or a further step while the aim is not straddled). The cut is read
- *  off every point tried, the curve made non-increasing; each level cuts at least as much as the
- *  one before. Returns { name: { w0, cuts, tried: [[[cut, win], ...] a level] } } and the rows. */
+ *  off every point tried, the curve made non-increasing; each level wins no more than the one
+ *  before (its cut may be smaller). Returns { name: { w0, cuts, tried: [[[cut, win], ...] a level] } } and the rows. */
 const STEP = 0.1, LO = -0.6, HI = 0.8;
 const r2 = (x) => Math.round(x * 100) / 100;
 export const levelArm = (base, lv, c) => ({ ...base, name: `${base.name}~${lv}@${r2(c)}`, world: { ...(base.world || {}), cut: r2(c), ...(lv ? { hard: lv } : {}) } });
@@ -80,7 +80,16 @@ export async function fitLevels(bases, aimsOf, seeds, prior = () => null, fixed0
       if (pts[0][1] <= f.aims[lv]) return pts[0][0];
       return pickCut(pts.map((p) => p[0]), pts.map((p) => p[1]), f.aims[lv]);
     });
-    for (let lv = 1; lv < f.cuts.length; lv++) if (open(b.name, lv)) f.cuts[lv] = Math.max(f.cuts[lv], f.cuts[lv - 1]);
+    // Each harder level wins no more than the one below (the author, 2026-12-19, replacing a floor
+    // on the cut: with the rivals' dials harder, a level often needs a smaller cut than the one
+    // below to reach its aim, and the cut floor left 1347's hardest under its aim on five houses).
+    // Read at the points tried nearest each chosen cut; only where that order breaks does the
+    // level fall back to the level below's cut.
+    const at = (lv) => nearest(f.tried[lv], f.cuts[lv])[1];
+    for (let lv = 1; lv < f.cuts.length; lv++) {
+      if (!open(b.name, lv) || !open(b.name, lv - 1) || !f.tried[lv].length) continue;
+      if (at(lv) > at(lv - 1)) f.cuts[lv] = Math.max(f.cuts[lv], f.cuts[lv - 1]);
+    }
   }
   return { fit, rows };
 }
