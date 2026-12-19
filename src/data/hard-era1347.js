@@ -4,15 +4,15 @@
 // that lasted the era, %, measured at the cut tried nearest it. newGame reads the cut; the aims
 // page shows the win; the picker's lozenges read the survival.
 // Re-run after any change to the rules or their numbers.
-// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 10800 runs).
 export const HARD_N = 200;
+// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 13000 runs); each harder win and survival is measured at the cut chosen.
 export const HARD = {
-  hungary: {"cut":[0.23,0.26,0.26],"win":[14.5,7.5,4],"survive":[46,38,36.5]},
-  france: {"cut":[0.16,0.18,0.18],"win":[15,7.5,2],"survive":[78,73,61.5]},
-  england: {"cut":[0.27,0.32,0.32],"win":[15,7.5,1],"survive":[66,48.5,41]},
-  aragon: {"cut":[0.1,0.1,0.1],"win":[15.5,4,1.5],"survive":[34.5,16,16.5]},
-  lithuania: {"cut":[-0.26,-0.24,-0.24],"win":[16.5,8,3],"survive":[33,17.5,10]},
-  mamluk: {"cut":[0.15,0.17,0.17],"win":[11,8.5,2],"survive":[94.5,93.5,95]},
-  ottoman: {"cut":[-0.22,-0.15,-0.08],"win":[15,8.5,3],"survive":[28.5,18.5,10.5]},
-  byz: {"cut":[0.22,0.23,0.23],"win":[13.5,8,1.5],"survive":[26,20,14.5]},
+  hungary: {"cut":[0.23,0.26,0.26],"win":[14.5,7.5,2.5],"survive":[46,38,33]},
+  france: {"cut":[0.16,0.18,0.17],"win":[15,7.5,3.5],"survive":[78,73,62]},
+  england: {"cut":[0.27,0.32,0.27],"win":[15,7.5,3.5],"survive":[66,48.5,59.5]},
+  aragon: {"cut":[0.1,0.05,0.07],"win":[15.5,7.5,1.5],"survive":[34.5,26,12]},
+  lithuania: {"cut":[-0.26,-0.24,-0.29],"win":[16.5,9,2],"survive":[33,17,12]},
+  mamluk: {"cut":[0.15,0.17,0.12],"win":[11,8.5,5.5],"survive":[94.5,93.5,96.5]},
+  ottoman: {"cut":[-0.22,-0.15,-0.08],"win":[15,8,2],"survive":[28.5,22.5,10.5]},
+  byz: {"cut":[0.22,0.23,0.19],"win":[13.5,8.5,4],"survive":[26,21,18]},
 };

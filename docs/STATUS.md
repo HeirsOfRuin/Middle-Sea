@@ -46,9 +46,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
   on survival"). 1100's survival is recorded (R30's gate:best) but not shown: its picker keeps
   judgement lozenges and no survival line (the author, 2026-12-19). 1347's harder levels are fitted
-  (`sim/hard.js --era=era1347 --harder`, 10,800 runs, standard kept): the harder level on its aim
-  of 7.5 for seven houses (Aragon floored at its standard 10%); the hardest under its 3.8 for
-  five (England 1.0), held by the fit's cut floor; refitting without it (open faults).
+  with the floor on the win (`sim/hard.js --era=era1347 --harder`, 13,000 runs, standard kept,
+  each chosen cut played): harder 7.5 to 9.0 against an aim of 7.5, hardest 1.5 (Aragon) to 5.5
+  (the Mamluks), pooled 3.1 against 3.8, 200 runs a level.
 
 ## Testing (the author, 2026-12-14)
 
@@ -75,9 +75,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
   it does not stall the bot's games (R29); flag it again if it stalls a playtest.
-- The harder levels' floor moved from the cut to the win (the author, 2026-12-19): both eras'
-  harder levels are being refitted (`sim/hard.js --harder`, standard kept), each chosen cut
-  played and its own win recorded.
+- The harder levels' floor moved from the cut to the win (the author, 2026-12-19): 1347's
+  are refitted; 1100's are being refitted (`sim/hard.js --harder`, standard kept).
 - Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Five rare cards and acts change the end state in 3 of 40 seeds (R30: the three rising answers,
