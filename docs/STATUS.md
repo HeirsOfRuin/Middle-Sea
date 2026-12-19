@@ -38,15 +38,17 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   its own houses on the title and in the picker, and a 1347 house is shown 1347's aims (both
   showed 1100's).
   Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
-  1347's map; it uses 1100's research tree and buildings; its harder levels are not fitted.
+  1347's map; it uses 1100's research tree and buildings.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon, at the floor; try a cut of 8 to 9%) to 23.0 (Byzantium; refit if a second read
   agrees). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
   win only with 26% and 22% more income and levy than their land gives; Lithuania stays (the
   author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
   on survival"). 1100's survival is recorded (R30's gate:best) but not shown: its picker keeps
-  judgement lozenges and no survival line (the author, 2026-12-19). 1347's harder levels are being fitted
-  (`sim/hard.js --era=era1347 --harder`, the standard cuts kept).
+  judgement lozenges and no survival line (the author, 2026-12-19). 1347's harder levels are fitted
+  (`sim/hard.js --era=era1347 --harder`, 10,800 runs, standard kept): the harder level on its aim
+  of 7.5 for seven houses (Aragon floored at its standard 10%); the hardest under its 3.8 for
+  five (England 1.0), the fit's floor (open faults).
 
 ## Testing (the author, 2026-12-14)
 
