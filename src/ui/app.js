@@ -185,8 +185,8 @@ function picker() {
   // A realm's name opens a button: "The Mamluks", not "the Mamluks".
   const startName = (id) => (e1347 ? (all.find((h) => h.id === id)?.name || id).replace(/^the /, 'The ') : STARTNAME[id]);
   // How hard, in lozenges. 1347: from how often the bot's best play lasts the era (houseRisk).
-  // 1100 (judgement until its next fit records survival): the tutorial's house one, the easier
-  // houses two, the hard three, the hardest four.
+  // 1100 (judgement, and no survival line: the author, 2026-12-19, "Don't add survival lines"):
+  // the tutorial's house one, the easier houses two, the hard three, the hardest four.
   const pips = (id) => { const n = e1347 ? houseRisk(id)?.pips || 2 : id === 'sicily' ? 1 : id === 'jerusalem' ? 4 : /^Easier/.test(DIFFICULTY[id]) ? 2 : 3; return `<span class="hard" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</span>`; };
   return `<h2>Choose your house</h2><div class="houses">${order.map((id) => all.find((x) => x.id === id)).map((h) => `
     <button data-act="pick" data-house="${h.id}">${armsSvg(armsOf(h.id, colourOfId(h.id), h.faith), { size: 34, uid: 'p' + h.id })}<strong>${esc(startName(h.id))}</strong>${pips(h.id)}<small>${esc(diff(h.id))}. Capital ${esc(placeName(h.capital))}; ${esc(FAITHS[h.faith])}.</small></button>`).join('')}</div>

@@ -65,7 +65,7 @@ test('every house of both eras has a measured survival and one to four lozenges'
     const s = PLAYABLE.map((id) => houseRisk(id));
     assert.ok(new Set(s.map((r) => r.pips)).size >= 3, 'the lozenges spread the houses');
   } finally { chooseEra('era1100'); }
-  // 1100's are R30's gate:best at the current cuts; its picker still draws judgement (STATUS).
+  // 1100's are R30's gate:best at the current cuts; its picker draws judgement and shows no survival (SPEC 2026-12-19).
   for (const id of PLAYABLE) assert.ok(houseRisk(id)?.survive >= 0, `1100 ${id} has no survival`);
 });
 
