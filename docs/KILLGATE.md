@@ -16,6 +16,55 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+<<<<<<< HEAD
+## R31 Sicily's moments (2026-12-18)
+
+Measured on `16ec4c1`, before the merge of round 30's Castile refit (`src/data/hard.js`): Castile's
+row below is at its old cut, and the pairing is against round 29, which had the old cut too.
+
+The author (2026-12-18), asked whether to build FRAME-story §10's three proposals starting with
+Sicily's moments: "Yes, yes". The nine moments are matters at court (`src/engine/moments.js`,
+numbers in `D.moments`), met by every realm of the house of Sicily in 1100 and answered by its
+temper. Code hash `2ce290f0f644`; the golden set re-recorded.
+
+**gate:best** (`node sim/best.js 200 --vs=8819d918ca95`, 1,600 runs, paired by seed against
+round 29's cache): pooled **16.3 ±0.9%**, change **−0.4 ±0.7 ~**. Sicily 16.5 ±2.6 (−2.0 ±2.3 ~);
+no house moves past 2 SE (Jerusalem −3.5 ±2.2, Byzantium −3.0 ±2.3, the Fatimids +3.5 ±1.9, all
+~). Castile 9.5 ±2.1, still under the floor (deferred by the author).
+
+**Each moment, forced** (`node sim/matters.js 100 --moments`: Sicily, strategic play, 100 seeds,
+28 arms, 2,800 runs). "Fired" is the judged arm's share of runs in which the moment came; "best
+on" counts only the seeds where the three answers end differently.
+
+| Moment | Fired | Answers differ | Best on (history's road first) | Verdict |
+|---|---|---|---|---|
+| Apulia without an heir | 24% | 16 | take 31, buy 38, recognise 31 | at the line |
+| The other pope's crown | 55% | 38 | antipope 63, buy 18, wait 18 | pass |
+| The pope in your hands | 2% | 2 | free 100 (two seeds) | **fails: fires rarely** |
+| Across to Africa | 36% | 35 | take 26, tribute 29, trade 46 | pass |
+| The crusade passes Greece | 93% | 92 | raid 55, corfu 20, home 24 | pass |
+| Terms with Rome | 17% | 10 | terms 60, pay 20, fight 20 | **fails: fires under 25%** |
+| The barons and the admiral | 27% | 25 | barons 34, keep 28, dismiss 38 | pass |
+| The African towns rise | 37% | 37 | letgo 30, hold 34, fortify 36 | pass |
+| A daughter to inherit | 20% | 20 | kinsman 10, emperor 85, home 5 | **fails: fires under 25%, one road best on 85%** |
+
+No answer moves Sicily's mean Legacy past 2 SE except holding or fortifying the African towns
+(−0.045 ±0.021 and −0.046 ±0.022 against the judged answer, which lets them go in most runs),
+while both win more often (17% against 13%). Every road is best somewhere; none is free.
+
+Why the three fail:
+- **The pope in your hands** follows the other pope's crown (or a war with Rome) and needs Sicily
+  stronger than Rome. Good play rarely takes that crown (it waits or pays), so the chain seldom
+  opens. It is a chained moment; its rate among runs that took the crown is not yet measured.
+- **Terms with Rome** needs Rome's regard under 15; good play keeps Rome friendly.
+- **A daughter to inherit** comes at 1180 to 1200, late enough that the succession it decides
+  seldom happens before the century ends: crowning the kinsman and keeping the daughter leave
+  Legacy where the judged answer leaves it (+0.000 both), and the marriage abroad is best on its
+  tie alone, though its claim costs on the mean (−0.009 ±0.004).
+
+Proposed, each to be measured with the next moments' change: the pope's moment measured on the
+runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
+=======
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on
@@ -63,6 +112,7 @@ its merchant road waits on the author (R29).
 
 With this, **Phase 3 is closed for 1100**: the pages measured and folded (`FRAME-phase3.md`),
 the whole gate (R29), gate:check (above), the matters' prose pass, and every house in band.
+>>>>>>> 3718afb6f2bdd6ed828ea7a1daa2e4b3ae807f31
 
 ## R29 The whole gate on 80af409: 1100 with round 25's cuts and binding from own land (2026-12-18)
 

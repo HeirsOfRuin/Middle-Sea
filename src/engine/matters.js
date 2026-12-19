@@ -24,6 +24,7 @@ import { streamFor } from './rng.js';
 import { addAuth, alive, boundTo, clamp, neighbours, note, personName, provsOf, tied } from './world.js';
 import { askOf, free, heldBy, heldOf, personOf, priceOf, tally } from './captive.js';
 import { heirOf } from './laws.js';
+import { MOMENT_KINDS, applyMoment, momentsOf } from './moments.js';
 import { plagueOn, stricken, scarred, waveNow, laneFrom } from './plague.js';
 import { transfer } from './realm.js';
 
@@ -61,7 +62,7 @@ export function drawMatters(s) {
   for (const r of alive(s)) {
     const waiting = prev[r.id] || [];
     const fresh = mattersOf(s, r, new Set(waiting.map((x) => x.kind))).slice(0, Math.max(0, m.max - waiting.length));
-    for (const x of fresh) { (r.mattersAt ||= {})[x.kind] = s.t; (r.mattersN ||= {})[x.kind] = (r.mattersN[x.kind] || 0) + 1; if (x.chained) r.chains = (r.chains || []).filter((c) => c !== x.chained); }
+    for (const x of fresh) { if (x.moment) (r.moments ||= {})[x.kind] = s.t; (r.mattersAt ||= {})[x.kind] = s.t; (r.mattersN ||= {})[x.kind] = (r.mattersN[x.kind] || 0) + 1; if (x.chained) r.chains = (r.chains || []).filter((c) => c !== x.chained); }
     const list = [...waiting, ...fresh];
     if (list.length) s.matters[r.id] = list;
   }
@@ -110,6 +111,8 @@ export function mattersOf(s, r, skip = new Set()) {
   const add = (kind, at, facts, answers, chained = null) => { if (may(kind) || chained) out.push({ key: `${s.t}:${kind}`, kind, at, facts, t: s.t, due: s.t + m.wait, answers: answers.map((a) => priced({ ok: true, why: '', ...a })), ...(chained ? { chained } : {}) }); };
   const gold = r.gold;
   const pay = (a, cost) => (gold >= Math.round(cost * dear) ? a : { ...a, ok: false, why: `needs ${Math.round(cost * dear)} gold` });
+  // A house's moments (moments.js) come first and once a run, whatever the matters' spacing.
+  for (const mo of momentsOf(s, r, pay)) if (!skip.has(mo.kind)) out.push({ key: `${s.t}:${mo.kind}`, kind: mo.kind, at: mo.at, facts: mo.facts, t: s.t, due: s.t + m.wait, answers: mo.answers.map((a) => priced({ ok: true, why: '', ...a })), moment: true });
   const owe = (a, cost) => (gold >= cost ? { ...a, fixed: true } : { ...a, fixed: true, ok: false, why: `needs ${cost} gold` });
   const own = provsOf(s, r.id);
 
@@ -388,9 +391,9 @@ export function mattersOf(s, r, skip = new Set()) {
     ]);
   }
 
-  // The pressing kinds and those that follow from an earlier answer come first; the rest in the
+  // A house's moments, then the pressing kinds and those that follow from an earlier answer come first; the rest in the
   // order their rolls fell, so the quieter kinds take turns.
-  const first = out.filter((x) => pressing(x.kind)), rest = out.filter((x) => !pressing(x.kind)).sort((a, b) => (roll[a.kind] ?? 0) / (ch[a.kind] || 1) - (roll[b.kind] ?? 0) / (ch[b.kind] || 1));
+  const first = out.filter((x) => x.moment || pressing(x.kind)), rest = out.filter((x) => !x.moment && !pressing(x.kind)).sort((a, b) => (roll[a.kind] ?? 0) / (ch[a.kind] || 1) - (roll[b.kind] ?? 0) / (ch[b.kind] || 1));
   return [...first, ...rest].slice(0, m.max);
 }
 
@@ -425,6 +428,7 @@ function chain(r, kind, at, due, mt = null) { (r.chains ||= []).push({ kind, at,
 function apply(s, r, mt, a, rng, m) {
   if (a.auth) addAuth(r, a.auth);
   if (a.gold && !a.every) r.gold = Math.max(0, r.gold + a.gold);
+  if (MOMENT_KINDS.includes(mt.kind)) return applyMoment(s, r, mt, a, rng, (x, v, why) => remember(s, x, r, v, why));
   switch (mt.kind) {
     case 'debt':
       if (a.id === 'borrow') r.loan = { pay: a.pay, until: s.t + a.turns };

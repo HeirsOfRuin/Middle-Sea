@@ -42,6 +42,29 @@ export const MATTER = {
   court: { title: 'The pestilence in {name}, where the court sits', answers: { leave: 'The court leaves the city', stay: 'The ruler stays' } },
   wages: { title: 'The labourers of {name} ask for higher wages', answers: { hold: 'Hold wages by law', free: 'Grant freedoms for service', rise: 'Let wages rise' } },
   penitents: { title: 'Penitents on the roads of {name}', answers: { lead: 'Lead the processions', forbid: 'Forbid them' } },
+  // Sicily's moments (the engine's moments.js; docs/FRAME-story.md §10 A).
+  heirless: { title: '{name} without a grown heir', answers: { take: 'Sail and take it', buy: 'Buy the barons', recognise: 'Recognise the new duke' } },
+  antipope: { title: 'A crown from the other pope', answers: { antipope: 'Take the crown from the other pope', buy: 'Buy the true pope\'s blessing', wait: 'Wait for the true pope' } },
+  popetaken: { title: 'The pope in your hands', answers: { bless: 'Free him for his blessing', hold: 'Hold him for ransom', free: 'Let him go' } },
+  africa: { title: 'Across the sea to {name}', answers: { take: 'Take the coast', tribute: 'Make them pay tribute', trade: 'Trade only' } },
+  greece: { title: 'The crusade passes Greece', answers: { raid: 'Raid Thebes and Corinth', corfu: 'Take Corfu', home: 'Stay at home' } },
+  benevento: { title: 'Terms with {name}', answers: { terms: 'Make terms', pay: 'Pay for peace', fight: 'Hold out' } },
+  admiral: { title: 'The barons against your {name}', answers: { barons: 'Let the barons have him', keep: 'Keep him', dismiss: 'Dismiss him' } },
+  africarise: { title: 'The African towns rise', answers: { letgo: 'Let them go', hold: 'Hold them at a cost', fortify: 'Fortify the strongest' } },
+  lastheir: { title: 'A daughter to inherit', answers: { kinsman: 'The kinsman after you', emperor: 'Marry her to a great house', home: 'Keep her the heir' } },
+};
+/** What happened at each of a house's moments: behind a tap on its card, so the history's road is
+ *  not marked before the answer. Only what docs/HISTORY.md marks checked. */
+export const PAST = {
+  heirless: 'Duke William of Apulia died childless in 1127. Roger of Sicily claimed the duchy, a league of barons rose against him and failed, and the pope invested him duke at Benevento in August 1128.',
+  antipope: 'Roger backed Anacletus, the rival pope, who made him king by a bull of September 1130; he was crowned at Palermo on Christmas Day 1130.',
+  popetaken: 'Innocent II, the pope Roger had not backed, was taken by Roger\'s son, and invested Roger king at Mignano on 25 July 1139.',
+  africa: 'Roger\'s fleets took Tripoli in 1146 and Mahdia in 1148.',
+  greece: 'In the autumn of 1147, during the Second Crusade, Roger\'s fleet took Corfu and plundered Thebes and Corinth.',
+  benevento: 'By the Treaty of Benevento, 18 June 1156, Pope Adrian IV recognised William I over Sicily, Apulia, Calabria and Campania.',
+  admiral: 'Maio of Bari, William I\'s admiral, was killed in Palermo on 10 November 1160 by barons led by Matthew Bonnellus; they stormed the palace after.',
+  africarise: 'The African towns rose in 1156 and 1157; the Almohads took Mahdia in 1160.',
+  lastheir: 'Constance was the heir. The barons crowned Tancred of Lecce in 1189; after he died, Henry VI, her husband, took Palermo and was crowned there at Christmas 1194.',
 };
 // Research and buildings (src/data/advances.js, buildings.js): names, and the words for what they do.
 export const ADV = {
