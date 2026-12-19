@@ -409,3 +409,6 @@ light and dark, from the same saves (`out/look/`, not committed). What the sheet
 - The Realms map in 1150 (Castile, seed 4): most of Iberia is one beige. Checked: it is the
   Almoravids and the seven realms bound to them, drawn in their liege's shade as designed, not
   neighbours that look alike.
+
+**Closed for 1100 (2026-12-18).** The measurement behind the close is KILLGATE R29 (the whole
+gate) and R30 (gate:check, Castile refitted alone, every house in band on gate:best).

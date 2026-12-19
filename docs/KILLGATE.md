@@ -16,7 +16,11 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
-## R30 Sicily's moments (2026-12-18)
+<<<<<<< HEAD
+## R31 Sicily's moments (2026-12-18)
+
+Measured on `16ec4c1`, before the merge of round 30's Castile refit (`src/data/hard.js`): Castile's
+row below is at its old cut, and the pairing is against round 29, which had the old cut too.
 
 The author (2026-12-18), asked whether to build FRAME-story §10's three proposals starting with
 Sicily's moments: "Yes, yes". The nine moments are matters at court (`src/engine/moments.js`,
@@ -60,6 +64,55 @@ Why the three fail:
 
 Proposed, each to be measured with the next moments' change: the pope's moment measured on the
 runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
+=======
+## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
+
+**gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on
+`43a6fdf` (round 29's `80af409` with the Phase 3 display fixes; no rule changed), started
+2026-12-18 12:53 UTC, finished 19:12: deterministic over 320 runs, and every run ended, moved its
+clock, kept its numbers finite and its land held. Of the **97** policy parts and world switches
+(R23c's 93 and four added since with the levels and the rivals' styles), **92
+change the end state**; every world switch, the two harder levels and "rivals all wide" 40 of 40.
+
+- **Five flagged, each 3 of 40 seeds** (the exit code is 1 on these alone): the three answers to a
+  rising (put down, treat, release; R23c 3 each), the same three since round 22; and two that sat
+  just over the floor in R23c and fell one or two seeds under it, keeping the law (4) and the
+  family without the church (5). All five are cards or acts that come rarely in a century, not
+  dead ones: each changes the end state where it comes up. None is decoration.
+- Moved against R23c, inside a seed or three: wary off 28 (30), posts after 37 (40), erect none
+  and first 7 (8, 9), the heir's oaths 7 (9), the crown ignored 6 (5).
+
+**Castile's 1100 cut refitted alone** (the author, 2026-12-18; SPEC). Round 29 read Castile at
+8.5 ±2.0 at its 3% cut: binding from own land took reach the cut was fitted with. `node sim/hard.js
+200 --only=castile` (new: fits one house's three levels as the whole fit does, rewrites only its
+line), **1,800 runs** on the fitter's seeds: uncut 17.0 ±2.7; standard **1%** 13.5 ±2.4 (3% read
+11.0); harder 3% 8.0 ±1.9 (aim 7.5); hardest 4% 3.5 ±1.3 (aim 3.8). It lasts the century in 23
+standard runs of 100, the fewest of the eight. The golden set moved for Castile's two centuries
+only.
+
+**gate:best on the refit** (the gate's seeds, 200 a house, **1,600 runs**, 4,425 s, code
+`76675ca33ff3`; paired against `aa6f92c93fad`, R25's gate:best, so the change column holds binding
+from own land as well as the refit):
+
+| House | Win | Top 3 | Survives | Legacy median | Win change |
+|---|---|---|---|---|---|
+| Byzantium | 15.5 ±2.6 | 0.0 | 97.5 | 1.66 | +0.5 ±3.0 ~ |
+| **Castile** | **14.5 ±2.5** | 5.5 | 23.0 | 0.30 | +4.0 ±2.4 ~ |
+| Sicily | 18.5 ±2.7 | 4.5 | 45.5 | 1.10 | +2.5 ±3.0 ~ |
+| Rum | 16.0 ±2.6 | 11.0 | 37.5 | 0.63 | −3.0 ±3.0 ~ |
+| Jerusalem | 20.0 ±2.8 | 14.0 | 35.0 | 0.86 | +1.5 ±3.6 ~ |
+| Hungary | 20.5 ±2.9 | 13.5 | 49.5 | 0.97 | +3.5 ±3.4 ~ |
+| England | 18.5 ±2.7 | 12.0 | 45.5 | 0.65 | +3.0 ±3.2 ~ |
+| Fatimids | 16.0 ±2.6 | 3.0 | 74.0 | 1.24 | +0.0 ±3.2 ~ |
+| Pooled | **17.4 ±0.9** | 7.9 ±0.7 | 50.9 | 0.98 | +1.5 ±1.1 ~ |
+
+On the same seeds round 29 had Castile at 8.5: **every house of 1100 is in the band** (10 to 35),
+seven of eight within 5.5 points of the aim of 15. Byzantium still never reaches the top three;
+its merchant road waits on the author (R29).
+
+With this, **Phase 3 is closed for 1100**: the pages measured and folded (`FRAME-phase3.md`),
+the whole gate (R29), gate:check (above), the matters' prose pass, and every house in band.
+>>>>>>> 3718afb6f2bdd6ed828ea7a1daa2e4b3ae807f31
 
 ## R29 The whole gate on 80af409: 1100 with round 25's cuts and binding from own land (2026-12-18)
 

@@ -155,7 +155,7 @@ Neither moves an end state (the golden set with the persons taken out: 12 of 12 
 court (`moments.js`), first in the tray, once a run, inside their windows; rivals' Sicily meets
 them too. The card names the moment and its three roads; what happened is behind "In history"
 (`ui/text.js PAST`, only what `HISTORY.md` marks checked). Three predicates were widened for a
-Sicily that seldom conquers (SPEC 2026-12-18). Measured (KILLGATE R30): gate:best pooled 16.3
+Sicily that seldom conquers (SPEC 2026-12-18). Measured (KILLGATE R31): gate:best pooled 16.3
 ±0.9%, −0.4 ±0.7 ~ (1,600 runs); six of nine moments pass both bars of section 7; the pope's,
 Rome's terms and the daughter's do not yet.
 

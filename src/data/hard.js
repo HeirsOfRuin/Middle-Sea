@@ -6,7 +6,7 @@
 export const HARD_N = 200;
 export const HARD = {
   byz: {"cut":[0.1,0.1,0.1],"win":[17.5,3,0.5]},
-  castile: {"cut":[0.03,0.03,0.03],"win":[16.5,6.5,2.5]},
+  castile: {"cut":[0.01,0.03,0.04],"win":[13.5,8,3.5],"survive":[23,19,10.5]},   // refitted alone (1800 runs), the others as fitted
   sicily: {"cut":[0.39,0.42,0.42],"win":[13.5,7,0]},
   rum: {"cut":[-0.04,0.04,0.05],"win":[17,8,3.5]},
   jerusalem: {"cut":[0,0.29,0.34],"win":[15,7.5,2]},
