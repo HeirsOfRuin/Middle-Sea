@@ -83,15 +83,26 @@ export async function fitLevels(bases, aimsOf, seeds, prior = () => null, fixed0
     // Each harder level wins no more than the one below (the author, 2026-12-19, replacing a floor
     // on the cut: with the rivals' dials harder, a level often needs a smaller cut than the one
     // below to reach its aim, and the cut floor left 1347's hardest under its aim on five houses).
-    // Read at the points tried nearest each chosen cut; only where that order breaks does the
-    // level fall back to the level below's cut.
-    const at = (lv) => nearest(f.tried[lv], f.cuts[lv])[1];
+    // Read off each level's curve (the points tried, made non-increasing, joined by straight
+    // lines) at its chosen cut; only where that order breaks does the level fall back to the level
+    // below's cut. (The point tried nearest was used first: for Byzantium in 1100 it lay 11 points
+    // from the chosen cut and sent the hardest level back to a cut that wins 0.5.)
+    const at = (lv) => curveAt(f.tried[lv], f.cuts[lv]);
     for (let lv = 1; lv < f.cuts.length; lv++) {
       if (!open(b.name, lv) || !open(b.name, lv - 1) || !f.tried[lv].length) continue;
       if (at(lv) > at(lv - 1)) f.cuts[lv] = Math.max(f.cuts[lv], f.cuts[lv - 1]);
     }
   }
   return { fit, rows };
+}
+/** The win at cut c on the curve through the points tried: sorted by cut, made non-increasing,
+ *  joined by straight lines, flat beyond the ends. */
+export function curveAt(pts, c) {
+  const p = [...pts].sort((x, y) => x[0] - y[0]), w = [];
+  for (let i = 0; i < p.length; i++) w.push(i ? Math.min(w[i - 1], p[i][1]) : p[i][1]);
+  if (c <= p[0][0]) return w[0];
+  for (let i = 1; i < p.length; i++) if (c <= p[i][0]) return w[i - 1] + ((c - p[i - 1][0]) / (p[i][0] - p[i - 1][0])) * (w[i] - w[i - 1]);
+  return w[w.length - 1];
 }
 /** The win measured nearest a level's chosen cut, and how far that cut is from it. */
 export const nearest = (pts, c) => pts.reduce((m, p) => (Math.abs(p[0] - c) < Math.abs(m[0] - c) ? p : m));
