@@ -5,14 +5,15 @@
 // runs that lasted the era at standard (the picker's lozenges) is KILLGATE R30's gate:best, 200
 // runs a house at these cuts, on the gate's seeds; Castile's is its refit's.
 // Re-run after any change to the rules or their numbers.
+// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 13600 runs); each harder win and survival is measured at the cut chosen.
 export const HARD_N = 200;
 export const HARD = {
-  byz: {"cut":[0.1,0.1,0.1],"win":[17.5,3,0.5],"survive":[97.5,null,null]},
-  castile: {"cut":[0.01,0.03,0.04],"win":[13.5,8,3.5],"survive":[23,19,10.5]},   // refitted alone (1800 runs), the others as fitted
-  sicily: {"cut":[0.39,0.42,0.42],"win":[13.5,7,0],"survive":[45.5,null,null]},
-  rum: {"cut":[-0.04,0.04,0.05],"win":[17,8,3.5],"survive":[37.5,null,null]},
-  jerusalem: {"cut":[0,0.29,0.34],"win":[15,7.5,2],"survive":[35.0,null,null]},
-  hungary: {"cut":[-0.05,0.07,0.09],"win":[13,5.5,2],"survive":[49.5,null,null]},
-  england: {"cut":[0.17,0.22,0.22],"win":[16.5,9.5,2.5],"survive":[45.5,null,null]},
-  fatimid: {"cut":[0.48,0.5,0.5],"win":[14,9,2],"survive":[74.0,null,null]},
+  byz: {"cut":[0.1,0.1,-0.01],"win":[17.5,8,3.5],"survive":[97.5,98.5,97]},
+  castile: {"cut":[0.01,0.06,-0.01],"win":[13.5,7,3.5],"survive":[23,14.5,13.5]},
+  sicily: {"cut":[0.39,0.36,0.37],"win":[13.5,9,1.5],"survive":[45.5,46.5,31]},
+  rum: {"cut":[-0.04,-0.01,0.1],"win":[17,7.5,5.5],"survive":[37.5,22.5,18]},
+  jerusalem: {"cut":[0,0.05,0.36],"win":[15,7,3],"survive":[35,25,19.5]},
+  hungary: {"cut":[-0.05,0.09,0.09],"win":[13,4,1.5],"survive":[49.5,42,31.5]},
+  england: {"cut":[0.17,0.22,0.22],"win":[16.5,7,3.5],"survive":[45.5,33.5,22.5]},
+  fatimid: {"cut":[0.48,0.48,0.52],"win":[14,9,2],"survive":[74,72.5,49.5]},
 };

@@ -65,6 +65,60 @@ Why the three fail:
 Proposed, each to be measured with the next moments' change: the pope's moment measured on the
 runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
 =======
+## R32 The harder levels: the floor on the win, both eras refitted (2026-12-19 to 20)
+
+The fit held each harder level's cut at least at the level below's. With the rivals' dials
+harder, a level often needs a *smaller* cut than the one below to reach its aim, and the floor
+left 1347's hardest under its aim on five houses (England 1.0 against 3.8) and 1100's Byzantium at
+3.0 and 0.5 against 7.5 and 3.8. The author (SPEC 2026-12-19): the floor goes on the win. A level
+now falls back to the cut below only if, read off its curve at the chosen cut (the points tried,
+made non-increasing, joined by straight lines), it would win more than the level below. A first
+version read the point tried *nearest* the chosen cut; for Byzantium that lay 11 points away and
+sent its hardest back to a cut that wins 0.5, so it was replaced before any cut was kept.
+`sim/hard.js --harder` fits the two harder levels with the standard cut, win and survival kept,
+then plays every chosen cut not already tried, so each win recorded (the aims page shows it) is
+measured at the cut the game uses. Aims: 7.5 harder, 3.8 hardest; 200 runs a level, ±1 SE about
+1.9 and 1.2.
+
+**1347** (13,000 runs on the fitter's seeds; the curve re-pick changed no cut):
+
+| House | Harder | Hardest |
+|---|---|---|
+| Hungary | 26%: 7.5 | 26%: 2.5 |
+| France | 18%: 7.5 | 17%: 3.5 |
+| England | 32%: 7.5 | 27%: **3.5** (was 32%: 1.0) |
+| Aragon | 5%: 7.5 (was 10%: 4.0) | 7%: 1.5 |
+| Lithuania | −24%: 9.0 | −29%: 2.0 |
+| Mamluks | 17%: 8.5 | 12%: **5.5** (was 2.0) |
+| Ottomans | −15%: 8.0 | −8%: 2.0 |
+| Byzantium | 23%: 8.5 | 19%: **4.0** (was 1.5) |
+| Pooled | 8.1 (1,600 runs) | 3.1 (1,600 runs) |
+
+**1100** (13,600 runs: the 11,200 of the fit and 2,400 playing the chosen cuts):
+
+| House | Harder (was) | Hardest (was) |
+|---|---|---|
+| Byzantium | 10%: **8.0** (10%: 3.0) | −1%: **3.5** (10%: 0.5) |
+| Castile | 6%: 7.0 (3%: 8.0) | −1%: 3.5 (4%: 3.5) |
+| Sicily | 36%: 9.0 (42%: 7.0) | 37%: 1.5 (42%: 0.0) |
+| Rum | −1%: 7.5 (4%: 8.0) | 10%: 5.5 (5%: 3.5) |
+| Jerusalem | 5%: 7.0 (29%: 7.5) | 36%: 3.0 (34%: 2.0) |
+| Hungary | 9%: 4.0 (7%: 5.5) | 9%: 1.5 (9%: 2.0) |
+| England | 22%: 7.0 (22%: 9.5) | 22%: 3.5 (22%: 2.5) |
+| Fatimids | 48%: 9.0 (50%: 9.0) | 52%: 2.0 (50%: 2.0) |
+| Pooled | 7.3 (1,600 runs) | 3.0 (1,600 runs) |
+
+The "was" column is round 25's fit and round 30's Castile, on an older engine (before Sicily's
+moments and binding from own land), so a change is the engine and the floor together. Every house's
+levels win in order. Two read low against the curve they were chosen from: Hungary's harder
+(the curve gave about 7 at 9%; played, 4.0) and Sicily's hardest; both within two standard
+errors of a curve read off three points. Jerusalem's harder level moved from 29% to 5%: its
+curve is steep and noisy near 5% (4%: 14.5, 5%: 7.0).
+
+**gate:best on 1347 standard** (code `571bac8d704d`, 1,600 runs), which none of this touches, reads
+round 28's table exactly: pooled **15.1 ±0.9%**, Aragon 10.5, Byzantium 23.0. Nothing merged since
+round 28 (rulers' names, Sicily's moments, the fitter) moved 1347's standard play.
+
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on

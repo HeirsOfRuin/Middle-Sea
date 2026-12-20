@@ -48,7 +48,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   judgement lozenges and no survival line (the author, 2026-12-19). 1347's harder levels are fitted
   with the floor on the win (`sim/hard.js --era=era1347 --harder`, 13,000 runs, standard kept,
   each chosen cut played): harder 7.5 to 9.0 against an aim of 7.5, hardest 1.5 (Aragon) to 5.5
-  (the Mamluks), pooled 3.1 against 3.8, 200 runs a level.
+  (the Mamluks), pooled 3.1 against 3.8, 200 runs a level. 1100's the same way (R32): pooled
+  7.3 and 3.0; Byzantium's 8.0 and 3.5 (were 3.0 and 0.5).
 
 ## Testing (the author, 2026-12-14)
 
@@ -75,8 +76,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
   it does not stall the bot's games (R29); flag it again if it stalls a playtest.
-- The harder levels' floor moved from the cut to the win (the author, 2026-12-19): 1347's
-  are refitted; 1100's are being refitted (`sim/hard.js --harder`, standard kept).
 - Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Five rare cards and acts change the end state in 3 of 40 seeds (R30: the three rising answers,
