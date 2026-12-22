@@ -12,7 +12,7 @@
     "trace": "node sim/trace.js",
     "decisions": "node sim/decisions.js",
     "golden": "node tools/golden.mjs --write",
-    "map": "node tools/build-map.mjs",
+    "map": "node tools/build-map.mjs && node tools/build-map.mjs --era=era1347",
     "fixture": "node tools/make-fixture.mjs",
     "build": "node tools/bundle.js",
     "smoke": "node tools/smoke.mjs",

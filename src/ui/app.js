@@ -142,6 +142,7 @@ function title() {
   // Back to the era chosen for a new game: the New game sheet re-renders the title behind it,
   // and the picker read 1100's houses under the 1347 button (found 2026-12-16).
   chooseEra(eraPick);
+  eraLook(eraPick);
 }
 /** The title's map: the sea of the title as it stood in 1100, every realm in the faded shade it
  *  wears on the Realms map, the eight houses' capitals marked, and the sea named as the maps of
@@ -286,9 +287,12 @@ function render() {
   for (const [e, k] of scrollers(app)) if (scrolls.has(k)) e.scrollTop = scrolls.get(k);
   window.scrollTo(0, y);
 }
+/** Each era wears its own page (styles.css, data-era): set before anything is drawn. */
+const eraLook = (id) => { const root = globalThis.document?.documentElement; if (root && root.dataset.era !== id) root.dataset.era = id; };
 function paint() {
-  if (!state) return title();
+  if (!state) { eraLook('era1100'); return title(); }
   V = view(state);
+  eraLook(eraNow().id);
   const v = V, r = v.realm;
   const live = !v.ended;
   const p = live && r ? planOf(state, decisions()) : null;
@@ -730,7 +734,10 @@ const hex = (rgb) => '#' + rgb.map((u) => Math.round(u).toString(16).padStart(2,
  *  the parchment. By night it is the dark ground, and the shade goes less far, so a house keeps
  *  its own colour: folding the day's pale shades down (theme.js tone) left every realm the same
  *  brown (the author, 2026-12-10: "Dark mode is too dark, I can't see the real colors well"). */
-const fade = (c, t) => (isDark() ? mix(mix(c, '#8f8676', 0.15), '#3b362e', 0.5 * t) : mix(mix(c, '#b5ab98', 0.25), '#efe8d8', t));
+// The greys and grounds come from the page's tokens, so each era's page fades its realms toward its own ground.
+const cssv = (n, d) => (globalThis.document ? getComputedStyle(document.documentElement).getPropertyValue(n).trim() : '') || d;
+const fade = (c, t) => (isDark() ? mix(mix(c, cssv('--fade-grey', '#8f8676'), 0.15), cssv('--fade-to', '#3b362e'), 0.5 * t)
+  : mix(mix(c, cssv('--fade-grey', '#b5ab98'), 0.25), cssv('--fade-to', '#efe8d8'), t));
 const mix = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const x = p(a), y = p(b); return hex(x.map((u, i) => u + (y[i] - u) * t)); };
 
 function paintMap(v) {
