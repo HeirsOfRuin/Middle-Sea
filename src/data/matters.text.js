@@ -20,6 +20,11 @@ export const LINES = {
     ['bishop1', 'The preachers of {place} have chosen a bishop of their own and ask you to give him a staff.'],
     ['bishop2', 'The sect of {place} has built a church with its own money, and wants it consecrated.'],
   ],
+  inheritance: [
+    ['inheritance1', 'The old ruler\'s chests are sealed, his letters unanswered, and everyone at court is waiting to see what you open first.'],
+    ['inheritance2', 'The clerks have laid out what the last reign left unfinished, in a pile that is not small.'],
+    ['inheritance3', 'The mourning is over; the petitioners who waited on the old ruler are waiting on you.'],
+  ],
   // Sicily's moments (moments.js). Lines say what is in front of the ruler; what happened is
   // behind a tap (ui/text.js PAST).
   heirless: [

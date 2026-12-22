@@ -46,6 +46,7 @@ export const MATTER = {
   restore: { title: 'The exile and {name}', answers: { throne: 'Set him on its throne', pension: 'Keep him at court', keep: 'Keep the land, send him away' } },
   landask: { title: 'Your son asks for {name}', answers: { fief: 'Grant it as a fief', council: 'A seat on the council', refuse: 'Refuse him' } },
   bishop: { title: 'The sect of {name} asks for a bishop', answers: { recognise: 'Recognise it', suppress: 'Suppress it', spread: 'Let it be' } },
+  inheritance: { title: 'What the old reign left', answers: { bankers: 'Pay the bankers first', war: 'Rally the army', thread: 'Send for the one who waits', claim: 'Press the old claim', fresh: 'Begin afresh' } },
   // Sicily's moments (the engine's moments.js; docs/FRAME-story.md §10 A).
   heirless: { title: '{name} without a grown heir', answers: { take: 'Sail and take it', buy: 'Buy the barons', recognise: 'Recognise the new duke' } },
   antipope: { title: 'A crown from the other pope', answers: { antipope: 'Take the crown from the other pope', buy: 'Buy the true pope\'s blessing', wait: 'Wait for the true pope' } },

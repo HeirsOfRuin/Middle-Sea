@@ -632,6 +632,7 @@ const PERSON = {
   admiral: (m) => `${m.facts.person}, your ${m.facts.seat}.`,
   restore: (m) => `${m.facts.person}, whose claim you backed in ${m.sinceYear}. You hold ${m.facts.won.length === 1 ? m.landName : `${m.facts.won.length} provinces of his realm`}.`,
   landask: (m) => `${m.facts.person}, bought off in ${m.sinceYear}.`,
+  inheritance: (m) => `Left open: ${m.facts.open.map((k) => ({ bankers: 'a loan unpaid', war: 'a war', thread: `${m.facts.person}, waiting`, claim: `a claim on ${m.claimName || 'a neighbour'}` })[k]).join('; ')}.`,
   bishop: (m) => `${m.facts.person}'s followers, let be since ${m.sinceYear}.`,
   lastheir: (m) => `Your heir is ${m.facts.person}.`,
 };
@@ -652,6 +653,7 @@ function mattersBox(v) {
       : m.kind === 'captive' ? `${m.facts.who === 'ruler' ? `Their ruler${m.facts.name ? `, ${m.facts.name},` : ''}` : 'A son of their ruler'} is in your hands. A ransom would be ${m.facts.price} gold${m.landName ? `, or you may ask ${m.landName}` : ''}.`
       : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
       : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
+      : m.kind === 'inheritance' ? PERSON.inheritance(m)
       : m.facts?.person ? personLine(m)
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;

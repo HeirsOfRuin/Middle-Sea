@@ -281,6 +281,9 @@ export function succeed(s, r, rng, policies, usurp = false) {
   const old = r.ruler, heir = usurp ? null : heirOf(r);
   if (old.held) (s.stats.capt ||= {})[old.setAside ? 'set aside' : 'died held'] = (s.stats.capt[old.setAside ? 'set aside' : 'died held'] || 0) + 1;
   r.regent = null; r.crowned = s.t;
+  // The inheritance (FRAME-story §10 C): next half-year the new ruler is shown what the old reign
+  // left open (matters.js), once the crown is settled.
+  (r.chains ||= []).push({ kind: 'inheritance', at: null, due: s.t + 1 });
   // The chronicle's record of a reign (views.js chronicle): the land held and bound as the ruler
   // died, for its map. Recorded only; no rule reads it.
   if (r.id === s.player) (s.dynasty ||= []).push({ name: old.name, from: old.from ?? 0, to: s.t, age: Math.floor(old.age), fell: !!old.dying, ...(usurp ? { usurped: true } : {}), ...(old.setAside ? { setAside: true } : old.held ? { captive: true } : {}), held: provsOf(s, r.id), bound: boundTo(s, r.id).flatMap((b) => provsOf(s, b.id)) });

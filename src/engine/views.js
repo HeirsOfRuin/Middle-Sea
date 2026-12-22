@@ -437,6 +437,7 @@ export function matters(s) {
     name: !m.at ? null : m.kind === 'rumours' ? m.at : s.prov[m.at] ? placeName(m.at) : s.realms[m.at] ? realmName(s, m.at) : ORDER[m.at] || m.at,
     last: m.answers[m.answers.length - 1].id,
     ...(m.facts?.land ? { landName: placeName(m.facts.land) } : {}),
+    ...(m.facts?.claimOn && s.realms[m.facts.claimOn] ? { claimName: realmName(s, m.facts.claimOn) } : {}),
     ...(m.facts?.since != null ? { sinceYear: when(m.facts.since).year } : {}),   // a thread's first beat (FRAME-story layer 2)
     who: m.kind !== 'rumours' && s.realms[m.at] && m.at !== s.player ? whoOf(s, m.at) : null,   // who sits for it (FRAME-phase3 F)
   }));

@@ -26,7 +26,7 @@ const MATTERS = {
   loan: ['take', 'decline'], creditors: ['pay', 'concession', 'default'], feud: ['judge', 'side', 'ignore'], feast: ['host', 'decline'],
   bastard: ['acknowledge', 'pension', 'deny'], pretender: ['crush', 'buy', 'ignore'], fire: ['rebuild', 'corvee', 'let'], scholars: ['patron', 'decline'],
   // A thread's third beat (FRAME-story §10 B, 2026-12-22).
-  restore: ['throne', 'pension', 'keep'], landask: ['fief', 'council', 'refuse'], bishop: ['recognise', 'suppress', 'spread'],
+  restore: ['throne', 'pension', 'keep'], inheritance: ['bankers', 'war', 'thread', 'claim', 'fresh'], landask: ['fief', 'council', 'refuse'], bishop: ['recognise', 'suppress', 'spread'],
   // A captive (FRAME-captive, 2026-12-10): the captor's answers, the captive realm's, a ransom owed.
   captive: ['ransom', 'terms', 'keep'], ransom: ['pay', 'instal', 'cede', 'crown', 'leave'], owed: ['pay', 'default'],
 };
@@ -70,6 +70,7 @@ for (const [k, as] of Object.entries(ANSWERS)) {
     console.log(`  ${a.padEnd(9)} Legacy ${p.diff >= 0 ? '+' : ''}${p.diff.toFixed(3)}±${p.se.toFixed(3)}${p.real ? '' : ' ~'}  win ${win.padStart(5)}%  best on ${(100 * best[j] / Math.max(1, apart)).toFixed(0).padStart(3)}% of seeds`);
   });
 }
+if (KINDS.includes('inheritance')) { const n = base.reduce((a, r) => a + r.succ.length, 0), had = base.reduce((a, r) => a + (r.met?.inheritance || 0), 0); console.log(`\nsuccessions with something to hand on (judged arm): ${had} of ${n}, ${(100 * had / Math.max(1, n)).toFixed(0)}%`); }
 if (KINDS.length) console.log(`\ncame (judged arm, share of runs): ${KINDS.map((k) => `${k} ${(100 * base.filter((r) => r.met?.[k]).length / base.length).toFixed(0)}%`).join(', ')}`);
 if (MOMENTS) { const took = pool('antipope:antipope'); console.log(`\nthe pope in your hands, in runs forced to take the other pope's crown: ${(100 * took.filter((r) => r.moments?.includes('popetaken')).length / took.length).toFixed(0)}%`); }
 if (MOMENTS) console.log(`\nfired (judged arm): ${Object.keys(ANSWERS).map((k) => `${k} ${(100 * base.filter((r) => r.moments?.includes(k)).length / base.length).toFixed(0)}%`).join(', ')}`);

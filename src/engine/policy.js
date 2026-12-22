@@ -647,6 +647,9 @@ export function matterAnswer(o, s, r, mt) {
     case 'restore': return o.vassalize && m > 0 ? 'throne' : ok('pension') && r.gold >= 80 * k ? 'pension' : 'keep';
     case 'landask': return ok('fief') && o.vassalize && m < 0 ? 'fief' : warlike(o) && m > 15 ? 'refuse' : 'council';
     case 'bishop': return m > 10 ? 'recognise' : o.war === 'always' ? 'suppress' : 'spread';
+    // The inheritance: pay the bankers when the gold allows, rally a realm at war, else bring the
+    // waiting thread forward or press the claim as the temper leans; a fresh start otherwise.
+    case 'inheritance': return ok('bankers') && r.gold >= 2 * -mt.answers[0].gold ? 'bankers' : ok('war') ? 'war' : ok('claim') && warlike(o) ? 'claim' : ok('thread') && m > 0 ? 'thread' : 'fresh';
     // A house's moments (moments.js). A warlike temper takes the war; a realm short of authority
     // takes what steadies it; a rich one pays where paying is offered.
     case 'heirless': return warlike(o) ? 'take' : ok('buy') && r.gold >= 160 * k ? 'buy' : 'recognise';

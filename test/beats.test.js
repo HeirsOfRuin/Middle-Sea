@@ -93,3 +93,43 @@ test('a backed claim, a son paid off and a sect let be each start their thread',
   answerMatters(s, r, { k2: 'accommodate' });
   assert.ok(r.chains.some((c) => c.kind === 'bishop' && c.person === 'Ramon'));
 });
+
+// The inheritance (FRAME-story §10 C): at a succession the new ruler is shown what the old reign
+// left open, one road for each of up to three, and a fresh start.
+test('the inheritance lists a loan, a war and a waiting thread, and each road does what it says', () => {
+  const s = game(), r = s.realms[s.player];
+  const x = Object.values(s.realms).find((y) => y.alive && y.id !== r.id && provsOf(s, y.id).length);
+  r.loan = { pay: 5, until: s.t + 10 };
+  s.wars.push({ a: [r.id], d: [x.id], t: s.t });
+  r.chains = [{ kind: 'inheritance', at: null, due: s.t }, { kind: 'bishop', at: r.capital, due: s.t + 20, person: 'Ramon', since: s.t - 30 }];
+  r.gold = 500;
+  const mt = mattersOf(s, r).find((m) => m.kind === 'inheritance');
+  assert.deepEqual(mt.answers.map((a) => a.id), ['bankers', 'war', 'thread', 'fresh']);
+  assert.equal(mt.answers[0].gold, -Math.round(5 * 10 * D.matters.inheritLoan));
+  answer(s, r, 'inheritance', 'bankers');
+  assert.equal(r.loan, null);
+  r.chains = [{ kind: 'inheritance', at: null, due: s.t }, { kind: 'bishop', at: r.capital, due: s.t + 20, person: 'Ramon', since: s.t - 30 }];
+  answer(s, r, 'inheritance', 'thread');
+  assert.equal(r.chains.find((c) => c.kind === 'bishop').due, s.t + 1);
+});
+
+test('a reign that left nothing open shows no inheritance', () => {
+  const s = game(), r = s.realms[s.player];
+  r.loan = null; r.claims = {}; s.wars = s.wars.filter((w) => !w.a.includes(r.id) && !w.d.includes(r.id));
+  r.chains = [{ kind: 'inheritance', at: null, due: s.t }];
+  assert.ok(!mattersOf(s, r).some((m) => m.kind === 'inheritance'));
+  assert.equal(r.chains.length, 0);
+});
+
+test('the exile\'s return waits twenty years from the backing, whatever the claim', () => {
+  const s = game(), r = s.realms[s.player];
+  const x = Object.values(s.realms).find((y) => y.alive && y.id !== r.id && provsOf(s, y.id).length >= 2);
+  s.matters = { [r.id]: [{ key: 'k1', kind: 'claimant', at: x.id, facts: { person: 'Alfonso' }, t: s.t, due: s.t, answers: [{ id: 'back', ok: true }, { id: 'refuse', ok: true }] }] };
+  answerMatters(s, r, { k1: 'back' });
+  const c = r.chains.find((y) => y.kind === 'restore');
+  assert.equal(c.until, s.t + D.matters.restoreWait);
+  s.t += 30; delete r.claims[x.id];
+  const pid = c.from.find((p) => p !== x.capital) || c.from[0];
+  s.prov[pid].owner = r.id;
+  assert.ok(mattersOf(s, r).some((m) => m.kind === 'restore'), 'still waiting after the claim lapsed');
+});
