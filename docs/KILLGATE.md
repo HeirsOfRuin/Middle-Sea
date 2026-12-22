@@ -17,6 +17,35 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
 <<<<<<< HEAD
+## R34 The inheritance card, and the exile's twenty years (2026-12-22)
+
+The author (2026-12-18): "Yes, yes" to FRAME-story §10 C. Commit `0887409` (code
+`803590f72584`): at every succession, for every realm, the next half-year brings a matter listing
+what the old reign left open (a loan, a war, a person a thread waits on, a claim), one road each
+for up to three, and a fresh start. The exile's return waits twenty years from the backing.
+
+**gate:best** (1,600 runs, paired against R33's `09f6de50bcf1`): pooled **16.8 ±0.9%**, change
+**−0.1 ±1.1 ~**; every house in band, 13.0 (Castile) to 21.0 (Hungary). No house's win moves past
+2 SE; Rum's Legacy median does (+0.17 ±0.08, wins +5.0 ±3.3 ~).
+
+**Forced** (`node sim/matters.js 40 --kinds=inheritance,restore`: 8 houses x 40 seeds, 9 arms,
+2,880 runs):
+
+| | Result |
+|---|---|
+| Successions with something to hand on | **895 of 1,141, 78%** (the frame asks 60%) |
+| Runs with an inheritance | 93% |
+| The inheritance's roads, best on (212 seeds where they differ) | pay the bankers 13, rally the army 36, send for the one who waits 16, press the claim 22, begin afresh 13 |
+| The exile's return | 1% of runs (4 seeds of 320; was 1 seed) |
+
+With five roads an even share is 20%; the bankers and the fresh start, at 13%, are under the 15%
+bar by less than its noise on 212 seeds (about ±2.5 points). No road moves Legacy past 2 SE.
+
+**The exile's return stays rare** with twenty years to come: few strategic runs back an exile
+and then win his realm's land. It is the rarest of the third beats by design of its chain, not
+of its wait; to make it common the backing itself would have to come more often (the refugee
+comes at 0.1 a half-year to a realm that may shelter him). Left as it is unless the author asks.
+
 ## R33 A thread's third beat, and two of Sicily's moments widened (2026-12-22)
 
 The author (2026-12-18): "Yes, yes" to FRAME-story §10, A then B then C. Commit `38df904` (code

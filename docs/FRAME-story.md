@@ -166,7 +166,11 @@ the son's and the bishop's beats come in 9% of runs each, every road best somewh
 return almost never (a fix proposed). Two moments widened; all nine now pass, the pope's as a
 chained moment (32% of runs that take the other pope's crown).
 
-**Next**: the inheritance card (§10 C).
+**Built, 2026-12-22: the inheritance card (§10 C).** At each succession the new ruler is shown
+what the old reign left open and one road for each of up to three (pay the bankers, rally the
+army, send for the one who waits, press the old claim), or a fresh start. Measured (KILLGATE R34):
+78% of successions hand something on (the bar is 60%); every road best on 13 to 36% of seeds;
+gate:best 16.8 ±0.9%, −0.1 ±1.1 ~. **§10 is built.**
 
 ## 10. Proposal for the author (2026-12-18): what is built next
 
