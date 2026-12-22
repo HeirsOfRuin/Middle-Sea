@@ -237,3 +237,9 @@ holders from `HISTORY.md` §11), drawn on 1347's own grid (`tools/build-map.mjs 
 writes `src/data/map-era1347.js`; 1100's map is byte-identical), and 1347 wears its own page, a
 portolan chart (`styles.css`, `data-era`; `map.js` draws the rhumb lines and the rose). Still
 1100's: the research tree, the buildings and the trade routes.
+
+**2026-12-22: the era's own systems** (SPEC 2026-12-22; HISTORY §14). Piece D's research tree,
+buildings, routes and troop names are built: `advances.js`, `buildings.js` and `trade.js` hold a
+table for each era and fill the exported one in place on `onEra`; `era1347.js` ARMY renames the
+troops. The late-century rules this frame named (free companies, the Western Schism) are next,
+each framed for the author before it is built; the bombards are an advance now, not a rule.

@@ -39,7 +39,13 @@ export const CULTURE_ARMY = {
   berber: { names: { ...MUSLIM, light: 'Zanata horse' }, own: 'light' }, andalusi: { names: { ...MUSLIM, light: 'Jinetes' }, own: 'light' },
   persian: { names: { ...MUSLIM, heavy: 'Ghulams' }, own: 'heavy' }, rus: { names: RUS, own: 'heavy' },
 };
-export const armyOf = (culture) => CULTURE_ARMY[culture] || { names: LATIN, own: null };
+/** The era's changes to a culture's names and own type, filled in place by src/data/era.js (1100:
+ *  none; 1347: era1347.js ARMY). */
+export const ARMY_ERA = {};
+export const armyOf = (culture) => {
+  const base = CULTURE_ARMY[culture] || { names: LATIN, own: null }, e = ARMY_ERA[culture];
+  return e ? { names: { ...base.names, ...e.names }, own: e.own ?? base.own } : base;
+};
 /** The Latin lands of the Levant, where the light horse are Turcopoles. */
 export const OUTREMER = new Set(['jerusalem', 'jaffa', 'acre', 'tyre', 'ascalon', 'tripoli', 'antioch', 'edessa', 'cilicia']);
 /** What a realm calls each type: its culture's names, and Turcopoles for a Latin house whose capital is in the Levant. */

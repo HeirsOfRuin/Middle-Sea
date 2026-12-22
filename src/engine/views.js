@@ -12,7 +12,8 @@ import { income, landIncome, manpower, power } from './realm.js';
 import { canPost, cannotGrowPost, influence, maxPosts, postLevel, swayed } from './trade.js';
 import { canCharter, cannotLane, goodOf, hubsOf, laneOf, postGain, ROUTES, tradeIncome } from './routes.js';
 import { ROUTES as ROUTE_DATA } from '../data/trade.js';
-const ROUTE_NAMES = Object.fromEntries(ROUTE_DATA.map((r) => [r.id, r.name]));
+// The era's route names (ROUTE_DATA is filled in place when the era changes).
+const ROUTE_NAMES = new Proxy({}, { get: (_, id) => ROUTE_DATA.find((r) => r.id === id)?.name });
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
 import { aheadIn, BEATS, canAttack, commitOf, excuse, occupiedValue, PLANS, sidesWith, targets, warKey } from './war.js';

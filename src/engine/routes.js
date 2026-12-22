@@ -122,6 +122,8 @@ export function tradeHalfYear(s) {
     r.ventures = r.ventures.filter((v) => {
       if (v.back > s.t) return true;
       const route = ROUTES.find((x) => x.id === v.route);
+      // A venture on a route its era no longer has (a save of 1347 from before its routes): the stake comes home.
+      if (!route) { r.gold += v.gold; return false; }
       const cut = routeCut(s, route);
       let back = v.gold * (1 + D.ventureRate * routeValue(s, route) / D.ventureNorm * (1 + realmFx(s, r, 'venture')));
       const guarded = laneOf(r, v.route) >= 2;

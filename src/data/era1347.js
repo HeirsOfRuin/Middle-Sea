@@ -183,10 +183,15 @@ for (const [realm, pids] of Object.entries(HELD)) for (const pid of pids) {
   if (OWNER[pid]) throw new Error(`era1347: ${pid} held twice`);
   OWNER[pid] = realm;
 }
+// The trade hubs of 1347 beyond 1100's (src/data/trade.js routes): Caffa (in ADDED), Lübeck (in
+// Saxony), Trebizond and Tabriz on the silk road, Sijilmasa at the end of the gold road.
+const HUBS = new Set(['saxony', 'trebizond', 'tabriz', 'sijilmasa']);
 const PROVINCES = [...P1100, ...ADDED].map(([id, lat, lon, , faith, culture, dev, walls, ...flags]) => {
   if (!OWNER[id]) throw new Error(`era1347: no holder for ${id}`);
   const c = CHANGED[id] || [];
-  return [id, lat, lon, OWNER[id], c[0] ?? faith, c[1] ?? culture, c[2] ?? dev, c[3] ?? walls, ...flags.filter((f) => f !== 'holy')];
+  const f = flags.filter((x) => x !== 'holy');
+  if (HUBS.has(id) && !f.includes('hub')) f.push('hub');
+  return [id, lat, lon, OWNER[id], c[0] ?? faith, c[1] ?? culture, c[2] ?? dev, c[3] ?? walls, ...f];
 });
 
 // Holy places in 1347. The Abbasid caliph sat in Cairo under the Mamluks from 1261 (from memory).
@@ -500,9 +505,25 @@ const HISTORIC = {
   ],
 };
 
+/** What the armies of 1347 are called, where a culture's differ from 1100's (src/data/army.js
+ *  armyOf), and the type a culture is known for where that changed. JUDGEMENT, from memory, names
+ *  checked as names only: men-at-arms in plate in place of knights, England's longbowmen (its own
+ *  type now the archer: Crécy, 1346), the Genoese crossbowmen, the Ottomans' sipahis and azaps,
+ *  hobelars, and gunners for the engineers from the bombards' time. */
+const LATIN_1347 = { heavy: 'Men-at-arms', spear: 'Pikemen', light: 'Hobelars', engineers: 'Gunners' };
+const ARMY = {
+  frankish: { names: LATIN_1347 }, occitan: { names: { ...LATIN_1347, light: 'Almogavars' } },
+  english: { names: { ...LATIN_1347, archer: 'Longbowmen' }, own: 'archer' }, german: { names: LATIN_1347 },
+  italian: { names: { ...LATIN_1347, archer: 'Genoese crossbowmen' } }, iberian: { names: { ...LATIN_1347, light: 'Jinetes' } },
+  magyar: { names: { ...LATIN_1347, light: 'Horse archers' } }, west_slav: { names: LATIN_1347 }, celtic: { names: { ...LATIN_1347, spear: 'Galloglass' } },
+  turkic: { names: { heavy: 'Sipahis', spear: 'Azaps', archer: 'Foot archers', light: 'Akıncı raiders', engineers: 'Gunners' } },
+  greek: { names: { heavy: 'Kavallarioi', spear: 'Infantry of the themes', archer: 'Toxotai', light: 'Turkopouloi', engineers: 'Gunners' } },
+  baltic: { names: { heavy: 'Boyars', spear: 'Spearmen', archer: 'Bowmen', light: 'Horse raiders', engineers: 'Engineers' } },
+};
+
 // The house cuts of 1347 (sim/hard.js --era=era1347).
 import { HARD } from './hard-era1347.js';
 // The sea lanes: 1100's, and the galleys' run from Caffa to Pera and Trebizond.
 const SEA = [...SEA1100, ['caffa', 'pera'], ['caffa', 'trebizond']];
 export const E1347 = { ERA, PROVINCES, SEA, HOLY, REALMS, PLAYABLE, customOf, stylesOf, FAMILIES, HOUSES,
-  REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD, DIFFICULTY: {}, OUTREMER: [], HELD };
+  REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD, DIFFICULTY: {}, OUTREMER: [], ARMY, HELD };

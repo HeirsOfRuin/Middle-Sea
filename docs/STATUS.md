@@ -40,7 +40,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   showed 1100's).
   Built ahead of Phase 4 on that word (SPEC). Its twenty missing provinces are in, on its own map, and
   it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
-  gate:best on them is running. It still uses 1100's research tree, buildings and trade routes.
+  and its own research tree, buildings, trade routes and troop names (2026-12-22, the author:
+  "build up the other systems needed for the era"; SPEC). gate:best on the map and the systems
+  together is running; the cuts below were fitted before either. Next: frame the free companies
+  and the Western Schism for the author.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways
   (Aragon 15.5, Byzantium 13.5, 200 runs each); pooled over 400 runs Aragon 13.0 ±1.7 and

@@ -18,7 +18,7 @@ import { HISTORIC } from './objectives.js';
 import { HARD } from './hard.js';
 import { DIFFICULTY } from './difficulty.js';
 import { HOUSE_COLOURS } from './colours.js';
-import { OUTREMER } from './army.js';
+import { OUTREMER, ARMY_ERA } from './army.js';
 
 export const ERA = {};
 export const PROVINCES = [];
@@ -69,7 +69,7 @@ export function useEra(id = 'era1100') {
   fill(REALMS, e.REALMS); fill(PLAYABLE, e.PLAYABLE);
   RULES.customOf = e.customOf; RULES.stylesOf = e.stylesOf;
   fill(FAMILIES, e.FAMILIES); fill(HOUSES, e.HOUSES); fill(REALM_NAMES, e.REALM_NAMES); fill(HISTORIC, e.HISTORIC);
-  fill(HARD, e.HARD); fill(DIFFICULTY, e.DIFFICULTY); fill(HOUSE_COLOURS, e.HOUSE_COLOURS); fill(OUTREMER, e.OUTREMER || []);
+  fill(HARD, e.HARD); fill(DIFFICULTY, e.DIFFICULTY); fill(HOUSE_COLOURS, e.HOUSE_COLOURS); fill(OUTREMER, e.OUTREMER || []); fill(ARMY_ERA, e.ARMY || {});
   D.turns = e.ERA.turns;
   for (const fn of hooks) fn();
 }

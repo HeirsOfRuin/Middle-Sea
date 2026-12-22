@@ -22,13 +22,17 @@
 // doubled: on 60 seeds a house that took learning's worth from 5.3 +/-1.8 to 9.2 +/-2.0 points.
 // Research is not doubled, so a century still learns about the author's seven.
 
+import { ERA, onEra } from './era.js';
+
 const LATIN = (r) => r.faith === 'latin';
 const MUSLIM = (r) => r.faith === 'sunni' || r.faith === 'shia';
 const GREEK = (r) => r.culture === 'greek';
 
 export const BRANCHES = ['war', 'land', 'trade', 'learning'];
 
-export const ADVANCES = {
+//   learned  the advance is learning enough to change the law of succession (laws.js holdOf)
+//   plague   a plague wave passes into its provinces this share less (plague.js); 1347 only
+const A1100 = {
   // War.
   lance: { branch: 'war', from: 1100, start: LATIN, fx: { heavy: 0.3 } },
   crossbow: { branch: 'war', from: 1100, start: LATIN, fx: { archer: 0.4, walls: 0.5 } },
@@ -48,13 +52,68 @@ export const ADVANCES = {
   credit: { branch: 'trade', from: 1130, start: null, needs: (r) => LATIN(r), fx: { income: 0.1, orderCost: 0.5 } },
   compass: { branch: 'trade', from: 1187, start: null, fx: { trade: 0.3 } },
   // Learning.
-  law: { branch: 'learning', from: 1100, start: null, fx: { auth: 0.6, vassal: 10 } },
+  law: { branch: 'learning', from: 1100, start: null, fx: { auth: 0.6, vassal: 10, learned: 1 } },
   schools: { branch: 'learning', from: 1100, start: (r) => GREEK(r) || r.faith === 'shia', fx: { research: 0.2 } },
   translation: { branch: 'learning', from: 1125, start: null, fx: { research: 0.2 } },
-  madrasa: { branch: 'learning', from: 1100, start: (r) => r.faith === 'sunni', needs: MUSLIM, fx: { auth: 0.4, loy: 6 } },
+  madrasa: { branch: 'learning', from: 1100, start: (r) => r.faith === 'sunni', needs: MUSLIM, fx: { auth: 0.4, loy: 6, learned: 1 } },
   reckoning: { branch: 'learning', from: 1100, start: MUSLIM, fx: { income: 0.1 } },
 };
-export const ADVANCE_IDS = Object.keys(ADVANCES);
 
-/** The province whose holder learns translation for less (Toledo, Archbishop Raymond 1126-51). */
-export const CHEAPER_AT = { translation: 'toledo' };
+// The Pestilence's own tree (2026-12-22, the author: "build up the other systems needed for the
+// era"). Five a branch, as 1100's. What 1100 learned is the ground every realm of 1347 stands on,
+// so it is not in the tree. FROM MEMORY, NOT CHECKED: the years an advance opens and who holds it
+// in 1347 (docs/HISTORY.md §14 lists each as unchecked); how much each does is judgement, at
+// 1100's strengths so the two trees weigh alike.
+const ENGLISH = (r) => r.culture === 'english';
+const ITALIAN = (r) => r.culture === 'italian';
+const OTTOMAN = (r) => r.culture === 'turkic' && r.faith === 'sunni';
+const A1347 = {
+  // War. The longbow is England's at Crécy (1346); plate is general by about 1380; the pike the
+  // Swiss and Flemings stood with; the great bombards that broke walls from about 1420; the
+  // Ottomans' slave infantry, from about 1380.
+  longbow: { branch: 'war', from: 1347, start: ENGLISH, fx: { archer: 0.5 } },
+  plate: { branch: 'war', from: 1380, start: null, fx: { heavy: 0.4 } },
+  pike: { branch: 'war', from: 1350, start: null, fx: { spear: 0.5, hold: 0.15 } },
+  bombard: { branch: 'war', from: 1420, start: null, fx: { siege: 1.2 } },
+  janissary: { branch: 'war', from: 1380, start: null, only: OTTOMAN, fx: { spear: 0.3, archer: 0.3, auth: 0.3 } },
+  // Land. After the plague, land went to sheep and wages rose; the Low Countries drained their
+  // marshes; fulling mills and the silver and gold mines of Bohemia and Hungary; quarantine from
+  // Ragusa, 1377.
+  pasture: { branch: 'land', from: 1350, start: null, fx: { income: 0.1, growth: 0.2 } },
+  drainage: { branch: 'land', from: 1347, start: (r) => r.capital === 'holland' || r.capital === 'flanders', fx: { growth: 0.5 } },
+  fulling: { branch: 'land', from: 1347, start: LATIN, fx: { income: 0.12 } },
+  quarantine: { branch: 'land', from: 1377, start: null, fx: { plague: -0.4, loy: 3 } },
+  mining: { branch: 'land', from: 1347, start: (r) => r.capital === 'bohemia' || r.capital === 'esztergom', fx: { income: 0.1, levy: 0.05 } },
+  // Trade. The Italian books and bills, sea insurance, the Hanse's counting houses (its first
+  // diet, 1356), the carrack.
+  doubleentry: { branch: 'trade', from: 1347, start: ITALIAN, fx: { income: 0.1, trade: 0.1 } },
+  bills: { branch: 'trade', from: 1347, start: ITALIAN, needs: (r) => r.faith !== 'pagan', fx: { venture: 0.5, orderCost: 0.3 } },
+  insurance: { branch: 'trade', from: 1350, start: null, fx: { trade: 0.3 } },
+  kontor: { branch: 'trade', from: 1356, start: (r) => r.culture === 'german' && r.faith === 'latin', fx: { trade: 0.3 } },
+  carrack: { branch: 'trade', from: 1400, start: null, fx: { trade: 0.3 } },
+  // Learning. Universities spread east (Prague 1348, Kraków 1364, Vienna 1365); the written
+  // chancery of a king's government; the striking clock; the humanists; the madrasa of the
+  // Mamluk and Ottoman lands.
+  universities: { branch: 'learning', from: 1347, start: (r) => LATIN(r) && ['frankish', 'english', 'italian', 'iberian', 'occitan'].includes(r.culture), fx: { research: 0.2 } },
+  chancery: { branch: 'learning', from: 1347, start: null, fx: { auth: 0.6, vassal: 10, learned: 1 } },
+  clocks: { branch: 'learning', from: 1350, start: null, fx: { research: 0.1, income: 0.05 } },
+  humanism: { branch: 'learning', from: 1400, start: null, needs: LATIN, fx: { research: 0.2, auth: 0.2 } },
+  madrasa: { branch: 'learning', from: 1347, start: (r) => r.faith === 'sunni', needs: MUSLIM, fx: { auth: 0.4, loy: 6, learned: 1 } },
+};
+
+/** The era's tree, filled in place when the era changes (src/data/era.js: the phone's bundle
+ *  copies references, so these stay the same objects). */
+export const ADVANCES = {};
+export const ADVANCE_IDS = [];
+/** The province whose holder learns an advance for less: Toledo's translators (Archbishop
+ *  Raymond 1126-51) in 1100; Prague's university (1348) in 1347. */
+export const CHEAPER_AT = {};
+const TREES = { era1100: [A1100, { translation: 'toledo' }], era1347: [A1347, { universities: 'bohemia' }] };
+onEra(() => {
+  const [tree, cheap] = TREES[ERA.id] || TREES.era1100;
+  for (const k of Object.keys(ADVANCES)) delete ADVANCES[k];
+  Object.assign(ADVANCES, tree);
+  ADVANCE_IDS.length = 0; ADVANCE_IDS.push(...Object.keys(tree));
+  for (const k of Object.keys(CHEAPER_AT)) delete CHEAPER_AT[k];
+  Object.assign(CHEAPER_AT, cheap);
+});

@@ -41,7 +41,7 @@ export function seedTech(r) {
 export function realmFx(s, r, key) {
   if (!r?.tech || s.opts.noTech) return 0;
   let v = 0;
-  for (const id in r.tech) v += ADVANCES[id].fx[key] || 0;
+  for (const id in r.tech) v += ADVANCES[id]?.fx[key] || 0;   // an advance of another era (a save of 1347 before its tree) counts nothing
   if (!s.opts.noBuildings) for (const pid of provsOf(s, r.id)) for (const b of s.prov[pid].bld || []) v += BUILDINGS[b].realm?.[key] || 0;
   return v;
 }
