@@ -36,7 +36,7 @@ export function legacy(s, house) {
   // A house the player founded (a new house or a lord) is measured against its own start, not
   // the floor of 6 (the author, 2026-11-30: half the thrones could not be won by a founded house).
   const own = s.founder && s.realms[s.player]?.house === house;
-  return h && h.start > 0 ? h.sum / (Math.max(h.start, own ? D.legacyBaseFounded : D.legacyBase) * D.turns) + objectiveBonus(s, house) : 0;
+  return h && h.start > 0 ? h.sum / (Math.max(h.start, own ? D.legacyBaseFounded : D.legacyBase) * D.turns) + objectiveBonus(s, house) + (h.extra || 0) : 0;   // extra: the council's credit (late.js)
 }
 /** The ladder: every house that started with at least 4 of value, the player's excepted. */
 export function ladder(s) {

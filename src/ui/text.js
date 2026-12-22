@@ -42,6 +42,11 @@ export const MATTER = {
   court: { title: 'The pestilence in {name}, where the court sits', answers: { leave: 'The court leaves the city', stay: 'The ruler stays' } },
   wages: { title: 'The labourers of {name} ask for higher wages', answers: { hold: 'Hold wages by law', free: 'Grant freedoms for service', rise: 'Let wages rise' } },
   penitents: { title: 'Penitents on the roads of {name}', answers: { lead: 'Lead the processions', forbid: 'Forbid them' } },
+  // The late century of 1347 (the engine's late.js; docs/FRAME-late1347.md).
+  company: { title: 'A free company in {name}', answers: { send: 'Pay them to move on', hire: 'Take them into your pay', fight: 'Ride out against them' } },
+  obey: { title: 'Two popes', answers: { rome: 'Obey the pope in Rome', avignon: 'Obey the pope in Avignon', wait: 'Wait a year' } },
+  council: { title: 'The council to end the Schism', answers: { send: 'Send envoys', keep: 'Keep the gold' } },
+  depose: { title: 'The other pope, in {name}', answers: { depose: 'Depose him', leave: 'Leave him be' } },
   // Sicily's moments (the engine's moments.js; docs/FRAME-story.md §10 A).
   heirless: { title: '{name} without a grown heir', answers: { take: 'Sail and take it', buy: 'Buy the barons', recognise: 'Recognise the new duke' } },
   antipope: { title: 'A crown from the other pope', answers: { antipope: 'Take the crown from the other pope', buy: 'Buy the true pope\'s blessing', wait: 'Wait for the true pope' } },
@@ -316,6 +321,11 @@ function said(e, name) {
     case 'broke away': return [`${e.n} ${e.n === 1 ? 'province' : 'provinces'} broke away in ${e.cause === 'succession' ? 'the succession' : 'revolt'}.`, 'bad'];
     case 'plague begins': return [e.n === 1 ? `The pestilence has broken out at ${at(e.at)}. The ships carry it.` : `The pestilence has come back, at ${at(e.at)}.`, 'bad'];
     case 'plague': return [`The pestilence is in ${at(e.at)}. Its dues and levy will be short for years.`, 'bad'];
+    case 'company formed': return [`Your mercenaries, unpaid after the peace, have become a free company of ${Math.round(e.men * 1000).toLocaleString('en')} in ${at(e.at)}.`, 'bad'];
+    case 'company beaten': return [`The free company in ${at(e.at)} is broken.`, 'good'];
+    case 'company held': return [`The free company in ${at(e.at)} beat off your men.`, 'bad'];
+    case 'schism': return ['The cardinals have chosen two popes: one in Rome, one at Avignon. Every Latin court must choose which to obey.', 'war'];
+    case 'schism ends': return [e.by ? `The council has ended the Schism, and ${name(e.by)} ${v(e.by, 'has', 'have')} the credit for it.` : 'The council has ended the Schism.', 'good'];
     case 'plague death': return [e.who === 'ruler' ? `${e.name || 'The ruler'} has the pestilence.` : `${e.name || `The ruler's ${e.who}`} has died of the pestilence.`, 'bad'];
     case 'holy war': return [e.mine ? `You called a holy war on ${at(e.on)}.` : `A holy war is called by ${FAITH[e.faith] || e.faith}, through ${name(e.caller)}: on ${at(e.on)}.`, 'war'];
     case 'answered': return [`The call came to your court, and by your standing order you ${ANSWER[e.answer] || e.answer}.`, ''];

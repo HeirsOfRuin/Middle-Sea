@@ -10,6 +10,7 @@
 // besieges it or raids it; an army in its own occupied province frees it. One rule for the
 // player and every rival (game-building rule 7).
 
+import { hired } from './late.js';
 import { FAMILY } from '../data/faiths.js';
 import { troopNames } from '../data/army.js';
 import { D } from '../data/tuning.js';
@@ -240,7 +241,7 @@ export function campaign(s, policies) {
   for (const r of alive(s)) {
     if (!warsOf(s, r.id).length || policies(r).hire === false) continue;
     const k = mercsFor(s, r, r.gold, policies(r).hireKeep);
-    if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
+    if (k > 0.5) { r.men += k; r.gold -= k * D.mercCost; hired(s, r, k); if (r.id === s.player) s.stats.mercs = (s.stats.mercs || 0) + k; }
   }
   // The armed pilgrimage: a latin realm holding Jerusalem is sent men every summer.
   const jh = s.realms[s.prov.jerusalem.owner];

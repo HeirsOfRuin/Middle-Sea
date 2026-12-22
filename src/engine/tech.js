@@ -8,6 +8,7 @@
 // provFx below: income and levy (realm.js), sieges (armies.js), battle worth (army.js), trade
 // (routes.js), authority (turn.js), loyalty (authority.js), regiments kept (army.js).
 
+import { looted } from './late.js';
 import { ADVANCES, ADVANCE_IDS, CHEAPER_AT } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 import { D } from '../data/tuning.js';
@@ -56,6 +57,8 @@ export function cheapFor(s, r, type) {
 export function provFx(s, p, r, key) {
   // A plague's scar on the province's dues and levy (plague.js); none outside an era with one.
   if (p.sick) return plagueFx(s, p, key) + provFx(s, { ...p, sick: null }, r, key);
+  // A free company looting it this half-year takes its dues and levy (late.js).
+  if (p.looted !== undefined && (key === 'income' || key === 'levy') && looted(s, p)) return -1;
   if (s.opts.noBuildings || !p.bld?.length) return 0;
   let v = 0;
   for (const b of p.bld) {

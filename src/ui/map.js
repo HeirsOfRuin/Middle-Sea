@@ -375,8 +375,9 @@ export class MapView {
         g.beginPath(); g.moveTo(x, y - 2); g.lineTo(x, y + h + 9); g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
         if (a.selected) { g.strokeStyle = css('--vermilion'); g.lineWidth = 2.5; g.strokeRect(x - 3, y - 3, w + 6, h + 11); }
         g.font = `600 ${a.mine ? 12 : 11}px ${FONT_BODY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.lineWidth = 2.5; g.strokeStyle = `rgba(${halo},.9)`; g.strokeText(a.label, x + w / 2, y + h / 2 + 1);
-        g.fillStyle = ink; g.fillText(a.label, x + w / 2, y + h / 2 + 1);
+        // A free company's pennon is dark: its number in the ground's colour, without a halo.
+        if (!a.company) { g.lineWidth = 2.5; g.strokeStyle = `rgba(${halo},.9)`; g.strokeText(a.label, x + w / 2, y + h / 2 + 1); }
+        g.fillStyle = a.company ? css('--card') : ink; g.fillText(a.label, x + w / 2, y + h / 2 + 1);
       });
     }
     // Labels: realms in spaced capitals when the whole sea is in view, provinces in italic when

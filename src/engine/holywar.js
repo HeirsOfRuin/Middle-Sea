@@ -2,6 +2,7 @@
 // Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
+import { sameObedience } from './late.js';
 import { HOLY } from '../data/era.js';
 import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
@@ -105,7 +106,8 @@ export function holyCall(s, policies, faith) {
   const inf = influence(s);
   // The vote is the faith's own: Byzantium may ask for a crusade, but the latin houses choose
   // who leads it.
-  const ofFaith = (r) => r.faith === faith && can(r);
+  // In the Schism a Latin war is the caller's obedience's (late.js).
+  const ofFaith = (r) => r.faith === faith && can(r) && sameObedience(s, r, preacher);
   const ok = (r) => ofFaith(r) && !s.wars.some((w) => w.a[0] === r.id) && holyTarget(s, r, faith);
   const pool = alive(s).filter(ofFaith);
   const voters = [...pool].sort((a, b) => weight(s, b, inf) - weight(s, a, inf) || (a.id < b.id ? -1 : 1)).slice(0, E().voters);
@@ -177,7 +179,7 @@ function launch(s, policies, faith, caller, target, foe, z) {
   news(s, 'holy war', { faith, on: target, caller: caller.id, mine: caller.id === s.player });
   // The answer: every realm of the faith within reach, player and rivals alike.
   const pool = alive(s).filter((f) => f.id !== caller.id && !w.a.includes(f.id) && !w.d.includes(f.id)
-    && (faith === 'sunni' ? f.faith === 'sunni' && hops(f.capital, target) <= D.jihadReach : f.faith === 'latin')
+    && (faith === 'sunni' ? f.faith === 'sunni' && hops(f.capital, target) <= D.jihadReach : f.faith === 'latin' && sameObedience(s, f, caller))
     && canAttack(s, f, foe));
   for (const f of pool) {
     // The player's answer is a card: the year stops for it (cards.js), and it is carried out

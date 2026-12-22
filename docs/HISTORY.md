@@ -601,3 +601,6 @@ for the era". Each year below opens an advance in play (`from`) or gives who hol
 | Lübeck the Hanse's head (here in Saxony) | Saxony a hub; the Hanse route | from memory; Lübeck is not a province |
 | Sijilmasa and the gold of Mali | the gold road | from memory |
 | Troop names: men-at-arms, hobelars, almogavars, galloglass, Genoese crossbowmen, sipahis, azaps, akıncı | `era1347.js` ARMY | names only, from memory |
+| The Treaty of Brétigny, 1360, and the companies that lived off France and Italy after it (the Great Company, Hawkwood's White Company) | free companies from 1360 (`ERA.late`) | from memory |
+| The double election of 1378 (Urban VI in Rome, Clement VII at Avignon) | the Schism from 1378 | from memory, sure |
+| The Council of Pisa, 1409; the Council of Constance ends the Schism, 1417 | the council from 1409; the end in 1417 | from memory, sure |

@@ -3,6 +3,7 @@
 //
 // A part that changes nothing is decoration; check.js fails it.
 
+import { seatOf } from './late.js';
 import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './authority.js';
@@ -642,6 +643,21 @@ export function matterAnswer(o, s, r, mt) {
     case 'court': { const h = heirOf(r); return h && h.age >= D.adult && m >= 0 ? 'stay' : 'leave'; }
     case 'wages': return m > 10 ? 'hold' : r.men < 0.5 * manpower(s, r.id) ? 'free' : 'rise';
     case 'penitents': return m > 0 && o.war !== 'strategic' ? 'lead' : 'forbid';
+    // The late century (late.js). A realm fights a company it is sure to beat; one at war hires
+    // it where its levy has room; else it pays to send it on if it can spare the gold; else it
+    // fights. It keeps the obedience of the realms it thinks best of (Rome on a tie, and when
+    // none has chosen); sends to the council while it can keep a reserve; deposes the other pope
+    // while its authority is short.
+    case 'company': {
+      const f = mt.facts, cost = (id) => -(mt.answers.find((a) => a.id === id)?.gold || 0);
+      if (f.odds >= 75) return 'fight';
+      if (ok('hire') && s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id))) return 'hire';
+      if (ok('send') && r.gold >= cost('send') + 30) return 'send';
+      return 'fight';
+    }
+    case 'obey': return obeyOf(s, r);
+    case 'council': return ok('send') && r.gold >= -(mt.answers[0].gold || 0) * 3 + 20 && o.war !== 'always' ? 'send' : 'keep';
+    case 'depose': return m < 10 ? 'depose' : 'leave';
     // A house's moments (moments.js). A warlike temper takes the war; a realm short of authority
     // takes what steadies it; a rich one pays where paying is offered.
     case 'heirless': return warlike(o) ? 'take' : ok('buy') && r.gold >= 160 * k ? 'buy' : 'recognise';
@@ -655,6 +671,16 @@ export function matterAnswer(o, s, r, mt) {
     case 'lastheir': return ok('emperor') && o.marry !== 'none' && m < 10 ? 'emperor' : m < 0 ? 'kinsman' : 'home';
     default: return last;
   }
+}
+/** The obedience a Latin realm keeps in the Schism (late.js): the side whose realms it thinks
+ *  best of on the whole, the holder of either seat its own side; Rome on a tie. */
+function obeyOf(s, r) {
+  for (const side of ['rome', 'avignon']) if (s.prov[seatOf(side)]?.owner === r.id) return side;
+  const v = { rome: 0, avignon: 0 };
+  for (const x of Object.values(s.realms)) if (x.alive && x.obey && x.id !== r.id) v[x.obey] += attitude(s, r, x).score;
+  const holder = (side) => s.realms[s.prov[seatOf(side)]?.owner];
+  for (const side of ['rome', 'avignon']) { const h = holder(side); if (h?.alive && h.id !== r.id && h.faith === 'latin') v[side] += attitude(s, r, h).score; }
+  return v.avignon > v.rome ? 'avignon' : 'rome';
 }
 /** The building a realm raises in a province: each open one scored by what it does and what the
  *  realm and the province need (an unruly province a church, a threatened border a keep, a poor

@@ -87,6 +87,21 @@ export const D = {
   //   death: the chance a half-year that the ruler, the spouse or a child dies, living in a
   //     stricken capital; later: a later wave's strength against the first; gap: half-years
   //     between waves, least and most
+  // The late century of 1347 (src/engine/late.js; FRAME-late1347). TUNED, not sourced.
+  //   hired     thousands above the levy at a peace, after hiring in the war, that leave a company
+  //   share     the company's men, as a share of the men above the levy at the peace; cap the most
+  //   lasts     half-years before a company breaks up; least: below this it is gone
+  //   loy       loyalty lost where it loots; march: the chance it moves on each half-year
+  //   veteran   a company's thousand counts this many in a fight; winLoss/lossLoss: the realm's
+  //             loss in thousands per thousand of the company, won or lost; theirLoss its share lost
+  //   sendGold  gold a thousand to send it on (priced by means, as every matter); hireGold to hire
+  //   waits     times a realm may put off its obedience; same/other: what one obedience does to regard
+  //   holdouts  the council ends early once one obedience holds all but this many Latin realms
+  //   envoyGold gold a year sent to the council; endAuth/endLegacy to the realm that sent most
+  //   deposeAuth, deposeAtt: deposing the other pope (authority; the other side's regard, 20 half-years)
+  late: { hired: 2, share: 0.5, cap: 6, lasts: 20, least: 0.3, loy: 5, march: 0.6, veteran: 1.3, winLoss: 0.3,
+    lossLoss: 0.5, theirLoss: 0.2, sendGold: 6, hireGold: 3, waits: 3, same: 10, other: 10, holdouts: 2,
+    envoyGold: 15, endAuth: 5, endLegacy: 0.1, deposeAuth: 3, deposeAtt: 5 },
   plague: { sea: 0.6, road: 0.35, land: 0.18, hub: 0.3, lasts: 3, scar: 8, tax: 0.3, levy: 0.4, loy: 10,
     death: 0.08, later: 0.6, gap: [20, 30],
     // The matters' answers (FRAME-plague §4): closed ports halve the spread by sea and stop the
@@ -454,9 +469,9 @@ export const D = {
     // capAll times a century (cap: the pressing kinds), and not again within gap turns (the
     // pressing kinds: `every`). Twelve new kinds and four that follow from an earlier answer
     // (sect, claimant, creditors, pretender), each `After` a range of turns. Tuned.
-    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10, ports: 12, court: 12, wages: 12, penitents: 12 }, gap: 8,
+    capAll: 4, cap: { debt: 10, unrest: 10, threat: 10, vassal: 10, rumours: 10, fire: 2, relic: 2, bastard: 2, captive: 50, ransom: 50, owed: 10, ports: 12, court: 12, wages: 12, penitents: 12, company: 40, obey: 4, council: 8, depose: 2 }, gap: 8,
     // A captive's matters (captive.js) are pressing: they come first and recur while he is held.
-    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed', 'ports', 'court', 'wages', 'penitents'],
+    pressing: ['rumours', 'debt', 'unrest', 'threat', 'vassal', 'captive', 'ransom', 'owed', 'ports', 'court', 'wages', 'penitents', 'company', 'obey', 'council', 'depose'],
     // Spread over the century (the author's Castile century, 2026-12-14: 39 and 37 matters in the
     // first two quarter-centuries, then 5, then 2): a quieter kind's cap is reached only by the
     // century's end; by each point in it, that share of the cap, rounded up (one by 1125, two by

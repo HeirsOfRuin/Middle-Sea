@@ -650,6 +650,9 @@ function mattersBox(v) {
       : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
       : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
       : m.facts?.person ? personLine(m)
+      : m.kind === 'company' ? `${Math.round(m.facts.men * 1000).toLocaleString('en')} men living off the land, and moving on to the richest land next to it. Your men at hand: ${Math.round(m.facts.mine * 1000).toLocaleString('en')}; the odds of beating them ${m.facts.odds}%.${m.facts.to ? ` Paid, they march on into ${placeName(m.facts.to)}.` : ''}`
+      : m.kind === 'obey' ? `Each Latin court chooses its pope. Those who choose alike draw closer, the others apart, and a crusade is called only among those of one obedience.`
+      : m.kind === 'council' ? `You have sent ${m.facts.sent} gold of envoys; the most any court has sent is ${m.facts.most}.`
       : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
     return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${m.moment && PAST[m.kind] ? `<details class="why"><summary class="hint">In history</summary><p class="hint">${esc(PAST[m.kind])}</p></details>` : ''}${when}
@@ -823,6 +826,8 @@ function paintMap(v) {
   const routes = mode === 'trade' ? (v.trade?.routes || []).map((r) => ({ path: r.path, cut: !!r.cut, mine: r.share > 0 })) : [];
   // Armies and, for yours, the road each will take (a planned order's, else as it stands).
   const armies = (v.armies || []).map((a) => ({ pid: a.at, colour: colourOf(a.owner), mine: a.mine, foe: a.foe, selected: a.id === armySel, label: r0(a.men) }));
+  // A free company: a black pennon, ringed in red where it loots your land.
+  for (const c of v.companies || []) armies.push({ pid: c.at, colour: cssv('--ink'), mine: false, foe: c.mine, label: r0(c.men), company: true });
   const roads = (v.armies || []).filter((a) => a.mine && !a.contingent).map((a) => {
     const o = plan.armies?.[a.id];
     const path = o === undefined ? a.road : o === 'hold' ? [] : o === null ? a.road : march(state, a.id, o.to)?.path || [];

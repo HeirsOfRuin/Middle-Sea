@@ -10,6 +10,7 @@
 // Each answer carries its cost and its effect as numbers, so the screen shows them and never
 // computes them. Whether each answer is best on some seeds is measured by sim/matters.js.
 
+import { answerCompany, companyIn, councilSits, lateOn, seatOf, sendTo, split } from './late.js';
 import { FAMILY } from '../data/faiths.js';
 import { yearOf } from '../data/era.js';
 import { LINES } from '../data/matters.text.js';
@@ -391,6 +392,36 @@ export function mattersOf(s, r, skip = new Set()) {
     ]);
   }
 
+  // The late century of 1347 (late.js; FRAME-late1347): a free company in our land, the Schism's
+  // obedience, the council, and the other pope's seat in our hands. Each arises from the world
+  // as it stands, so an era without them draws as before.
+  if (lateOn(s)) {
+    const X = D.late, c = companyIn(s, r);
+    if (c) {
+      const to = sendTo(s, r, c), k = c.men;
+      const room = Math.max(0, D.mercMax * manpower(s, r.id) - Math.max(0, r.men - manpower(s, r.id)));
+      add('company', c.at, { id: c.id, men: Math.round(10 * k) / 10, mine: Math.round(10 * Math.max(0, r.men)) / 10, odds: Math.round(100 * Math.max(0, r.men) / (Math.max(0, r.men) + X.veteran * k)), to }, [
+        to ? pay({ id: 'send', gold: -Math.round(X.sendGold * k) }, X.sendGold * k) : { id: 'send', ok: false, why: 'there is nowhere to send them' },
+        room >= k ? pay({ id: 'hire', gold: -Math.round(X.hireGold * k) }, X.hireGold * k) : { id: 'hire', ok: false, why: 'your levy has no room for them' },
+        // Last, so a matter left unanswered is met by the men at hand (as every lapse takes the last answer).
+        { id: 'fight', note: 'a battle: the odds are your men against theirs' },
+      ]);
+    }
+    if (split(s) && r.faith === 'latin' && !r.obey) add('obey', null, { waits: r.obeyWaits || 0 }, [
+      { id: 'rome' }, { id: 'avignon' },
+      (r.obeyWaits || 0) < X.waits ? { id: 'wait', note: 'choose at the next winter' } : { id: 'wait', ok: false, why: 'the realm will not wait longer' },
+    ]);
+    if (councilSits(s) && r.faith === 'latin') add('council', null, { sent: s.schism.sent[r.id] || 0, most: Math.max(0, ...Object.values(s.schism.sent)) }, [
+      pay({ id: 'send', gold: -X.envoyGold, note: 'the realm that sends most when the council ends the split is honoured for it' }, X.envoyGold),
+      { id: 'keep' },
+    ]);
+    const other = r.obey && seatOf(r.obey === 'rome' ? 'avignon' : 'rome');
+    if (split(s) && other && s.prov[other]?.owner === r.id && !s.schism.deposed?.[r.obey === 'rome' ? 'avignon' : 'rome']) add('depose', other, {}, [
+      { id: 'depose', auth: X.deposeAuth, note: 'the other obedience will not forget it' },
+      { id: 'leave' },
+    ]);
+  }
+
   // A house's moments, then the pressing kinds and those that follow from an earlier answer come first; the rest in the
   // order their rolls fell, so the quieter kinds take turns.
   const first = out.filter((x) => x.moment || pressing(x.kind)), rest = out.filter((x) => !x.moment && !pressing(x.kind)).sort((a, b) => (roll[a.kind] ?? 0) / (ch[a.kind] || 1) - (roll[b.kind] ?? 0) / (ch[b.kind] || 1));
@@ -533,6 +564,19 @@ function apply(s, r, mt, a, rng, m) {
       break;
     }
     case 'penitents': if (a.id === 'lead') r.procession = { pid: mt.at, until: s.t + 3 }; break;
+    // The late century (late.js).
+    case 'company': { const c = (s.companies || []).find((x) => x.id === mt.facts.id); if (c) answerCompany(s, r, c, a.id, rng); break; }
+    case 'obey':
+      if (a.id === 'wait') r.obeyWaits = (r.obeyWaits || 0) + 1; else if (split(s)) r.obey = a.id;
+      break;
+    case 'council': if (a.id === 'send' && s.schism) s.schism.sent[r.id] = (s.schism.sent[r.id] || 0) + (-a.gold || 0); break;
+    case 'depose':
+      if (a.id === 'depose' && s.schism) {
+        const side = r.obey === 'rome' ? 'avignon' : 'rome';
+        (s.schism.deposed ||= {})[side] = s.t;
+        for (const x of alive(s)) if (x.obey === side) remember(s, x, r, -D.late.deposeAtt, 'it deposed our pope');
+      }
+      break;
     // A captive (captive.js). The captor's answer, on the person still held by it.
     case 'captive': {
       const x = s.realms[mt.at], p = personOf(x, r.id, mt.facts.who);

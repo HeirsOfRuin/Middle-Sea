@@ -21,7 +21,11 @@ const ERA = { id: 'era1347', start: 1347, turns: 212, name: 'The Pestilence',
   // galleys: the ports the Genoese and Venetian galleys joined, which pass it to each other
   // (HISTORY §13: Caffa to Constantinople, Messina, Alexandria and Marseille inside a year).
   plague: { origin: 'caffa', galleys: ['caffa', 'pera', 'chios', 'ragusa', 'constantinople', 'trebizond', 'alexandria', 'acre', 'cyprus', 'crete',
-    'palermo', 'genoa', 'venice', 'provence', 'pisa', 'dalmatia'] } };
+    'palermo', 'genoa', 'venice', 'provence', 'pisa', 'dalmatia'] },
+  // The late century (src/engine/late.js; FRAME-late1347, approved 2026-12-22). From memory, not
+  // checked (HISTORY §14): the companies from the Treaty of Brétigny (1360); the Schism from the
+  // double election of 1378; the councils from Pisa (1409) to Constance's end of it (1417).
+  late: { companies: 1360, schism: 1378, council: 1409, councilEnd: 1417, avignon: 'provence' } };
 
 // Holder in winter 1347, by realm (HISTORY §11; its row's status holds).
 const HELD = {

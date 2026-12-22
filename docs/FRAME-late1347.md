@@ -3,7 +3,7 @@
 The author, 2026-12-22: "Go ahead, build up the other systems needed for the be era". The era's
 frame (`FRAME-era2.md` §4) named the late century's three rules: free companies, the Schism, and
 bombards. The bombards are an advance of 1347's tree now (from 1420, sieges much faster). This
-frame is the other two. **Not built until the author approves it.**
+frame is the other two. **Approved 2026-12-22 and built.**
 
 ## The problem with what exists
 
@@ -63,4 +63,14 @@ gold of envoys, Hungary 60; Hungary's king gets the credit in 1417.
 
 ## Status
 
-Drafted 2026-12-22 for the author. Nothing built.
+Approved and built 2026-12-22 (the author: "Go ahead with the free companies and Schism frame"),
+the three defaults standing. `src/engine/late.js` holds both rules; the matters are `company`,
+`obey`, `council` and `depose` (`matters.js`), answered by the bots in `policy.js`; their tuning is
+`D.late` (`tuning.js`); the era's dates are `ERA.late` (`era1347.js`).
+
+Changed from the frame, measured on one century (France, seed 7): a company is half the men still
+above the levy at the peace, at most 6,000, not a share of every mercenary hired. Counting every
+hire since the last peace made 753 companies in the century, the largest 143,000 men; the surplus
+rule makes about 200 (two a year across the map), 2,100 men at the median, 1 to 5 loose at once.
+Companies in one province join. The table under "What will be measured" is run with the 1347
+refit (KILLGATE R34).

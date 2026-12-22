@@ -2,6 +2,7 @@
 // Moved from the kill-gate model (prototypes/killgate/model.js, round 4) without a
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
+import { companies, schism } from './late.js';
 import { PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
 import { pestilence } from './plague.js';
 import { D } from '../data/tuning.js';
@@ -373,6 +374,8 @@ export function step(s, policies) {
   economy(s);
   growth(s);
   pestilence(s);   // an era with a plague (plague.js): the waves, the spread, the deaths
+  companies(s);    // the late century of 1347 (late.js): free companies, the Schism
+  schism(s);
   if (isWinter(s)) loyalty(s, policies);
   else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);

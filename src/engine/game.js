@@ -154,6 +154,8 @@ export function view(s) {
   out.objectives = objectivesView(s);
   out.army = army(s);
   out.armies = armiesView(s);
+  // The free companies (late.js): where each stands, its men, and whether it loots your land.
+  out.companies = (s.companies || []).map((c) => ({ id: c.id, at: c.at, men: Math.round(10 * c.men) / 10, mine: s.prov[c.at]?.owner === s.player, until: yearOf(c.until) }));
   out.research = research(s);
   out.names = Object.fromEntries(Object.values(s.realms).map((r) => [r.id, realmName(s, r.id)]));
   out.options = options(s, me);

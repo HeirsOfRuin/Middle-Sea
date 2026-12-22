@@ -7,6 +7,7 @@
 // decision (d.pact), the other side answers by its attitude, a rival on the spot and the player
 // on a card (cards.js).
 
+import { obedience } from './late.js';
 import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { power } from './realm.js';
@@ -58,6 +59,8 @@ export function attitude(s, x, r) {
   const near = neighbours(s, x).some((y) => y.id === r.id);
   add(near && pr > 1.5 * px ? 'a strong neighbour' : 'its strength', near && pr > 1.5 * px ? A.fear : A.stronger * Math.max(0, Math.min(1, pr / Math.max(1, px) - 1)));
   add("its ruler's diplomacy", A.dip * (r.ruler.dip - 5));
+  const ob = obedience(s, x, r);
+  add(ob > 0 ? 'one obedience' : 'the other pope', ob);
   return { score: parts.reduce((a, p) => a + p.v, 0), parts };
 }
 
