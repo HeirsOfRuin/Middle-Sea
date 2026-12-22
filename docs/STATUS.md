@@ -42,7 +42,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
   and its own research tree, buildings, trade routes and troop names (2026-12-22, the author:
   "build up the other systems needed for the era"; SPEC). gate:best on the map and the systems
-  together is running; the cuts below were fitted before either. The free companies and the
+  together (KILLGATE R33, 1,600 runs) put four houses out of band: Byzantium 39.5, the Mamluks 2.5
+  (Syria's trade cut by mistake, now restored), Aragon 6.5, France 8.0; pooled 19.6 ±1.0. 1347's
+  cuts are being refitted on it; the cuts below were fitted before. The free companies and the
   Western Schism are framed (`FRAME-late1347.md`) and wait for the author.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways

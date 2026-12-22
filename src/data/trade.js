@@ -67,12 +67,16 @@ const R1100 = [
 // The routes of 1347 (2026-12-22, the author: "build up the other systems needed for the era").
 // JUDGEMENT, from memory, as 1100's: the fairs of Champagne had given way to the sea, the
 // Varangian road to the Genoese Black Sea, the crusader ports to Venice's spice run at
-// Alexandria; the Hanse held the north and Tabriz the end of the Mongol silk road. A route kept
+// Alexandria; the Hanse held the north and Tabriz the end of the Mongol silk road. Syria's road
+// and the Levant run stay: the Mamluks' Aleppo and Beirut traded on (a first read without them
+// put the Mamluks at 2.5%, KILLGATE R33). A route kept
 // from 1100 keeps its id, so a save's ships and ventures on it stay where they were.
 const R1347 = [
   { id: 'adriatic', name: 'The Adriatic run', by: 'sea', path: ['venice', 'dalmatia', 'ragusa', 'dyrrachium', 'thebes', 'constantinople'] },
   { id: 'spice', name: 'The spice galleys', by: 'sea', path: ['venice', 'apulia', 'crete', 'alexandria'] },
-  { id: 'levant', name: 'The Levant run', by: 'sea', path: ['genoa', 'pisa', 'naples', 'palermo', 'crete', 'rhodes', 'cyprus'] },
+  // Acre fell in 1291; it stands for Beirut, where the Venetians and Genoese bought Damascus's spice.
+  { id: 'levant', name: 'The Levant run', by: 'sea', path: ['genoa', 'pisa', 'naples', 'palermo', 'crete', 'rhodes', 'cyprus', 'acre'] },
+  { id: 'silk', name: 'The Syrian road', by: 'land', path: ['baghdad', 'mosul', 'edessa', 'aleppo', 'antioch'] },
   { id: 'nile', name: 'The Nile and the Red Sea', by: 'sea', path: ['alexandria', 'cairo', 'qus'] },
   { id: 'blacksea', name: 'The Black Sea', by: 'sea', path: ['caffa', 'pera', 'constantinople', 'gallipoli', 'chios'] },
   { id: 'tabriz', name: 'The Tabriz road', by: 'land', path: ['tabriz', 'ani', 'erzurum', 'trebizond'] },
