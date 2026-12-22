@@ -126,6 +126,23 @@ standard errors, in opposite directions. Pooled, 400 runs each: **Aragon 13.0 ±
 18.3 ±1.9**, both near the aim of 15. Neither is refitted; a 200-run read of one house moves this
 much on its seeds alone.
 
+**1100 at the tip** (code `7d108a151b58`: Castile's refit, Sicily's moments, rulers' names and the
+harder levels together; gate:best, 1,600 runs, paired against R30's `76675ca33ff3`): pooled
+**16.8 ±0.9%**, −0.6 ±0.7 ~. Every house in band, 12.5 (Byzantium) to 20.0 (Hungary); every
+paired change inside two standard errors (Byzantium −3.0 ±2.3, Jerusalem −3.5 ±2.2, the Fatimids
++3.5 ±1.9). Survival 23.5 (Castile) to 97.5 (Byzantium), as R30.
+
+| house | win | top 3 | survive | paired change |
+|---|---|---|---|---|
+| Byzantium | 12.5 ±2.3 | 1.0 | 97.5 | −3.0 ±2.3 ~ |
+| Castile | 14.0 ±2.5 | 6.0 | 23.5 | −0.5 ±1.9 ~ |
+| Sicily | 16.5 ±2.6 | 5.0 | 49.0 | −2.0 ±2.3 ~ |
+| Rum | 17.0 ±2.7 | 11.0 | 36.5 | +1.0 ±1.4 ~ |
+| Jerusalem | 16.5 ±2.6 | 8.5 | 32.5 | −3.5 ±2.2 ~ |
+| Hungary | 20.0 ±2.8 | 13.5 | 50.0 | −0.5 ±1.8 ~ |
+| England | 18.5 ±2.7 | 12.0 | 44.5 | +0.0 ±1.6 ~ |
+| Fatimids | 19.5 ±2.8 | 4.0 | 78.5 | +3.5 ±1.9 ~ |
+
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on

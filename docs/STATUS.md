@@ -9,7 +9,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   dark), its measurement finished 2026-12-18 (KILLGATE R30): gate:check on `43a6fdf` 92 of 97
   parts live (five rare cards flagged, 3 of 40 seeds each), Castile refitted alone, and gate:best
   puts **every house of 1100 in band**: 14.5 (Castile) to 20.5 (Hungary), pooled 17.4 ±0.9
-  (1,600 runs).
+  (1,600 runs). Read again at the tip with Sicily's moments in (R32): 16.8 ±0.9, every house
+  12.5 (Byzantium) to 20.0, no paired change past two standard errors.
 - **Capture in battle** (`FRAME-captive.md`) is merged with rounds 22 and 23 and now with levels
   (2026-12-15, this branch). Measured alone on the round 21 engine (`KILLGATE.md` R22c, 70,400
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
