@@ -8,19 +8,19 @@
 // abilities, every province's wealth and walls, and the faith and tongue of each province's people
 // are judgement, not sourced. Every number is TUNED, NOT SOURCED, and none is tuned yet.
 //
-// FIRST PASS (2026-12-16): the era is drawn on 1100's 199 provinces, their places, sea lanes and
-// trade routes. The 19 provinces 1347 needs that the map lacks (Caffa, Thessaly, Epirus, Bosnia,
-// Rhodes, Chios, Pera, Ragusa, Gibraltar, Calais, Gallipoli, Karasi, Saruhan, Menteshe, Larende,
-// Brandenburg, Silesia, Moscow apart from Vladimir, Nizhny Novgorod; HISTORY §11) wait for the map
-// to be built per era (FRAME-seam step 5). The research tree is 1100's.
+// FIRST PASS (2026-12-16): the era was drawn on 1100's 199 provinces, their places, sea lanes and
+// trade routes. SECOND PASS (2026-12-22, the author: "Go ahead with the 1347 map"): the twenty
+// provinces 1100 lacks are added below (ADDED; HISTORY §11's table of the missing provinces, its
+// status per row), and the era has its own map (src/data/map-era1347.js, tools/build-map.mjs
+// --era=era1347). The research tree and the trade routes are still 1100's.
 
 import { SEA as SEA1100, PROVINCES as P1100, STYLE_BY_CULTURE, STYLE_DEFAULT } from './era1100.js';
 
 const ERA = { id: 'era1347', start: 1347, turns: 212, name: 'The Pestilence',
-  // The plague (src/engine/plague.js): the first wave starts where the Horde besieged Caffa.
+  // The plague (src/engine/plague.js): the first wave starts at Caffa, which the Horde besieged.
   // galleys: the ports the Genoese and Venetian galleys joined, which pass it to each other
   // (HISTORY §13: Caffa to Constantinople, Messina, Alexandria and Marseille inside a year).
-  plague: { origin: 'crimea', galleys: ['crimea', 'constantinople', 'trebizond', 'alexandria', 'acre', 'cyprus', 'crete',
+  plague: { origin: 'caffa', galleys: ['caffa', 'pera', 'chios', 'ragusa', 'constantinople', 'trebizond', 'alexandria', 'acre', 'cyprus', 'crete',
     'palermo', 'genoa', 'venice', 'provence', 'pisa', 'dalmatia'] } };
 
 // Holder in winter 1347, by realm (HISTORY §11; its row's status holds).
@@ -30,7 +30,7 @@ const HELD = {
   navarre: ['pamplona'],
   aragon: ['huesca', 'zaragoza', 'barcelona', 'valencia', 'mallorca', 'sardinia'],
   granada: ['granada'],
-  marinid: ['fez', 'marrakesh', 'sus', 'sijilmasa', 'tlemcen'],
+  marinid: ['gibraltar', 'fez', 'marrakesh', 'sus', 'sijilmasa', 'tlemcen'],
   hafsid: ['tunis', 'mahdia', 'gabes', 'bejaia', 'constantine', 'algiers', 'zab'],
   thabit: ['tripolitania'],
   fezzan: ['fezzan'],
@@ -49,17 +49,22 @@ const HELD = {
   georgia: ['tbilisi', 'kutaisi'],
   trebizond: ['trebizond'],
   eretnid: ['caesarea', 'sivas', 'erzincan', 'erzurum'],
-  karaman: ['konya', 'aksaray'],
+  karaman: ['konya', 'aksaray', 'larende'],
+  saruhan: ['saruhan'],
+  menteshe: ['menteshe'],
+  hospitallers: ['rhodes'],
   germiyan: ['amorium'],
   candarid: ['paphlagonia'],
   ahis: ['ancyra'],
   aydin: ['smyrna'],
   teke: ['attaleia'],
-  ottoman: ['nicaea'],
-  byz: ['constantinople', 'adrianople', 'peloponnese'],
+  // Karasi: JUDGEMENT (HISTORY §11), Ottoman as most maps of 1350 draw it.
+  ottoman: ['nicaea', 'karasi'],
+  // Thessaly and Epirus Byzantine in winter 1347, Serbia's by the end of 1348 (HISTORY §11).
+  byz: ['constantinople', 'adrianople', 'peloponnese', 'gallipoli', 'thessaly', 'epirus'],
   zealots: ['thessalonica'],
   athens: ['thebes'],
-  venice: ['venice', 'crete', 'dalmatia'],
+  venice: ['venice', 'crete', 'dalmatia', 'ragusa'],
   naples: ['naples', 'apulia', 'calabria', 'provence'],
   sicily: ['palermo', 'syracuse'],
   // Dyrrachium: Albania was Dušan's, the port of Durazzo Angevin; one province on the map
@@ -68,7 +73,9 @@ const HELD = {
   bulgaria: ['sofia', 'paristrion'],
   wallachia: ['wallachia'],
   hungary: ['esztergom', 'alfold', 'transylvania', 'slavonia'],
-  genoa: ['genoa', 'corsica'],
+  bosnia: ['bosnia'],
+  // Genoa's posts in the east: Caffa, Pera across the Golden Horn, Chios through the Maona.
+  genoa: ['genoa', 'corsica', 'caffa', 'pera', 'chios'],
   pisa: ['pisa'],
   milan: ['lombardy'],
   florence: ['tuscany'],
@@ -80,7 +87,7 @@ const HELD = {
   brittany: ['brittany'],
   flanders: ['flanders'],
   burgundy: ['burgundy'],
-  england: ['london', 'wessex', 'mercia', 'york', 'wales', 'gwynedd', 'aquitaine', 'dublin'],
+  england: ['london', 'wessex', 'mercia', 'york', 'wales', 'gwynedd', 'aquitaine', 'dublin', 'calais'],
   scotland: ['scotland', 'moray'],
   norway: ['norway', 'bergen', 'viken', 'halogaland', 'orkney'],
   sweden: ['sweden', 'gotaland', 'norrland', 'finland', 'scania'],
@@ -89,6 +96,8 @@ const HELD = {
   leinster: ['leinster'], connacht: ['connacht'], ailech: ['ailech'], munster: ['munster'],
   franconia: ['franconia'], swabia: ['swabia'], westphalia: ['westphalia'], thuringia: ['thuringia'], lorraine: ['lorraine'],
   bohemia: ['bohemia'],
+  silesia: ['silesia'],
+  brandenburg: ['brandenburg'],
   bavaria: ['bavaria'],
   saxony: ['saxony'],
   habsburg: ['austria', 'carinthia'],
@@ -96,10 +105,13 @@ const HELD = {
   poland: ['krakow', 'greater_poland', 'galicia'],
   lithuania: ['lithuania', 'polotsk', 'turov', 'volhynia'],
   horde: ['crimea', 'chernigov', 'pereyaslavl', 'cumania', 'lukomorye', 'don_steppe', 'volga_steppe', 'volga_bulgaria',
-    'mordvinia', 'bashkiria', 'alania'],
+    'mordvinia', 'bashkiria', 'alania', 'moldavia'],
   kiev: ['kiev'],
   smolensk: ['smolensk'],
-  moscow: ['suzdal'],
+  // Moscow and the grand principality of Vladimir (the suzdal province); Konstantin's Suzdal-Nizhny
+  // Novgorod apart (HISTORY §11).
+  moscow: ['moscow', 'suzdal'],
+  nizhny: ['nizhny_novgorod'],
   murom: ['murom'],
   novgorod: ['novgorod', 'pskov', 'karelia', 'zavolochye', 'dvina', 'perm', 'pechora'],
   sami: ['sapmi'],
@@ -140,12 +152,38 @@ const CHANGED = {
   dublin: [null, 'english', null, null], london: [null, null, 4, 2],
 };
 
+// The twenty provinces 1100's map lacks (HISTORY §11, the table of the missing provinces). Places
+// from memory of the towns' positions; faith, tongue, wealth and walls JUDGEMENT. Same shape as
+// era1100.js's PROVINCES, the holder from HELD.
+const ADDED = [
+  ['thessaly', 39.55, 21.77, null, 'orthodox', 'greek', 2, 1],
+  ['epirus', 39.66, 20.85, null, 'orthodox', 'greek', 1, 2],
+  ['bosnia', 44.0, 18.2, null, 'latin', 'south_slav', 1, 2],
+  ['moldavia', 47.4, 26.3, null, 'orthodox', 'south_slav', 1, 0],
+  ['rhodes', 36.35, 28.0, null, 'latin', 'frankish', 2, 4],
+  ['chios', 38.4, 26.0, null, 'orthodox', 'greek', 2, 1],
+  ['caffa', 45.03, 35.38, null, 'latin', 'italian', 3, 2, 'hub'],
+  ['pera', 41.03, 28.98, null, 'latin', 'italian', 3, 2],
+  ['ragusa', 42.65, 18.09, null, 'latin', 'italian', 2, 2],
+  ['gibraltar', 36.14, -5.35, null, 'sunni', 'berber', 1, 3],
+  ['calais', 50.95, 1.86, null, 'latin', 'english', 2, 3],
+  ['gallipoli', 40.41, 26.67, null, 'orthodox', 'greek', 1, 1],
+  ['karasi', 39.65, 27.88, null, 'sunni', 'turkic', 1, 1],
+  ['saruhan', 38.61, 27.43, null, 'sunni', 'turkic', 2, 1],
+  ['menteshe', 37.3, 27.8, null, 'sunni', 'turkic', 1, 1],
+  ['larende', 37.18, 33.22, null, 'sunni', 'turkic', 1, 1],
+  ['brandenburg', 52.41, 12.55, null, 'latin', 'german', 2, 1],
+  ['silesia', 51.11, 17.03, null, 'latin', 'west_slav', 2, 1],
+  ['moscow', 55.75, 37.62, null, 'orthodox', 'rus', 2, 1],
+  ['nizhny_novgorod', 56.33, 44.0, null, 'orthodox', 'rus', 1, 1],
+];
+
 const OWNER = {};
 for (const [realm, pids] of Object.entries(HELD)) for (const pid of pids) {
   if (OWNER[pid]) throw new Error(`era1347: ${pid} held twice`);
   OWNER[pid] = realm;
 }
-const PROVINCES = P1100.map(([id, lat, lon, , faith, culture, dev, walls, ...flags]) => {
+const PROVINCES = [...P1100, ...ADDED].map(([id, lat, lon, , faith, culture, dev, walls, ...flags]) => {
   if (!OWNER[id]) throw new Error(`era1347: no holder for ${id}`);
   const c = CHANGED[id] || [];
   return [id, lat, lon, OWNER[id], c[0] ?? faith, c[1] ?? culture, c[2] ?? dev, c[3] ?? walls, ...flags.filter((f) => f !== 'holy')];
@@ -229,6 +267,13 @@ const REALMS = {
   ahis: { faith: 'sunni', culture: 'turkic', capital: 'ancyra' },
   aydin: { faith: 'sunni', culture: 'turkic', capital: 'smyrna' },
   teke: { faith: 'sunni', culture: 'turkic', capital: 'attaleia' },
+  saruhan: { faith: 'sunni', culture: 'turkic', capital: 'saruhan' },
+  menteshe: { faith: 'sunni', culture: 'turkic', capital: 'menteshe' },
+  // The Knights of St John, on Rhodes since 1310 (from memory): a military order holding land,
+  // played as a realm.
+  hospitallers: { faith: 'latin', culture: 'frankish', capital: 'rhodes', auth: 60 },
+  // Stephen II Kotromanić, ban 1322-1353, under the Hungarian crown (JUDGEMENT on the bond).
+  bosnia: { faith: 'latin', culture: 'south_slav', capital: 'bosnia', over: 'hungary' },
   zealots: { faith: 'orthodox', culture: 'greek', capital: 'thessalonica' },
   // The Catalan Company's Athens, under the Aragonese kings of Sicily.
   athens: { faith: 'latin', culture: 'occitan', capital: 'thebes', over: 'sicily' },
@@ -270,12 +315,17 @@ const REALMS = {
   saxony: { faith: 'latin', culture: 'german', capital: 'saxony', over: 'bohemia' },
   holland: { faith: 'latin', culture: 'german', capital: 'holland', over: 'bohemia' },
   bavaria: { faith: 'latin', culture: 'german', capital: 'bavaria' },
+  // Louis the Brandenburger, the Wittelsbach margrave since 1323: not bound to Charles IV.
+  brandenburg: { faith: 'latin', culture: 'german', capital: 'brandenburg' },
+  // The Piast dukes, fiefs of the Bohemian crown since Trentschin, 1335.
+  silesia: { faith: 'latin', culture: 'west_slav', capital: 'silesia', over: 'bohemia' },
   habsburg: { faith: 'latin', culture: 'german', capital: 'austria' },
   poland: { faith: 'latin', culture: 'west_slav', capital: 'krakow', auth: 60 },
   horde: { faith: 'sunni', culture: 'cuman', capital: 'volga_steppe', auth: 60 },
   kiev: { faith: 'orthodox', culture: 'rus', capital: 'kiev', over: 'horde' },
   smolensk: { faith: 'orthodox', culture: 'rus', capital: 'smolensk' },
-  moscow: { faith: 'orthodox', culture: 'rus', capital: 'suzdal', over: 'horde' },
+  moscow: { faith: 'orthodox', culture: 'rus', capital: 'moscow', over: 'horde' },
+  nizhny: { faith: 'orthodox', culture: 'rus', capital: 'nizhny_novgorod', over: 'horde' },
   murom: { faith: 'orthodox', culture: 'rus', capital: 'murom' },
   novgorod: { faith: 'orthodox', culture: 'rus', capital: 'novgorod' },
   sami: { faith: 'pagan', culture: 'finnic', capital: 'sapmi' },
@@ -349,7 +399,8 @@ const REALM_NAMES = {
   sicily: 'Sicily', bulgaria: 'Bulgaria', wallachia: 'Wallachia', milan: 'Milan', florence: 'Florence', teutonic: 'the Teutonic Order',
   franconia: 'Nuremberg', swabia: 'Württemberg', westphalia: 'Cologne', thuringia: 'Meissen', lorraine: 'Lorraine',
   saxony: 'Saxony', bavaria: 'Bavaria', habsburg: 'Austria', lithuania: 'Lithuania', horde: 'the Golden Horde', kiev: 'Kiev',
-  smolensk: 'Smolensk', moscow: 'Moscow', novgorod: 'Novgorod', ahsa: 'al-Ahsa', bohemia: 'Bohemia', aragon: 'Aragon',
+  smolensk: 'Smolensk', moscow: 'Moscow', nizhny: 'Suzdal-Nizhny', saruhan: 'Saruhan', menteshe: 'Menteshe',
+  hospitallers: 'the Knights of Rhodes', bosnia: 'Bosnia', brandenburg: 'Brandenburg', silesia: 'Silesia', novgorod: 'Novgorod', ahsa: 'al-Ahsa', bohemia: 'Bohemia', aragon: 'Aragon',
 };
 
 /** Colours of the new realms (JUDGEMENT; the convention a modern reader knows them by). A realm
@@ -360,7 +411,8 @@ const HOUSE_COLOURS = {
   mamluk: '#d1a640', jalayirid: '#567d8c', chobanid: '#7c8f4f', injuid: '#8c6d9e', eretnid: '#5b8f87', karaman: '#2f8f83',
   naples: '#c46b2b', milan: '#3c6e5a', florence: '#b03a48', teutonic: '#3a3a3a', lithuania: '#7a8f3a', horde: '#b8863b',
   moscow: '#8b4a2b', novgorod: '#a0603a', bohemia: '#c0c0c0', bavaria: '#4a86c5', habsburg: '#b33b3b', aragon: '#d6a12b',
-  bulgaria: '#5c7a2e', wallachia: '#3a5f8a', trebizond: '#7d4a8c', zealots: '#8f6aa0', athens: '#c98a3a',
+  bulgaria: '#5c7a2e', wallachia: '#3a5f8a', hospitallers: '#9a2a2a', bosnia: '#c8a23a', brandenburg: '#6d7f99',
+  silesia: '#d4b64a', nizhny: '#7f5a3a', saruhan: '#6e8c4a', menteshe: '#8a6f4a', trebizond: '#7d4a8c', zealots: '#8f6aa0', athens: '#c98a3a',
 };
 
 /** Aims for the houses (FRAME-objectives kinds). JUDGEMENT: what each house went on to
@@ -406,7 +458,8 @@ const HISTORIC = {
     { id: 'srb-coast', kind: 'take', pids: ['thessalonica', 'thebes'], n: 1, text: 'Thessalonica or the Greek south', why: 'Epirus and Thessaly were his by 1348; Thessalonica never was.' }
   ],
   ottoman: [
-    { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Cross into Europe: take Adrianople', why: 'Taken by Murad I about 1369.' },
+    { id: 'ott-gallipoli', kind: 'take', pids: ['gallipoli'], n: 1, text: 'Cross into Europe: take Gallipoli', why: 'Süleyman took it after the earthquake of 1354.' },
+    { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Take Adrianople', why: 'Taken by Murad I about 1369.' },
     { id: 'ott-ankara', kind: 'take', pids: ['ancyra'], n: 1, text: 'Take Ankara from the Ahis', why: 'Taken in 1354, and for good in 1362.' },
     { id: 'ott-grow', kind: 'grow', factor: 4, text: 'From a beylik to an empire', why: 'One province in 1347; an empire by 1453.' },
     { id: 'ott-sofia', kind: 'take', pids: ['sofia'], n: 1, text: 'Take Sofia', why: 'Taken in 1382.' },
@@ -425,7 +478,7 @@ const HISTORIC = {
     { id: 'lit-kiev', kind: 'take', pids: ['kiev'], n: 1, text: 'Take Kiev', why: 'Algirdas took it after the Blue Waters, 1362.' },
     { id: 'lit-rus', kind: 'grow', factor: 2, text: 'Gather the lands of Rus', why: 'Lithuania about doubled under Algirdas.' },
     { id: 'lit-smolensk', kind: 'bind', realms: ['smolensk'], n: 1, text: 'Bring Smolensk under Lithuania', why: 'Its princes swung between Lithuania and Moscow.' },
-    { id: 'lit-moscow', kind: 'take', pids: ['suzdal'], n: 1, text: 'Take Moscow', why: 'Algirdas besieged it in 1368 and 1370 and failed.' },
+    { id: 'lit-moscow', kind: 'take', pids: ['moscow'], n: 1, text: 'Take Moscow', why: 'Algirdas besieged it in 1368 and 1370 and failed.' },
     { id: 'lit-keep', kind: 'keep', pids: ['lithuania'], text: 'Hold Lithuania against the Order', why: 'The Teutonic Order raided it almost every year.' },
     { id: 'lit-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by marriage', why: 'Jogaila married Jadwiga in 1386.' },
   ],
@@ -449,5 +502,7 @@ const HISTORIC = {
 
 // The house cuts of 1347 (sim/hard.js --era=era1347).
 import { HARD } from './hard-era1347.js';
-export const E1347 = { ERA, PROVINCES, SEA: SEA1100, HOLY, REALMS, PLAYABLE, customOf, stylesOf, FAMILIES, HOUSES,
+// The sea lanes: 1100's, and the galleys' run from Caffa to Pera and Trebizond.
+const SEA = [...SEA1100, ['caffa', 'pera'], ['caffa', 'trebizond']];
+export const E1347 = { ERA, PROVINCES, SEA, HOLY, REALMS, PLAYABLE, customOf, stylesOf, FAMILIES, HOUSES,
   REALM_NAMES, HOUSE_COLOURS, HISTORIC, HARD, DIFFICULTY: {}, OUTREMER: [], HELD };

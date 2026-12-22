@@ -115,9 +115,11 @@ if (harder) {
     const k = lines.findIndex((l) => l.startsWith(`  ${st}: `));
     lines[k] = `  ${st}: ${JSON.stringify(out[st])},`;
   }
-  const h = lines.findIndex((l) => l.startsWith('export const HARD_N'));
+  // The note on the harder levels goes just above HARD_N, replacing an earlier one (found first,
+  // so removing it does not move the line the new note goes above).
   const old = lines.findIndex((l) => l.includes('harder levels fitted')); if (old >= 0) lines.splice(old, 1);
-  if (true) lines.splice(h, 0, `// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, ${rows.length + more.length} runs); each harder win and survival is measured at the cut chosen.`);
+  const h = lines.findIndex((l) => l.startsWith('export const HARD_N'));
+  lines.splice(h, 0, `// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, ${rows.length + more.length} runs); each harder win and survival is measured at the cut chosen.`);
   writeFileSync(file, lines.join('\n'));
   process.exit(0);
 }

@@ -33,6 +33,10 @@ export const GOOD_OF = {
   bohemia: 'iron', austria: 'salt', saxony: 'iron', pomerania: 'amber', kiev: 'furs', chernigov: 'furs', novgorod: 'furs',
   polotsk: 'furs', smolensk: 'furs', denmark: 'fish', norway: 'fish', sweden: 'iron', cumania: 'horses', dalmatia: 'salt',
   transylvania: 'salt', alfold: 'horses',
+  // Provinces only 1347 has (src/data/era1347.js ADDED). JUDGEMENT, as above: Caffa the end of the
+  // Mongol road, Chios its mastic and Phocaea's alum, Bosnia its silver mines (as iron).
+  caffa: 'silk', pera: 'cloth', chios: 'alum', ragusa: 'salt', calais: 'wool', rhodes: 'wine', bosnia: 'iron',
+  moscow: 'furs', nizhny_novgorod: 'furs', silesia: 'cloth',
 };
 
 /** The great routes: hubs at each end (and any between), the provinces they pass through, and

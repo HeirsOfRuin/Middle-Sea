@@ -1,5 +1,6 @@
-// Builds the map (src/data/map.js) from Natural Earth (public domain).
-//   node tools/build-map.mjs        downloads the GeoJSON into .map-cache/ once
+// Builds an era's map from Natural Earth (public domain).
+//   node tools/build-map.mjs                  1100: src/data/map.js (downloads the GeoJSON into .map-cache/ once)
+//   node tools/build-map.mjs --era=era1347    1347: src/data/map-era1347.js (its own provinces, same frame)
 // Adapted from Imperator's tools/build-map.js.
 //
 // Output: a tile grid. Each tile is '.' (sea or lake), '#' (land no province claims), or one
@@ -8,7 +9,14 @@
 // landmass rule Ireland was Welsh and Corsica Sardinian. The grid is committed; the cache is not.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
-import { PROVINCES } from '../src/data/era1100.js';
+import { PROVINCES as P1100 } from '../src/data/era1100.js';
+import { E1347 } from '../src/data/era1347.js';
+
+const ERA_ARG = (process.argv.find((a) => a.startsWith('--era=')) || '--era=era1100').slice(6);
+const BY_ERA = { era1100: [P1100, 'map.js'], era1347: [E1347.PROVINCES, 'map-era1347.js'] };
+if (!BY_ERA[ERA_ARG]) throw new Error(`no era ${ERA_ARG}`);
+const [PROVINCES, OUT] = BY_ERA[ERA_ARG];
+const KNOWN = new Set(Object.values(BY_ERA).flatMap(([ps]) => ps.map((p) => p[0])));
 
 const CACHE = new URL('../.map-cache/', import.meta.url).pathname;
 const SRC = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/';
@@ -127,6 +135,20 @@ const SEATS = {
   paristrion: [[44.1, 27.3, 140], [43.3, 25.6, 120]],
   // Scotland: the Lowlands and the east coast; the Highlands and the Isles were not the king's.
   scotland: [[56.0, -3.5, 170], [57.2, -2.3, 110]],
+  // 1347's own provinces (src/data/era1347.js ADDED). The towns and posts are small beside the
+  // provinces round them, so each reaches only its own ground. Pera lies across the Golden Horn
+  // from the City, closer than one tile: its seat is drawn a tile north so it shows (JUDGEMENT;
+  // the rules use its true place).
+  pera: [[41.25, 28.75, 14]],
+  caffa: [[45.03, 35.38, 80]],
+  ragusa: [[42.65, 18.09, 30]],
+  gibraltar: [[36.19, -5.45, 25]],
+  calais: [[50.95, 1.86, 35]],
+  gallipoli: [[40.4, 26.6, 45]],
+  moldavia: [[47.4, 26.3, 170], [46.6, 27.8, 120]],
+  // The Rus towns: the forests beyond them stay unclaimed, as in 1100.
+  moscow: [[55.75, 37.62, 150], [55.2, 36.4, 90]],
+  nizhny_novgorod: [[56.33, 44.0, 140]],
 };
 
 function rings(geo) {
@@ -197,7 +219,7 @@ function massAt(lat, lon) {
   return -1;
 }
 const ids = PROVINCES.map((p) => p[0]);
-for (const id of Object.keys(SEATS)) if (!PROVINCES.some((p) => p[0] === id)) throw new Error(`seats for no province: ${id}`);
+for (const id of Object.keys(SEATS)) if (!KNOWN.has(id)) throw new Error(`seats for no province: ${id}`);
 const caps = PROVINCES.flatMap(([id, lat, lon], i) => (SEATS[id] || [[lat, lon, REACH_OF[id] || REACH]])
   .map(([la, lo, reach]) => ({ id, i, lat: la, lon: lo, mass: massAt(la, lo), reach })));
 const lost = caps.filter((c) => c.mass < 0).map((c) => c.id);
@@ -232,7 +254,7 @@ export const MAP = ${JSON.stringify({ ...FRAME, W, H })};
 export const MAP_IDS = ${JSON.stringify(ids)};
 export const MAP_ROWS = ${JSON.stringify(rows, null, 0).replace(/","/g, '",\n"')};
 `;
-writeFileSync(new URL('../src/data/map.js', import.meta.url), out);
+writeFileSync(new URL('../src/data/' + OUT, import.meta.url), out);
 console.log(`map ${W}x${H}, ${masses} landmasses, ${ids.length} provinces`);
 console.log('smallest:', Object.entries(counts).sort((a, b) => a[1] - b[1]).slice(0, 8).map(([k, v]) => `${k} ${v}`).join(', '));
 console.log('largest:', Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => `${k} ${v}`).join(', '));

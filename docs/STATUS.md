@@ -9,7 +9,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   dark), its measurement finished 2026-12-18 (KILLGATE R30): gate:check on `43a6fdf` 92 of 97
   parts live (five rare cards flagged, 3 of 40 seeds each), Castile refitted alone, and gate:best
   puts **every house of 1100 in band**: 14.5 (Castile) to 20.5 (Hungary), pooled 17.4 ±0.9
-  (1,600 runs).
+  (1,600 runs). Read again at the tip with Sicily's moments in (R32): 16.8 ±0.9, every house
+  12.5 (Byzantium) to 20.0, no paired change past two standard errors.
 - **Capture in battle** (`FRAME-captive.md`) is merged with rounds 22 and 23 and now with levels
   (2026-12-15, this branch). Measured alone on the round 21 engine (`KILLGATE.md` R22c, 70,400
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
@@ -38,11 +39,13 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   Lithuania, the Mamluks, the Ottomans, Byzantium; Castile and Serbia are rivals. Each era shows
   its own houses on the title and in the picker, and a 1347 house is shown 1347's aims (both
   showed 1100's).
-  Built ahead of Phase 4 on that word (SPEC). Known gaps: 19 of 1100's provinces are not yet in
-  1347's map; it uses 1100's research tree and buildings.
+  Built ahead of Phase 4 on that word (SPEC). Its twenty missing provinces are in, on its own map, and
+  it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
+  gate:best on them is running. It still uses 1100's research tree, buildings and trade routes.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
-  10.5 (Aragon, at the floor; try a cut of 8 to 9%) to 23.0 (Byzantium; refit if a second read
-  agrees). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
+  10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways
+  (Aragon 15.5, Byzantium 13.5, 200 runs each); pooled over 400 runs Aragon 13.0 ±1.7 and
+  Byzantium 18.3 ±1.9, both near the aim of 15, so neither is refitted (R32). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
   win only with 26% and 22% more income and levy than their land gives; Lithuania stays (the
   author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
   on survival"). 1100's survival is recorded (R30's gate:best) but not shown: its picker keeps

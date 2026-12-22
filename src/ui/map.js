@@ -6,8 +6,15 @@
 // tap as a province id, read from the grid. It decides nothing: what a colour or a marker means
 // comes from view().
 
-import { MAP, MAP_IDS, MAP_ROWS } from '../data/map.js';
+import { MAP, MAP_IDS as IDS_1100, MAP_ROWS as ROWS_1100 } from '../data/map.js';
+import * as M1347 from '../data/map-era1347.js';
+import { ERA, onEra } from '../data/era.js';
 import { traceMap } from './mapgeo.js';
+
+// Each era has its own grid on the same frame (tools/build-map.mjs --era). The one in use follows
+// the era (src/data/era.js onEra); module-local bindings, so the phone's bundle sees the switch.
+const GRIDS = { era1100: [IDS_1100, ROWS_1100], era1347: [M1347.MAP_IDS, M1347.MAP_ROWS] };
+let MAP_IDS = IDS_1100, MAP_ROWS = ROWS_1100;
 
 const B = 4;   // the unit of the view's numbers: screen = tile * B * k + (x, y)
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -20,23 +27,30 @@ export function provinceAt(col, row) {
   return MAP_IDS[ch.charCodeAt(0) - 0x100];
 }
 
-// Each province's tiles and middle, worked out once.
-const TILES = {}, MID = {};
-for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
-  const id = provinceAt(c, r);
-  if (id) (TILES[id] ||= []).push([c, r]);
-}
-for (const [id, ts] of Object.entries(TILES)) {
-  const cx = ts.reduce((a, t) => a + t[0], 0) / ts.length, cy = ts.reduce((a, t) => a + t[1], 0) / ts.length;
-  // The tile of the province nearest its middle, so a label never sits in the sea.
-  let best = ts[0], d = Infinity;
-  for (const t of ts) { const e = (t[0] - cx) ** 2 + (t[1] - cy) ** 2; if (e < d) { d = e; best = t; } }
-  MID[id] = [best[0] + 0.5, best[1] + 0.5];
-}
+// Each province's middle, worked out again when the era changes.
+const MID = {};
+let GEO = null;   // the outlines, traced lazily (the engine's tests import this file without a canvas)
+onEra(() => {
+  const grid = GRIDS[ERA.id] || GRIDS.era1100;
+  if (grid[1] === MAP_ROWS && Object.keys(MID).length) return;
+  [MAP_IDS, MAP_ROWS] = grid;
+  GEO = null;
+  const tiles = {};
+  for (let r = 0; r < MAP.H; r++) for (let c = 0; c < MAP.W; c++) {
+    const id = provinceAt(c, r);
+    if (id) (tiles[id] ||= []).push([c, r]);
+  }
+  for (const k of Object.keys(MID)) delete MID[k];
+  for (const [id, ts] of Object.entries(tiles)) {
+    const cx = ts.reduce((a, t) => a + t[0], 0) / ts.length, cy = ts.reduce((a, t) => a + t[1], 0) / ts.length;
+    // The tile of the province nearest its middle, so a label never sits in the sea.
+    let best = ts[0], d = Infinity;
+    for (const t of ts) { const e = (t[0] - cx) ** 2 + (t[1] - cy) ** 2; if (e < d) { d = e; best = t; } }
+    MID[id] = [best[0] + 0.5, best[1] + 0.5];
+  }
+});
 export const middleOf = (pid) => MID[pid];
 
-// The outlines, traced lazily (the engine's tests import this file without a canvas).
-let GEO = null;
 function geo() {
   if (GEO) return GEO;
   const t = traceMap(MAP, MAP_IDS, MAP_ROWS);
@@ -210,9 +224,11 @@ export class MapView {
     // The sea: a wash and small waves that move with the map.
     screen();
     g.fillStyle = sea; g.fillRect(0, 0, w, h);
-    const wv = g.createPattern(T.waves, 'repeat');
-    wv.setTransform?.(new DOMMatrix([1, 0, 0, 1, ox % 96, oy % 96]));
-    g.fillStyle = wv; g.fillRect(0, 0, w, h);
+    if (css('--map-waves') !== '0') {
+      const wv = g.createPattern(T.waves, 'repeat');
+      wv.setTransform?.(new DOMMatrix([1, 0, 0, 1, ox % 96, oy % 96]));
+      g.fillStyle = wv; g.fillRect(0, 0, w, h);
+    }
     // What is in the picture, in tiles, so shapes outside it are skipped.
     const v0 = -ox / px, v1 = -oy / px, v2 = (w - ox) / px, v3 = (h - oy) / px;
     const seen = (l) => { const b = G.boxes[l]; return b && b[2] >= v0 && b[0] <= v2 && b[3] >= v1 && b[1] <= v3; };
@@ -220,7 +236,9 @@ export class MapView {
     g.lineJoin = 'round'; g.lineCap = 'round';
     // Ripples off every coast: three lines, farther apart as the map comes closer. Bevelled
     // joins: a round join on a stroke this wide is most of its cost.
-    if (this.lines) {
+    // A sea chart's sea (1347): rhumb lines and a compass rose, under the land.
+    if (css('--map-rhumb') === '1') chart(g, px);
+    if (this.lines && css('--map-ripple') !== '0') {
       const s = Math.max(0.7, Math.min(1.8, px / 6));
       g.lineJoin = 'bevel';
       for (const [off, a] of [[13, 0.10], [8, 0.16], [4, 0.24]]) {
@@ -391,6 +409,43 @@ export class MapView {
     }
     if ('letterSpacing' in g) g.letterSpacing = '0px';
   }
+}
+
+// The rhumb lines of a portolan chart: a wind-rose of 32 winds at the middle of the sea and at
+// sixteen points on a circle round it, each wind a line run out across the chart; the eight
+// winds in black, the half-winds in green, the quarter-winds in red, as the chart-makers inked
+// them. In tiles; drawn into the base picture, so once a zoom. Nothing is measured from it.
+const ROSE = { lon: 17, lat: 38.5, r: 62 }, COMPASS = { lon: -5.2, lat: 45.7, r: 7 };
+const tileOf = (lon, lat) => [(lon - MAP.lon0) / MAP.dLon, (MAP.lat1 - lat) / MAP.dLat];
+function chart(g, px) {
+  const [cx, cy] = tileOf(ROSE.lon, ROSE.lat), nodes = [[cx, cy]];
+  for (let i = 0; i < 16; i++) { const a = (i * Math.PI) / 8; nodes.push([cx + ROSE.r * Math.cos(a), cy + ROSE.r * Math.sin(a)]); }
+  const a0 = Number(css('--rhumb-a')) || 0.2, far = 2 * Math.max(MAP.W, MAP.H);
+  const kinds = [['--rhumb-wind', (k) => k % 4 === 0, 1.3], ['--rhumb-half', (k) => k % 4 === 2, 1], ['--rhumb-quarter', (k) => k % 2 === 1, 0.85]];
+  for (const [tok, take, wgt] of kinds) {
+    const p = new Path2D();
+    for (const [x, y] of nodes) for (let k = 0; k < 32; k++) {
+      if (!take(k)) continue;
+      const a = (k * Math.PI) / 16;
+      p.moveTo(x, y); p.lineTo(x + far * Math.cos(a), y + far * Math.sin(a));
+    }
+    g.lineWidth = (0.7 * wgt) / px; g.strokeStyle = `rgba(${css(tok)},${a0})`; g.stroke(p);
+  }
+  // The compass rose in the Bay of Biscay: eight points, the four winds long, north in red.
+  const [rx, ry] = tileOf(COMPASS.lon, COMPASS.lat), R = COMPASS.r, ink = css('--map-ink');
+  g.lineWidth = 0.8 / px; g.strokeStyle = `rgba(${ink},.55)`;
+  g.beginPath(); g.arc(rx, ry, R * 0.62, 0, 7); g.stroke();
+  g.beginPath(); g.arc(rx, ry, R * 0.68, 0, 7); g.stroke();
+  for (let k = 7; k >= 0; k--) {
+    const a = (k * Math.PI) / 4 - Math.PI / 2, long = k % 2 === 0, len = long ? R : R * 0.6, half = long ? R * 0.17 : R * 0.12;
+    const tip = [rx + len * Math.cos(a), ry + len * Math.sin(a)];
+    const l = [rx + half * Math.cos(a - Math.PI / 2), ry + half * Math.sin(a - Math.PI / 2)], r = [rx + half * Math.cos(a + Math.PI / 2), ry + half * Math.sin(a + Math.PI / 2)];
+    const tint = k === 0 ? css('--map-mine') : css('--gold');
+    g.fillStyle = tint; g.beginPath(); g.moveTo(rx, ry); g.lineTo(...l); g.lineTo(...tip); g.closePath(); g.fill();
+    g.fillStyle = `rgba(${ink},.8)`; g.beginPath(); g.moveTo(rx, ry); g.lineTo(...r); g.lineTo(...tip); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(rx, ry); g.lineTo(...l); g.lineTo(...tip); g.lineTo(...r); g.closePath(); g.stroke();
+  }
+  g.fillStyle = css('--card'); g.beginPath(); g.arc(rx, ry, R * 0.08, 0, 7); g.fill(); g.stroke();
 }
 
 /** A line through points, its corners eased: a road on a map, not a ruler's line. */

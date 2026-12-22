@@ -456,7 +456,9 @@ Menteshe, Larende (Karaman), Brandenburg, Silesia, Moscow apart from Vladimir-Su
 Novgorod (Konstantin's seat from 1350). That is about 19 provinces; the era would have about 230.
 
 **The missing provinces' holders in 1347** (2026-12-10; for `build-map` when piece B is built;
-positions to be taken from Natural Earth by the build, not written here):
+positions to be taken from Natural Earth by the build, not written here). Built 2026-12-22
+(`src/data/era1347.js` ADDED): each province's point is the town's place from memory, not
+checked; the drawing's seats are in `tools/build-map.mjs`.
 
 | Province to add | Holder in winter 1347 | Status | Note |
 |---|---|---|---|

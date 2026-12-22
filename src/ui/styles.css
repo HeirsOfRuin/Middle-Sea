@@ -64,6 +64,11 @@
   --map-lit: rgba(255, 248, 230, .38);
   --map-grain: 90, 70, 40;
   --map-glint: 255, 250, 235;
+  /* What the map draws on its sea: 1100's washed sea has small waves and ripples off the coasts;
+     1347's chart has neither, and rhumb lines instead (below). 1 draws, 0 does not. */
+  --map-waves: 1; --map-ripple: 1; --map-rhumb: 0;
+  /* A realm's faded shade is its colour mixed toward these (src/ui/app.js fade). */
+  --fade-grey: #b5ab98; --fade-to: #efe8d8;
   color-scheme: light;
 }
 
@@ -116,8 +121,48 @@
   --map-lit: rgba(255, 236, 200, .16);
   --map-grain: 0, 0, 0;
   --map-glint: 255, 236, 200;
+  --fade-grey: #8f8676; --fade-to: #3b362e;
   color-scheme: dark;
 }
+/* The second era's page (the author, 2026-12-22: "give it a slightly different feel/style/theme,
+   so as to differentiate the 2 eras"). 1100 is a Romanesque book: brown vellum, red rubrics, a sea
+   washed blue. 1347 is a sea chart of its own century, a portolan of the kind drawn in Genoa,
+   Venice and Majorca (the Catalan Atlas is of 1375): whiter calfskin, a bare sea crossed by the
+   rhumb lines of the winds in black, green and red, a compass rose, and azure and gold where 1100
+   has red. app.js sets data-era from the game in play. Contrast on a card, measured (WCAG): by
+   day ink 14.2:1, ink-2 5.8:1, rubric 7.3:1, vermilion 4.9:1; by night ink 11.8:1, ink-2 6.1:1,
+   rubric 7.0:1, vermilion 4.7:1. Every token set by day is set again by night below. */
+:root[data-era="era1347"] {
+  --vellum: #F1EBDD; --card: #F8F4EA; --sea: #DCE2DA; --wild: #F1EBDC;
+  --ink: #22232A; --ink-2: #5E5F66; --rubric: #24508F; --gold: #C29A2E; --lapis: #2E5A9A;
+  --line: #D8D0BE; --rule: rgba(60, 70, 90, .28);
+  --leaf-hi: #FBF8F0; --leaf-lo: #F1ECDF; --bar-hi: #F8F4EA; --bar-lo: #F0EADB; --tabs-hi: #F4EFE3; --tabs-lo: #EAE3D3;
+  --on-hi: #E6ECF6; --on-lo: #D5DEEE; --edge: rgba(50, 60, 80, .28); --frame: rgba(50, 60, 80, .24); --frame-in: rgba(50, 60, 80, .12);
+  --well: #E6E0D0; --hud-chip: #EAE4D4; --tag-bg: #E9EBEF; --gilt: #D9C07A; --float: rgba(250, 247, 240, .93);
+  --map-ink: 34, 35, 42; --map-halo: 248, 244, 234; --map-wave: 60, 80, 110; --map-sea-name: rgba(36, 80, 143, .55);
+  --map-grain: 80, 75, 60; --map-glint: 255, 252, 244;
+  --map-waves: 0; --map-ripple: 0; --map-rhumb: 1;
+  --rhumb-wind: 34, 35, 42; --rhumb-half: 40, 110, 70; --rhumb-quarter: 176, 52, 40; --rhumb-a: .2;
+  --fade-grey: #aeb0a8; --fade-to: #efeadb;
+}
+:root[data-era="era1347"][data-theme="dark"] {
+  --vellum: #171A20; --card: #20242C; --sea: #16202A; --wild: #262A30;
+  --ink: #E2E0D8; --ink-2: #A3A39E; --rubric: #8DB0E6; --gold: #D6B256; --lapis: #93B4E8;
+  --line: #353A44; --rule: rgba(190, 200, 220, .18);
+  --leaf-hi: #2A2F38; --leaf-lo: #22262E; --bar-hi: #22262E; --bar-lo: #1B1F25; --tabs-hi: #1F232A; --tabs-lo: #1A1D23;
+  --on-hi: #24324A; --on-lo: #1E2A3E; --edge: rgba(190, 200, 220, .18); --frame: rgba(190, 200, 220, .18); --frame-in: rgba(190, 200, 220, .07);
+  --well: #2E333C; --hud-chip: #2B3038; --tag-bg: #2A3140; --gilt: #8A7434; --float: rgba(30, 34, 42, .93);
+  --map-ink: 226, 224, 216; --map-halo: 23, 26, 32; --map-wave: 128, 150, 180; --map-sea-name: rgba(150, 180, 220, .5);
+  --map-grain: 0, 0, 0; --map-glint: 220, 228, 240;
+  --map-waves: 0; --map-ripple: 0; --map-rhumb: 1;
+  --rhumb-wind: 200, 200, 190; --rhumb-half: 110, 170, 130; --rhumb-quarter: 220, 110, 90; --rhumb-a: .16;
+  --fade-grey: #868a90; --fade-to: #33373e;
+}
+:root[data-era="era1347"] button.primary { background: linear-gradient(#2F5E9E, #244D85); border-color: #1C3D6B;
+  box-shadow: inset 0 0 0 1px rgba(226, 196, 120, .5), inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(20, 35, 70, .3); }
+:root[data-era="era1347"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%2324508F'/><path d='M12 4 H320' stroke='%235E5F66' stroke-opacity='.4'/></svg>"); }
+:root[data-era="era1347"][data-theme="dark"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%238DB0E6'/><path d='M12 4 H320' stroke='%23A3A39E' stroke-opacity='.35'/></svg>"); }
+
 /* Before the script has run, the phone's night is the page's ground, so a night page never
    opens with a flash of parchment. */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { background: #1D1915; } }

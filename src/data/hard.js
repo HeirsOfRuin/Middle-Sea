@@ -2,8 +2,9 @@
 // share each level of D.hard cuts from the player's income and levy (below zero: adds), sized to
 // the house with that level's rival dials on, and strategic play's wins, %, measured at the cut
 // tried nearest it. newGame reads the cut; the aims page shows the win. The share of strategic
-// runs that lasted the era at standard (the picker's lozenges) is KILLGATE R30's gate:best, 200
-// runs a house at these cuts, on the gate's seeds; Castile's is its refit's.
+// runs that lasted the era at standard is KILLGATE R30's gate:best, 200 runs a house at these
+// cuts, on the gate's seeds; Castile's is its refit's. No screen of 1100 shows it (SPEC
+// 2026-12-19: its picker keeps judgement lozenges).
 // Re-run after any change to the rules or their numbers.
 // The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 13600 runs); each harder win and survival is measured at the cut chosen.
 export const HARD_N = 200;

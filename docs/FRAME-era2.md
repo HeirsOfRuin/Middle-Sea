@@ -226,6 +226,14 @@ on the phone. After Phase 3: the seam (piece A). After Phase 4: the era
 (pieces B to D), the plague with its own frame first.
 
 2026-12-16: the seam, the world of 1347 and the plague are built ahead of Phase 4, as a first
-pass to playtest (the author: "the new era is playtest-able"; SPEC). Its gaps: 19 of 1100's
+pass to playtest (the author: "the new era is playtest-able"; SPEC). Its gaps (the provinces
+closed 2026-12-22, below): 19 of 1100's
 provinces are not in it; it uses 1100's research tree and buildings; its house cuts are being
 fitted (KILLGATE R26).
+
+2026-12-22, at the author's word ("Go ahead with the 1347 map, and give it a slightly different
+feel/style/theme"; SPEC): the twenty missing provinces are in the era (`era1347.js` ADDED, their
+holders from `HISTORY.md` §11), drawn on 1347's own grid (`tools/build-map.mjs --era=era1347`
+writes `src/data/map-era1347.js`; 1100's map is byte-identical), and 1347 wears its own page, a
+portolan chart (`styles.css`, `data-era`; `map.js` draws the rhumb lines and the rose). Still
+1100's: the research tree, the buildings and the trade routes.
