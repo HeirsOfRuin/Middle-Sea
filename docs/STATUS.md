@@ -42,8 +42,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
   and its own research tree, buildings, trade routes and troop names (2026-12-22, the author:
   "build up the other systems needed for the era"; SPEC). gate:best on the map and the systems
-  together is running; the cuts below were fitted before either. Next: frame the free companies
-  and the Western Schism for the author.
+  together is running; the cuts below were fitted before either. The free companies and the
+  Western Schism are framed (`FRAME-late1347.md`) and wait for the author.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways
   (Aragon 15.5, Byzantium 13.5, 200 runs each); pooled over 400 runs Aragon 13.0 ±1.7 and
@@ -73,6 +73,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
+- `FRAME-late1347.md` (draft): the free companies on the map and the Western Schism's two
+  obediences and council; three questions at its end.
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
