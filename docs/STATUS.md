@@ -18,8 +18,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
   name; threads that carry a named person; the reign's epithet and line in the chronicle (no end
-  state moves); **Sicily's nine moments** (the author: "Yes, yes"; KILLGATE R31: gate:best 16.3
-  ±0.9%, −0.4 ±0.7 ~; six of nine pass). Next: a thread's third beat, then the inheritance card. Battles now give each side's losses, and a regiment's share of its side's
+  state moves); **Sicily's nine moments** and **a thread's third beat** (the author: "Yes, yes";
+  KILLGATE R31, R33: gate:best 16.9 ±0.9%, +0.1 ±0.7 ~; all nine moments pass). Next: the
+  inheritance card (FRAME-story §10 C). Battles now give each side's losses, and a regiment's share of its side's
   loss follows how it met the enemy (`army.js lossOf`; SPEC 2026-12-15).
 - **Levels** (`FRAME-levels.md`, approved 2026-12-14) are built: each level makes the rivals play
   better (a share turned to strategic play), fight harder against the player only, and earn more;
@@ -80,9 +81,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Five rare cards and acts change the end state in 3 of 40 seeds (R30: the three rising answers,
   keeping the law, the family without the church): rare, not inert by design.
-- Three of Sicily's moments miss FRAME-story's bars (R31): the pope in your hands fires in 2% of
-  runs, terms with Rome 17%, the daughter 20% (and its marriage is best on 85% of seeds). Fixes
-  proposed in R31, measured with the thread's third beat.
+- The exile's return almost never comes (R33: 1 seed of 320): it waits on a claim that lasts five
+  years. Proposed: twenty years from the backing.
 - The Papacy's ruler has no sex set at the start of 1100, and its sitter on the moment card reads
   as a crowned woman (seen 2026-12-18 on the other pope's card). Not traced.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
@@ -90,6 +90,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-22: a thread's third beat; two moments widened (R33).
 - 2026-12-18: Sicily's moments (R31).
 - 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
   (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made
