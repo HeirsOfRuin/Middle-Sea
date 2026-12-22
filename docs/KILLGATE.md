@@ -119,6 +119,13 @@ curve is steep and noisy near 5% (4%: 14.5, 5%: 7.0).
 round 28's table exactly: pooled **15.1 ±0.9%**, Aragon 10.5, Byzantium 23.0. Nothing merged since
 round 28 (rulers' names, Sicily's moments, the fitter) moved 1347's standard play.
 
+Round 28 left two 1347 houses for a second read: Aragon at the floor (10.5) and Byzantium high
+(23.0). The fit's standard runs are that read, on other seeds at the same cuts (200 each): Aragon
+15.5, Byzantium 13.5. They disagree with gate:best by 5.0 ±3.4 and 9.5 ±4.4, one and a half and two
+standard errors, in opposite directions. Pooled, 400 runs each: **Aragon 13.0 ±1.7, Byzantium
+18.3 ±1.9**, both near the aim of 15. Neither is refitted; a 200-run read of one house moves this
+much on its seeds alone.
+
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on
