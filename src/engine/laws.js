@@ -22,6 +22,7 @@ import { newRealm } from './realm.js';
 import { familyYear, gone, placed } from './family.js';
 import { margin } from './authority.js';
 import { has } from './tech.js';
+import { ADVANCES } from '../data/advances.js';
 import { addAuth, adult, annual, bindTo, christen, clamp, isWinter, note, provsOf } from './world.js';
 
 export const LAWS = ['part', 'sen', 'des', 'eld'];
@@ -128,7 +129,7 @@ export const OLD = ['part', 'sen'];
 export function holdOf(s, r) {
   const m = margin(s, r), years = (s.t - (r.crowned ?? 0)) / 2;
   return [
-    { id: 'learning', met: has(r, 'law') || has(r, 'madrasa') },
+    { id: 'learning', met: Object.keys(r.tech || {}).some((id) => ADVANCES[id]?.fx.learned) },
     { id: 'crown', met: m >= D.law.holdMargin, have: Math.floor(m), want: D.law.holdMargin },
     { id: 'reign', met: years >= D.law.holdYears, have: Math.floor(years), want: D.law.holdYears },
   ];

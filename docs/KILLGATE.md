@@ -16,15 +16,16 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
-<<<<<<< HEAD
-## R34 The inheritance card, and the exile's twenty years (2026-12-22)
+## R36 The inheritance card, and the exile's twenty years (2026-12-22)
+
+Called R34 in commit `bca9ea8`; renumbered when the other session's 1347 round took R33.
 
 The author (2026-12-18): "Yes, yes" to FRAME-story §10 C. Commit `0887409` (code
 `803590f72584`): at every succession, for every realm, the next half-year brings a matter listing
 what the old reign left open (a loan, a war, a person a thread waits on, a claim), one road each
 for up to three, and a fresh start. The exile's return waits twenty years from the backing.
 
-**gate:best** (1,600 runs, paired against R33's `09f6de50bcf1`): pooled **16.8 ±0.9%**, change
+**gate:best** (1,600 runs, paired against R35's `09f6de50bcf1`): pooled **16.8 ±0.9%**, change
 **−0.1 ±1.1 ~**; every house in band, 13.0 (Castile) to 21.0 (Hungary). No house's win moves past
 2 SE; Rum's Legacy median does (+0.17 ±0.08, wins +5.0 ±3.3 ~).
 
@@ -46,7 +47,9 @@ and then win his realm's land. It is the rarest of the third beats by design of 
 of its wait; to make it common the backing itself would have to come more often (the refugee
 comes at 0.1 a half-year to a realm that may shelter him). Left as it is unless the author asks.
 
-## R33 A thread's third beat, and two of Sicily's moments widened (2026-12-22)
+## R35 A thread's third beat, and two of Sicily's moments widened (2026-12-22)
+
+Called R33 in commit `d0cee1f`; renumbered when the other session's 1347 round took R33.
 
 The author (2026-12-18): "Yes, yes" to FRAME-story §10, A then B then C. Commit `38df904` (code
 `09f6de50bcf1`): the exile's return, the son's request for land and the sect's bishop close their
@@ -90,58 +93,45 @@ backing, not the claim's five.
 On 60 seeds a share of 22 seeds where answers differ carries about ±10 points; the kinsman's 11%
 is inside that of the 15% bar.
 
-## R31 Sicily's moments (2026-12-18)
+## R33 1347's new map and its own systems (2026-12-22)
 
-Measured on `16ec4c1`, before the merge of round 30's Castile refit (`src/data/hard.js`): Castile's
-row below is at its old cut, and the pairing is against round 29, which had the old cut too.
+The author: "Go ahead with the 1347 map..." and "Go ahead, build up the other systems needed for
+the be era". gate:best on 1347, code `b51619094d28` (the twenty provinces, the era's research tree,
+buildings, routes and troop names, with R27/R32's cuts), paired against `571bac8d704d` (R28's
+1347), 1,600 runs:
 
-The author (2026-12-18), asked whether to build FRAME-story §10's three proposals starting with
-Sicily's moments: "Yes, yes". The nine moments are matters at court (`src/engine/moments.js`,
-numbers in `D.moments`), met by every realm of the house of Sicily in 1100 and answered by its
-temper. Code hash `2ce290f0f644`; the golden set re-recorded.
+| House | Win | Top 3 | Survive | Legacy median | Win change |
+|---|---|---|---|---|---|
+| Hungary | 21.5 ±2.9 | 3.5 | 58.0 | 1.09 | +7.0 ±4.0 ~ |
+| France | **8.0 ±1.9** | 0.0 | 74.5 | 1.12 | −5.5 ±3.2 ~ |
+| England | 21.5 ±2.9 | 0.5 | 81.0 | 1.42 | +8.0 ±3.6 |
+| Aragon | **6.5 ±1.7** | 0.0 | 25.5 | 0.34 | −4.0 ±2.7 ~ |
+| Lithuania | 22.0 ±2.9 | 3.0 | 34.5 | 0.80 | +5.5 ±4.0 ~ |
+| Mamluks | **2.5 ±1.1** | 0.0 | 92.0 | 0.96 | −10.0 ±2.7 |
+| Ottomans | 35.0 ±3.4 | 20.5 | 45.0 | 1.02 | +18.5 ±4.3 |
+| Byzantium | **39.5 ±3.5** | 3.0 | 62.0 | 1.79 | +16.5 ±4.5 |
+| Pooled | 19.6 ±1.0 | 3.8 | 59.1 | 1.07 | +4.5 ±1.3 |
 
-**gate:best** (`node sim/best.js 200 --vs=8819d918ca95`, 1,600 runs, paired by seed against
-round 29's cache): pooled **16.3 ±0.9%**, change **−0.4 ±0.7 ~**. Sicily 16.5 ±2.6 (−2.0 ±2.3 ~);
-no house moves past 2 SE (Jerusalem −3.5 ±2.2, Byzantium −3.0 ±2.3, the Fatimids +3.5 ±1.9, all
-~). Castile 9.5 ±2.1, still under the floor (deferred by the author).
+Four houses leave the band (10 to 35). The map alone (code `98da93203133`, stopped at 1,166 runs
+when the systems went in, so read per house, 200 runs each where complete) had Aragon at 7.0 and
+England at 25.0, the others near R28: **most of the movement is the systems**. Read against the
+runs:
+- **The Mamluks fell because I cut Syria's trade.** The first routes of 1347 dropped the Syrian
+  road (Aleppo) and ended the Levant run at Cyprus, not Acre. The Mamluks held both ends. The
+  history does not support that: the Venetians and Genoese bought Damascus's spice at Beirut all
+  century. Both are restored (Acre stands for Beirut).
+- **The Ottomans** gain the Janissaries (theirs alone) and the crossing at Gallipoli; Legacy
+  median 0.35 to 1.02.
+- **Byzantium** gains Thessaly, Epirus and Gallipoli on the map, and the City is a hub on both the
+  Adriatic run and the Black Sea; Legacy median 1.02 to 1.79. Historically the weakest of the
+  eight in 1347; the cut is the dial for that, not the routes.
+- **France and Aragon** lost the road to the fairs and the Varangian road's share of trade with
+  no route of their own in its place (the galleys to Flanders pass Barcelona and Majorca, but
+  their hubs are Genoa and Flanders).
 
-**On the tip with Castile's refit and round 32** (`9748fc4`, code `7d108a151b58`, 1,600 runs,
-paired against the run above): every house but Castile ends byte-for-byte the same; Castile 14.0
-±2.5 (+4.5 ±2.4 ~); pooled **16.8 ±0.9%**. Every house of 1100 is in band with the moments in.
+**Next:** with the Syrian road back, 1347's cuts refitted, every level (`sim/hard.js
+--era=era1347`), then gate:best on the refit.
 
-**Each moment, forced** (`node sim/matters.js 100 --moments`: Sicily, strategic play, 100 seeds,
-28 arms, 2,800 runs). "Fired" is the judged arm's share of runs in which the moment came; "best
-on" counts only the seeds where the three answers end differently.
-
-| Moment | Fired | Answers differ | Best on (history's road first) | Verdict |
-|---|---|---|---|---|
-| Apulia without an heir | 24% | 16 | take 31, buy 38, recognise 31 | at the line |
-| The other pope's crown | 55% | 38 | antipope 63, buy 18, wait 18 | pass |
-| The pope in your hands | 2% | 2 | free 100 (two seeds) | **fails: fires rarely** |
-| Across to Africa | 36% | 35 | take 26, tribute 29, trade 46 | pass |
-| The crusade passes Greece | 93% | 92 | raid 55, corfu 20, home 24 | pass |
-| Terms with Rome | 17% | 10 | terms 60, pay 20, fight 20 | **fails: fires under 25%** |
-| The barons and the admiral | 27% | 25 | barons 34, keep 28, dismiss 38 | pass |
-| The African towns rise | 37% | 37 | letgo 30, hold 34, fortify 36 | pass |
-| A daughter to inherit | 20% | 20 | kinsman 10, emperor 85, home 5 | **fails: fires under 25%, one road best on 85%** |
-
-No answer moves Sicily's mean Legacy past 2 SE except holding or fortifying the African towns
-(−0.045 ±0.021 and −0.046 ±0.022 against the judged answer, which lets them go in most runs),
-while both win more often (17% against 13%). Every road is best somewhere; none is free.
-
-Why the three fail:
-- **The pope in your hands** follows the other pope's crown (or a war with Rome) and needs Sicily
-  stronger than Rome. Good play rarely takes that crown (it waits or pays), so the chain seldom
-  opens. It is a chained moment; its rate among runs that took the crown is not yet measured.
-- **Terms with Rome** needs Rome's regard under 15; good play keeps Rome friendly.
-- **A daughter to inherit** comes at 1180 to 1200, late enough that the succession it decides
-  seldom happens before the century ends: crowning the kinsman and keeping the daughter leave
-  Legacy where the judged answer leaves it (+0.000 both), and the marriage abroad is best on its
-  tie alone, though its claim costs on the mean (−0.009 ±0.004).
-
-Proposed, each to be measured with the next moments' change: the pope's moment measured on the
-runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
-=======
 ## R32 The harder levels: the floor on the win, both eras refitted (2026-12-19 to 20)
 
 The fit held each harder level's cut at least at the level below's. With the rivals' dials
@@ -220,6 +210,58 @@ paired change inside two standard errors (Byzantium −3.0 ±2.3, Jerusalem −3
 | England | 18.5 ±2.7 | 12.0 | 44.5 | +0.0 ±1.6 ~ |
 | Fatimids | 19.5 ±2.8 | 4.0 | 78.5 | +3.5 ±1.9 ~ |
 
+## R31 Sicily's moments (2026-12-18)
+
+Measured on `16ec4c1`, before the merge of round 30's Castile refit (`src/data/hard.js`): Castile's
+row below is at its old cut, and the pairing is against round 29, which had the old cut too.
+
+The author (2026-12-18), asked whether to build FRAME-story §10's three proposals starting with
+Sicily's moments: "Yes, yes". The nine moments are matters at court (`src/engine/moments.js`,
+numbers in `D.moments`), met by every realm of the house of Sicily in 1100 and answered by its
+temper. Code hash `2ce290f0f644`; the golden set re-recorded.
+
+**gate:best** (`node sim/best.js 200 --vs=8819d918ca95`, 1,600 runs, paired by seed against
+round 29's cache): pooled **16.3 ±0.9%**, change **−0.4 ±0.7 ~**. Sicily 16.5 ±2.6 (−2.0 ±2.3 ~);
+no house moves past 2 SE (Jerusalem −3.5 ±2.2, Byzantium −3.0 ±2.3, the Fatimids +3.5 ±1.9, all
+~). Castile 9.5 ±2.1, still under the floor (deferred by the author).
+
+**On the tip with Castile's refit and round 32** (`9748fc4`, code `7d108a151b58`, 1,600 runs,
+paired against the run above): every house but Castile ends byte-for-byte the same; Castile 14.0
+±2.5 (+4.5 ±2.4 ~); pooled **16.8 ±0.9%**. Every house of 1100 is in band with the moments in.
+
+**Each moment, forced** (`node sim/matters.js 100 --moments`: Sicily, strategic play, 100 seeds,
+28 arms, 2,800 runs). "Fired" is the judged arm's share of runs in which the moment came; "best
+on" counts only the seeds where the three answers end differently.
+
+| Moment | Fired | Answers differ | Best on (history's road first) | Verdict |
+|---|---|---|---|---|
+| Apulia without an heir | 24% | 16 | take 31, buy 38, recognise 31 | at the line |
+| The other pope's crown | 55% | 38 | antipope 63, buy 18, wait 18 | pass |
+| The pope in your hands | 2% | 2 | free 100 (two seeds) | **fails: fires rarely** |
+| Across to Africa | 36% | 35 | take 26, tribute 29, trade 46 | pass |
+| The crusade passes Greece | 93% | 92 | raid 55, corfu 20, home 24 | pass |
+| Terms with Rome | 17% | 10 | terms 60, pay 20, fight 20 | **fails: fires under 25%** |
+| The barons and the admiral | 27% | 25 | barons 34, keep 28, dismiss 38 | pass |
+| The African towns rise | 37% | 37 | letgo 30, hold 34, fortify 36 | pass |
+| A daughter to inherit | 20% | 20 | kinsman 10, emperor 85, home 5 | **fails: fires under 25%, one road best on 85%** |
+
+No answer moves Sicily's mean Legacy past 2 SE except holding or fortifying the African towns
+(−0.045 ±0.021 and −0.046 ±0.022 against the judged answer, which lets them go in most runs),
+while both win more often (17% against 13%). Every road is best somewhere; none is free.
+
+Why the three fail:
+- **The pope in your hands** follows the other pope's crown (or a war with Rome) and needs Sicily
+  stronger than Rome. Good play rarely takes that crown (it waits or pays), so the chain seldom
+  opens. It is a chained moment; its rate among runs that took the crown is not yet measured.
+- **Terms with Rome** needs Rome's regard under 15; good play keeps Rome friendly.
+- **A daughter to inherit** comes at 1180 to 1200, late enough that the succession it decides
+  seldom happens before the century ends: crowning the kinsman and keeping the daughter leave
+  Legacy where the judged answer leaves it (+0.000 both), and the marriage abroad is best on its
+  tie alone, though its claim costs on the mean (−0.009 ±0.004).
+
+Proposed, each to be measured with the next moments' change: the pope's moment measured on the
+runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
+=======
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on
@@ -267,7 +309,6 @@ its merchant road waits on the author (R29).
 
 With this, **Phase 3 is closed for 1100**: the pages measured and folded (`FRAME-phase3.md`),
 the whole gate (R29), gate:check (above), the matters' prose pass, and every house in band.
->>>>>>> 3718afb6f2bdd6ed828ea7a1daa2e4b3ae807f31
 
 ## R29 The whole gate on 80af409: 1100 with round 25's cuts and binding from own land (2026-12-18)
 

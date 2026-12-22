@@ -22,16 +22,19 @@
 // Realm fx: auth (authority each winter), slots (regiments kept), cheap (a type of regiment costs
 // this share less: { type, by }).
 
-import { SEA, onEra } from './era.js';
+import { ERA, SEA, onEra } from './era.js';
 import { ROUTES } from './trade.js';
 
 const COAST = new Set();
-onEra(() => { COAST.clear(); for (const p of SEA.flat()) COAST.add(p); });
-const ON_ROUTE = new Set(ROUTES.flatMap((rt) => rt.path));
+const ON_ROUTE = new Set();
+onEra(() => {
+  COAST.clear(); for (const p of SEA.flat()) COAST.add(p);
+  ON_ROUTE.clear(); for (const rt of ROUTES) for (const p of rt.path) ON_ROUTE.add(p);
+});
 const CHRISTIAN = (r) => r.faith === 'latin' || r.faith === 'orthodox';
 const MUSLIM = (r) => r.faith === 'sunni' || r.faith === 'shia';
 
-export const BUILDINGS = {
+const B1100 = {
   market: { cost: 30, turns: 2, fx: { income: 0.75 } },
   mill: { cost: 25, turns: 2, fx: { growth: 1.5, income: 0.15 } },
   muster: { cost: 25, turns: 1, fx: { levy: 0.9 } },
@@ -51,4 +54,31 @@ export const BUILDINGS = {
   irrigation: { cost: 40, turns: 3, needs: 'irrigation', fx: { growth: 1.8, income: 0.15 } },
   pastures: { cost: 25, turns: 1, may: (r) => ['turkic', 'cuman', 'magyar'].includes(r.culture), fx: { levy: 0.6 }, realm: { cheap: { type: 'light', by: 0.2 } } },
 };
-export const BUILDING_IDS = Object.keys(BUILDINGS);
+
+// 1347 keeps every building of 1100 (a building is a place, not a book), each one that waited on
+// an advance of 1100's tree now waits on its fellow in 1347's, or on none where the art was
+// common by then (stone keeps, irrigation); and adds two of its own. JUDGEMENT, as above.
+const B1347 = {
+  ...B1100,
+  keep: { ...B1100.keep, needs: null },
+  school: { ...B1100.school, needs: 'universities' },
+  cathedral: { ...B1100.cathedral, needs: 'chancery' },
+  irrigation: { ...B1100.irrigation, needs: null },
+  // The lazaretto: Venice's island hospital of 1423, after Ragusa's quarantine of 1377 (from
+  // memory). A wave passes into its province half as readily (plague.js).
+  lazaretto: { cost: 35, turns: 2, needs: 'quarantine', may: (r, p) => COAST.has(p.id) || p.hub, fx: { plague: -0.5 } },
+  // The wool staple: the one town a country's wool must pass through, taxed there (England's at
+  // Calais from 1363). A Christian market on a route, as the caravanserai is a Muslim one.
+  staple: { cost: 35, turns: 2, may: (r, p) => CHRISTIAN(r) && ON_ROUTE.has(p.id), fx: { tradeGold: 1.8, income: 0.15 } },
+};
+
+/** The era's buildings, filled in place when the era changes (as advances.js). */
+export const BUILDINGS = {};
+export const BUILDING_IDS = [];
+const SETS = { era1100: B1100, era1347: B1347 };
+onEra(() => {
+  const set = SETS[ERA.id] || B1100;
+  for (const k of Object.keys(BUILDINGS)) delete BUILDINGS[k];
+  Object.assign(BUILDINGS, set);
+  BUILDING_IDS.length = 0; BUILDING_IDS.push(...Object.keys(set));
+});

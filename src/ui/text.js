@@ -77,6 +77,11 @@ export const ADV = {
   threefield: 'Three fields and the heavy plough', watermill: 'Water mills', clearing: 'Clearing the waste', windmill: 'The post windmill', irrigation: 'Irrigation and the noria',
   commenda: 'The commenda', fairs: 'The great fairs', paper: 'Paper', credit: 'Letters of credit', compass: 'The compass',
   law: 'Roman and canon law', schools: 'The schools', translation: 'Translation from the Arabic', madrasa: 'The madrasa', reckoning: 'Arabic reckoning',
+  // 1347's tree.
+  longbow: 'The longbow', plate: 'Plate armour', pike: 'The pike square', bombard: 'The great bombards', janissary: 'The Janissaries',
+  pasture: 'Sheep on the empty fields', drainage: 'Dykes and polders', fulling: 'Fulling mills', quarantine: 'Quarantine', mining: 'Deep mines',
+  doubleentry: 'Double-entry books', bills: 'Bills of exchange', insurance: 'Sea insurance', kontor: 'The counting houses', carrack: 'The carrack',
+  universities: 'The universities', chancery: 'A written chancery', clocks: 'The striking clock', humanism: 'The humanists',
 };
 // The laws of succession (FRAME-envoys §1): their names and what each does, in words.
 export const LAW = {
@@ -94,6 +99,7 @@ export const BLD = {
   market: 'Market', mill: 'Mill', muster: 'Muster field', stables: 'Stables', keep: 'Keep', harbour: 'Harbour', church: 'Church',
   monastery: 'Monastery', school: 'School', granary: 'Granary', grange: 'Cistercian grange', cathedral: 'Cathedral school',
   silk: 'Silk workshop', pronoia: 'Pronoia grant', madrasa: 'Madrasa', caravanserai: 'Caravanserai', irrigation: 'Irrigation works', pastures: 'Horse pastures',
+  lazaretto: 'Lazaretto', staple: 'Wool staple',
 };
 const pct = (v) => `+${Math.round(v * 100)}%`;
 const TYPE_WORD = { heavy: 'heavy horse', archer: 'archers and crossbowmen', light: 'light horse', spear: 'spearmen' };
@@ -119,6 +125,8 @@ export function fxWords({ k, v }) {
     case 'venture': return `ventures pay ${pct(v)}`;
     case 'orderCost': return `patronage ${Math.round(v * 100)}% cheaper`;
     case 'slots': return `+${v} regiment`;
+    case 'plague': return `the plague comes in ${Math.round(-v * 100)}% less readily`;
+    case 'learned': return 'learning enough to change the law of succession';
     default: return TYPE_WORD[k] ? `${TYPE_WORD[k]} ${pct(v)} sharper` : `${k} ${v}`;
   }
 }

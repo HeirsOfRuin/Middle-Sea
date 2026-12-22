@@ -567,3 +567,37 @@ state only what this table marks checked.
 | The last Hauteville | Tancred of Lecce made king 1189 over Constance's claim; Henry VI's first invasion failed at Naples, 1191; after Tancred died (Feb 1194) Henry took Palermo, Nov 1194, crowned Christmas 1194 | checked | [Wikipedia, Henry VI's conquest of Sicily](https://en.wikipedia.org/wiki/Henry_VI%27s_conquest_of_Sicily), [Tancred](https://en.wikipedia.org/wiki/Tancred,_King_of_Sicily) |
 | William II and Joan of England, 1177; the sack of Thessalonica, 1185 | not found in two searches | from memory | |
 
+
+## 14. The Pestilence's advances, routes and armies (2026-12-22), all from memory, NOT CHECKED
+
+Written for `src/data/advances.js` (1347's tree), `src/data/trade.js` (its routes) and
+`src/data/era1347.js` (its troop names), at the author's word: "build up the other systems needed
+for the era". Each year below opens an advance in play (`from`) or gives who holds it in 1347
+(`start`). None is checked; each is to be checked before it shapes a number more than it does now.
+
+| Claim | Where it is used | Status |
+|---|---|---|
+| The English longbow decided Crécy, 26 Aug 1346 | `longbow` held by England in 1347; England's own type the archer | from memory, sure |
+| Full plate general among men-at-arms by about 1380 | `plate` from 1380 | from memory |
+| Pike squares (Flemings at Courtrai 1302, the Swiss) | `pike` from 1350 | from memory |
+| Great bombards breaking walls from about 1420 (Mons Meg 1449, Mehmed's guns 1453) | `bombard` from 1420 | from memory |
+| The Janissaries raised under Murad I, about 1380 | `janissary` from 1380, Ottoman only | from memory; dates disputed (1363 to 1380s) |
+| Land to pasture and sheep after the Black Death | `pasture` from 1350 | from memory, sure in outline |
+| Polders and dykes in Holland and Flanders | `drainage`, held by Holland and Flanders | from memory |
+| Fulling mills common in the Latin West | `fulling`, held by Latin realms | from memory |
+| Ragusa's quarantine, 1377; Venice's lazaretto, 1423 | `quarantine` from 1377; the lazaretto building | from memory |
+| Kutná Hora's silver (Bohemia), Kremnica's gold (Hungary) | `mining`, held by Bohemia and Hungary | from memory |
+| Double-entry books in Italy (Genoa's accounts, 1340) | `doubleentry`, held by Italian realms | from memory |
+| Bills of exchange among Italian merchants | `bills`, held by Italian realms | from memory |
+| Marine insurance contracts in Genoa and Florence from the mid-14th century | `insurance` from 1350 | from memory |
+| The Hanse's first general diet, Lübeck 1356 | `kontor` from 1356, held by German Latin realms | from memory |
+| The carrack in the Mediterranean and Atlantic by about 1400 | `carrack` from 1400 | from memory |
+| Universities of Prague (1348), Kraków (1364), Vienna (1365); the older ones in France, England, Italy, Iberia | `universities`, held by those cultures; Prague's holder learns it cheaper | from memory, sure for the dates |
+| Mechanical striking clocks from the mid-14th century | `clocks` from 1350 | from memory |
+| The humanists (Petrarch d. 1374; the Florentine chancellors) | `humanism` from 1400 | from memory |
+| Champagne's fairs in decline by 1300; the Genoese and Venetian galleys to Bruges from 1277 and 1314 | the galleys route replaces the road to the fairs | from memory |
+| Venice's spice trade at Alexandria under the Mamluks | the spice galleys route | from memory, sure in outline |
+| Tabriz at the end of the silk road; Trebizond its port | the Tabriz road; both hubs | from memory |
+| Lübeck the Hanse's head (here in Saxony) | Saxony a hub; the Hanse route | from memory; Lübeck is not a province |
+| Sijilmasa and the gold of Mali | the gold road | from memory |
+| Troop names: men-at-arms, hobelars, almogavars, galloglass, Genoese crossbowmen, sipahis, azaps, akıncı | `era1347.js` ARMY | names only, from memory |

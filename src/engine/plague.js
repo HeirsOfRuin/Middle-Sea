@@ -14,6 +14,8 @@
 import { D } from '../data/tuning.js';
 import { ERA, SEA, onEra } from '../data/era.js';
 import { ROUTES } from '../data/trade.js';
+import { BUILDINGS } from '../data/buildings.js';
+import { realmFx } from './tech.js';
 import { ADJ } from './geo.js';
 import { streamFor } from './rng.js';
 import { note, news, alive, provsOf, addAuth } from './world.js';
@@ -55,7 +57,15 @@ function passOdds(s, a, b, w) {
   if (LANE.has(a + '|' + b) && owner?.ports?.until > s.t) k *= X.closed;   // the ports closed (matters.js)
   const from = s.realms[s.prov[a].owner];
   if (from?.procession?.until > s.t && from.procession.pid === a) k *= X.leadSpread;   // the penitents on the roads
-  return k * w.strength;
+  return k * w.strength * guard(s, b);
+}
+/** How readily a wave enters a province against its holder's quarantine (an advance of 1347) and
+ *  its own lazaretto: a share, at least a tenth. 1 in an era with neither. */
+function guard(s, pid) {
+  const p = s.prov[pid], r = s.realms[p.owner];
+  let g = realmFx(s, r, 'plague');
+  if (!s.opts.noBuildings) for (const b of p.bld || []) g += BUILDINGS[b]?.fx.plague || 0;
+  return Math.max(0.1, 1 + g);
 }
 
 /** Each half-year: a new wave when one is due, the spread, and the deaths in stricken courts. */
@@ -78,7 +88,7 @@ export function pestilence(s) {
     const sick = s.order.filter((pid) => stricken(s, pid) && s.prov[pid].sick.from < s.t);
     for (const a of sick) {
       for (const b of ADJ[a]) if (s.prov[b].sick?.wave !== w.n && rng.chance(passOdds(s, a, b, w))) strike(s, b, w);
-      if (GALLEY.has(a)) for (const b of ERA.plague.galleys) if (b !== a && s.prov[b].sick?.wave !== w.n && rng.chance(X.hub * w.strength)) strike(s, b, w);
+      if (GALLEY.has(a)) for (const b of ERA.plague.galleys) if (b !== a && s.prov[b].sick?.wave !== w.n && rng.chance(X.hub * w.strength * guard(s, b))) strike(s, b, w);
     }
     // Deaths in the ruling family, living in a stricken capital. Their own stream, so a realm's
     // other draws do not move.

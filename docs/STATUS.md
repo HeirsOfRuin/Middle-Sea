@@ -20,7 +20,7 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
   name; threads that carry a named person; the reign's epithet and line in the chronicle (no end
   state moves); **Sicily's nine moments** and **a thread's third beat** (the author: "Yes, yes";
-  KILLGATE R31, R33: all nine moments pass) and **the inheritance card** (R34: 78% of
+  KILLGATE R31, R35: all nine moments pass) and **the inheritance card** (R36: 78% of
   successions hand something on; gate:best 16.8 ±0.9%, −0.1 ±1.1 ~). FRAME-story §10 is built;
   its exit is the author playing Sicily ("wants to play the next ruler"). Battles now give each side's losses, and a regiment's share of its side's
   loss follows how it met the enemy (`army.js lossOf`; SPEC 2026-12-15).
@@ -42,7 +42,12 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   showed 1100's).
   Built ahead of Phase 4 on that word (SPEC). Its twenty missing provinces are in, on its own map, and
   it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
-  gate:best on them is running. It still uses 1100's research tree, buildings and trade routes.
+  and its own research tree, buildings, trade routes and troop names (2026-12-22, the author:
+  "build up the other systems needed for the era"; SPEC). gate:best on the map and the systems
+  together (KILLGATE R33, 1,600 runs) put four houses out of band: Byzantium 39.5, the Mamluks 2.5
+  (Syria's trade cut by mistake, now restored), Aragon 6.5, France 8.0; pooled 19.6 ±1.0. 1347's
+  cuts are being refitted on it; the cuts below were fitted before. The free companies and the
+  Western Schism are framed (`FRAME-late1347.md`) and wait for the author.
   Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
   10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways
   (Aragon 15.5, Byzantium 13.5, 200 runs each); pooled over 400 runs Aragon 13.0 ±1.7 and
@@ -72,6 +77,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
+- `FRAME-late1347.md` (draft): the free companies on the map and the Western Schism's two
+  obediences and council; three questions at its end.
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
@@ -85,7 +92,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   322 words against 300 (the battle plans' lines are the choice); the family page 1.8 screens.
 - Five rare cards and acts change the end state in 3 of 40 seeds (R30: the three rising answers,
   keeping the law, the family without the church): rare, not inert by design.
-- The exile's return almost never comes (R34: 1% of runs even with twenty years to come): few runs
+- The exile's return almost never comes (R36: 1% of runs even with twenty years to come): few runs
   back an exile and then win his land. Left rare unless the author asks.
 - The Papacy's ruler has no sex set at the start of 1100, and its sitter on the moment card reads
   as a crowned woman (seen 2026-12-18 on the other pope's card). Not traced.
@@ -94,8 +101,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
-- 2026-12-22: the inheritance card; the exile's twenty years (R34).
-- 2026-12-22: a thread's third beat; two moments widened (R33).
+- 2026-12-22: the inheritance card; the exile's twenty years (R36).
+- 2026-12-22: a thread's third beat; two moments widened (R35).
 - 2026-12-18: Sicily's moments (R31).
 - 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
   (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made

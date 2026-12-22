@@ -7,6 +7,7 @@
 // carries `v`; MIGRATIONS[v] upgrades version v to v + 1; every version that ships gets a
 // fixture in test/fixtures/ that must load and play on.
 
+import { ADVANCES } from '../data/advances.js';
 import { PLAYABLE, PROVINCES, REALMS, ERA, enterEra, useEra, yearOf, endYear } from '../data/era.js';
 import { REALM_NAMES } from '../data/names.js';
 import { DIFFICULTY } from '../data/difficulty.js';
@@ -388,7 +389,18 @@ export function migrate(save) {
     s = next(s);
   }
   enterEra(s);   // a loaded game plays in its own era (src/data/era.js)
+  forgetOtherEra(s);
   return s;
+}
+/** A game of 1347 saved before the era had its own tree (2026-12-22) holds 1100's advances: they
+ *  are dropped, and a realm studying one picks again. Nothing else of the save changes, and a
+ *  game of 1100 never has one to drop. */
+function forgetOtherEra(s) {
+  for (const r of Object.values(s.realms || {})) {
+    if (!r.tech) continue;
+    for (const id of Object.keys(r.tech)) if (!ADVANCES[id]) delete r.tech[id];
+    if (r.study && !ADVANCES[r.study]) r.study = null;
+  }
 }
 
 /** The new-game screens list the houses of the era chosen on the title; choose it first. */
