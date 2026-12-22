@@ -73,4 +73,4 @@ above the levy at the peace, at most 6,000, not a share of every mercenary hired
 hire since the last peace made 753 companies in the century, the largest 143,000 men; the surplus
 rule makes about 200 (two a year across the map), 2,100 men at the median, 1 to 5 loose at once.
 Companies in one province join. The table under "What will be measured" is run with the 1347
-refit (KILLGATE R34).
+refit (KILLGATE R37).

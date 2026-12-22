@@ -16,6 +16,83 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R36 The inheritance card, and the exile's twenty years (2026-12-22)
+
+Called R34 in commit `bca9ea8`; renumbered when the other session's 1347 round took R33.
+
+The author (2026-12-18): "Yes, yes" to FRAME-story §10 C. Commit `0887409` (code
+`803590f72584`): at every succession, for every realm, the next half-year brings a matter listing
+what the old reign left open (a loan, a war, a person a thread waits on, a claim), one road each
+for up to three, and a fresh start. The exile's return waits twenty years from the backing.
+
+**gate:best** (1,600 runs, paired against R35's `09f6de50bcf1`): pooled **16.8 ±0.9%**, change
+**−0.1 ±1.1 ~**; every house in band, 13.0 (Castile) to 21.0 (Hungary). No house's win moves past
+2 SE; Rum's Legacy median does (+0.17 ±0.08, wins +5.0 ±3.3 ~).
+
+**Forced** (`node sim/matters.js 40 --kinds=inheritance,restore`: 8 houses x 40 seeds, 9 arms,
+2,880 runs):
+
+| | Result |
+|---|---|
+| Successions with something to hand on | **895 of 1,141, 78%** (the frame asks 60%) |
+| Runs with an inheritance | 93% |
+| The inheritance's roads, best on (212 seeds where they differ) | pay the bankers 13, rally the army 36, send for the one who waits 16, press the claim 22, begin afresh 13 |
+| The exile's return | 1% of runs (4 seeds of 320; was 1 seed) |
+
+With five roads an even share is 20%; the bankers and the fresh start, at 13%, are under the 15%
+bar by less than its noise on 212 seeds (about ±2.5 points). No road moves Legacy past 2 SE.
+
+**The exile's return stays rare** with twenty years to come: few strategic runs back an exile
+and then win his realm's land. It is the rarest of the third beats by design of its chain, not
+of its wait; to make it common the backing itself would have to come more often (the refugee
+comes at 0.1 a half-year to a realm that may shelter him). Left as it is unless the author asks.
+
+## R35 A thread's third beat, and two of Sicily's moments widened (2026-12-22)
+
+Called R33 in commit `d0cee1f`; renumbered when the other session's 1347 round took R33.
+
+The author (2026-12-18): "Yes, yes" to FRAME-story §10, A then B then C. Commit `38df904` (code
+`09f6de50bcf1`): the exile's return, the son's request for land and the sect's bishop close their
+threads (`matters.js`); terms with Rome come under a regard of 20 (was 15) and the daughter's
+moment from 1170 (was 1180), as R31 proposed. Golden set re-recorded.
+
+**gate:best** (1,600 runs, paired against R31's tip run `7d108a151b58`): pooled **16.9 ±0.9%**,
+change **+0.1 ±0.7 ~**; every house in band, 12.5 (Castile) to 24.0 (Hungary, +4.0 ±2.4 ~); no
+house moves past 2 SE.
+
+**The third beats, forced** (`node sim/matters.js 40 --kinds=restore,landask,bishop`: strategic
+play, 8 houses x 40 seeds, 10 arms, 3,200 runs):
+
+| Beat | Comes (share of runs) | Answers differ | Best on |
+|---|---|---|---|
+| The exile's return | 0% | 1 of 320 | (one seed) |
+| The son asks for land | 9% | 24 | fief 25, council 33, refuse 42 |
+| The sect's bishop | 9% | 23 | recognise 17, suppress 48, spread 35 |
+
+Where the son and the bishop come, every road is best on some seeds and none moves Legacy past 2
+SE. They are rare by construction: each is the third beat of a thread that most runs never start
+(the bastard paid off, then 6 in 10; the heresy tolerated, the sect let be). **The exile's return
+almost never comes**: it needs his claim backed, then a war won on his realm's land while the
+claim stands, and a claim lasts 10 half-years. Proposed: the return waits 20 years from the
+backing, not the claim's five.
+
+**Sicily's moments again** (`node sim/matters.js 60 --moments`, 1,680 runs):
+
+| Moment | Fired | Best on (history's road first) | Against R31 |
+|---|---|---|---|
+| Apulia without an heir | 22% | take 55, buy 20, recognise 25 | at the line (24% on 100 seeds) |
+| The other pope's crown | 62% | 68, 16, 16 | pass |
+| The pope in your hands | 5%; **32% of runs that took the crown** | (two seeds) | passes as a chained moment |
+| Across to Africa | 27% | 19, 38, 44 | pass |
+| The crusade passes Greece | 90% | 59, 16, 25 | pass |
+| Terms with Rome | **25%** (was 17) | 50, 25, 25 | passes, at the line |
+| The barons and the admiral | 30% | 16, 69, 16 | pass, keep at the line |
+| The African towns rise | 43% | 38, 29, 33 | pass |
+| A daughter to inherit | **37%** (was 20) | kinsman 11, emperor 55, home 34 | passes (emperor was 85) |
+
+On 60 seeds a share of 22 seeds where answers differ carries about ±10 points; the kinsman's 11%
+is inside that of the 15% bar.
+
 ## R33 1347's new map and its own systems (2026-12-22)
 
 The author: "Go ahead with the 1347 map..." and "Go ahead, build up the other systems needed for
@@ -148,6 +225,10 @@ round 29's cache): pooled **16.3 ±0.9%**, change **−0.4 ±0.7 ~**. Sicily 16.
 no house moves past 2 SE (Jerusalem −3.5 ±2.2, Byzantium −3.0 ±2.3, the Fatimids +3.5 ±1.9, all
 ~). Castile 9.5 ±2.1, still under the floor (deferred by the author).
 
+**On the tip with Castile's refit and round 32** (`9748fc4`, code `7d108a151b58`, 1,600 runs,
+paired against the run above): every house but Castile ends byte-for-byte the same; Castile 14.0
+±2.5 (+4.5 ±2.4 ~); pooled **16.8 ±0.9%**. Every house of 1100 is in band with the moments in.
+
 **Each moment, forced** (`node sim/matters.js 100 --moments`: Sicily, strategic play, 100 seeds,
 28 arms, 2,800 runs). "Fired" is the judged arm's share of runs in which the moment came; "best
 on" counts only the seeds where the three answers end differently.
@@ -180,7 +261,7 @@ Why the three fail:
 
 Proposed, each to be measured with the next moments' change: the pope's moment measured on the
 runs that took the crown; Rome's regard line at 20; the daughter's window from 1170.
-
+=======
 ## R30 Phase 3's close on 1100: gate:check on 43a6fdf, and Castile refitted alone (2026-12-18)
 
 **gate:check** (`node sim/check.js 40`, code hash `3679cdfff5b3`, 40 seeds a part, floor 4) on

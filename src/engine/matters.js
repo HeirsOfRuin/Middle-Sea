@@ -20,9 +20,9 @@ import { wed, nTies } from './diplomacy.js';
 import { dismiss } from './council.js';
 import { hops } from './geo.js';
 import { canAttack, prize } from './war.js';
-import { manpower, power, income, byPower } from './realm.js';
+import { manpower, power, income, byPower, newRealm } from './realm.js';
 import { streamFor } from './rng.js';
-import { addAuth, alive, boundTo, clamp, neighbours, note, personName, provsOf, tied } from './world.js';
+import { addAuth, alive, bindTo, boundTo, clamp, neighbours, note, personName, provsOf, tied } from './world.js';
 import { askOf, free, heldBy, heldOf, personOf, priceOf, tally } from './captive.js';
 import { heirOf } from './laws.js';
 import { MOMENT_KINDS, applyMoment, momentsOf } from './moments.js';
@@ -35,7 +35,7 @@ const M = () => D.matters;
 export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy', 'rumours',
   'see', 'famine', 'pilgrims', 'relic', 'heresy', 'refugee', 'loan', 'feud', 'feast', 'bastard', 'fire', 'scholars'];
 /** The matters that follow from an earlier answer (r.chains): the kind, when, and on whom. */
-export const CHAINED = ['sect', 'claimant', 'creditors', 'pretender'];
+export const CHAINED = ['sect', 'claimant', 'creditors', 'pretender', 'restore', 'landask', 'bishop', 'inheritance'];
 const atWar = (s, id) => s.wars.some((w) => w.a.includes(id) || w.d.includes(id));
 const atWarWith = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 const truce = (s, a, b) => (s.truce[[a, b].sort().join('|')] ?? -1) > s.t;
@@ -282,6 +282,46 @@ export function mattersOf(s, r, skip = new Set()) {
       pay({ id: 'buy', gold: -m.buyGold }, m.buyGold),
       { id: 'ignore', loy: -m.pretenderLoy },
     ], c);
+    // A thread's third beat (FRAME-story §10 B). The exile whose claim you backed, once you hold
+    // land his realm held when you backed him, while the claim stands: it waits for that.
+    else if (c.kind === 'restore' && s.realms[c.at]?.alive && c.at !== r.id && (c.until ?? r.claims?.[c.at] ?? -1) >= s.t) {
+      const won = (c.from || []).filter((p) => s.prov[p]?.owner === r.id && p !== r.capital);
+      if (won.length) add('restore', c.at, { ...thread, land: won[0], won }, [
+        { id: 'throne', note: `${won.length === 1 ? 'the land you took goes' : `the ${won.length} provinces you took go`} back to his realm, and it is bound to you` },
+        pay({ id: 'pension', gold: -m.exileGold, note: `you keep the land; he stays at your court, and your claim on them with him` }, m.exileGold),
+        { id: 'keep', auth: -m.keepAuth, note: 'you keep the land and send him away' },
+      ], c);
+    }
+    // The son bought off, grown, asks for land.
+    else if (c.kind === 'landask' && notCap.length) add('landask', notCap[notCap.length - 1], thread, [
+      { id: 'fief', note: own.length >= m.fiefLand ? 'the province becomes a realm bound to you, his to rule' : '', ...(own.length >= m.fiefLand ? {} : { ok: false, why: `you hold fewer than ${m.fiefLand} provinces` }) },
+      { id: 'council', auth: -m.councilAuth, note: 'he takes a seat on your council, or waits for one' },
+      { id: 'refuse', note: 'he may rise against you' },
+    ], c);
+    // The sect let be: its bishop asks to be recognised.
+    else if (c.kind === 'bishop' && s.prov[c.at]?.owner === r.id) add('bishop', c.at, thread, [
+      { id: 'recognise', loy: m.recogniseLoy, auth: -m.recogniseAuth, note: christian ? 'the church resents it' : '' },
+      { id: 'suppress', men: -Math.round(m.suppressMen * 100), loy: -m.suppressLoy },
+      { id: 'spread', loy: m.spreadLoy, note: 'the teaching may spread to a province beside it' },
+    ], c);
+    else if (c.kind === 'restore' && s.realms[c.at]?.alive && (c.until ?? r.claims?.[c.at] ?? -1) >= s.t) continue;   // not yet
+    // The inheritance: what the old reign left open, one road for each of up to three, and a
+    // fresh start. Nothing open, nothing shown.
+    else if (c.kind === 'inheritance') {
+      const roads = [];
+      const owing = r.loan && r.loan.until > s.t ? Math.round(r.loan.pay * (r.loan.until - s.t) * m.inheritLoan) : 0;
+      if (owing) roads.push(owe({ id: 'bankers', gold: -owing, note: 'the loan is paid off' }, owing));
+      if (s.wars.some((w) => w.a.includes(r.id) || w.d.includes(r.id))) roads.push({ id: 'war', note: `the army grows by a ${m.inheritMen === 0.1 ? 'tenth' : `${Math.round(m.inheritMen * 100)}th part`}: the old ruler's captains swear to you` });
+      const waiting = (r.chains || []).find((x) => x !== c && x.person && x.kind !== 'pretender' && x.due > s.t);
+      if (waiting && roads.length < 3) roads.push({ id: 'thread', note: `${waiting.person} is sent for now`, person: waiting.person });
+      const claim = Object.entries(r.claims || {}).find(([id, u]) => u > s.t && s.realms[id]?.alive && id !== r.id);
+      if (claim && roads.length < 3) roads.push({ id: 'claim', note: `the old claim runs ${m.claimTurns / 2} years more`, on: claim[0] });
+      if (roads.length) add('inheritance', null, { open: roads.map((x) => x.id), ...(waiting ? { person: waiting.person } : {}), ...(claim ? { claimOn: claim[0] } : {}) }, [
+        ...roads.map(({ on, person, ...x }) => x),
+        { id: 'fresh', auth: m.inheritAuth, note: 'the new reign owes nothing to the old' },
+      ], c);
+      else r.chains = (r.chains || []).filter((x) => x !== c);
+    }
     else r.chains = (r.chains || []).filter((x) => x !== c);   // its moment has passed
   }
   // A see falls vacant: your man, the church's, or the highest bidder's.
@@ -511,6 +551,7 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id === 'root') r.men *= 1 + a.men / 100;
       const p = s.prov[mt.at];
       if (p) p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      if (a.id === 'accommodate') chain(r, 'bishop', mt.at, s.t + rng.range(...m.bishopAfter), mt);
       break;
     }
     case 'refugee': {
@@ -519,7 +560,59 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id === 'hand') { if (x?.alive) x.gold = Math.max(0, x.gold - a.gold); r.infamy = (r.infamy || 0) + a.infamy; }
       break;
     }
-    case 'claimant': if (a.id === 'back') (r.claims ||= {})[mt.at] = s.t + m.claimTurns; break;
+    case 'claimant':
+      if (a.id === 'back') {
+        (r.claims ||= {})[mt.at] = s.t + m.claimTurns;
+        // The third beat waits for land of his realm in your hands (mattersOf).
+        if (s.realms[mt.at]?.alive) { chain(r, 'restore', mt.at, s.t + 1, mt); Object.assign(r.chains[r.chains.length - 1], { from: provsOf(s, mt.at), until: s.t + m.restoreWait }); }
+      }
+      break;
+    case 'restore': {
+      const x = s.realms[mt.at];
+      if (!x?.alive) break;
+      if (a.id === 'throne') {
+        for (const p of mt.facts.won || []) if (s.prov[p]?.owner === r.id && p !== r.capital) transfer(s, p, x.id);
+        if (!x.over) bindTo(s, x, r.id, m.restoreLoy);
+        x.ruler = { ...x.ruler, name: mt.facts.person || x.ruler.name, from: s.t, kinsman: false };
+        x.ties[r.id] = r.ties[x.id] = s.t + m.restoreTurns;
+        delete r.claims?.[x.id];
+      }
+      if (a.id === 'pension') (r.claims ||= {})[x.id] = s.t + m.claimTurns;
+      if (a.id === 'keep') delete r.claims?.[x.id];
+      break;
+    }
+    case 'inheritance': {
+      if (a.id === 'bankers') r.loan = null;
+      if (a.id === 'war') r.men *= 1 + m.inheritMen;
+      if (a.id === 'thread') { const w = (r.chains || []).find((x) => x.person && x.kind !== 'pretender' && x.kind !== 'inheritance' && x.due > s.t); if (w) w.due = s.t + 1; }
+      if (a.id === 'claim') { const cl = Object.entries(r.claims || {}).find(([id, u]) => u > s.t && s.realms[id]?.alive && id !== r.id); if (cl) r.claims[cl[0]] = cl[1] + m.claimTurns; }
+      break;
+    }
+    case 'landask': {
+      if (a.id === 'fief' && s.prov[mt.at]?.owner === r.id && mt.at !== r.capital) {
+        const nr = newRealm(s, [mt.at], rng, 'granted');
+        if (mt.facts.person) nr.ruler.name = mt.facts.person;
+        bindTo(s, nr, r.id, m.fiefLoy); nr.ties[r.id] = r.ties[nr.id] = s.t + m.restoreTurns;
+        note(s, r, 'fief', { who: nr.id, pid: mt.at });
+      }
+      if (a.id === 'council' && r.council) {
+        const seat = Object.keys(r.council).find((k) => !r.council[k]) || null;
+        const p = { id: `c${s.t}${r.id}b`, seat: seat || 'steward', origin: 'kin', from: null, skill: m.councilSkill, loy: m.councilLoy, age: 30, sex: 'm', ...(mt.facts.person ? { name: mt.facts.person } : {}) };
+        if (seat) r.council[seat] = p; else (r.pool ||= []).push(p);
+      }
+      if (a.id === 'refuse') chain(r, 'pretender', null, s.t + 2, mt);
+      break;
+    }
+    case 'bishop': {
+      const p = s.prov[mt.at];
+      if (a.id === 'suppress') r.men *= 1 + a.men / 100;
+      if (p) p.loy = clamp(p.loy + (a.loy || 0), 0, 100);
+      if (a.id === 'spread') {
+        const next = provsOf(s, r.id).filter((q) => q !== mt.at && hops(mt.at, q) === 1).sort()[0];
+        if (next) chain(r, 'sect', next, s.t + rng.range(...m.spreadAfter), mt);
+      }
+      break;
+    }
     case 'loan':
       if (a.id === 'take') { r.loan = { pay: a.pay, until: s.t + a.turns }; chain(r, 'creditors', null, s.t + rng.range(4, 10)); }
       break;
@@ -538,6 +631,7 @@ function apply(s, r, mt, a, rng, m) {
     case 'bastard':
       if (a.id === 'acknowledge') r.kin = (r.kin || 0) + 1;
       if (a.id === 'deny' && rng.chance(m.pretenderChance)) chain(r, 'pretender', null, s.t + rng.range(...m.pretenderAfter), mt);
+      if (a.id === 'pension' && rng.chance(m.landChance)) chain(r, 'landask', null, s.t + rng.range(...m.landAfter), mt);
       break;
     case 'pretender': {
       if (a.id === 'crush') r.men *= 1 + a.men / 100;

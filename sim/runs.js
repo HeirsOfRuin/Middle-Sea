@@ -40,6 +40,7 @@ export function row(arm, seed, s) {
     why: s.ended.why, t: s.ended.t, won: won(s), great: great(s),
     legacy: l.mine, rank: l.rank, of: l.of,
     moments: me.moments ? Object.keys(me.moments) : [],   // the house's moments met (moments.js)
+    met: me.mattersN || {},   // how many of each matter came (matters.js drawMatters)
     parts: (h.parts || [0, 0, 0]).map((x) => x / (Math.max(h.start, D.legacyBase) * D.turns)),
     startHeld: mine.size, endHeld: me.alive ? provsOf(s, me.id).length : 0, maxHeld: s.stats.maxHeld,
     succ: s.stats.successions.map((x) => [Math.round(x.ratio * 100) / 100, x.lostP, x.lostB, x.answer]),

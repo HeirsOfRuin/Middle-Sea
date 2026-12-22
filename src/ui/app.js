@@ -630,6 +630,10 @@ const PERSON = {
   claimant: (m) => `${m.facts.person}, at your court since ${m.sinceYear}.`,
   pretender: (m) => `${m.facts.person}, whose blood you denied in ${m.sinceYear}.`,
   admiral: (m) => `${m.facts.person}, your ${m.facts.seat}.`,
+  restore: (m) => `${m.facts.person}, whose claim you backed in ${m.sinceYear}. You hold ${m.facts.won.length === 1 ? m.landName : `${m.facts.won.length} provinces of his realm`}.`,
+  landask: (m) => `${m.facts.person}, bought off in ${m.sinceYear}.`,
+  inheritance: (m) => `Left open: ${m.facts.open.map((k) => ({ bankers: 'a loan unpaid', war: 'a war', thread: `${m.facts.person}, waiting`, claim: `a claim on ${m.claimName || 'a neighbour'}` })[k]).join('; ')}.`,
+  bishop: (m) => `${m.facts.person}'s followers, let be since ${m.sinceYear}.`,
   lastheir: (m) => `Your heir is ${m.facts.person}.`,
 };
 const personLine = (m) => (PERSON[m.kind] && (m.facts.since == null || m.sinceYear != null) ? PERSON[m.kind](m) : '');
@@ -649,6 +653,7 @@ function mattersBox(v) {
       : m.kind === 'captive' ? `${m.facts.who === 'ruler' ? `Their ruler${m.facts.name ? `, ${m.facts.name},` : ''}` : 'A son of their ruler'} is in your hands. A ransom would be ${m.facts.price} gold${m.landName ? `, or you may ask ${m.landName}` : ''}.`
       : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
       : m.kind === 'owed' ? `${m.facts.left} ${m.facts.left === 1 ? 'instalment' : 'instalments'} of ${m.facts.per} gold remain, ${m.facts.rest} in all; the treasury could not meet the last.`
+      : m.kind === 'inheritance' ? PERSON.inheritance(m)
       : m.facts?.person ? personLine(m)
       : m.kind === 'company' ? `${Math.round(m.facts.men * 1000).toLocaleString('en')} men living off the land, and moving on to the richest land next to it. Your men at hand: ${Math.round(m.facts.mine * 1000).toLocaleString('en')}; the odds of beating them ${m.facts.odds}%.${m.facts.to ? ` Paid, they march on into ${placeName(m.facts.to)}.` : ''}`
       : m.kind === 'obey' ? `Each Latin court chooses its pope. Those who choose alike draw closer, the others apart, and a crusade is called only among those of one obedience.`

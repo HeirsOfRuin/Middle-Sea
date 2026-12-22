@@ -68,8 +68,10 @@ test('refusing a peace decided by the score keeps the war going', () => {
 
 // Rivals bargain as the player does (the author, 2026-12-03: "Yes, as a counter-offer"): a beaten
 // rival may offer gold for land the player asked, and the player takes the land or the gold.
+// Counter-offers are rare: 2 cards in the first 18 centuries before the inheritance (2026-12-22),
+// none after it and 5 in the next 18, so the search runs to 36.
 function firstCounter() {
-  for (const start of ['castile', 'byz', 'hungary', 'rum', 'sicily', 'jerusalem']) for (let seed = 1; seed <= 3; seed++) {
+  for (let seed = 1; seed <= 6; seed++) for (const start of ['castile', 'byz', 'hungary', 'rum', 'sicily', 'jerusalem']) {
     let s = newGame({ seed, start });
     for (let t = 0; t < 200 && !s.ended; t++) {
       const c = (s.cards || []).find((x) => x.kind === 'counter');
@@ -77,7 +79,7 @@ function firstCounter() {
       s = advance(s, decide(s, 'strategic')).state;
     }
   }
-  throw new Error('no beaten rival bargained in 18 centuries');
+  throw new Error('no beaten rival bargained in 36 centuries');
 }
 
 test('a counter-offer taken as gold leaves the land offered and pays for it', () => {

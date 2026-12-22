@@ -159,8 +159,18 @@ Sicily that seldom conquers (SPEC 2026-12-18). Measured (KILLGATE R31): gate:bes
 ±0.9%, −0.4 ±0.7 ~ (1,600 runs); six of nine moments pass both bars of section 7; the pope's,
 Rome's terms and the daughter's do not yet.
 
-**Next** (each measured with gate:best): a thread's third beat (§10 B); the inheritance card
-(§10 C); the three moments' fixes with them.
+**Built, 2026-12-22: a thread's third beat (§10 B)**: the exile set on his throne, kept at court
+or sent away; the son bought off granted a fief, a council seat, or refused; the sect's bishop
+recognised, suppressed or let be. Measured (KILLGATE R35): gate:best 16.9 ±0.9%, +0.1 ±0.7 ~;
+the son's and the bishop's beats come in 9% of runs each, every road best somewhere; the exile's
+return almost never (a fix proposed). Two moments widened; all nine now pass, the pope's as a
+chained moment (32% of runs that take the other pope's crown).
+
+**Built, 2026-12-22: the inheritance card (§10 C).** At each succession the new ruler is shown
+what the old reign left open and one road for each of up to three (pay the bankers, rally the
+army, send for the one who waits, press the old claim), or a fresh start. Measured (KILLGATE R36):
+78% of successions hand something on (the bar is 60%); every road best on 13 to 36% of seeds;
+gate:best 16.8 ±0.9%, −0.1 ±1.1 ~. **§10 is built.**
 
 ## 10. Proposal for the author (2026-12-18): what is built next
 
