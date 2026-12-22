@@ -69,7 +69,7 @@ export function sitter(p) {
   const f = { g, reg, muslim: p.faith === 'sunni' || p.faith === 'shia', greek: p.culture === 'greek', child: p.age < 14, adult: p.age >= 16, old: p.age >= 50, aged: p.age >= 63, male: p.sex !== 'f', rank: p.rank };
   const hair0 = mine.hair ? mixc(HAIR[reg][g.hair % HAIR[reg].length], mine.hair > 0 ? '#c8a878' : '#0e0a08', Math.abs(mine.hair)) : HAIR[reg][g.hair % HAIR[reg].length];
   const hairBase = f.aged ? '#bcbab8' : f.old ? mixc(hair0, '#b4b2b0', 0.5) : hair0;
-  const robe = p.rank === 'cleric' ? '#33292e' : p.colour && mine.dye ? mixc(p.colour, mine.dye, mine.dyeAmt) : p.colour || '#6b5f55';   // a churchman wears the dark robe of his order
+  const robe = p.rank === 'pope' ? '#eee8da' : p.rank === 'cleric' ? '#33292e' : p.colour && mine.dye ? mixc(p.colour, mine.dye, mine.dyeAmt) : p.colour || '#6b5f55';   // a churchman wears the dark robe of his order
   f.skin = SKIN[reg][g.skin % SKIN[reg].length];
   f.hairBase = hairBase;
   f.iris = EYES[reg][g.eye % EYES[reg].length];
@@ -110,8 +110,8 @@ export function looksOf(p, f, dress) {
     else beard = (f.reg === 'north' || ['magyar', 'celtic', 'norse'].includes(p.culture)) && q2 < 0.4 ? 'moustache' : 'plain';
   }
   const southern = ['arab', 'berber'].includes(dress) || p.culture === 'andalusi';
-  let cloth = p.rank === 'cleric' ? 'plain' : southern ? (q3 < 0.4 ? 'striped' : q3 < 0.7 ? 'banded' : 'plain') : q3 < 0.35 ? 'banded' : q3 < 0.6 && p.rank !== 'ruler' ? 'hood' : 'plain';
-  if (man && !['ruler', 'cleric', 'knight'].includes(p.rank) && ['latin', 'greek', 'orthodox', 'rus', 'celtic', 'norse'].includes(dress)) hat = q4 < 0.24 ? 'cap' : q4 < 0.4 && ['latin', 'celtic', 'norse'].includes(dress) ? 'hood' : null;
+  let cloth = p.rank === 'cleric' || p.rank === 'pope' ? 'plain' : southern ? (q3 < 0.4 ? 'striped' : q3 < 0.7 ? 'banded' : 'plain') : q3 < 0.35 ? 'banded' : q3 < 0.6 && p.rank !== 'ruler' ? 'hood' : 'plain';
+  if (man && !['ruler', 'cleric', 'knight', 'pope'].includes(p.rank) && ['latin', 'greek', 'orthodox', 'rus', 'celtic', 'norse'].includes(dress)) hat = q4 < 0.24 ? 'cap' : q4 < 0.4 && ['latin', 'celtic', 'norse'].includes(dress) ? 'hood' : null;
   if (!f.male && f.adult && p.rank === 'noble' && q4 < 0.45) hat = 'fillet';
   if (hat === 'hood') cloth = 'plain';
   const pinned = p.looks || {};   // a contact sheet may pin any of them
@@ -472,6 +472,19 @@ export function pixelPortrait(p, scale = 2) {
       else each((x, y) => { if (y >= y0 - 1 && y <= y0 + 1 && Math.abs(x + 0.5 - cx) <= rx + 1.5) set(x, y, y === y0 && x % 4 === 0 ? (x % 8 ? '#2e4a7d' : '#9e1f4a') : goldLeaf[y === y0 - 1 ? 0 : 1], 'crown'); });
       if (dress !== 'forest') for (const k of [-9, -4.5, 0, 4.5, 9]) { const x = Math.round(cx + k); set(x, y0 - 2, goldLeaf[1], 'crown'); set(x, y0 - 3, goldLeaf[0], 'crown'); set(x, y0 - 4, goldLeaf[0], 'crown'); set(x - 1, y0 - 3, goldLeaf[1], 'crown'); set(x + 1, y0 - 3, goldLeaf[1], 'crown'); }
     }
+  }
+  // The pope (the author, 2026-12-22: the Papacy's sitter read as a crowned woman): no king's
+  // crown but the papal cap of the age, a tall white cone with a gold circlet at its foot (the
+  // single-crowned tiara of the twelfth century), and a white pallium-band at the neck.
+  if (f.rank === 'pope') {
+    const y0 = Math.round(cy - ry * 0.8), tall = ry * 1.05;
+    each((x, y) => {
+      if (y > y0 + 1) return;
+      const h = (y0 + 1 - y) / tall; if (h > 1) return;
+      const half = (rx + 1.2) * (1 - h * 0.78), ax = x + 0.5 - cx; if (Math.abs(ax) > half) return;
+      set(x, y, y >= y0 - 1 ? (Math.abs(ax) < 1 && y === y0 ? '#9e1f4a' : goldLeaf[y === y0 - 1 ? 0 : 1]) : ax < -half * 0.3 ? R.white[0] : ax > half * 0.5 ? R.white[2] : R.white[1], 'crown');
+    });
+    set(cx, Math.round(y0 - tall), goldLeaf[0], 'crown');
   }
   if (turban && f.rank === 'ruler') { const y = Math.round(cy - ry * 0.95); set(cx, y, '#2e7d6b', 'crown'); set(cx, y - 1, goldLeaf[0], 'crown'); set(cx - 1, y, goldLeaf[1], 'crown'); set(cx + 1, y, goldLeaf[1], 'crown'); }
 

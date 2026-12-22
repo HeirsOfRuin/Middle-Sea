@@ -93,8 +93,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   keeping the law, the family without the church): rare, not inert by design.
 - The exile's return almost never comes (R36: 1% of runs even with twenty years to come): few runs
   back an exile and then win his land. Left rare unless the author asks.
-- The Papacy's ruler has no sex set at the start of 1100, and its sitter on the moment card reads
-  as a crowned woman (seen 2026-12-18 on the other pope's card). Not traced.
+- **The Papacy dies in 20 of 24 centuries** and Rome changes hands in 21 (2026-12-22, a scratch
+  count): it is an ordinary one-province realm, and its popes marry and pass the see to their sons.
+  `FRAME-papacy.md` (draft) proposes sanctity and a defining moment; waits on the author. The
+  pope's portrait is fixed (a papal cap, not a crown).
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
 

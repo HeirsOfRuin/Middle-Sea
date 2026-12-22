@@ -616,8 +616,9 @@ function sitterOf(c) {
   const p = c.who ? { name: c.who.ruler.name, sex: c.who.ruler.sex, age: c.who.ruler.age, culture: c.who.culture, faith: c.who.faith, colour: colourOf(c.who.id), seed: `${c.who.id}|${c.who.ruler.from}|${c.who.ruler.name}` }
     : { name: d.ruler.name, sex: d.ruler.sex, age: d.ruler.age, culture: d.culture, faith: d.faith, colour: colourOf(state.player), genes: d.ruler.genes || null, seed: `${d.house}|${d.ruler.name}|${d.ruler.sex}` };
   const id = c.who ? c.who.id : state.player, faith = c.who ? c.who.faith : d.faith;
-  const caption = p.name ? `${esc(p.name)}${c.who ? ` of ${esc(name(id))}` : ''}, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
-  return `<div class="sitter">${pixelFace({ ...p, rank: 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
+  const pope = c.who?.id === 'papacy';
+  const caption = p.name ? `${esc(p.name)}${c.who ? (pope ? ', the pope' : ` of ${esc(name(id))}`) : ''}, ${p.age}` : pope ? `the pope, ${p.age}` : `ruler of ${esc(name(id))}, ${p.age}`;
+  return `<div class="sitter">${pixelFace({ ...p, rank: c.who?.id === 'papacy' ? 'pope' : 'ruler' }, 1)}<small>${arms(id, faith, 16)}${caption}</small></div>`;
 }
 
 /** The person a thread carries (FRAME-story layer 2), named where they first come and again
