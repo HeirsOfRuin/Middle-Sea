@@ -626,6 +626,9 @@ const PERSON = {
   claimant: (m) => `${m.facts.person}, at your court since ${m.sinceYear}.`,
   pretender: (m) => `${m.facts.person}, whose blood you denied in ${m.sinceYear}.`,
   admiral: (m) => `${m.facts.person}, your ${m.facts.seat}.`,
+  restore: (m) => `${m.facts.person}, whose claim you backed in ${m.sinceYear}. You hold ${m.facts.won.length === 1 ? m.landName : `${m.facts.won.length} provinces of his realm`}.`,
+  landask: (m) => `${m.facts.person}, bought off in ${m.sinceYear}.`,
+  bishop: (m) => `${m.facts.person}'s followers, let be since ${m.sinceYear}.`,
   lastheir: (m) => `Your heir is ${m.facts.person}.`,
 };
 const personLine = (m) => (PERSON[m.kind] && (m.facts.since == null || m.sinceYear != null) ? PERSON[m.kind](m) : '');

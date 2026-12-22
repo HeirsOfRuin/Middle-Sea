@@ -32,6 +32,10 @@ round 29's cache): pooled **16.3 ±0.9%**, change **−0.4 ±0.7 ~**. Sicily 16.
 no house moves past 2 SE (Jerusalem −3.5 ±2.2, Byzantium −3.0 ±2.3, the Fatimids +3.5 ±1.9, all
 ~). Castile 9.5 ±2.1, still under the floor (deferred by the author).
 
+**On the tip with Castile's refit and round 32** (`9748fc4`, code `7d108a151b58`, 1,600 runs,
+paired against the run above): every house but Castile ends byte-for-byte the same; Castile 14.0
+±2.5 (+4.5 ±2.4 ~); pooled **16.8 ±0.9%**. Every house of 1100 is in band with the moments in.
+
 **Each moment, forced** (`node sim/matters.js 100 --moments`: Sicily, strategic play, 100 seeds,
 28 arms, 2,800 runs). "Fired" is the judged arm's share of runs in which the moment came; "best
 on" counts only the seeds where the three answers end differently.

@@ -3,7 +3,8 @@
 // other kinds are answered as the temperament judges. A paired comparison by seed: for each
 // answer, its mean Legacy against the judged baseline (±1 SE, ~ inside 2 SE) and the share of
 // seeds on which it ends with the highest Legacy of the kind's answers (ties shared).
-//   node sim/matters.js [seeds per house = 40] [--moments]
+//   node sim/matters.js [seeds per house = 40] [--moments] [--kinds=a,b]
+// --kinds: only those kinds, with the share of runs in which each came.
 // --moments: Sicily's moments (moments.js) instead, on Sicily alone. A moment that did not come
 // ends every answer the same; the share of seeds where an answer is best is then counted over
 // the seeds where the answers differ, and that share of seeds is printed.
@@ -24,10 +25,13 @@ const MATTERS = {
   heresy: ['suppress', 'debate', 'tolerate'], sect: ['root', 'accommodate'], refugee: ['shelter', 'hand', 'away'], claimant: ['back', 'refuse'],
   loan: ['take', 'decline'], creditors: ['pay', 'concession', 'default'], feud: ['judge', 'side', 'ignore'], feast: ['host', 'decline'],
   bastard: ['acknowledge', 'pension', 'deny'], pretender: ['crush', 'buy', 'ignore'], fire: ['rebuild', 'corvee', 'let'], scholars: ['patron', 'decline'],
+  // A thread's third beat (FRAME-story §10 B, 2026-12-22).
+  restore: ['throne', 'pension', 'keep'], landask: ['fief', 'council', 'refuse'], bishop: ['recognise', 'suppress', 'spread'],
   // A captive (FRAME-captive, 2026-12-10): the captor's answers, the captive realm's, a ransom owed.
   captive: ['ransom', 'terms', 'keep'], ransom: ['pay', 'instal', 'cede', 'crown', 'leave'], owed: ['pay', 'default'],
 };
-const ANSWERS = MOMENTS ? MOMENT_ANSWERS : MATTERS, HOUSES = MOMENTS ? ['sicily'] : PLAYABLE;
+const KINDS = (process.argv.find((a) => a.startsWith('--kinds=')) || '').slice(8).split(',').filter(Boolean);
+const ANSWERS = MOMENTS ? MOMENT_ANSWERS : KINDS.length ? Object.fromEntries(KINDS.map((k) => [k, MATTERS[k]])) : MATTERS, HOUSES = MOMENTS ? ['sicily'] : PLAYABLE;
 const arms = [];
 for (const start of HOUSES) {
   arms.push({ name: `${start}/judged`, start, pol: 'strategic' });
@@ -53,19 +57,21 @@ for (const [k, as] of Object.entries(ANSWERS)) {
   let apart = 0;
   for (let i = 0; i < base.length; i++) {
     const v = sets.map((rs) => rs[i].legacy), top = Math.max(...v), w = v.filter((x) => x === top).length;
-    if (MOMENTS && w === v.length) continue;
+    if ((MOMENTS || KINDS.length) && w === v.length) continue;
     apart++;
     v.forEach((x, j) => { if (x === top) best[j] += 1 / w; });
   }
   const same = sets.every((rs) => rs.every((r, i) => r.legacy === sets[0][i].legacy));
   if (same) flat++;
-  console.log(`${k}${same ? '  (INERT: every answer ends the same)' : ''}${MOMENTS ? `  (the answers differ on ${apart} of ${base.length} seeds)` : ''}`);
+  console.log(`${k}${same ? '  (INERT: every answer ends the same)' : ''}${MOMENTS || KINDS.length ? `  (the answers differ on ${apart} of ${base.length} seeds)` : ''}`);
   as.forEach((a, j) => {
     const p = paired(sets[j].map((r) => r.legacy), base.map((r) => r.legacy));
     const win = (100 * sets[j].filter((r) => r.won).length / sets[j].length).toFixed(1);
     console.log(`  ${a.padEnd(9)} Legacy ${p.diff >= 0 ? '+' : ''}${p.diff.toFixed(3)}±${p.se.toFixed(3)}${p.real ? '' : ' ~'}  win ${win.padStart(5)}%  best on ${(100 * best[j] / Math.max(1, apart)).toFixed(0).padStart(3)}% of seeds`);
   });
 }
+if (KINDS.length) console.log(`\ncame (judged arm, share of runs): ${KINDS.map((k) => `${k} ${(100 * base.filter((r) => r.met?.[k]).length / base.length).toFixed(0)}%`).join(', ')}`);
+if (MOMENTS) { const took = pool('antipope:antipope'); console.log(`\nthe pope in your hands, in runs forced to take the other pope's crown: ${(100 * took.filter((r) => r.moments?.includes('popetaken')).length / took.length).toFixed(0)}%`); }
 if (MOMENTS) console.log(`\nfired (judged arm): ${Object.keys(ANSWERS).map((k) => `${k} ${(100 * base.filter((r) => r.moments?.includes(k)).length / base.length).toFixed(0)}%`).join(', ')}`);
 console.log(`\njudged: win ${(100 * base.filter((r) => r.won).length / base.length).toFixed(1)}%`);
 if (flat) console.log(`${flat} kind(s) where no answer changes the century`);

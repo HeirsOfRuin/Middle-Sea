@@ -542,7 +542,7 @@ export function ledger(s) {
 /** The chronicle (DESIGN §5): each reign of the player's house, dated, with the land it held and
  *  bound as the ruler died (the present reign: as it stands), and the events of the reign that
  *  shaped the realm. The words are the report's own (ui/text.js say). */
-const CHRONICLE = new Set(['war', 'peace', 'annex', 'bound', 'unites', 'outremer', 'granted', 'marriage', 'holy elected', 'succession', 'rebelled', 'inherits', 'broke free', 'ransomed', 'tribute', 'integrate', 'release', 'converted', 'betrayed', 'attacked', 'joined', 'pact', 'pact ended']);
+const CHRONICLE = new Set(['war', 'peace', 'annex', 'bound', 'unites', 'outremer', 'granted', 'marriage', 'holy elected', 'fief', 'succession', 'rebelled', 'inherits', 'broke free', 'ransomed', 'tribute', 'integrate', 'release', 'converted', 'betrayed', 'attacked', 'joined', 'pact', 'pact ended']);
 /** A reign's epithet (FRAME-story layer 3: "the reign as a chapter"), earned from its record:
  *  the first that fits, in this order, or none. The thresholds are judgement, set so most ended
  *  reigns earn one (measured over 40 runs when built, 2026-12-18). A reign still running has none. */

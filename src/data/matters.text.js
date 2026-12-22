@@ -7,6 +7,19 @@
 // rules on 2026-12-18, after the round-29 gate: eight lines made faith-neutral, ids kept.
 
 export const LINES = {
+  // A thread's third beat (matters.js): the person and the year come from the facts.
+  restore: [
+    ['restore1', 'The exile rode through the gate of {place} behind your banners, and has not stopped smiling since.'],
+    ['restore2', 'The lords of {realm} have sent to ask whether they are to kneel to you or to the man at your court.'],
+  ],
+  landask: [
+    ['landask1', 'The young man you paid to stay quiet is quiet no longer: he has come to court with a list of manors.'],
+    ['landask2', 'He has a wife now, and sons, and asks what they are to inherit.'],
+  ],
+  bishop: [
+    ['bishop1', 'The preachers of {place} have chosen a bishop of their own and ask you to give him a staff.'],
+    ['bishop2', 'The sect of {place} has built a church with its own money, and wants it consecrated.'],
+  ],
   // Sicily's moments (moments.js). Lines say what is in front of the ruler; what happened is
   // behind a tap (ui/text.js PAST).
   heirless: [

@@ -42,6 +42,10 @@ export const MATTER = {
   court: { title: 'The pestilence in {name}, where the court sits', answers: { leave: 'The court leaves the city', stay: 'The ruler stays' } },
   wages: { title: 'The labourers of {name} ask for higher wages', answers: { hold: 'Hold wages by law', free: 'Grant freedoms for service', rise: 'Let wages rise' } },
   penitents: { title: 'Penitents on the roads of {name}', answers: { lead: 'Lead the processions', forbid: 'Forbid them' } },
+  // A thread's third beat (FRAME-story §10 B).
+  restore: { title: 'The exile and {name}', answers: { throne: 'Set him on its throne', pension: 'Keep him at court', keep: 'Keep the land, send him away' } },
+  landask: { title: 'Your son asks for {name}', answers: { fief: 'Grant it as a fief', council: 'A seat on the council', refuse: 'Refuse him' } },
+  bishop: { title: 'The sect of {name} asks for a bishop', answers: { recognise: 'Recognise it', suppress: 'Suppress it', spread: 'Let it be' } },
   // Sicily's moments (the engine's moments.js; docs/FRAME-story.md §10 A).
   heirless: { title: '{name} without a grown heir', answers: { take: 'Sail and take it', buy: 'Buy the barons', recognise: 'Recognise the new duke' } },
   antipope: { title: 'A crown from the other pope', answers: { antipope: 'Take the crown from the other pope', buy: 'Buy the true pope\'s blessing', wait: 'Wait for the true pope' } },
@@ -273,6 +277,7 @@ function said(e, name) {
     case 'lane': return [`More of your merchants work the ${e.route.replace(/^./, (c) => c.toUpperCase())} route (level ${e.level}).`, 'good'];
     case 'patron': return [`Your house is now a patron of the ${e.of === 'temple' ? 'Temple' : 'Hospital'}: a chapter of its knights is stationed in your realm.`, 'good'];
     case 'release': return [`${at(e.pid)} is released as a realm bound to you.`, ''];
+    case 'fief': return [`${at(e.pid)} is granted as a fief, a realm bound to you.`, ''];
     case 'usurped': return [`The regent has set ${e.child || 'the young ruler'} aside and taken the throne.`, 'bad'];
     case 'regency over': return [`${e.name || 'The ruler'} has come of age, and the regency is over.`, 'good'];
     case 'succession': return [`${e.usurp ? 'A kinsman holds the throne now.' : 'The ruler is dead.'} ${e.name || 'The heir'}${e.age !== undefined ? `, aged ${e.age},` : ''} rules now${e.regent ? ', with a kinsman as regent until of age' : ''}, with authority ${e.auth}.${e.pending ? ' The lords wait to see how the new reign begins.' : e.lostP || e.lostB ? ` In the shock, ${e.lostP} ${e.lostP === 1 ? 'province' : 'provinces'} and ${e.lostB} bound ${e.lostB === 1 ? 'realm' : 'realms'} broke away.` : ' The realm held together.'}`, e.lostP || e.lostB ? 'bad' : ''];

@@ -642,6 +642,11 @@ export function matterAnswer(o, s, r, mt) {
     case 'court': { const h = heirOf(r); return h && h.age >= D.adult && m >= 0 ? 'stay' : 'leave'; }
     case 'wages': return m > 10 ? 'hold' : r.men < 0.5 * manpower(s, r.id) ? 'free' : 'rise';
     case 'penitents': return m > 0 && o.war !== 'strategic' ? 'lead' : 'forbid';
+    // A thread's third beat. A realm that binds sets the exile on his throne; a rich one keeps him
+    // at court; a binding realm with land to spare grants the son a fief, a quiet one a seat.
+    case 'restore': return o.vassalize && m > 0 ? 'throne' : ok('pension') && r.gold >= 80 * k ? 'pension' : 'keep';
+    case 'landask': return ok('fief') && o.vassalize && m < 0 ? 'fief' : warlike(o) && m > 15 ? 'refuse' : 'council';
+    case 'bishop': return m > 10 ? 'recognise' : o.war === 'always' ? 'suppress' : 'spread';
     // A house's moments (moments.js). A warlike temper takes the war; a realm short of authority
     // takes what steadies it; a rich one pays where paying is offered.
     case 'heirless': return warlike(o) ? 'take' : ok('buy') && r.gold >= 160 * k ? 'buy' : 'recognise';
