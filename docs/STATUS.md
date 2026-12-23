@@ -90,6 +90,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-23: a polish pass on every page, display only (SPEC).
 - 2026-12-23: the council at Pisa sits a year before it may end the Schism (R39).
 - 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
   exile without land, war on Rome as sacrilege, "Rome in your hands" (R38). The pope drawn as a pope.

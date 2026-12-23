@@ -22,6 +22,7 @@
   --ink-2: #6B5F55;
   --rubric: #9A3324;
   --vermilion: #B8432F;
+  --accent: var(--vermilion);                       /* what is chosen: red in 1100, azure in 1347 */
   --gold: #B8902F;
   --lapis: #2E4A7D;
   --porphyry: #6B2E4F;
@@ -133,6 +134,7 @@
    day ink 14.2:1, ink-2 5.8:1, rubric 7.3:1, vermilion 4.9:1; by night ink 11.8:1, ink-2 6.1:1,
    rubric 7.0:1, vermilion 4.7:1. Every token set by day is set again by night below. */
 :root[data-era="era1347"] {
+  --accent: #2F5E9E;
   --vellum: #F1EBDD; --card: #F8F4EA; --sea: #DCE2DA; --wild: #F1EBDC;
   --ink: #22232A; --ink-2: #5E5F66; --rubric: #24508F; --gold: #C29A2E; --lapis: #2E5A9A;
   --line: #D8D0BE; --rule: rgba(60, 70, 90, .28);
@@ -146,6 +148,7 @@
   --fade-grey: #aeb0a8; --fade-to: #efeadb;
 }
 :root[data-era="era1347"][data-theme="dark"] {
+  --accent: #8DB0E6;
   --vellum: #171A20; --card: #20242C; --sea: #16202A; --wild: #262A30;
   --ink: #E2E0D8; --ink-2: #A3A39E; --rubric: #8DB0E6; --gold: #D6B256; --lapis: #93B4E8;
   --line: #353A44; --rule: rgba(190, 200, 220, .18);
@@ -160,8 +163,8 @@
 }
 :root[data-era="era1347"] button.primary { background: linear-gradient(#2F5E9E, #244D85); border-color: #1C3D6B;
   box-shadow: inset 0 0 0 1px rgba(226, 196, 120, .5), inset 0 1px 0 rgba(255, 255, 255, .18), 0 1px 2px rgba(20, 35, 70, .3); }
-:root[data-era="era1347"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%2324508F'/><path d='M12 4 H320' stroke='%235E5F66' stroke-opacity='.4'/></svg>"); }
-:root[data-era="era1347"][data-theme="dark"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%238DB0E6'/><path d='M12 4 H320' stroke='%23A3A39E' stroke-opacity='.35'/></svg>"); }
+:root[data-era="era1347"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%2324508F'/><path d='M12 4 H640' stroke='%235E5F66' stroke-opacity='.4'/></svg>"); }
+:root[data-era="era1347"][data-theme="dark"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='8'><path d='M4.5 0 L5.4 3.1 L9 4 L5.4 4.9 L4.5 8 L3.6 4.9 L0 4 L3.6 3.1Z' fill='%238DB0E6'/><path d='M12 4 H640' stroke='%23A3A39E' stroke-opacity='.35'/></svg>"); }
 
 /* Before the script has run, the phone's night is the page's ground, so a night page never
    opens with a flash of parchment. */
@@ -185,10 +188,11 @@ body { margin: 0; color: var(--ink); font: 17.5px/1.45 var(--font-body); font-va
 h1, h2, h3, h4 { font-family: var(--font-caps); font-weight: 400; font-variant: normal; letter-spacing: .03em; line-height: 1.15; }
 h1 { font-size: 2.4rem; color: var(--rubric); margin: 0 0 .4em; }
 h2 { font-size: 1.45rem; margin: 0 0 .55em; }
-h2::after { content: ''; display: block; height: 8px; margin-top: 5px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M1 4 L4.5 .5 L8 4 L4.5 7.5Z' fill='%239A3324'/><path d='M12 4 H320' stroke='%236B5F55' stroke-opacity='.4'/></svg>") left center / auto 8px no-repeat; }
-:root[data-theme="dark"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='8'><path d='M1 4 L4.5 .5 L8 4 L4.5 7.5Z' fill='%23E07B5E'/><path d='M12 4 H320' stroke='%23AB9E8A' stroke-opacity='.35'/></svg>"); }
+h2::after { content: ''; display: block; height: 8px; margin-top: 5px; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='8'><path d='M1 4 L4.5 .5 L8 4 L4.5 7.5Z' fill='%239A3324'/><path d='M12 4 H640' stroke='%236B5F55' stroke-opacity='.4'/></svg>") left center / auto 8px no-repeat; }
+:root[data-theme="dark"] h2::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='640' height='8'><path d='M1 4 L4.5 .5 L8 4 L4.5 7.5Z' fill='%23E07B5E'/><path d='M12 4 H640' stroke='%23AB9E8A' stroke-opacity='.35'/></svg>"); }
 .sheet h2::after, .finale h2::after, .title h1 + h2::after { display: none; }
-p { margin: 0 0 .8em; }
+p { margin: 0 0 .8em; text-wrap: pretty; }
+button small { text-wrap: pretty; }
 ul { margin: 0 0 .8em; padding-left: 1.2em; }
 b, strong { font-weight: 600; }
 
@@ -218,7 +222,7 @@ button.primary small { color: rgba(255, 248, 236, .9); }
 .title h1 { font-size: clamp(2.2rem, 10.6vw, 3.4rem); margin: 0; letter-spacing: .04em; line-height: 1.05; color: var(--rubric);
   text-shadow: 0 0 18px var(--vellum), 0 0 6px var(--vellum), 0 1px 0 var(--gloss); }
 .title .era { font-family: var(--font-caps); color: var(--ink); letter-spacing: .16em; font-size: 1.12rem; margin: .15em 0 0; }
-.title .motto { font-style: italic; color: var(--ink-2); margin: .1em auto .7em; max-width: 22em; font-size: 1.05rem; line-height: 1.35; }
+.title .motto { font-style: italic; color: var(--ink-2); margin: .1em auto .7em; max-width: 22em; font-size: 1.05rem; line-height: 1.35; text-wrap: balance; }
 .title .motto::before, .title .motto::after { content: ''; display: block; width: 120px; height: 8px; margin: 6px auto;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='8'><path d='M0 4 H50 M70 4 H120' stroke='%236B5F55' stroke-opacity='.45'/><path d='M56 4 L60 .5 L64 4 L60 7.5Z' fill='%239A3324'/></svg>") center / contain no-repeat; }
 :root[data-theme="dark"] .title .motto::after { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='8'><path d='M0 4 H50 M70 4 H120' stroke='%23AB9E8A' stroke-opacity='.4'/><path d='M56 4 L60 .5 L64 4 L60 7.5Z' fill='%23E07B5E'/></svg>"); }
@@ -267,7 +271,7 @@ button.primary small { color: rgba(255, 248, 236, .9); }
 .tabs button svg.tabic { width: 22px; height: 22px; }
 .tabs button span { font-family: var(--font-caps); font-size: .82rem; letter-spacing: .03em; line-height: 1.1; }
 .tabs button.on { color: var(--rubric); }
-.tabs button.on::before { content: ''; position: absolute; top: -4px; left: 22%; right: 22%; height: 2px; background: var(--vermilion); border-radius: 1px; }
+.tabs button.on::before { content: ''; position: absolute; top: -4px; left: 22%; right: 22%; height: 2px; background: var(--accent); border-radius: 1px; }
 
 .form { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
 .form label { display: flex; flex-direction: column; gap: 4px; font-variant: small-caps; }
@@ -293,9 +297,9 @@ h3 { font-size: 1.15rem; margin: .2em 0 .45em; color: var(--rubric); }
 h4 { font-size: 1rem; margin: .8em 0 .3em; color: var(--ink-2); }
 .chip { min-height: 36px; padding: 4px 11px; border-radius: 18px; text-align: center; font-variant-numeric: tabular-nums; }
 .chip small { display: inline; }
-.chip.on, .seg button.on, .acts button.on { border-color: var(--vermilion); background: linear-gradient(var(--on-hi), var(--on-lo)); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px rgba(184, 67, 47, .35); }
-.slide { margin: 6px 0 10px; } .slide label { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .slide input[type=range] { width: 100%; min-height: 36px; accent-color: var(--vermilion); }
-.seg button.judged { border-style: dashed; border-color: var(--vermilion); background: var(--judged); }
+.chip.on, .seg button.on, .acts button.on { border-color: var(--accent); background: linear-gradient(var(--on-hi), var(--on-lo)); color: var(--ink); font-weight: 600; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.slide { margin: 6px 0 10px; } .slide label { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .slide input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+.seg button.judged { border-style: dashed; border-color: var(--accent); background: var(--judged); }
 .hint.due { color: var(--vermilion); }
 .bad, .report li.bad, .plan li.bad { color: var(--danger); }
 .good, .report li.good { color: var(--malachite); }
@@ -316,6 +320,10 @@ h4 { font-size: 1rem; margin: .8em 0 .3em; color: var(--ink-2); }
 .end { width: 100%; margin-top: 8px; }
 .ends { display: grid; grid-template-columns: 3fr 2fr; gap: 6px; margin-top: 8px; }
 .ends .end { margin-top: 0; }
+/* The turn's end is never under the fold: a guide card pushed it off the first screen (the
+   tutorial at 390 by 844, 2026-12-23). It sticks above the tabs. */
+.dock .ends { position: sticky; bottom: calc(58px + var(--sa-bottom)); z-index: 2; background: var(--card); padding: 6px 0; margin-bottom: -6px; }
+.mapmode.guided .mapwrap { min-height: 38dvh; }
 .end.wait { text-align: center; }
 .end.wait small { color: var(--ink-2); }
 .tbl.realm td small { display: block; }
@@ -346,15 +354,20 @@ li.heir { font-weight: bold; }
 .hud .turn { white-space: nowrap; font-size: .95rem; }
 .hud .chip { white-space: nowrap; padding: 4px 8px; }
 .hud .chip.menu { padding: 4px 9px; flex: none; }
-.hud .chip.menu.on { border-color: var(--vermilion); }
+.hud .chip.menu.on { border-color: var(--accent); }
 /* The bar must fit a 390px phone whatever its numbers say. With the manuscript type, "1108 winter"
    and gold with plans ("172 → 197 +14") came to about 427px: the page grew sideways, the browser
    zoomed out, and the report's Continue button sat half under the screen's edge (the smoke test
    missed it one run in two). When room is short the season stacks under the year first, and the
    gold wraps inside its chip only if that is not enough; the bar stays one row whenever it fits. */
 .hud .turn, .hud .chip[data-act="gold"] { white-space: normal; line-height: 1.1; }
-.hud .turn { flex: 0 1 auto; }
-.hud .chip[data-act="gold"] { flex: 0 0.05 auto; }
+.hud .turn { flex: none; }
+.hud .turn i { display: block; font-style: normal; font-size: .82rem; }
+.hud .chip[data-act="gold"] { flex: 0 1 auto; }
+/* One height whatever the numbers (2026-12-23): the season always stands under the year. Three
+   figures of gold used to wrap the bar and push every page 15px down. */
+.hud { gap: 5px; padding-left: 9px; padding-right: 9px; }
+.hud .chip { padding: 0 7px; font-size: 1rem; min-height: 40px; }
 .grip.warn { background: var(--grip-warn); }
 .grip.bad { background: var(--grip-bad); color: var(--danger); }
 
@@ -452,6 +465,8 @@ ul.saves li .slot-acts button { width: auto; padding: 6px 12px; }
 .ledger-pages, .ledger-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
 .envoys button .mood { float: right; font-weight: normal; }
 .ledger-pages button, .ledger-filter button { width: auto; flex: 1 1 auto; min-height: 36px; padding: 6px 10px; }
+.seg.five { flex-wrap: nowrap; gap: 4px; }
+.seg.five button { flex: 1 1 auto; min-width: 0; padding: 6px 4px; font-size: min(.95rem, 3.85vw); white-space: nowrap; }
 .ledger-filter button { min-height: 32px; font-size: 0.85em; }
 .ledger-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--card); }
 table.ledger { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9em; }
@@ -528,14 +543,16 @@ details.box.fold[open] > summary::after { content: ' ▾'; }
 details.box.fold[open] > summary { margin-bottom: 8px; }
 details.why > summary { cursor: pointer; list-style: none; margin: 8px 0; }
 details.why > summary::-webkit-details-marker { display: none; }
-details.why > summary::after { content: ' ⓘ'; color: var(--ink-2); }
+details.why > summary::after { content: '\a0ⓘ'; color: var(--ink-2); }
 details.more > summary { cursor: pointer; color: var(--ink-2); margin: 6px 0; }
 details.seatmore > summary { cursor: pointer; color: var(--ink-2); font-size: .9rem; margin: 4px 0; }
 /* Arms beside a house's name (src/ui/arms.js). */
 svg.arms { vertical-align: -0.2em; margin-right: .35em; flex: none; color: var(--ink); }
 h2 svg.arms { vertical-align: -0.25em; }
 .stack button svg.arms { vertical-align: -0.3em; }
-table.ledger th.house svg.arms { float: left; margin: .25em .35em 0 0; }
+/* The arms hang in the margin of the name: floated, a long name fell under them. */
+table.ledger tbody th.house { padding-left: 28px; min-width: 7.8em; }
+table.ledger th.house svg.arms { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); margin: 0; }
 /* A card from another house: its ruler and arms, to the right of the title (F). */
 .sitter { float: right; margin: 0 0 6px 10px; text-align: center; width: 84px; }
 .sitter img { display: block; margin: 0 auto 2px; border-radius: 3px; }

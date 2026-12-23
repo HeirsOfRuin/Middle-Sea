@@ -90,7 +90,7 @@ function load() {
 const ERAS = [
   { year: '1100', name: 'The Crusades', play: true, era: 'era1100', tutorial: true },
   // Playable from 2026-12-16 (the author: "the new era is playtest-able"): a first pass.
-  { year: '1347', name: 'The Pestilence', play: true, era: 'era1347', note: 'new: a first pass, sized by the bot, not yet played' },
+  { year: '1347', name: 'The Pestilence', play: true, era: 'era1347', note: 'New, and still being balanced' },
   { year: '323 BCE', name: 'Successors of Alexander', state: 'dev' },
   { year: '527 CE', name: 'Justinian and the Sasanians', state: 'dev' },
 ];
@@ -181,7 +181,7 @@ const HOUSES_1347 = {
 function picker() {
   const all = starts(), e1347 = eraNow().id === 'era1347';
   const order = e1347 ? orderOf(all) : ORDER_1100;
-  const lasts = (id) => { const r = houseRisk(id); return r ? `; the bot's best play lasts to ${eraNow().end} in ${r.survive} runs of 100` : ''; };
+  const lasts = (id) => { const r = houseRisk(id); return r ? `; good play lasts to ${eraNow().end} in ${r.survive} games of 100` : ''; };
   const diff = (id) => (e1347 ? `${HOUSES_1347[id] || 'A house of 1347'}${lasts(id)}` : DIFFICULTY[id]);
   // A realm's name opens a button: "The Mamluks", not "the Mamluks".
   const startName = (id) => (e1347 ? (all.find((h) => h.id === id)?.name || id).replace(/^the /, 'The ') : STARTNAME[id]);
@@ -307,14 +307,14 @@ function paint() {
   if (v.ended && !tabs.some(([id]) => id === tab)) tab = 'map';
   app.innerHTML = `
     <header class="hud">
-      <span class="turn">${v.year} ${v.season}</span>
+      <span class="turn">${v.year} <i>${v.season}</i></span>
       ${r && live ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''} ${(() => { const net = r.purse.net - (p?.mercs?.gold || 0); return `<small class="${net < 0 ? 'neg' : ''}">${net >= 0 ? '+' : '−'}${Math.abs(net)}</small>`; })()}</button>
       <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
       <button class="chip grip ${r.margin < 0 || v.dynasty?.succession.mark ? 'bad' : r.margin < 10 ? 'warn' : ''}${v.dynasty?.succession.mark ? ' risk' : ''}" data-act="grip" aria-label="authority against load${v.dynasty?.succession.mark ? '; a succession now would break provinces away' : ''}">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
       ${!v.ended ? `<button class="chip menu${tab === 'menu' ? ' on' : ''}" data-tab="menu" aria-label="Menu">☰</button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
-    <main class="panel ${tab === 'map' && !v.ended ? 'mapmode' : ''}">${v.ended ? (tab === 'family' ? `<h2>The chronicle</h2>${chronicleTab(v)}` : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) :  tab === 'diplo' ? housesTab(v) : menuTab()}</main>
+    <main class="panel ${tab === 'map' && !v.ended ? `mapmode${guideCard(v) ? ' guided' : ''}` : ''}">${v.ended ? (tab === 'family' ? `<h2>The chronicle</h2>${chronicleTab(v)}` : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) :  tab === 'diplo' ? housesTab(v) : menuTab()}</main>
     <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${tabMark(v.ended && id === 'map' ? 'end' : v.ended && id === 'family' ? 'chronicle' : id)}${id === 'menu' ? '' : `<span>${label}</span>`}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
@@ -690,7 +690,7 @@ function mapTab(v, n) {
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
       ${legend(v)}
     </div>
-    ${armySel && v.armies?.some((a) => a.id === armySel) ? armyCard(v, armySel) : sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court" data-page="matters">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>${endButton(v)}</div>`}`;
+    ${armySel && v.armies?.some((a) => a.id === armySel) ? armyCard(v, armySel) : sel ? provinceCard(v, sel) : `<div class="dock">${guideCard(v)}${unanswered(v) ? `<button class="matters-call" data-tab="court" data-page="matters">${unanswered(v)} ${unanswered(v) === 1 ? 'matter waits' : 'matters wait'} at court <small>${v.matters.filter((m) => !plan.answers?.[m.key]).map((m) => esc(titleOf(m))).join(' · ')}</small></button>` : ''}${guideCard(v) ? '' : `<p class="hint">Tap a province to act there.${n ? ` ${n} planned this turn.` : ''}${v.season === 'winter' ? ' Winter: sieges go slower, and an army that marches loses men.' : ''}</p>`}${endButton(v)}</div>`}`;
 }
 function legend(v) {
   const L = {
@@ -933,7 +933,7 @@ const LABEL = { lane: 'Ships or caravans on', raise: 'Raise', recruit: 'Recruit'
 // scroll way down to find what you need, like trade posts for an example"). At 390 px in 1150 the
 // court ran to 4.8 screens and trade to 4.6, the posts at screen 3.5. Each is now a few pages.
 const sub = { court: 'matters', trade: 'routes' };
-const subNav = (id, list) => `<div class="seg ledger-pages">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+const subNav = (id, list) => `<div class="seg ledger-pages${list.length > 4 ? ' five' : ''}">${list.map(([k, n]) => `<button data-act="sub" data-tab-id="${id}" data-id="${k}" class="${sub[id] === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
 /** One tap to refill every regiment short of men (the author, 2026-12-10: "A refill whole army
  *  button would be nice"). It plans the same refills the single buttons do; the engine pays them in
  *  the order listed and refuses what the treasury cannot cover, and the plan says which. */
@@ -1283,7 +1283,7 @@ function housesTab(v) {
   const L = v.ledger;
   const pages = [...Object.entries(LEDGER).map(([k, p]) => [k, p.name]), ...(v.ended ? [] : [['envoys', 'Envoys']])];
   if (v.ended && ledgerPage === 'envoys') ledgerPage = 'standing';
-  const head = `<h2>Houses</h2><div class="seg ledger-pages">${pages.map(([k, n]) => `<button data-act="lpage" data-id="${k}" class="${ledgerPage === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const head = `<h2>Houses</h2><div class="seg ledger-pages${pages.length > 4 ? ' five' : ''}">${pages.map(([k, n]) => `<button data-act="lpage" data-id="${k}" class="${ledgerPage === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
   if (ledgerPage === 'envoys' || !L) return head + diploTab(v);
   const P = LEDGER[ledgerPage];
   const me = L.rows.find((r) => r.you);
@@ -1484,7 +1484,7 @@ function tallyBox() {
 function menuTab() {
   const v = V;
   return `<h2>Menu</h2>${aimsBox(v)}${tallyBox()}
-    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: latin ${r0(v.zeal.latin)}${v.zealRest?.latin ? ` (no crusade before ${v.zealRest.latin})` : ''}, Sunni ${r0(v.zeal.sunni)}${v.zealRest?.sunni ? ` (no jihad before ${v.zealRest.sunni})` : ''}.</p>
+    <p>Legacy so far ${v.legacy.toFixed(2)} (a win needs ${v.winNeeds.legacy} and a rung in the top ${v.winNeeds.rung}); rung ${v.rung} of ${v.of}.${v.hard ? ` Difficulty: ${HARD[v.hard].toLowerCase()}.` : ''} Zeal: Latin ${r0(v.zeal.latin)}${v.zealRest?.latin ? ` (no crusade before ${v.zealRest.latin})` : ''}, Sunni ${r0(v.zeal.sunni)}${v.zealRest?.sunni ? ` (no jihad before ${v.zealRest.sunni})` : ''}.</p>
     <div class="stack">
     ${cloudOn() ? '<button data-act="saves">Saves in your account <small>every turn is saved there; three slots by hand</small></button>' : ''}
     <button data-act="save-file">Save to a file</button>
