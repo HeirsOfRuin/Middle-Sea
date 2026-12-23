@@ -44,7 +44,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   R37, 6,000 runs): gate:best **14.6 ±0.9%** pooled, every house 11.0 (England) to 17.5 (Hungary,
   the Mamluks), 1,600 runs; Byzantium set by hand at 35% after reading 7.0 at its fitted 37%
   (13.0 ±1.7 over 400 runs). With the Papacy merged (R39): 12.4 ±0.8 pooled, every house in
-  band but England and Aragon at 10.0 and France 10.5, on the floor. The harder levels keep their old step from standard and are not
+  band but England and Aragon at 10.0 and France 10.5, on the floor. **Refitted again on that
+  code** (2026-12-23, 6,000 runs): France 10%, England 31%, Aragon -9%, Lithuania -22%, the Mamluks
+  -16%, the Ottomans 0; Hungary 23% and Byzantium 35% unmoved. Its gate:best is running and will be
+  R40. The harder levels keep their old step from standard and are not
   measured on it. Lithuania still needs a fifth more income than its land (kept, the author,
   2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips on
   survival"); 1100's picker keeps judgement lozenges (2026-12-19).

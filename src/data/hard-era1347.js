@@ -8,12 +8,12 @@
 // 2026-12-22 (old harder cut minus old standard cut), added to the new standard cut; no win measured.
 export const HARD_N = 200;
 export const HARD = {
-  hungary: {"cut":[0.23,0.26,0.26],"win":[15,null,null],"survive":[46.5,null,null]},
-  france: {"cut":[0.12,0.14,0.13],"win":[14.5,null,null],"survive":[76,null,null]},
-  england: {"cut":[0.34,0.39,0.34],"win":[11,null,null],"survive":[60.5,null,null]},
-  aragon: {"cut":[-0.03,-0.08,-0.06],"win":[13.5,null,null],"survive":[39,null,null]},
-  lithuania: {"cut":[-0.21,-0.19,-0.24],"win":[15,null,null],"survive":[25.5,null,null]},
-  mamluk: {"cut":[-0.1,-0.08,-0.13],"win":[12.5,null,null],"survive":[96,null,null]},
-  ottoman: {"cut":[-0.03,0.04,0.11],"win":[13,null,null],"survive":[19.5,null,null]},
-  byz: {"cut":[0.35,0.36,0.32],"win":[13,null,null],"survive":[33.6,null,null]},   // set to 35% after gate:best read 7.0 at the fitted 37% (KILLGATE R37); win over 400 runs, both seed sets
+  hungary: {"cut":[0.23,0.26,0.26],"win":[15,null,null],"survive":[52,null,null]},
+  france: {"cut":[0.1,0.12,0.11],"win":[16.5,null,null],"survive":[79,null,null]},
+  england: {"cut":[0.31,0.36,0.31],"win":[12,null,null],"survive":[70,null,null]},
+  aragon: {"cut":[-0.09,-0.14,-0.12],"win":[13.5,null,null],"survive":[34,null,null]},
+  lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[12.5,null,null],"survive":[30,null,null]},
+  mamluk: {"cut":[-0.16,-0.14,-0.19],"win":[20,null,null],"survive":[96.5,null,null]},
+  ottoman: {"cut":[0,0.07,0.14],"win":[15.5,null,null],"survive":[26.5,null,null]},
+  byz: {"cut":[0.35,0.36,0.32],"win":[15,null,null],"survive":[37,null,null]},
 };
