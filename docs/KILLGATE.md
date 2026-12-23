@@ -16,6 +16,29 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R38 The council at Pisa sits a year first (2026-12-23)
+
+The author, asked whether to give the Pisa council a winter before it can end the Schism: "Yes".
+`late.js schism` now keeps the council's first sitting (`sc.sat`) and lets Pisa end the split only
+`D.late.grace` (2) half-years after it. Constance (1417) is unchanged.
+
+**Why it failed (now traced).** The council matter is drawn after `schism()` runs in the turn, so
+a split that Pisa ended the half-year the council first sat had never offered the matter to anyone.
+Traced on Lithuania seed 3: the council sat at t 124 (1409); with the grace, 31 Latin realms were
+offered the matter at t 124 and 30 again at t 126 before the end.
+
+**The same 16 centuries** (`tools/_late3.mjs`): France seed 3 now ends in 1410 with Flanders
+credited (was 1409, no one). Lithuania seed 3 ends in 1410 and still credits no one: every realm
+was asked and none paid. The price scales with income (Genoa asked 164 gold holding 158; Flanders
+96 holding 217), and the bot sends only with three times the price and 20 over. A player can pay;
+the rivals rarely will. Byzantium's two centuries now end before 1409 (its cut is 35%, not 22%,
+since R37), so they read no Schism ending.
+
+**gate:best on 1347** (code `db53e1ed64fd`, paired against `8dbbe76abf81`, 1,600 runs): pooled
+**14.6 ±0.9**, +0.6 ±0.4 ~. Every house in band: Hungary 18.5, France 15.5, England 10.0,
+Aragon 15.0, Lithuania 11.5, the Mamluks 17.5, the Ottomans 16.0, Byzantium 12.5 (its +5.5 ±2.9 ~
+is the cut, 37% in the paired cache, 35% now). The 1100 golden set is unchanged.
+
 ## R37 1347 refitted on its systems, the free companies and the Schism (2026-12-23)
 
 The author asked for the standard level only ("Standard level only", 2026-12-23), not all three.
@@ -71,7 +94,7 @@ Gallipoli are theirs alone (R33).
   England: rich realms with gold to spare. The player's house took it in none of these 16; the
   bot sends envoys only with three times the cost and twenty over.
 
-**Next:** the Pisa grace (the author's word), the harder levels when wanted, and a first play.
+**Next:** the Pisa grace (done, R38), the harder levels when wanted, and a first play.
 
 ## R36 The inheritance card, and the exile's twenty years (2026-12-22)
 

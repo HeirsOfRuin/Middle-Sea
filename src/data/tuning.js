@@ -97,11 +97,12 @@ export const D = {
   //   sendGold  gold a thousand to send it on (priced by means, as every matter); hireGold to hire
   //   waits     times a realm may put off its obedience; same/other: what one obedience does to regard
   //   holdouts  the council ends early once one obedience holds all but this many Latin realms
+  //   grace     half-years the council sits before it may end early (Pisa); none: no one could send
   //   envoyGold gold a year sent to the council; endAuth/endLegacy to the realm that sent most
   //   deposeAuth, deposeAtt: deposing the other pope (authority; the other side's regard, 20 half-years)
   late: { hired: 2, share: 0.5, cap: 6, lasts: 20, least: 0.3, loy: 5, march: 0.6, veteran: 1.3, winLoss: 0.3,
     lossLoss: 0.5, theirLoss: 0.2, sendGold: 6, hireGold: 3, waits: 3, same: 10, other: 10, holdouts: 2,
-    envoyGold: 15, endAuth: 5, endLegacy: 0.1, deposeAuth: 3, deposeAtt: 5 },
+    envoyGold: 15, endAuth: 5, grace: 2, endLegacy: 0.1, deposeAuth: 3, deposeAtt: 5 },
   plague: { sea: 0.6, road: 0.35, land: 0.18, hub: 0.3, lasts: 3, scar: 8, tax: 0.3, levy: 0.4, loy: 10,
     death: 0.08, later: 0.6, gap: [20, 30],
     // The matters' answers (FRAME-plague §4): closed ports halve the spread by sea and stop the

@@ -113,7 +113,12 @@ export function schism(s) {
   const n = { rome: 0, avignon: 0 };
   for (const r of latin) if (r.obey) n[r.obey]++;
   const one = Math.min(n.rome, n.avignon) <= X.holdouts && latin.every((r) => r.obey);
-  if (y >= ERA.late.councilEnd || (y >= ERA.late.council && one)) {
+  // The council's first sitting is kept, and Pisa may end the split only a year after it: the
+  // council matter is drawn after this check, so a split ended the winter the council first sat
+  // left no one able to send envoys, and no one credited (KILLGATE R37, 3 of 3 Pisa endings).
+  if (y >= ERA.late.council && sc.sat === undefined) sc.sat = s.t;
+  const pisa = y >= ERA.late.council && one && s.t - sc.sat >= X.grace;
+  if (y >= ERA.late.councilEnd || pisa) {
     sc.end = s.t;
     const by = Object.entries(sc.sent).filter(([id]) => s.realms[id]?.alive).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0];
     if (by) {

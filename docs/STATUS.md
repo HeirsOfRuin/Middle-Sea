@@ -71,8 +71,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
-- 1347: the council at Pisa (1409) ended the Schism with no one credited in 3 of 13 centuries,
-  likely before anyone could send envoys (R37; not traced). A winter's grace would mend it.
+- 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
+  price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
+  no one pays (R38). The timing fault behind R37's three is mended.
 - 1347's harder levels are not measured since R32 (R37 kept their steps). `--harder` fits them.
 
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
@@ -90,6 +91,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-23: the council at Pisa sits a year before it may end the Schism (R38).
 - 2026-12-23: 1347 standard refitted on its systems, companies and Schism (R37).
 - 2026-12-22: 1347's research, buildings, routes, troops (R33); the free companies and the Schism.
 - 2026-12-22: the inheritance card; the exile's twenty years (R36).
