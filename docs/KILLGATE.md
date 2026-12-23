@@ -16,6 +16,35 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R40 1347's standard refitted with the Papacy in the rules (2026-12-23)
+
+The author, asked whether to start the standard refit on the combined code: "Go ahead". R39's
+re-read on the merge had left England and Aragon at 10.0 and France at 10.5, on the 10% floor.
+
+**The fit** (`sim/hard.js 200 --era=era1347 --standard`, 6,000 runs). Cuts, old to new: Hungary 23%
+kept, France 12 to 10, England 34 to 31, Aragon -3 to -9, Lithuania -21 to -22, the Mamluks -10 to
+-16, the Ottomans -3 to 0, Byzantium 35 kept (set by hand in R37; the fit now finds it by itself).
+
+**gate:best on 1347**, on seeds the fit never saw (code `0b511b4b1086`, paired against
+`227f9c7f6a0d`, 1,600 runs): pooled **14.0 ±0.9**, +1.6 ±0.9 ~, aim 15.
+
+| House | Win % | Change | Lasts the era % |
+|---|---|---|---|
+| Hungary | 19.5 ±2.8 | same cut | 57.0 |
+| France | 13.5 ±2.4 | +3.0 ±3.1 ~ | 79.0 |
+| England | 13.5 ±2.4 | +3.5 ±2.9 ~ | 68.5 |
+| Aragon | 14.0 ±2.5 | +4.0 ±3.0 ~ | 37.5 |
+| Lithuania | 13.5 ±2.4 | +1.5 ±3.0 ~ | 30.5 |
+| The Mamluks | 16.0 ±2.6 | +5.0 ±3.1 ~ | 94.0 |
+| The Ottomans | 11.0 ±2.2 | -4.0 ±3.2 ~ | 20.0 |
+| Byzantium | 11.0 ±2.2 | same cut | 34.5 |
+
+Every house is between the floor of 10 and the ceiling of 35, and none was corrected by hand. No
+single change passes two standard errors. **Lowest now:** the Ottomans and Byzantium, both 11.0,
+where the fit's own seeds read 15.5 and 15.0. Either could truly stand a little under 10.
+
+**Not measured:** the harder levels keep their old step from standard (`--harder` fits them).
+
 ## R39 The council at Pisa sits a year first (2026-12-23)
 
 The author, asked whether to give the Pisa council a winter before it can end the Schism: "Yes".

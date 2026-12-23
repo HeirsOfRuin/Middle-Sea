@@ -40,14 +40,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   its own map of twenty more provinces in a portolan look; its own research tree, buildings,
   trade routes and troop names; the free companies from 1360 and the Western Schism from 1378
   (`FRAME-late1347.md`, approved and built). All of it from 2026-12-22 (SPEC).
-  **Standard refitted on all of it** (the author, 2026-12-23: "Standard level only"; KILLGATE
-  R37, 6,000 runs): gate:best **14.6 ±0.9%** pooled, every house 11.0 (England) to 17.5 (Hungary,
-  the Mamluks), 1,600 runs; Byzantium set by hand at 35% after reading 7.0 at its fitted 37%
-  (13.0 ±1.7 over 400 runs). With the Papacy merged (R39): 12.4 ±0.8 pooled, every house in
-  band but England and Aragon at 10.0 and France 10.5, on the floor. **Refitted again on that
-  code** (2026-12-23, 6,000 runs): France 10%, England 31%, Aragon -9%, Lithuania -22%, the Mamluks
-  -16%, the Ottomans 0; Hungary 23% and Byzantium 35% unmoved. Its gate:best is running and will be
-  R40. The harder levels keep their old step from standard and are not
+  **Standard refitted with the Papacy in** (the author: "Go ahead"; KILLGATE R40, 6,000 runs):
+  gate:best **14.0 ±0.9%** pooled, 1,600 runs, every house from 11.0 (the Ottomans, Byzantium) to
+  19.5 (Hungary), none set by hand. The harder levels keep their old step from standard and are not
   measured on it. Lithuania still needs a fifth more income than its land (kept, the author,
   2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips on
   survival"); 1100's picker keeps judgement lozenges (2026-12-19).
@@ -93,6 +88,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-23: 1347 standard refitted with the Papacy in the rules (R40).
 - 2026-12-23: a polish pass on every page, display only (SPEC).
 - 2026-12-23: the council at Pisa sits a year before it may end the Schism (R39).
 - 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
