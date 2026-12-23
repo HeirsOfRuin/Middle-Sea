@@ -39,6 +39,15 @@ since R37), so they read no Schism ending.
 Aragon 15.0, Lithuania 11.5, the Mamluks 17.5, the Ottomans 16.0, Byzantium 12.5 (its +5.5 ±2.9 ~
 is the cut, 37% in the paired cache, 35% now). The 1100 golden set is unchanged.
 
+**Re-read on the merge with the Papacy** (R38, the other session's; code `227f9c7f6a0d`, paired
+against `db53e1ed64fd`, 1,600 runs): pooled **12.4 ±0.8**, −2.2 ±1.1 (at two standard errors).
+No house moves past two: Hungary 19.5, France 10.5, England 10.0, Aragon 10.0, Lithuania 12.0,
+the Mamluks 11.0 (−6.5 ±3.5), the Ottomans 15.0, Byzantium 11.0. Every house is in band, but
+**three stand on the floor** (England, Aragon, France within a point) and the pooled win is
+under the aim of 15. The Papacy changes the rivals' wars (Rome is never annexed or bound, war on
+it is sacrilege), so the cuts fitted in R37 sit a little low for it. A standard refit on this
+code would set it right (about 6,000 runs); not started without the author's word.
+
 ## R38 The Papacy: sanctity and a defining moment (2026-12-23)
 
 `FRAME-papacy.md`, approved by the author 2026-12-23 ("1. Yes 2. Yes 3. I agree"). Before: over
