@@ -16,7 +16,7 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
-## R37 The Papacy: sanctity and a defining moment (2026-12-23)
+## R38 The Papacy: sanctity and a defining moment (2026-12-23)
 
 `FRAME-papacy.md`, approved by the author 2026-12-23 ("1. Yes 2. Yes 3. I agree"). Before: over
 24 strategic runs of 1100 (three a house) the Papacy was gone by 1200 in **20**, and Rome changed
@@ -57,6 +57,62 @@ to him by the end in 85 of 108.
 win **15.8 ±0.9%**, change −1.0 ±1.1 ~; every house 12.5 (Castile, Sicily) to 19.0 (Jerusalem);
 no house's change past 2 SE (Sicily −4.5 ±3.1, Jerusalem +4.0 ±3.5). Golden set re-hashed.
 `npm run check`: 107 tests, bot batch, bundle, both phone smokes clean.
+## R37 1347 refitted on its systems, the free companies and the Schism (2026-12-23)
+
+The author asked for the standard level only ("Standard level only", 2026-12-23), not all three.
+`sim/hard.js 200 --era=era1347 --standard` on `e346e05` (1347's map, research, buildings, routes and
+troops; Syria's trade restored; the free companies and the Western Schism): 6,000 runs, 8,441 s.
+
+| House | Uncut win | Cut was | Cut now | Fit's win at it | gate:best win | Survive | Win change vs R33 |
+|---|---|---|---|---|---|---|---|
+| Hungary | 42.0 | 23% | 23% | 15.0 ±2.5 | 17.5 ±2.7 | 56.0 | −4.0 ±3.8 ~ |
+| France | 34.0 | 16% | 12% | 14.5 ±2.5 | 16.0 ±2.6 | 80.5 | +8.0 ±3.3 |
+| England | 72.5 | 27% | 34% | 11.0 ±2.2 | 11.0 ±2.2 | 64.0 | −10.5 ±3.4 |
+| Aragon | 11.0 | 10% | −3% | 13.5 ±2.4 | 15.0 ±2.5 | 41.0 | +8.5 ±3.0 |
+| Lithuania | 2.0 | −26% | −21% | 15.0 ±2.5 | 12.0 ±2.3 | 28.0 | −10.0 ±3.5 |
+| Mamluks | 9.5 | 15% | −10% | 12.5 ±2.3 | 17.5 ±2.7 | 93.5 | +15.0 ±2.8 |
+| Ottomans | 13.5 | −22% | −3% | 13.0 ±2.4 | 16.0 ±2.6 | 24.0 | −19.0 ±4.2 |
+| Byzantium | 86.5 | 22% | **35%** | 15.0 ±2.5 at 37% | 12.0 ±2.3 | 33.6 | −27.5 ±4.2 |
+| Pooled | | | | | **14.6 ±0.9** | | |
+
+gate:best (`sim/best.js 200 --era=era1347 --vs=b51619094d28`, code `8dbbe76abf81`, 1,600 runs)
+put seven houses in band. **Byzantium read 7.0 ±1.8 at its fitted 37%**, under the floor. Its
+curve is the steepest of the eight (45.0 at 22%, 15.0 at 37%, 5.0 at 42%, about 2 points of win
+a point of cut), so the two seed sets land far apart: at 37%, 15.0 on the fitter's seeds and 7.0
+on gate:best's. Measured on both at 35%: 12.0 ±2.3 and 14.0 ±2.5, **13.0 ±1.7 over 400 runs**;
+set there by hand (`src/data/hard-era1347.js` says so on the line). A house's gate:best runs play
+only its own cut, so its row above is gate:best's at 35% and the other seven stand; the pooled
+14.6 is the eight rows. A later `--vs` read against `8dbbe76abf81` will differ on Byzantium alone.
+
+**The harder levels were not fitted** (the author's choice of scope). The fitter in this mode
+gives them the standard cut; instead each keeps the step from standard it was fitted with in R32
+(old harder cut minus old standard cut), added to the new standard cut. Their wins are not
+measured; the file holds null for them. Fit them with `--harder` when the author wants.
+
+**What moved, read against R33:** the Mamluks gain Syria's trade back and now need 10% more
+income than their land gives instead of 15% less. Byzantium and England, the two richest uncut
+(86.5 and 72.5), take the deepest cuts. Lithuania still needs a fifth more than its land; the
+author kept it (2026-12-17). The Ottomans need far less help (−22% to −3%): the Janissaries and
+Gallipoli are theirs alone (R33).
+
+**The free companies and the Schism** (`FRAME-late1347.md`; `tools/_late3.mjs`, a scratch read,
+16 centuries, two seeds a house, the bot playing the player's realm):
+- **Companies:** 100 to 227 formed a century where the run lasts past 1400 (median 188); 5 to 10
+  on the map at once at most. Runs that end early see few (13, 29, 0).
+- **Obediences:** 14 centuries reached the split; in every one a side held 69 to 97% of the
+  Latin realms at its last winter. Which side differs by seed: Avignon in 10, Rome in 4. Why the
+  first choosers carry the rest is not traced.
+- **The council's credit:** of the 13 that lasted past 1409, the Schism ran to Constance (1417)
+  in 10 and ended at Pisa (1409) in 3. **Fault: all three Pisa endings had no
+  credit.** Pisa ends the split in 1409 when the smaller side is two realms or fewer; most likely
+  it ended the winter the council first sat, before any realm could answer the council matter
+  (not traced). A winter's grace before Pisa can end it would mend it; left for the author (it
+  moves when the Schism ends).
+- Credit at Constance went to Venice (2), Genoa (3), Castile, Sicily, Flanders, Navarre and
+  England: rich realms with gold to spare. The player's house took it in none of these 16; the
+  bot sends envoys only with three times the cost and twenty over.
+
+**Next:** the Pisa grace (the author's word), the harder levels when wanted, and a first play.
 
 ## R36 The inheritance card, and the exile's twenty years (2026-12-22)
 

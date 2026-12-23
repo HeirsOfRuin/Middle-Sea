@@ -35,32 +35,18 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   wide play on 5 of 8; Castile and Rum now past the noise, so no one-house capture rule); the
   core holds (+15.9 with authority, +2.1 without); ransom does not stall games.
 - **The second era, 1347 to 1453, is playable as a first pass** (the author, 2026-12-16: "the new
-  era is playtest-able"). The title opens it; the plague in waves with four matters. **Eight
-  houses, chosen for variety** (the author, 2026-12-16; SPEC): Hungary, France, England, Aragon,
-  Lithuania, the Mamluks, the Ottomans, Byzantium; Castile and Serbia are rivals. Each era shows
-  its own houses on the title and in the picker, and a 1347 house is shown 1347's aims (both
-  showed 1100's).
-  Built ahead of Phase 4 on that word (SPEC). Its twenty missing provinces are in, on its own map, and
-  it wears its own page, a portolan chart in azure and gold (the author, 2026-12-22; SPEC); its
-  and its own research tree, buildings, trade routes and troop names (2026-12-22, the author:
-  "build up the other systems needed for the era"; SPEC). gate:best on the map and the systems
-  together (KILLGATE R33, 1,600 runs) put four houses out of band: Byzantium 39.5, the Mamluks 2.5
-  (Syria's trade cut by mistake, now restored), Aragon 6.5, France 8.0; pooled 19.6 ±1.0. 1347's
-  cuts are being refitted on it; the cuts below were fitted before. The free companies and the
-  Western Schism are approved and built (`FRAME-late1347.md`, SPEC 2026-12-22); 1347's cuts are
-  refitted on all of it next.
-  Sized (`KILLGATE.md` R28): gate:best on 1347 **15.1 ±0.9%** pooled (1,600 runs), every house
-  10.5 (Aragon) to 23.0 (Byzantium). The fit's own read on other seeds disagrees both ways
-  (Aragon 15.5, Byzantium 13.5, 200 runs each); pooled over 400 runs Aragon 13.0 ±1.7 and
-  Byzantium 18.3 ±1.9, both near the aim of 15, so neither is refitted (R32). Survival spreads from 93.5 (Mamluks) to 27.5 (Ottomans). Lithuania and the Ottomans
-  win only with 26% and 22% more income and levy than their land gives; Lithuania stays (the
-  author, 2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips
-  on survival"). 1100's survival is recorded (R30's gate:best) but not shown: its picker keeps
-  judgement lozenges and no survival line (the author, 2026-12-19). 1347's harder levels are fitted
-  with the floor on the win (`sim/hard.js --era=era1347 --harder`, 13,000 runs, standard kept,
-  each chosen cut played): harder 7.5 to 9.0 against an aim of 7.5, hardest 1.5 (Aragon) to 5.5
-  (the Mamluks), pooled 3.1 against 3.8, 200 runs a level. 1100's the same way (R32): pooled
-  7.3 and 3.0; Byzantium's 8.0 and 3.5 (were 3.0 and 0.5).
+  era is playtest-able"). Eight houses (Hungary, France, England, Aragon, Lithuania, the Mamluks,
+  the Ottomans, Byzantium); Castile and Serbia are rivals. The plague in waves with four matters;
+  its own map of twenty more provinces in a portolan look; its own research tree, buildings,
+  trade routes and troop names; the free companies from 1360 and the Western Schism from 1378
+  (`FRAME-late1347.md`, approved and built). All of it from 2026-12-22 (SPEC).
+  **Standard refitted on all of it** (the author, 2026-12-23: "Standard level only"; KILLGATE
+  R37, 6,000 runs): gate:best **14.6 ±0.9%** pooled, every house 11.0 (England) to 17.5 (Hungary,
+  the Mamluks), 1,600 runs; Byzantium set by hand at 35% after reading 7.0 at its fitted 37%
+  (13.0 ±1.7 over 400 runs). The harder levels keep their old step from standard and are not
+  measured on it. Lithuania still needs a fifth more income than its land (kept, the author,
+  2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips on
+  survival"); 1100's picker keeps judgement lozenges (2026-12-19).
 
 ## Testing (the author, 2026-12-14)
 
@@ -85,6 +71,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
+- 1347: the council at Pisa (1409) ended the Schism with no one credited in 3 of 13 centuries,
+  likely before anyone could send envoys (R37; not traced). A winter's grace would mend it.
+- 1347's harder levels are not measured since R32 (R37 kept their steps). `--harder` fits them.
+
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
   it does not stall the bot's games (R29); flag it again if it stalls a playtest.
 - Phase 3's page bars, re-measured 2026-12-17 (`FRAME-phase3.md` status): the war page at war is
@@ -99,27 +89,12 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Recently done
 
 - 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
-  exile without land, war on Rome as sacrilege, "Rome in your hands" (R37). The pope drawn as a pope.
+  exile without land, war on Rome as sacrilege, "Rome in your hands" (R38). The pope drawn as a pope.
+- 2026-12-23: 1347 standard refitted on its systems, companies and Schism (R37).
+- 2026-12-22: 1347's research, buildings, routes, troops (R33); the free companies and the Schism.
 - 2026-12-22: the inheritance card; the exile's twenty years (R36).
 - 2026-12-22: a thread's third beat; two moments widened (R35).
-- 2026-12-18: Sicily's moments (R31).
-- 2026-12-18: rivals' rulers named; threads carry a person; epithets in the chronicle
-  (FRAME-story steps 1 and 2). The matters' lines read for the prose pass (eight made
-  faith-neutral). Round 30: gate:check on `43a6fdf`; Castile's 1100 cut refitted alone
-  (`sim/hard.js --only=castile`, 1,800 runs; standard 3% to 1%), 14.5 ±2.5 on gate:best.
-- 2026-12-18: round 29, the whole gate on `80af409`, merged onto the default branch.
-- 2026-12-17: Phase 3's pages re-measured; the family, war and posts pages folded; the matters say how
-  gold is asked (gross, not net).
-
-- 2026-12-16: the seam (`era.js`), the world of 1347, the plague and its matters; the title
-  opens 1347; both eras in the phone smoke; binding re-measured on round 25. The map's Plague
-  lens; the plague matters' lines; 1347's first read (R26) and its standard level sized (R27).
-  Castile's 1347 cut set at 33% (R27), then Castile made a rival. 1347's own eight houses
-  (R28): Aragon, Lithuania and the Mamluks in, Castile and Serbia rivals; a child ruler starts
-  under a regent; the picker and the aims read the chosen era.
-- 2026-12-16: binding reaches from the realm's own land only (Castile item d); `FRAME-threat`
-  drafted (Castile item c).
-- 2026-12-16: the cuts refitted on the whole merge (round 25); the whole gate started.
+- Earlier: see the KILLGATE rounds (R29 to R32) and the SPEC's table.
 
 ## Branches
 

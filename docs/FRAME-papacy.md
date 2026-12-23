@@ -1,7 +1,7 @@
 # Frame: the Papacy (approved 2026-12-23, built)
 
 **Approved:** the author, 2026-12-23, to the three questions below: "1. Yes 2. Yes 3. I agree".
-Built as option B in both eras (`src/engine/papacy.js`), measured in KILLGATE R37. Two changes
+Built as option B in both eras (`src/engine/papacy.js`), measured in KILLGATE R38. Two changes
 from the frame, found in building:
 
 - **The pope's defenders are capped at the two nearest Latin houses.** With no cap, 14 houses
