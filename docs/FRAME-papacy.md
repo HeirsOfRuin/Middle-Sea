@@ -1,4 +1,17 @@
-# Frame: the Papacy (draft, 2026-12-22)
+# Frame: the Papacy (approved 2026-12-23, built)
+
+**Approved:** the author, 2026-12-23, to the three questions below: "1. Yes 2. Yes 3. I agree".
+Built as option B in both eras (`src/engine/papacy.js`), measured in KILLGATE R37. Two changes
+from the frame, found in building:
+
+- **The pope's defenders are capped at the two nearest Latin houses.** With no cap, 14 houses
+  from England to Poland answered Sicily's war (the map's sea lanes put most of Christendom within
+  five provinces of Rome): no war on Rome could be won at all. Now the houses within three
+  provinces of Rome, nearest first, at most two, each at a chance of 35%.
+- **The rival pope is a claim, not the Schism.** A pope of your own gives the strongest other
+  Latin house a claim on you (its wars on you cost it nothing) and every Latin house's regard
+  falls; 1347's Schism machinery was not reused.
+- A Muslim house that takes Rome is not offered a pope of its own.
 
 ## The author's words
 

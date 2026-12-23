@@ -28,6 +28,8 @@ const MATTERS = {
   // A thread's third beat (FRAME-story §10 B, 2026-12-22).
   restore: ['throne', 'pension', 'keep'], inheritance: ['bankers', 'war', 'thread', 'claim', 'fresh'], landask: ['fief', 'council', 'refuse'], bishop: ['recognise', 'suppress', 'spread'],
   // A captive (FRAME-captive, 2026-12-10): the captor's answers, the captive realm's, a ransom owed.
+  // The Papacy (FRAME-papacy, 2026-12-23): Rome taken, and the pope's plea for it.
+  rome: ['ownpope', 'terms', 'hold'], romeback: ['return', 'refuse'],
   captive: ['ransom', 'terms', 'keep'], ransom: ['pay', 'instal', 'cede', 'crown', 'leave'], owed: ['pay', 'default'],
 };
 const KINDS = (process.argv.find((a) => a.startsWith('--kinds=')) || '').slice(8).split(',').filter(Boolean);

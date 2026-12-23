@@ -1,4 +1,4 @@
-# Status (2026-12-18)
+# Status (2026-12-23)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -93,15 +93,13 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   keeping the law, the family without the church): rare, not inert by design.
 - The exile's return almost never comes (R36: 1% of runs even with twenty years to come): few runs
   back an exile and then win his land. Left rare unless the author asks.
-- **The Papacy dies in 20 of 24 centuries** and Rome changes hands in 21 (2026-12-22, a scratch
-  count): it is an ordinary one-province realm, and its popes marry and pass the see to their sons.
-  `FRAME-papacy.md` (draft) proposes sanctity and a defining moment; waits on the author. The
-  pope's portrait is fixed (a papal cap, not a crown).
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
 
 ## Recently done
 
+- 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
+  exile without land, war on Rome as sacrilege, "Rome in your hands" (R37). The pope drawn as a pope.
 - 2026-12-22: the inheritance card; the exile's twenty years (R36).
 - 2026-12-22: a thread's third beat; two moments widened (R35).
 - 2026-12-18: Sicily's moments (R31).

@@ -135,6 +135,10 @@ export const namesFor = (culture, faith) => NAMES[culture] || (faith === 'sunni'
 
 /** What each realm of 1100 is called on the screen. A realm born in play (a revolt, a release)
  *  is called after the province it began in. */
+/** The names a pope elected in play takes (papacy.js): papal names in use in these centuries.
+ *  A list of names, not of men: no pope here is a real one. */
+export const PAPAL = ['Paschal', 'Gelasius', 'Callixtus', 'Honorius', 'Innocent', 'Celestine', 'Lucius', 'Eugene', 'Anastasius',
+  'Adrian', 'Alexander', 'Urban', 'Gregory', 'Clement', 'Boniface', 'Benedict', 'John', 'Nicholas', 'Martin', 'Leo'];
 export const REALM_NAMES = {
   byz: 'Byzantium', castile: 'León and Castile', sicily: 'Sicily', rum: 'Rum', jerusalem: 'Jerusalem', hungary: 'Hungary',
   aragon: 'Aragon', hud: 'the Hudids', barcelona: 'Barcelona', almoravid: 'the Almoravids', hammadid: 'the Hammadids',

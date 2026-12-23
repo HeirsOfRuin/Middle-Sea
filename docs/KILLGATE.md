@@ -16,6 +16,48 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R37 The Papacy: sanctity and a defining moment (2026-12-23)
+
+`FRAME-papacy.md`, approved by the author 2026-12-23 ("1. Yes 2. Yes 3. I agree"). Before: over
+24 strategic runs of 1100 (three a house) the Papacy was gone by 1200 in **20**, and Rome changed
+hands in **21**. Built (`src/engine/papacy.js`): an elected, celibate pope; his land never given by
+peace, deal or revolt, and never bound; exile without land; a Latin war on him is sacrilege (10
+authority without a claim, every Latin house's regard −20) and the two nearest Latin houses within
+three provinces may stand with him (35% each); Rome taken is the taker's moment, with three roads;
+Rome held is excommunication (4 authority a year, Latin wars on the holder free) until given back.
+
+**The Papacy's fate** (scratch count, strategic play): **1100, 48 runs** (6 a house): alive in
+48, Rome the pope's at the end in 48, Rome taken (the moment came, to any realm) 7 times;
+**1347, 32 runs** (4 a house): alive in 32, Rome the pope's in 32, taken twice. The frame's bars
+were 90% alive, 75% holding Rome, under one taking in four runs: all pass.
+
+**The cap on defenders, found in building.** With every Latin house within five provinces of
+Rome free to join, 14 houses from England to Poland answered Sicily's war in 1100: the map's sea
+lanes put most of Christendom that close. Capped at the two nearest within three provinces.
+
+**The moment's roads** (`tools/_romeroads.mjs`, a scratch tool: the player declares war on the
+pope at turn 40, or 20 in 1347, is handed Rome at once, and plays on under each road forced, paired
+by seed; Legacy against terms, ±1 SE). Strategic play almost never takes Rome itself
+(`sim/matters.js 30 --kinds=rome,romeback`: the moment came in 0% of 240 runs, the answers differed
+on 1 seed), so the roads are measured where they are met:
+
+| House | Seeds | A pope of your own | Terms | Hold the city |
+|---|---|---|---|---|
+| Sicily 1100 | 40 | +0.09 ±0.10, best on 38% | best on 23% | +0.00 ±0.07, best on 40% |
+| Hungary 1100 | 25 | +0.07 ±0.12, best on 24% | best on 8% | +0.41 ±0.14, best on 68% |
+| Hungary 1347 | 39 | +0.05 ±0.14, best on 31% | best on 38% | −0.04 ±0.14, best on 31% |
+| Castile 1100 | 4 | +0.27 ±0.42, best on 50% | best on 0% | −0.63 ±0.55, best on 50% |
+
+Pooled over 108 seeds: a pope of your own best on about 33%, terms 23%, hold 45%: every road
+inside the frame's 15 to 70%. **Watch:** Hungary's hold, best on 68%, +0.41 Legacy: Rome's land is
+worth more to it than four authority a year. The pope lived on in every run; held Rome came back
+to him by the end in 85 of 108.
+
+**gate:best** (`node sim/best.js 200 --vs=803590f72584`, 1,600 runs, code `aca2946a91f8`): pooled
+win **15.8 ±0.9%**, change −1.0 ±1.1 ~; every house 12.5 (Castile, Sicily) to 19.0 (Jerusalem);
+no house's change past 2 SE (Sicily −4.5 ±3.1, Jerusalem +4.0 ±3.5). Golden set re-hashed.
+`npm run check`: 107 tests, bot batch, bundle, both phone smokes clean.
+
 ## R36 The inheritance card, and the exile's twenty years (2026-12-22)
 
 Called R34 in commit `bca9ea8`; renumbered when the other session's 1347 round took R33.

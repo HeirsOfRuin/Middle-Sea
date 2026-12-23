@@ -16,6 +16,14 @@ export const LINES = {
     ['landask1', 'The young man you paid to stay quiet is quiet no longer: he has come to court with a list of manors.'],
     ['landask2', 'He has a wife now, and sons, and asks what they are to inherit.'],
   ],
+  rome: [
+    ['rome1', 'Your banners fly over the Lateran. The pope waits in his palace to learn what you will make of him.'],
+    ['rome2', 'Rome is yours. The cardinals have come to your tent, and every court in Christendom waits on the news.'],
+  ],
+  romeback: [
+    ['romeback1', 'A legate comes from the pope in exile: he asks for his city, and for your soul.'],
+    ['romeback2', 'Your bishops will not say Mass while you hold Rome. The pope asks for it again.'],
+  ],
   bishop: [
     ['bishop1', 'The preachers of {place} have chosen a bishop of their own and ask you to give him a staff.'],
     ['bishop2', 'The sect of {place} has built a church with its own money, and wants it consecrated.'],

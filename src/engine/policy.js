@@ -662,6 +662,11 @@ export function matterAnswer(o, s, r, mt) {
     // at court; a binding realm with land to spare grants the son a fief, a quiet one a seat.
     case 'restore': return o.vassalize && m > 0 ? 'throne' : ok('pension') && r.gold >= 80 * k ? 'pension' : 'keep';
     case 'landask': return ok('fief') && o.vassalize && m < 0 ? 'fief' : warlike(o) && m > 15 ? 'refuse' : 'council';
+    // Rome taken (FRAME-papacy): a blob holds the city, an opportunist makes the pope its own,
+    // the rest take the pope's terms. A holder gives Rome back when its
+    // authority runs low.
+    case 'rome': return o.war === 'always' ? 'hold' : o.war === 'opportunist' && ok('ownpope') ? 'ownpope' : 'terms';
+    case 'romeback': return r.auth < D.papacy.giveBelow ? 'return' : 'refuse';
     case 'bishop': return m > 10 ? 'recognise' : o.war === 'always' ? 'suppress' : 'spread';
     // The inheritance: pay the bankers when the gold allows, rally a realm at war, else bring the
     // waiting thread forward or press the claim as the temper leans; a fresh start otherwise.

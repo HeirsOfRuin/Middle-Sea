@@ -48,6 +48,7 @@ export function itemBar(s, r, x, it) {
     const p = s.prov[it.pid];
     if (!p || p.owner !== g.id) return 'it is not theirs to give';
     if (it.pid === g.capital) return 'a capital is never given';
+    if (g.pope) return 'the Church\'s land is never given';
     if (p.occ || p.siege > 0) return 'it is occupied or besieged';
     if (!ADJ[it.pid].some((q) => s.prov[q]?.owner === h.id)) return 'it does not border the other house';
     return null;
@@ -56,6 +57,7 @@ export function itemBar(s, r, x, it) {
   if (it.kind === 'pact') { const why = cannotPact(s, r, x, it.pact); return why?.startsWith('you asked them lately') ? null : why; }
   if (it.kind === 'bound') {
     if (g.id === s.player) return 'your house bends the knee to no one by a deal';
+    if (g.pope) return 'the pope bends the knee to no one';
     if (g.over || boundTo(s, g.id).length) return 'they are bound to another, or hold vassals of their own';
     if (!inReach(s, h, g, 'bind')) return `a house is bound only within ${D.reach.bind} days' road of its lord's own land`;
     if (provsOf(s, g.id).length > D.deal.bindMaxProvs) return `only a house of ${D.deal.bindMaxProvs} provinces or fewer`;

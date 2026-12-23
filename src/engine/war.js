@@ -9,6 +9,7 @@ import { canBind } from './diplomacy.js';
 import { ADJ, hops } from './geo.js';
 import { holySpoils } from './holywar.js';
 import { power, transfer } from './realm.js';
+import { latin, prizeShare, sacrilege } from './papacy.js';
 import { marshalMar } from './council.js';
 import { streamFor } from './rng.js';
 import { alliesOf, endPact, pactsOf, pactWith } from './pacts.js';
@@ -34,7 +35,7 @@ export function prize(s, r, x, aim) {
   let v = 0;
   for (const p of provsOf(s, x.id)) if (ADJ[p].some((q) => s.prov[q].owner === r.id)) v += s.prov[p].dev + (HOLY[p]?.includes(r.faith) ? 3 : 0) + (aim?.pids.has(p) ? D.objAim : 0);
   if (aim?.realms.has(x.id)) v += D.objAim;
-  return v * (Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1));
+  return v * (Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1)) * prizeShare(r, x);
 }
 export function declare(s, r, x, holy = false) {
   if (!canAttack(s, r, x)) return null;
@@ -67,6 +68,14 @@ export function declare(s, r, x, holy = false) {
     if (n.id === x.id || n.over === r.id || tied(n, r) || s.wars.some((v) => v.a.includes(n.id) || v.d.includes(n.id))) continue;
     if (rng.chance(Math.min(D.fearMax, D.fear * (r.infamy || 0)))) { friends.push(n); if (r.id === s.player) s.stats.coalitions = (s.stats.coalitions || 0) + 1; }
   }
+  // War on the pope (papacy.js): the Latin houses nearest Rome may stand with him, at most
+  // D.papacy.joinMax (with no cap, 14 houses from England to Poland answered Sicily's war).
+  if (x.pope && latin(r)) {
+    const near = alive(s).filter((f) => latin(f) && f.id !== r.id && f.id !== x.id && !friends.includes(f) && f.over !== r.id && !tied(f, r) && canAttack(s, f, r) && hops(f.capital, D.papacy.seat) <= D.papacy.reach)
+      .sort((a, b) => hops(a.capital, D.papacy.seat) - hops(b.capital, D.papacy.seat) || (a.id < b.id ? -1 : 1));
+    let n = 0;
+    for (const f of near) if (n < D.papacy.joinMax && rng.chance(D.papacy.join)) { friends.push(f); n++; }
+  }
   // A small realm attacked by one far stronger may find a protector (tuning `small`): the
   // strongest house near it that is at peace and could fight the attacker. The player is asked.
   const guard = protectorOf(s, r, x, friends);
@@ -85,7 +94,9 @@ export function declare(s, r, x, holy = false) {
   }
   s.wars.push(w);
   // A claim pressed by the chancellor (council.js) makes the war just: it costs no authority.
-  if (!holy && !(r.claims?.[x.id] > s.t)) addAuth(r, D.warDeclare);
+  // An excommunicate is fair game for the faithful (papacy.js): a Latin war on him costs nothing.
+  if (!holy && !(r.claims?.[x.id] > s.t) && !(x.excom && latin(r))) addAuth(r, D.warDeclare);
+  sacrilege(s, r, x, r.claims?.[x.id] > s.t);
   if (r.id === s.player) s.stats.wars++;
   if (x.id === s.player || w.d.includes(s.player)) {
     if (power(s, r) >= power(s, s.realms[s.player])) crisis(s, s.realms[s.player], 'attacked by a stronger realm');
@@ -349,7 +360,7 @@ export function peaceOffer(s, w, W, L, lead) {
   const side = w.a.includes(W.id) ? w.a : w.d;
   const ours = (pid) => side.includes(s.prov[pid].owner) && !s.prov[pid].occ || side.includes(s.prov[pid].occ);
   const land = [];
-  for (const pid of theirs) {
+  for (const pid of L.pope ? [] : theirs) {   // the pope's land is never asked for (papacy.js)
     const p = s.prov[pid];
     const held = side.includes(p.occ), sieged = !held && p.siege > 0;
     // A small realm's capital can be asked for once held, or besieged (priced by the siege left), so
@@ -393,6 +404,8 @@ export function within(s, land, lead) {
 /** A won peace's terms carried out: bind the loser, take the land, or take tribute. */
 export function settle(s, W, L, taken, terms) {
   taken = [...taken];
+  // The pope's land is never given in a peace (papacy.js): Rome taken is the taker's moment.
+  if (L.pope) terms = 'tribute';
   for (const p of Object.values(s.prov)) if (p.occ === L.id && p.owner === W.id) { p.occ = null; p.siege = 0; }
   if (terms === 'tribute') {
     for (const pid of taken) { s.prov[pid].occ = null; s.prov[pid].siege = 0; }

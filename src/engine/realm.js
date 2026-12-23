@@ -13,7 +13,7 @@ import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { alliesOf } from './pacts.js';
 import { startLaw } from './laws.js';
-import { addAuth, alive, bindTo, boundTo, bump, ended, nameRival, newRuler, news, provsOf, setOwner } from './world.js';
+import { addAuth, alive, bindTo, boundTo, bump, ended, nameRival, newRuler, news, note, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
  *  (s.opts.cut, set when the game began) at a harder level, or at the standard level of a house
@@ -70,6 +70,8 @@ export function transfer(s, pid, to) {
 }
 export function moveCapital(s, r) {
   const left = provsOf(s, r.id);
+  // The pope lives on without land, in exile (papacy.js), and asks for Rome back.
+  if (!left.length && r.pope) { r.exile = s.t; note(s, r, 'exile', {}); bump(s); return; }
   if (!left.length) return die(s, r, 'land');
   if (r.id === s.player) { r.capLost = 99; return; }
   bump(s);

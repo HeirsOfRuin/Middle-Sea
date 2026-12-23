@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { D } from '../data/tuning.js';
+import { PAPAL } from '../data/names.js';
 import { streamFor } from './rng.js';
 import { ADJ, hops } from './geo.js';
 import { drawTemper, landIncome, newRealm, power, transfer } from './realm.js';
@@ -158,6 +159,7 @@ export function resolveRevolt(s, r, c, ans, policies) {
 function settle(s, broke, rng, cause) {
   const left = [];
   for (const b of broke) {
+    if (s.realms[b.from]?.pope) continue;   // the Church's land does not break away (papacy.js)
     const p = s.prov[b.pid];
     const host = ADJ[b.pid].map((n) => s.realms[s.prov[n].owner]).find((x) => x && x.alive && x.id !== b.from && x.faith === p.faith && x.culture === p.culture && margin(s, x) > 0 && x.id !== s.player);
     if (host) { transfer(s, b.pid, host.id); note(s, s.realms[b.from], 'defected', { pid: b.pid, to: host.id }); }
@@ -165,6 +167,7 @@ function settle(s, broke, rng, cause) {
   }
   const done = new Set();
   for (const b of left) {
+    if (s.realms[b.from]?.pope) continue;
     if (done.has(b.pid) || s.prov[b.pid].owner !== b.from) continue;
     const group = [b.pid]; done.add(b.pid);
     for (let i = 0; i < group.length; i++) for (const n of ADJ[group[i]]) {
@@ -183,13 +186,13 @@ export function lives(s, policies) {
     ru.kids = ru.kids.filter((k) => !k.dead);
     if (ru.spouse) { ru.spouse += 0.5; if (rng.chance(annual(ru.spouse) / 2)) ru.spouse = null; }
     // A ruler held prisoner (captive.js) fathers no children and makes no match at home.
-    if (isWinter(s) && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && !ru.held && rng.chance(D.birth)) {
+    if (isWinter(s) && !r.pope && ru.spouse && ru.spouse < D.fertileTo && ru.age < D.rulerFertileTo && !ru.held && rng.chance(D.birth)) {
       // Abilities from the child's own stream, so the birth draws nothing more from the life stream.
       const k = giftKid({ age: 0, sex: rng.chance(0.5) ? 'm' : 'f' }, streamFor(s.seed, s.t, 'kid:' + r.id));
       if (r.id === s.player) { k.name = christen(s, r, k.sex, r.culture, r.faith, 'born'); k.genes = childGenes(s, 'born' + ru.kids.length, ru.genes, ru.spouseGenes); note(s, r, 'birth', { name: k.name, sex: k.sex }); }
       ru.kids.push(k);
     }
-    if (isWinter(s) && !ru.spouse && adult(ru.age) && ru.age < 55 && !ru.held && rng.chance(0.5)) {   // a match at home
+    if (isWinter(s) && !r.pope && !ru.spouse && adult(ru.age) && ru.age < 55 && !ru.held && rng.chance(0.5)) {   // a match at home
       ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);
       if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
     }
@@ -276,8 +279,17 @@ export function crownNow(s, r) {
   const auth = base === null ? null : Math.max(0, Math.min(D.authMax, D.inherit * r.auth + base));
   return { heir, regent, auth, risk: auth === null ? null : successionRisk(s, r, auth) };
 }
+/** A conclave: the new pope, 55 to 75, his abilities and his papal name from the conclave's own stream. */
+function elect(s, r) {
+  const rng = streamFor(s.seed, s.t, 'conclave:' + r.id), ru = newRuler(rng);
+  ru.age = rng.range(D.papacy.ageFrom, D.papacy.ageTo); ru.sex = 'm'; ru.from = s.t; ru.name = rng.pick(PAPAL);
+  r.ruler = ru; r.regent = null; r.crowned = s.t;
+  note(s, r, 'pope elected', { name: ru.name });
+}
 export function succeed(s, r, rng, policies, usurp = false) {
   // A usurping regent comes to the throne as a kinsman would: the child is set aside.
+  // A pope is followed by a pope (papacy.js): an election, with no heir, no regency, no shock.
+  if (r.pope) return elect(s, r);
   const old = r.ruler, heir = usurp ? null : heirOf(r);
   if (old.held) (s.stats.capt ||= {})[old.setAside ? 'set aside' : 'died held'] = (s.stats.capt[old.setAside ? 'set aside' : 'died held'] || 0) + 1;
   r.regent = null; r.crowned = s.t;

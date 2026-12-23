@@ -28,6 +28,7 @@ import { heirOf } from './laws.js';
 import { MOMENT_KINDS, applyMoment, momentsOf } from './moments.js';
 import { plagueOn, stricken, scarred, waveNow, laneFrom } from './plague.js';
 import { transfer } from './realm.js';
+import { latin, latinRival, peaceWithPope, popeOf, restoreSeat } from './papacy.js';
 
 const M = () => D.matters;
 // New kinds are added at the end: each kind's roll is drawn in this order, so the old kinds'
@@ -35,7 +36,7 @@ const M = () => D.matters;
 export const KINDS = ['debt', 'unrest', 'threat', 'vassal', 'offer', 'merchants', 'order', 'raid', 'call', 'clergy', 'rumours',
   'see', 'famine', 'pilgrims', 'relic', 'heresy', 'refugee', 'loan', 'feud', 'feast', 'bastard', 'fire', 'scholars'];
 /** The matters that follow from an earlier answer (r.chains): the kind, when, and on whom. */
-export const CHAINED = ['sect', 'claimant', 'creditors', 'pretender', 'restore', 'landask', 'bishop', 'inheritance'];
+export const CHAINED = ['sect', 'claimant', 'creditors', 'pretender', 'restore', 'landask', 'bishop', 'inheritance', 'rome', 'romeback'];
 const atWar = (s, id) => s.wars.some((w) => w.a.includes(id) || w.d.includes(id));
 const atWarWith = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
 const truce = (s, a, b) => (s.truce[[a, b].sort().join('|')] ?? -1) > s.t;
@@ -261,6 +262,7 @@ export function mattersOf(s, r, skip = new Set()) {
   const christian = FAMILY[r.faith] === 'christian';
   const notCap = own.filter((p) => p !== r.capital && !s.prov[p].occ);
   const pickBy = (list, k) => (list.length ? list[Math.min(list.length - 1, Math.floor(roll[k] / Math.max(ch[k], 1e-9) * list.length))] : null);
+  const pope = popeOf(s);
   for (const c of r.chains || []) {
     if (c.due > s.t) continue;
     const thread = c.person ? { person: c.person, since: c.since } : {};
@@ -305,6 +307,21 @@ export function mattersOf(s, r, skip = new Set()) {
       { id: 'spread', loy: m.spreadLoy, note: 'the teaching may spread to a province beside it' },
     ], c);
     else if (c.kind === 'restore' && s.realms[c.at]?.alive && (c.until ?? r.claims?.[c.at] ?? -1) >= s.t) continue;   // not yet
+    // Rome in your hands (FRAME-papacy, the author 2026-12-23: "a major defining moment"): taken
+    // in a war on the pope, this half-year or the one before.
+    else if (c.kind === 'rome' && pope && pope.id !== r.id && s.prov[c.at].owner === pope.id && (s.prov[c.at].occ === r.id || c.due >= s.t - 2)) {
+      const rival = latinRival(s, r);
+      add('rome', c.at, { pope: pope.id, ...(rival ? { rival: rival.id } : {}) }, [
+        latin(r) ? { id: 'ownpope', note: `a pope of your choosing, bound to you for ${D.papacy.puppetTurns / 2} years: crusades are yours to have; every Latin house thinks the worse of you${rival ? ', and the rival pope they raise is your foe\'s to champion' : ''}` } : { id: 'ownpope', ok: false, why: 'only a Latin house can choose a pope' },
+        { id: 'terms', gold: D.papacy.termsGold, auth: D.papacy.blessAuth, note: 'peace: the pope pays and blesses you, and favours your house' },
+        { id: 'hold', note: latin(r) ? `Rome is yours: you are excommunicated until you give it back, ${D.papacy.excomAuth} authority a year, and any Latin house may make war on you freely` : 'Rome is yours, and the next crusade will come for it' },
+      ], c);
+    }
+    // The pope in exile asks for his city.
+    else if (c.kind === 'romeback' && pope && s.prov[c.at].owner === r.id) add('romeback', c.at, { pope: pope.id, since: r.excom }, [
+      { id: 'return', auth: D.papacy.returnAuth, note: 'the excommunication is lifted' },
+      { id: 'refuse', note: `the excommunication goes on: ${D.papacy.excomAuth} authority a year` },
+    ], c);
     // The inheritance: what the old reign left open, one road for each of up to three, and a
     // fresh start. Nothing open, nothing shown.
     else if (c.kind === 'inheritance') {
@@ -601,6 +618,31 @@ function apply(s, r, mt, a, rng, m) {
         if (seat) r.council[seat] = p; else (r.pool ||= []).push(p);
       }
       if (a.id === 'refuse') chain(r, 'pretender', null, s.t + 2, mt);
+      break;
+    }
+    case 'rome': {
+      const pope = s.realms[mt.facts.pope];
+      if (!pope?.alive) break;
+      peaceWithPope(s, r, pope);
+      if (a.id === 'ownpope') {
+        bindTo(s, pope, r.id, 70); pope.puppet = { by: r.id, until: s.t + D.papacy.puppetTurns };
+        r.infamy = (r.infamy || 0) + D.papacy.infamy;
+        for (const y of alive(s)) if (latin(y) && y.id !== r.id && y.id !== pope.id) remember(s, y, r, -D.papacy.puppetRegard, 'it made the pope its creature');
+        const rival = s.realms[mt.facts.rival];
+        if (rival?.alive) { (rival.claims ||= {})[r.id] = s.t + m.claimTurns; note(s, rival, 'rival pope', { against: r.id }); }
+        note(s, r, 'own pope', {});
+      }
+      if (a.id === 'terms') {
+        pope.gold = Math.max(0, pope.gold - D.papacy.termsGold);
+        r.ties[pope.id] = s.t + D.papacy.tieTurns; pope.ties[r.id] = s.t + D.papacy.tieTurns;
+        remember(s, pope, r, D.papacy.favour, 'it gave Rome back');
+      }
+      if (a.id === 'hold') { transfer(s, mt.at, r.id); note(s, r, 'holds rome', {}); }
+      break;
+    }
+    case 'romeback': {
+      const pope = s.realms[mt.facts.pope];
+      if (a.id === 'return' && pope?.alive) { restoreSeat(s, pope); delete r.excom; remember(s, pope, r, D.papacy.favour, 'it gave Rome back'); note(s, r, 'rome returned', {}); }
       break;
     }
     case 'bishop': {
