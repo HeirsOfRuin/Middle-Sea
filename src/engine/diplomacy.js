@@ -16,6 +16,7 @@ export function marry(s, r, x, rng) {
   if (tied(r, x)) return no('your houses are already tied by marriage');
   if (!inReach(s, r, x, 'envoy')) return no('they are beyond your reach');
   if (FAMILY[r.faith] !== FAMILY[x.faith] || FAMILY[r.faith] === 'pagan') return no('they will not marry outside their faith');
+  if (r.pope || x.pope) return no('the pope does not marry');
   if (nTies(r) >= D.maxTies) return no(`your house is tied to ${D.maxTies} houses already`);
   if (nTies(x) >= D.maxTies) return no(`their house is tied to ${D.maxTies} houses already`);
   if (!rng.chance(D.marryAccept + councilMarry(r) + (r.courted?.[x.id] > s.t ? D.council.courtMarry : 0) + (r.feast > s.t ? D.matters.feastMarry : 0))) return no('they declined the match this winter');
@@ -48,7 +49,7 @@ export function offerBond(s, r, x, rng) {
 }
 /** A beaten realm can be made to bend the knee only if it is small and much weaker. */
 export function canBind(s, W, L) {
-  return provsOf(s, L.id).length <= D.bindMaxProvs && power(s, L) <= D.bindRatio * power(s, W) && !boundTo(s, L.id).length;
+  return !L.pope && provsOf(s, L.id).length <= D.bindMaxProvs && power(s, L) <= D.bindRatio * power(s, W) && !boundTo(s, L.id).length;
 }
 export function integrate(s, r, x) {
   const no = (why) => note(s, r, 'refused', { what: 'integrate', at: x?.id, why });

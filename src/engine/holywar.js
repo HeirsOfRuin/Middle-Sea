@@ -14,6 +14,7 @@ import { canAttack, declare, warKey } from './war.js';
 import { attitude } from './pacts.js';
 import { parts } from './legacy.js';
 import { influence } from './trade.js';
+import { popeOf, restoreSeat } from './papacy.js';
 import { addAuth, addCard, alive, bindTo, boundTo, neighbours, news, note, provsOf, tied } from './world.js';
 
 /** A faith that loses land, or sees a holy place pass to another faith, burns hotter. */
@@ -68,6 +69,8 @@ export function holyTarget(s, caller, faith) {
     return s.order.filter((pid) => christian(owner(pid)) && mineAdj(pid)).sort((a, b) => s.prov[b].dev0 - s.prov[a].dev0 || (a < b ? -1 : 1))[0] || null;
   }
   if (caller.faith === 'orthodox') return s.order.filter((pid) => muslim(owner(pid)) && mineAdj(pid)).sort((a, b) => s.prov[b].dev0 - s.prov[a].dev0 || (a < b ? -1 : 1))[0] || null;
+  // Rome in Muslim hands is the first cause of all (papacy.js), then Jerusalem.
+  if (muslim(owner(D.papacy.seat)) && popeOf(s)) return D.papacy.seat;
   if (!christian(owner('jerusalem'))) return 'jerusalem';
   const latinAdj = (pid) => ADJ[pid].some((n) => owner(n)?.faith === 'latin');
   // The Holy Land first: a crusade defends Outremer before it seeks land nearer home.
@@ -98,10 +101,11 @@ export function holyCall(s, policies, faith) {
     .sort((a, b) => authOf(s, b) - authOf(s, a) || (a.id < b.id ? -1 : 1))[0];
   if (!preacher) return;
   if (faith === 'latin') {
-    // A latin call goes through Rome, and Rome must be latin to grant it.
-    const rome = s.realms[s.prov.rome.owner];
+    // A latin call goes through the pope (papacy.js), in Rome or in exile; with no pope, through
+    // whoever holds Rome, if latin. A pope bound to the preacher grants it as his own.
+    const rome = popeOf(s) || s.realms[s.prov.rome.owner];
     if (!rome || rome.faith !== 'latin') return;
-    if (!rng.chance(D.romeGrant + (rome.id === preacher.id || tied(rome, preacher) ? D.romeTie : 0))) return;
+    if (!rng.chance(D.romeGrant + (rome.id === preacher.id || tied(rome, preacher) || rome.over === preacher.id ? D.romeTie : 0))) return;
   }
   const inf = influence(s);
   // The vote is the faith's own: Byzantium may ask for a crusade, but the latin houses choose
@@ -220,6 +224,9 @@ export function holySpoils(s, w, A, L, taken) {
   // Those who marched share the glory and the plunder, by the share they sent.
   const loot = taken.reduce((a, p) => a + s.prov[p].dev0, 0) * D.lootPerDev;
   for (const id of w.a.slice(1)) { const f = s.realms[id]; const sh = w.shares?.[id] || 0; if (f?.alive && sh) { addAuth(f, D.answerWon * sh / 0.5); f.gold += loot * sh; } }
+  // Rome won back by a crusade goes to the pope (papacy.js), not to the crusader.
+  const pope = popeOf(s);
+  if (pope && w.holy === 'latin' && taken.includes(D.papacy.seat)) { restoreSeat(s, pope); taken = taken.filter((p) => p !== D.papacy.seat); }
   const near = (pid) => ADJ[pid].some((n) => s.prov[n].owner === A.id);
   const far = w.holy === 'latin' ? taken.filter((pid) => A.faith === 'orthodox' ? rng.chance(D.crusaderKeep) : !near(pid)) : [];
   for (const pid of taken.filter((p) => !far.includes(p))) { transfer(s, pid, A.id); A.infamy = (A.infamy || 0) + D.infamyAnnex; if (A.id === s.player) s.stats.annexed++; }

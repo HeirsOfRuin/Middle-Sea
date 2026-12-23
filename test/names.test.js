@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { newGame } from '../src/engine/game.js';
 import { play } from '../src/engine/turn.js';
 import { policy, policyFor, TEMPERS } from '../src/engine/policy.js';
-import { FAMILIES, namesFor } from '../src/data/names.js';
+import { FAMILIES, PAPAL, namesFor } from '../src/data/names.js';
 
 test('a rival of 1100 is named only where its family is checked', () => {
   const s = newGame({ seed: 3, start: 'sicily' });
@@ -24,10 +24,13 @@ test('every ruler crowned in play has a name from the culture\'s list', () => {
   const s = play(5, { start: 'hungary', policy: policy(TEMPERS.strategic), policyFor });
   let crowned = 0;
   for (const r of Object.values(s.realms)) {
-    if (r.id === s.player || !r.alive || !(r.ruler.from > 0)) continue;
+    // A fief's lord is the granting ruler's son (matters.js 'landask'), named in his father's
+    // land: Hasan, son of a Shia house, ruling an Armenian province, is right.
+    if (r.id === s.player || !r.alive || !(r.ruler.from > 0) || r.born === 'granted') continue;
     crowned++;
     assert.ok(r.ruler.name, `${r.id}'s ruler since ${r.ruler.from} has no name`);
-    assert.ok(namesFor(r.culture, r.faith)[r.ruler.sex].includes(r.ruler.name), `${r.ruler.name} is not of ${r.culture}`);
+    // A pope takes a papal name (papacy.js, FRAME-papacy), not one of his culture's.
+    assert.ok((r.pope ? PAPAL : namesFor(r.culture, r.faith)[r.ruler.sex]).includes(r.ruler.name), `${r.ruler.name} is not of ${r.culture}`);
   }
   assert.ok(crowned > 20, `only ${crowned} rivals crowned in a century`);
 });

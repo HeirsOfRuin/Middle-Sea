@@ -295,7 +295,7 @@ const REALMS = {
   pisa: { faith: 'latin', culture: 'italian', capital: 'pisa' },
   milan: { faith: 'latin', culture: 'italian', capital: 'lombardy' },
   florence: { faith: 'latin', culture: 'italian', capital: 'tuscany' },
-  papacy: { faith: 'latin', culture: 'italian', capital: 'rome' },
+  papacy: { faith: 'latin', culture: 'italian', capital: 'rome', pope: true },
   savoy: { faith: 'latin', culture: 'occitan', capital: 'savoy' },
   blois: { faith: 'latin', culture: 'frankish', capital: 'blois', over: 'france' },
   auvergne: { faith: 'latin', culture: 'occitan', capital: 'auvergne', over: 'france' },

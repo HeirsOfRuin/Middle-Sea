@@ -73,7 +73,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
-  no one pays (R38). The timing fault behind R37's three is mended.
+  no one pays (R39). The timing fault behind R37's three is mended.
 - 1347's harder levels are not measured since R32 (R37 kept their steps). `--harder` fits them.
 
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
@@ -84,14 +84,14 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
   keeping the law, the family without the church): rare, not inert by design.
 - The exile's return almost never comes (R36: 1% of runs even with twenty years to come): few runs
   back an exile and then win his land. Left rare unless the author asks.
-- The Papacy's ruler has no sex set at the start of 1100, and its sitter on the moment card reads
-  as a crowned woman (seen 2026-12-18 on the other pope's card). Not traced.
 - Castile did not move with wariness; Sicily's patronage cost and Byzantium's kin answer are not
   traced yet.
 
 ## Recently done
 
-- 2026-12-23: the council at Pisa sits a year before it may end the Schism (R38).
+- 2026-12-23: the council at Pisa sits a year before it may end the Schism (R39).
+- 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
+  exile without land, war on Rome as sacrilege, "Rome in your hands" (R38). The pope drawn as a pope.
 - 2026-12-23: 1347 standard refitted on its systems, companies and Schism (R37).
 - 2026-12-22: 1347's research, buildings, routes, troops (R33); the free companies and the Schism.
 - 2026-12-22: the inheritance card; the exile's twenty years (R36).

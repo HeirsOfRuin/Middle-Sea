@@ -51,6 +51,9 @@ export const MATTER = {
   restore: { title: 'The exile and {name}', answers: { throne: 'Set him on its throne', pension: 'Keep him at court', keep: 'Keep the land, send him away' } },
   landask: { title: 'Your son asks for {name}', answers: { fief: 'Grant it as a fief', council: 'A seat on the council', refuse: 'Refuse him' } },
   bishop: { title: 'The sect of {name} asks for a bishop', answers: { recognise: 'Recognise it', suppress: 'Suppress it', spread: 'Let it be' } },
+  // The Papacy (FRAME-papacy).
+  rome: { title: 'Rome in your hands', answers: { ownpope: 'A pope of your own', terms: 'Make terms with the pope', hold: 'Hold the city' } },
+  romeback: { title: 'The pope asks for Rome', answers: { return: 'Give Rome back', refuse: 'Keep it' } },
   inheritance: { title: 'What the old reign left', answers: { bankers: 'Pay the bankers first', war: 'Rally the army', thread: 'Send for the one who waits', claim: 'Press the old claim', fresh: 'Begin afresh' } },
   // Sicily's moments (the engine's moments.js; docs/FRAME-story.md §10 A).
   heirless: { title: '{name} without a grown heir', answers: { take: 'Sail and take it', buy: 'Buy the barons', recognise: 'Recognise the new duke' } },
@@ -291,6 +294,15 @@ function said(e, name) {
     case 'lane': return [`More of your merchants work the ${e.route.replace(/^./, (c) => c.toUpperCase())} route (level ${e.level}).`, 'good'];
     case 'patron': return [`Your house is now a patron of the ${e.of === 'temple' ? 'Temple' : 'Hospital'}: a chapter of its knights is stationed in your realm.`, 'good'];
     case 'release': return [`${at(e.pid)} is released as a realm bound to you.`, ''];
+    case 'pope elected': return [`A new pope is chosen in conclave: ${e.name}.`, ''];
+    case 'exile': return ['The pope has lost his last city and lives in exile.', ''];
+    case 'pope free': return ['The pope is no man\'s creature now.', ''];
+    case 'excommunicated': return ['The pope has excommunicated you for holding Rome. Any Latin house may make war on you at no cost.', 'bad'];
+    case 'sacrilege': return ['War on the pope: the Latin world thinks the worse of you for it.', 'bad'];
+    case 'own pope': return ['The new pope is your choice, and your servant.', ''];
+    case 'rival pope': return [`A rival pope is raised against ${name(e.against)}'s; you champion him.`, ''];
+    case 'holds rome': return ['Rome is yours.', ''];
+    case 'rome returned': return ['You give Rome back to the pope, and the excommunication is lifted.', 'good'];
     case 'fief': return [`${at(e.pid)} is granted as a fief, a realm bound to you.`, ''];
     case 'usurped': return [`The regent has set ${e.child || 'the young ruler'} aside and taken the throne.`, 'bad'];
     case 'regency over': return [`${e.name || 'The ruler'} has come of age, and the regency is over.`, 'good'];

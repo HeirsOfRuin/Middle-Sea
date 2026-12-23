@@ -380,7 +380,7 @@ export const REALMS = {
   pisa: { faith: 'latin', culture: 'italian', capital: 'pisa' },
   hre: { faith: 'latin', culture: 'german', capital: 'franconia', auth: 35 },
   tuscany: { faith: 'latin', culture: 'italian', capital: 'tuscany', over: 'hre' },
-  papacy: { faith: 'latin', culture: 'italian', capital: 'rome' },
+  papacy: { faith: 'latin', culture: 'italian', capital: 'rome', pope: true },
   apulia: { faith: 'latin', culture: 'frankish', capital: 'apulia' },
   france: { faith: 'latin', culture: 'frankish', capital: 'paris', auth: 40 },
   normandy: { faith: 'latin', culture: 'frankish', capital: 'normandy', over: 'france' },

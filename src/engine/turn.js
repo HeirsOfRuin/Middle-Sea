@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { companies, schism } from './late.js';
+import { papacy } from './papacy.js';
 import { PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
 import { pestilence } from './plague.js';
 import { D } from '../data/tuning.js';
@@ -89,6 +90,8 @@ export function newGame(seed, opts = {}) {
     // Rivals are named only where the family is checked (names.js FAMILIES, HISTORY §1 and §9b);
     // the others stay "the ruler of" their realm until an heir, a person born in play, is crowned.
     if (FAMILIES[id]?.ruler) { ruler.name = FAMILIES[id].ruler; ruler.sex = 'm'; ruler.from = 0; }
+    // The pope (papacy.js): elected old, with no wife and no sons; his age from a stream of its own.
+    if (d.pope) { r.pope = true; ruler.sex = 'm'; ruler.spouse = null; ruler.kids = []; ruler.age = streamFor(seed, 0, 'pope').range(D.papacy.ageFrom, D.papacy.ageTo); }
     s.realms[id] = r;
     s.houses[id] = { id, start: 0, sum: 0, end: null };
   }
@@ -380,6 +383,7 @@ export function step(s, policies) {
   else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);
   captivity(s);
+  papacy(s);       // the pope's state: his freedom, Rome taken or held (papacy.js)
   tidy(s);
   score(s);
   judge(s);

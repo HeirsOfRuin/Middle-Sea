@@ -438,6 +438,19 @@ export const D = {
   // A house's moments (src/engine/moments.js; FRAME-story, approved 2026-12-18). Each comes once a
   // run, inside its window of years, when the state allows. Gold and regard are judgement, on the
   // matters' scale (a raid remembered at −20, a match at +15); measured with gate:best.
+  // The Papacy (FRAME-papacy, the author 2026-12-23): sacred, never annexed or bound, and Rome
+  // taken a moment. seat: the pope's city. A pope is elected at ageFrom to ageTo. A Latin war on
+  // him costs `sacrilege` authority (none with a claim) and every Latin house's regard by `regard`;
+  // the Latin houses nearest Rome, within `reach` provinces, stand with him at chance `join`, at most joinMax. A Latin house
+  // values the war at prizeMul of its land. The moment's roads: a pope of your own, bound for
+  // puppetTurns (every Latin house's regard falls by puppetRegard; the strongest of them gains a
+  // claim on you, a rival pope's champion); terms, termsGold and blessAuth, ties for tieTurns and
+  // the pope's favour; hold, excommunication: excomAuth a year, every Latin war on you costs no
+  // authority, and every askEvery half-years the pope asks for Rome back (returnAuth if given; a
+  // rival gives it when its authority falls under giveBelow).
+  papacy: { seat: 'rome', ageFrom: 55, ageTo: 75, sacrilege: 10, regard: 20, reach: 3, join: 0.35, joinMax: 2, prizeMul: 0.25,
+    puppetTurns: 40, puppetRegard: 25, infamy: 3, termsGold: 60, blessAuth: 6, tieTurns: 30, favour: 20,
+    excomAuth: 4, askEvery: 8, returnAuth: 4, giveBelow: 30 },
   moments: {
     claimTurns: 20,                                          // a claim from a moment: ten years
     heirless: { from: 1115, to: 1140, buyGold: 120, buyBind: 0.55, bindLoy: 60, papalWrong: 15, truce: 20, favour: 20 },
