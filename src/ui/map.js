@@ -10,6 +10,7 @@ import { MAP, MAP_IDS as IDS_1100, MAP_ROWS as ROWS_1100 } from '../data/map.js'
 import * as M1347 from '../data/map-era1347.js';
 import { ERA, onEra } from '../data/era.js';
 import { traceMap } from './mapgeo.js';
+import { stackArmies } from './stacks.js';
 
 // Each era has its own grid on the same frame (tools/build-map.mjs --era). The one in use follows
 // the era (src/data/era.js onEra); module-local bindings, so the phone's bundle sees the switch.
@@ -358,26 +359,37 @@ export class MapView {
       g.setLineDash([]); g.beginPath(); g.arc(ex, ey, rd.selected ? 5 : 3.5, 0, 7); g.fillStyle = g.strokeStyle; g.fill();
     }
     g.setLineDash([]);
-    // Armies: a pennon in the house's colour with its men in thousands; several in one
-    // province stand side by side. Yours larger; the one being commanded ringed.
+    // Armies: a pennon with its men in thousands, one a side in each province (src/ui/stacks.js),
+    // with a second pennon behind it and a count where several armies stand together. Yours are
+    // larger; the one being commanded is ringed.
     const byProv = {};
-    for (const a of this.layer.armies || []) (byProv[a.pid] ||= []).push(a);
-    for (const [pid, list] of Object.entries(byProv)) {
+    for (const a of stackArmies(this.layer.armies || [], (pid) => (MID[pid] ? at(MID[pid]) : null))) (byProv[a.pid] ||= []).push(a);
+    const pennon = (x, y, w, h) => { g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x + w / 2, y + h + 5); g.lineTo(x, y + h); g.closePath(); };
+    // The provinces with yours last, so a neighbour's banner never covers your own.
+    for (const [pid, list] of Object.entries(byProv).sort((p, q) => p[1].some((a) => a.mine) - q[1].some((a) => a.mine))) {
       if (!MID[pid]) continue;
       const [x0, y0] = at(MID[pid]);
+      const wide = list.map((a) => (a.mine ? 26 : 22) + (a.count > 1 ? 9 : 3)), all = wide.reduce((n, u) => n + u, 0);
       list.forEach((a, i) => {
         const w = a.mine ? 26 : 22, h = a.mine ? 17 : 15;
-        const x = x0 - (list.length * (w + 3)) / 2 + i * (w + 3), y = y0 - h - sz - 2;
+        const x = x0 - all / 2 + wide.slice(0, i).reduce((n, u) => n + u, 0), y = y0 - h - sz - 2;
         if (x < -40 || y < -40 || x > this.w + 40 || y > this.h + 40) return;
+        const label = a.men < 0.95 ? '<1' : Math.round(a.men);   // a few hundred men read as 0
         g.save(); g.shadowColor = `rgba(${css('--umbra')},.35)`; g.shadowBlur = 3; g.shadowOffsetY = 1;
         g.fillStyle = a.colour; g.strokeStyle = a.foe ? css('--danger') : ink; g.lineWidth = a.foe ? 2 : 1.2;
-        g.beginPath(); g.moveTo(x, y); g.lineTo(x + w, y); g.lineTo(x + w, y + h); g.lineTo(x + w / 2, y + h + 5); g.lineTo(x, y + h); g.closePath(); g.fill(); g.restore(); g.stroke();
+        if (a.count > 1) { pennon(x + 4, y - 3, w, h); g.fill(); g.stroke(); }
+        pennon(x, y, w, h); g.fill(); g.restore(); g.stroke();
         g.beginPath(); g.moveTo(x, y - 2); g.lineTo(x, y + h + 9); g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
         if (a.selected) { g.strokeStyle = css('--vermilion'); g.lineWidth = 2.5; g.strokeRect(x - 3, y - 3, w + 6, h + 11); }
         g.font = `600 ${a.mine ? 12 : 11}px ${FONT_BODY}`; g.textAlign = 'center'; g.textBaseline = 'middle';
         // A free company's pennon is dark: its number in the ground's colour, without a halo.
-        if (!a.company) { g.lineWidth = 2.5; g.strokeStyle = `rgba(${halo},.9)`; g.strokeText(a.label, x + w / 2, y + h / 2 + 1); }
-        g.fillStyle = a.company ? css('--card') : ink; g.fillText(a.label, x + w / 2, y + h / 2 + 1);
+        if (!a.company) { g.lineWidth = 2.5; g.strokeStyle = `rgba(${halo},.9)`; g.strokeText(label, x + w / 2, y + h / 2 + 1); }
+        g.fillStyle = a.company ? css('--card') : ink; g.fillText(label, x + w / 2, y + h / 2 + 1);
+        if (a.count > 1) {
+          const cx = x + w + 4, cy = y - 4;
+          g.beginPath(); g.arc(cx, cy, 7, 0, 7); g.fillStyle = css('--card'); g.fill(); g.strokeStyle = a.foe ? css('--danger') : ink; g.lineWidth = 1; g.stroke();
+          g.font = `600 10px ${FONT_BODY}`; g.fillStyle = css('--ink'); g.fillText(a.count, cx, cy + 0.5);
+        }
       });
     }
     // Labels: realms in spaced capitals when the whole sea is in view, provinces in italic when

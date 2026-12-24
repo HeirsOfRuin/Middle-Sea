@@ -53,8 +53,9 @@ for (const { y, file } of states) {
     await page.click(sel).catch(() => {}); await page.waitForTimeout(150);
     const tab = sel.match(/"(\w+)"/)[1];
     if (tab === 'map' && shots) {
+      await page.click('[data-act="lens"]');
       const modes = await page.$$eval('[data-mode]', (bs) => bs.map((b) => b.dataset.mode));
-      for (const m of modes) { await page.click(`[data-mode="${m}"]`); await page.waitForTimeout(250); await page.screenshot({ path: `out/baseline/${y}-map-${m}.png` }); }
+      for (const m of modes) { if (!(await page.locator('[data-mode]').count())) await page.click('[data-act="lens"]'); await page.click(`[data-mode="${m}"]`); await page.waitForTimeout(250); await page.screenshot({ path: `out/baseline/${y}-map-${m}.png` }); }
     }
     const subs = await page.$$eval('.ledger-pages button', (bs) => bs.map((b) => ({ act: b.dataset.act, id: b.dataset.id, tabId: b.dataset.tabId, name: b.innerText.trim().replace(/\s*\(.*\)$/, '') })));
     for (const sub of subs.length ? subs : [{ name: '-' }]) {

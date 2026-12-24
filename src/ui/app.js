@@ -27,7 +27,7 @@ import { registerSW, installPrompt } from './sw-register.js';
 const app = document.getElementById('app');
 let state = null, tab = 'map', modal = null, busy = false, banner = null, install = null;
 let armySel = null;   // the army being commanded on the map, if any
-let plan = {}, standing = {}, sel = null, mode = 'held', mapView = null, lastReport = null, creator = null, pending = null;
+let plan = {}, standing = {}, sel = null, mode = 'held', lensOpen = false, mapView = null, lastReport = null, creator = null, pending = null;
 let eraPick = 'era1100';   // the era chosen on the title for a new game (src/data/era.js)
 const listOf = (xs) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} or ${xs.at(-1)}`);
 let afterStop = null;   // where the screen opens once a year's wait has stopped early (FRAME-century B)
@@ -682,11 +682,13 @@ function guideCard(v) {
 let guideSeen = -1;
 const guideOff = () => { try { return localStorage.getItem('middlesea.guideOff') === '1'; } catch { return false; } };
 function mapTab(v, n) {
-  // The Plague lens is the Pestilence's (1347); an era without the plague has none.
-  const modes = [['held', 'Realms'], ['bound', 'Bound'], ['sway', 'Influence'], ['reach', 'Reach'], ['war', 'War'], ['trade', 'Trade'], ['faith', 'Faith'], ['zeal', 'Zeal'], ...(v.plague ? [['plague', 'Plague']] : [])];
+  // One button names the lens in use and opens the rest: as chips they took two rows over the map
+  // (nine in 1347; 2026-12-24). The Plague lens is the Pestilence's (1347); an era without the plague has none.
+  const modes = [['held', 'Realms', 'who holds what'], ['bound', 'Bound', 'vassals and lieges'], ['sway', 'Influence', 'who sways whom'], ['reach', 'Reach', 'war and envoys'], ['war', 'War', 'friend and enemy'], ['trade', 'Trade', 'routes and hubs'], ['faith', 'Faith', 'who prays how'], ['zeal', 'Zeal', 'the next holy war'], ...(v.plague ? [['plague', 'Plague', 'where it is now']] : [])];
   if (mode === 'plague' && !v.plague) mode = 'held';
   return `<div class="mapwrap"><canvas id="map" aria-label="map of Europe and the Middle East"></canvas>
-      <div class="modes">${modes.map(([id, l]) => `<button class="chip ${mode === id ? 'on' : ''}" data-mode="${id}">${l}</button>`).join('')}</div>
+      <div class="modes"><button class="chip lens ${mode === 'held' ? '' : 'on'}" data-act="lens" aria-expanded="${lensOpen}" aria-label="what the map shows: ${modes.find(([id]) => id === mode)[1]}">${modes.find(([id]) => id === mode)[1]} <span aria-hidden="true">${lensOpen ? '▴' : '▾'}</span></button>
+        ${lensOpen ? `<div class="lenses">${modes.map(([id, l, what]) => `<button class="${mode === id ? 'on' : ''}" data-mode="${id}" aria-pressed="${mode === id}">${l}<small>${what}</small></button>`).join('')}</div>` : ''}</div>
       <div class="zoom"><button class="chip" data-zoom="in" aria-label="zoom in">+</button><button class="chip" data-zoom="out" aria-label="zoom out">−</button><button class="chip" data-zoom="home" aria-label="your capital">⌂</button></div>
       ${legend(v)}
     </div>
@@ -756,6 +758,7 @@ function paintMap(v) {
     // A tap with an army in command marches it there (its own province: hold); else it opens
     // the province.
     mapView = new MapView(c, (pid) => {
+      if (lensOpen) { lensOpen = false; render(); return; }   // a tap beside the open list only closes it
       if (armySel && pid) { const a = V.armies.find((x) => x.id === armySel); if (a && !a.contingent) (plan.armies ||= {})[armySel] = pid === a.at ? 'hold' : { to: pid }; }
       else sel = pid;
       render();
@@ -831,9 +834,9 @@ function paintMap(v) {
   for (const k of ['war', 'marry', 'vassalize', 'integrate']) if (d[k] && state.realms[d[k]]) marks.push({ pid: state.realms[d[k]].capital, kind: 'planned' });
   const routes = mode === 'trade' ? (v.trade?.routes || []).map((r) => ({ path: r.path, cut: !!r.cut, mine: r.share > 0 })) : [];
   // Armies and, for yours, the road each will take (a planned order's, else as it stands).
-  const armies = (v.armies || []).map((a) => ({ pid: a.at, colour: colourOf(a.owner), mine: a.mine, foe: a.foe, selected: a.id === armySel, label: r0(a.men) }));
+  const armies = (v.armies || []).map((a) => ({ pid: a.at, colour: colourOf(a.owner), mine: a.mine, foe: a.foe, selected: a.id === armySel, men: a.men }));
   // A free company: a black pennon, ringed in red where it loots your land.
-  for (const c of v.companies || []) armies.push({ pid: c.at, colour: cssv('--ink'), mine: false, foe: c.mine, label: r0(c.men), company: true });
+  for (const c of v.companies || []) armies.push({ pid: c.at, colour: cssv('--ink'), mine: false, foe: c.mine, men: c.men, company: true });
   const roads = (v.armies || []).filter((a) => a.mine && !a.contingent).map((a) => {
     const o = plan.armies?.[a.id];
     const path = o === undefined ? a.road : o === 'hold' ? [] : o === null ? a.road : march(state, a.id, o.to)?.path || [];
@@ -1022,10 +1025,17 @@ function learningBox(v) {
   const cur = plan.study || R.study;
   const now = R.all.find((x) => x.id === cur);
   const head = now && !now.known ? `<p>Studying <b>${ADV[now.id]}</b>: ${R.study === now.id ? `${R.rp} of ${now.cost}` : `0 of ${now.cost}`} points; ${R.points} a half-year${R.study === now.id && R.turns ? `, about ${R.turns} ${R.turns === 1 ? 'turn' : 'turns'} more` : ''}.${plan.study && plan.study !== R.study && R.rp ? ' <small>Points gathered so far carry over.</small>' : ''}</p>` : `<p>${R.points} research points a half-year. ${R.study ? '' : 'Nothing chosen: the scholars take the cheapest open advance themselves.'}</p>`;
-  const item = (x) => x.known ? `<li class="known"><span>✓ ${ADV[x.id]}<small>since ${x.since} · ${esc(x.fx.map(fxWords).join('; '))}</small></span></li>`
-    : `<li><button data-act="study" data-id="${x.id}" class="${cur === x.id ? 'on' : ''}" ${x.why ? 'disabled' : ''}>${cur === x.id ? '✓ ' : ''}${ADV[x.id]} ${x.cost ? `<b>${x.cost}</b>` : ''}<small>${esc(x.fx.map(fxWords).join('; '))}${x.why ? ` · ${esc(x.why)}` : ''}</small></button></li>`;
-  return `<section class="box learning"><h3>Learning <small>${R.known} known</small></h3>${head}
-    ${R.branches.map((b) => `<details ${R.all.some((x) => x.branch === b && x.id === cur) ? 'open' : ''}><summary>${BRANCH[b]} <small>${R.all.filter((x) => x.branch === b && x.known).length} of ${R.all.filter((x) => x.branch === b).length}</small></summary><ul class="advs">${R.all.filter((x) => x.branch === b).map(item).join('')}</ul></details>`).join('')}
+  const row = (x) => `<li><button data-act="study" data-id="${x.id}" class="${cur === x.id ? 'on' : ''}">${cur === x.id ? '✓ ' : ''}${ADV[x.id]} <b>${x.cost}</b><small>${esc(x.fx.map(fxWords).join('; '))}</small></button></li>`;
+  const line = (x, when) => `<li class="known"><span>${x.known ? '✓ ' : ''}${ADV[x.id]}<small>${esc(when)} · ${esc(x.fx.map(fxWords).join('; '))}</small></span></li>`;
+  // What can be studied now, by branch, on the page; what is known and what is not yet open fold
+  // behind their counts (2026-12-24: the greyed rows stood among the ones to choose from).
+  const open = R.all.filter((x) => !x.known && !x.why), known = R.all.filter((x) => x.known), later = R.all.filter((x) => !x.known && x.why);
+  const branches = R.branches.map((b) => [b, open.filter((x) => x.branch === b)]).filter(([, l]) => l.length);
+  const folded = (title, list, when) => (list.length ? `<details><summary>${title} <small>${list.length}</small></summary><ul class="advs">${list.map((x) => line(x, when(x))).join('')}</ul></details>` : '');
+  return `<section class="box learning"><h3>Learning</h3>${head}
+    ${branches.map(([b, l]) => `<h4>${BRANCH[b]}</h4><ul class="advs">${l.map(row).join('')}</ul>`).join('') || '<p class="empty">Nothing is open to study now.</p>'}
+    ${folded('Not open yet', later.sort((x, y) => x.from - y.from), (x) => x.why)}
+    ${folded('Known', known.sort((x, y) => y.at - x.at), (x) => `since ${x.since}`)}
     <p class="hint">An advance costs less when your neighbours, your married houses or your trading partners know it.</p></section>`;
 }
 function patronCard(v, o) {
@@ -1106,8 +1116,9 @@ function warCard(v, w) {
     <h4>How much of your army to send</h4>
     ${seg(w.key, w.commits, ord.commit || 'normal', (x) => ({ light: 'Light<small>half the usual; fewer losses</small>', normal: 'Usual', full: 'Everything<small>all of it; heavier losses</small>' })[x], 'data-commit')}
     ${w.lead ? `<h4>Battle plan</h4>
-      <div class="acts plans">${w.plans.map((p) => `<button data-act="plan-war" data-war="${esc(w.key)}" data-id="${p.id}" class="${(ord.plan || 'pitched') === p.id ? 'on' : ''}">${(ord.plan || 'pitched') === p.id ? '✓ ' : ''}${PLAN[p.id].name}<small>${PLAN[p.id].what}${p.beats.length ? ` · ${icon('flag')}beats ${p.beats.map((x) => PLAN[x].short).join(' and ')}` : ''}${p.beatenBy.length ? ` · loses to ${p.beatenBy.map((x) => PLAN[x].short).join(' and ')}` : ''}</small></button>`).join('')}</div>
-      ${w.theirPlan ? `<p><b>Your scouts report they favour ${esc(PLAN[w.theirPlan].name.toLowerCase())}.</b></p>` : ''}<details class="why"><summary class="hint">How the plans meet</summary><p class="hint">They choose their plan at the same moment; neither side sees the other's${w.theirPlan ? '' : ' (a marshal sent to scout them would tell you)'}. The plan that beats the other's fights a third harder.</p></details>
+      <div class="acts plans">${w.plans.map((p) => { const on = (ord.plan || 'pitched') === p.id; return `<button data-act="plan-war" data-war="${esc(w.key)}" data-id="${p.id}" class="${on ? 'on' : ''}"><span>${on ? '✓ ' : ''}${PLAN[p.id].name}</span>${p.beats.length ? `<small>beats ${p.beats.map((x) => PLAN[x].short).join(', ')}</small>` : p.beatenBy.length ? `<small>loses to ${p.beatenBy.map((x) => PLAN[x].short).join(', ')}</small>` : ''}</button>`; }).join('')}</div>
+      ${(() => { const p = w.plans.find((x) => x.id === (ord.plan || 'pitched')); return p ? `<p class="hint">${capFirst(PLAN[p.id].what)}.${p.beatenBy.length ? ` Loses to ${p.beatenBy.map((x) => PLAN[x].short).join(' and ')}.` : ''}</p>` : ''; })()}
+      ${w.theirPlan ? `<p><b>Your scouts report they favour ${esc(PLAN[w.theirPlan].name.toLowerCase())}.</b></p>` : ''}<details class="why"><summary class="hint">How the plans meet</summary><ul class="hint">${w.plans.map((p) => `<li><b>${PLAN[p.id].name}:</b> ${PLAN[p.id].what}.</li>`).join('')}</ul><p class="hint">They choose their plan at the same moment; neither side sees the other's${w.theirPlan ? '' : ' (a marshal sent to scout them would tell you)'}. The plan that beats the other's fights a third harder.</p></details>
       <h4>Who leads</h4>${seg(w.key, ['ruler', 'captain'], ord.lead || 'ruler', (x) => (x === 'ruler' ? `${esc(w.ruler.name || 'The ruler')} in person<small>martial ${w.ruler.martial}; may fall in battle</small>` : `A captain<small>martial ${w.captain}; the ruler stays safe</small>`), 'data-lead')}` : ''}
     ${w.battles.length ? (() => { const li = (e) => { const [t, tone] = say(e, name); return `<li class="${tone}">${e.year}: ${esc(t)}</li>`; };
       return `<h4>The last battle</h4><ul class="report">${li(w.battles[0])}</ul>${w.battles.length > 1 ? `<details class="fold"><summary class="hint">${w.battles.length - 1} earlier ${w.battles.length === 2 ? 'battle' : 'battles'}</summary><ul class="report">${w.battles.slice(1).map(li).join('')}</ul></details>` : ''}`; })() : ''}
@@ -1120,6 +1131,14 @@ function warCard(v, w) {
 // The chronicle (DESIGN §5): each reign, newest first, with the realm as the ruler died and the
 // events that shaped it, in the report's own words.
 let familyPage = 'family';
+/** What the ruler's death now would cost, in a line: how many provinces, and the worst of them.
+ *  It named all fifteen in one red paragraph (2026-12-24); the rest are a tap away. */
+const WORST_SHOWN = 3;
+function ifDied(s) {
+  if (!s.mark) return `<b>If the ruler died now:</b> ${esc(s.brief)}`;
+  const more = s.at.length - WORST_SHOWN;
+  return `<b>If the ruler died now:</b> <b class="bad">about ${s.lost} ${s.lost === 1 ? 'province' : 'provinces'} lost.</b>${s.at.length ? ` Most at risk: ${esc(s.at.slice(0, WORST_SHOWN).join(', '))}${more > 0 ? `, and ${more} more` : ''}.` : ''}`;
+}
 /** What a reign did, in one line, from the engine's record of it (views.js chronicle). */
 function reignLine(r) {
   const x = r.record, n = (k, one, many) => `${k} ${k === 1 ? one : many}`;
@@ -1198,7 +1217,7 @@ function familyPage1(v) {
     <section class="box"><div class="person big">${face(ru, { ruler: true, size: 84, seed: d.portrait != null && !d.before.length ? `founder|${d.portrait}|${ru.sex}` : `${d.house}|${ru.name}|${ru.sex}` })}<span><b>${esc(ru.name)}</b>${ru.kinsman ? ' <small>(a kinsman)</small>' : ''}<small>${ru.age}, since ${ru.since} · martial ${ru.martial}, stewardship ${ru.stewardship}, diplomacy ${ru.diplomacy}</small>${ru.held ? `<small class="bad">held prisoner by ${esc(ru.held.by)} since ${ru.held.since}: authority −${ru.held.fall} a half-year</small>` : ''}${old ? `<small class="${old.ill || old.dies >= 10 ? 'bad' : ''}">${old.ill ? 'ill: may not live the year' : `about ${old.dies} in 100 to die this year`}</small>` : ''}</span></div>
       ${d.succession.regency ? `<p class="warn">A regent rules until ${d.succession.regency.until}; about ${d.succession.regency.seize} in 100 regents a year take the throne.</p>` : ''}
       <p><b>Heir:</b> ${d.heir ? `${esc(d.heir.name || 'the eldest')}, ${d.heir.age}${d.heir.adult ? '' : ', a child'}` : esc(d.succession.line)}.</p>
-      <details class="why"><summary class="${d.succession.mark ? 'bad' : ''}"><b>If the ruler died now:</b> ${esc(d.succession.brief)}${d.succession.at.length ? ` Most at risk: ${esc(d.succession.at.join(', '))}.` : ''}</summary><p class="hint">${esc(d.succession.words)}</p></details>
+      <details class="why"><summary>${ifDied(d.succession)}</summary><p class="hint">${esc(d.succession.words)}</p>${d.succession.at.length > WORST_SHOWN ? `<p class="hint">At risk, worst first: ${esc(d.succession.at.join(', '))}.</p>` : ''}</details>
       ${warnings.map((w) => `<p class="warn">${w}.</p>`).join('')}
       ${d.succession.heirAuthority === null ? '<p class="bad">With no heir and no kin, the death of the ruler ends the game.</p>' : ''}
       ${d.spouse ? `<div class="person">${face({ ...d.spouse, sex: ru.sex === 'f' ? 'm' : 'f' })}<span>${esc(d.spouse.name || 'a spouse')}<small>${ru.sex === 'f' ? 'husband' : 'wife'}${d.spouse.from ? `, of ${esc(d.spouse.from)}` : ''}, ${d.spouse.age}</small></span></div>` : '<p>Unmarried: a match at home, or one sought abroad, brings children.</p>'}
@@ -1408,7 +1427,7 @@ function gripSheet() {
   return `<h2>The realm</h2>
     <p class="${g.margin < 0 ? 'bad' : ''}">Authority <b>${g.authority}</b> carries a load of <b>${g.load}</b>: ${g.margin >= 0 ? `${g.margin} to spare` : `${-g.margin} over`}.</p>
     ${wavering}
-    ${d ? `<p class="${d.mark ? 'bad' : ''}"><b>If the ruler died now:</b> ${esc(d.brief)} <button class="chip small" data-tab="family">The family</button></p>` : ''}
+    ${d ? `<p>${ifDied(d)} <button class="chip small" data-tab="family">The family</button></p>` : ''}
     ${fold('How authority moves', `<p>Where authority runs short, loyalty falls and provinces break away, most of all when a ruler dies. Each year, at winter: +${w.base} the throne, +${w.stewardship} stewardship, +${w.holy} holy places, ${w.taxes >= 0 ? '+' : ''}${w.taxes} taxes, ${w.pull} the pull back toward a resting level. Victories, gifts and good marriages add; defeats and refusing a holy war take away.</p>${d ? `<p class="hint">${esc(d.words)}</p>` : ''}`)}
     ${fold(`Every province <small>${g.provinces.length}</small>`, `<p class="hint">Nearest to rising first. Under loyalty ${L.rise} a province may rise each half-year, ${L.perPoint} in 100 more for every point below; the capital never does. The arrow is where loyalty is heading. ${esc(g.brake.words)} Now ×${g.brake.factor}.</p>
     <table class="tbl realm"><tr><th>Province</th><th>Loyalty</th><th>Rises</th></tr>
@@ -1589,6 +1608,7 @@ app.addEventListener('click', (e) => {
   busy = true;
   try {
     const ds = t.dataset;
+    lensOpen = ds.act === 'lens' && !lensOpen;   // any other tap folds the lens list away
     if (ds.cset) { creator[ds.cset] = ds.val; modal = creatorSheet(); }
     else if (ds.hard) { pending.hard = Number(ds.val); modal = aimsSheet(); }
     if (ds.look) { const g = founderGenes(creator), n = Number(ds.n), i = g[ds.look] % n; creator.look = { ...(creator.look || {}), [ds.look]: Math.max(0, Math.min(n - 1, i + Number(ds.d))) }; modal = creatorSheet(); }

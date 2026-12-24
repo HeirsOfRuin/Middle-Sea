@@ -221,7 +221,7 @@ export function successionNow(s) {
     ratio: risk ? Math.round(risk.ratio * 100) / 100 : null, shock: risk ? Math.round(risk.shock) : null,
     heirAuthority: auth === null ? null : Math.round(auth),
     rise: risk ? Math.round(risk.rise) : null, lost,
-    at: risk ? risk.provinces.filter((p) => p.chance >= 0.5).map((p) => placeName(p.id)) : [],
+    at: risk ? risk.provinces.filter((p) => p.chance >= 0.5).sort((a, b) => b.chance - a.chance).map((p) => placeName(p.id)) : [],
     line: heir ? (adult(heir.age) ? 'a child of the ruler' : regent ? 'a child of the ruler, not yet grown; a kinsman would rule as regent' : 'a child of the ruler, not yet grown, with no kinsman to be regent') : me.kin > 0 ? 'a kinsman (the line is thin)' : 'no one: the house ends',
     regent, regency: me.regent ? { until: year(me.regent.until), seize: Math.round(100 * D.regency.seize) } : null,
     mark: auth !== null && lost >= 1,

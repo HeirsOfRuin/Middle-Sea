@@ -88,6 +88,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).
 - 2026-12-23: 1347 standard refitted with the Papacy in the rules (R40).
 - 2026-12-23: a polish pass on every page, display only (SPEC).
 - 2026-12-23: the council at Pisa sits a year before it may end the Schism (R39).
