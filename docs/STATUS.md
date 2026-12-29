@@ -17,8 +17,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   parts live, the three rare rising answers flagged.
 - **Strongholds are built** (`FRAME-strongholds.md`, 2026-12-29): garrisons, keeps that shield their
   neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
-  **Not yet refitted**: every house's win rate below is from before it. Next: both eras' standard
-  refitted, then gate:best (R41).
+  **1100's standard is refitted on them** (2026-12-29, 5,800 runs: seven houses 14.5 to 15.5,
+  Sicily 12.0, about ±2.5 each; its harder levels keep their old step, not measured). **1347's is
+  not yet**: its refit is running. Every other win rate below is from before strongholds. Next:
+  1347's standard, then gate:best in both eras (R41).
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -92,6 +94,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).
 - 2026-12-29: strongholds, garrisons and armies by hand (its frame has the numbers).
 - 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).
 - 2026-12-29: the family tree, a page of the Family tab (display and record only).

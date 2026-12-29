@@ -140,7 +140,8 @@ test('a loser strong enough bargains on a card: accept takes its offer, refusing
   const mid = answer(withHaggle(s, c.key, true), c.key, `annex:${ids.join(',')}`);
   const h = (mid.cards || []).find((x) => x.kind === 'haggle');
   assert.ok(h, 'the bargain comes on a card');
-  assert.deepEqual(h.asked, ids);
+  // The card lists them as the terms card did (richest first), not by price.
+  assert.deepEqual([...h.asked].sort(), [...ids].sort());
   const v = view(mid).cards.find((x) => x.key === h.key);
   assert.deepEqual(v.answers.map((a) => a.id), ['accept', 'fight']);
   const took = answer(mid, h.key, 'accept');

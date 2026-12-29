@@ -590,7 +590,7 @@ function apply(s, r, mt, a, rng, m) {
       if (a.id === 'throne') {
         for (const p of mt.facts.won || []) if (s.prov[p]?.owner === r.id && p !== r.capital) transfer(s, p, x.id);
         if (!x.over) bindTo(s, x, r.id, m.restoreLoy);
-        x.ruler = { ...x.ruler, name: mt.facts.person || x.ruler.name, from: s.t, kinsman: false };
+        x.ruler = { ...x.ruler, name: mt.facts.person || x.ruler.name, ...(mt.facts.person ? { sex: 'm' } : {}), from: s.t, kinsman: false };
         x.ties[r.id] = r.ties[x.id] = s.t + m.restoreTurns;
         delete r.claims?.[x.id];
       }

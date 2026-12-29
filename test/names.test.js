@@ -60,6 +60,17 @@ test('the exile you shelter comes back as the claimant, by name', () => {
   assert.equal(m.sinceYear, 1100);
 });
 
+// Until 2026-12-29 the exile took the throne under his own name and the last ruler's sex: Georgia
+// was ruled by a queen Liparit (Hungary's game, seed 5).
+test('the exile put on his throne follows a queen as a king', () => {
+  const s = newGame({ seed: 11, start: 'sicily' });
+  const r = s.realms[s.player], x = neighbours(s, r).find((y) => !y.pope);
+  x.ruler.sex = 'f'; x.ruler.name = 'Tamar';
+  s.matters = { [r.id]: [{ key: 'k', kind: 'restore', at: x.id, t: s.t, due: s.t, facts: { person: 'Tancred', won: [] }, answers: [{ id: 'throne', ok: true }] }] };
+  answerMatters(s, r, { k: 'throne' });
+  assert.deepEqual([x.ruler.name, x.ruler.sex], ['Tancred', 'm']);
+});
+
 // The reign as a chapter (FRAME-story layer 3): an ended reign earns an epithet from its record,
 // the first that fits; a reign still running earns none.
 import { epithetOf } from '../src/engine/views.js';
