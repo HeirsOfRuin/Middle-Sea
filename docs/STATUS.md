@@ -17,11 +17,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   parts live, the three rare rising answers flagged.
 - **Strongholds are built** (`FRAME-strongholds.md`, 2026-12-29): garrisons, keeps that shield their
   neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
-  **Both eras' standard is refitted on them** (2026-12-29; 5,800 and 6,000 runs, each win about
-  ±2.5; the harder levels keep their old step, not measured). 1100: seven houses 14.5 to 15.5,
-  Sicily 12.0. 1347: seven houses 11.5 (Hungary) to 18.5 (the Ottomans); **the Mamluks 6.0 at the
-  fit's limit, −60%: under the floor, provisional** (open faults). Every other win rate below is
-  from before strongholds. Next: the Mamluks, then gate:best in both eras (R41; running).
+  **Both eras' standard is refitted on them** (KILLGATE R41; gate:best 1,600 runs an era): 1100
+  pooled **14.6 ±0.9%**, every house 11.5 (Hungary) to 19.0 (the Fatimids); 1347 **12.8 ±0.8%**,
+  seven houses 10.5 (the Ottomans) to 17.0 (France), **the Mamluks 5.0, under the floor**. The
+  harder levels keep their old step, not measured. Every other win rate below is from before this.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -67,6 +66,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
+- **The Mamluks' start:** Syria under two viceroys, at Aleppo and Damascus, bound to the sultan as
+  France's dukes are to the king? In memory 9 wins of 48 at −16% against 1% now (R41).
+  Recommended; asked 2026-12-29.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -77,11 +79,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
-- **The Mamluks (1347) cannot be fitted by income** (6.0% at −60%, 1.0% at the old −16%, 200 runs
-  each). At their first succession the load is 2.2 times the new ruler's authority; every other
-  house of 1347 is under 1. They lose about four provinces a game to risings. Tried in
-  memory, 48 runs each at −16%, none mends it: starting authority 65 or 80 (0 wins each), a grown
-  sultan (0), the levy cap's power 0.6 (2). Cause not settled.
+- **The Mamluks (1347) cannot be fitted by income** (5.0% at −60%, the fit's limit). Waits on the
+  author's answer above; what was tried is in R41.
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
   no one pays (R39). The timing fault behind R37's three is mended.

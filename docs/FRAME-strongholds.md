@@ -112,7 +112,8 @@ it easier to create and split your armies".
 
 Built 2026-12-29 ("Go ahead, with captains leading the extra armies"). The rules are
 `src/engine/strongholds.js` (garrisons, stores, the shield) and `src/engine/armies.js` (going inside,
-storm and starve, armies by hand); the war clock is `war.js metAt`. The refit of both eras follows.
+storm and starve, armies by hand); the war clock is `war.js metAt`. Both eras are refitted
+(KILLGATE R41): all in band but 1347's Mamluks.
 
 Where the build differs from the frame, and why:
 

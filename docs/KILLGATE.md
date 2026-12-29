@@ -16,6 +16,44 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R41 Both eras' standard refitted on strongholds (2026-12-29)
+
+The author: "Go ahead, with captains leading the extra armies" (`FRAME-strongholds.md`): garrisons,
+strongholds that shield their neighbours, starve or storm, and smaller late armies changed what
+every house can take and hold, so every standard cut was fitted again.
+
+**The fits** (`sim/hard.js 200 --standard`): 1100 5,800 runs, 1347 6,000 runs. **gate:best** on seeds
+the fits never saw (code `e169bfa0afd8`, 1,600 runs an era): 1100 pooled **14.6 ±0.9**, 1347 pooled
+**12.8 ±0.8**, aim 15.
+
+| 1100 | Cut % | Win % | Lasts % | 1347 | Cut % | Win % | Lasts % |
+|---|---|---|---|---|---|---|---|
+| Byzantium | 10 to -2 | 13.0 ±2.4 | 98.5 | Hungary | 23 to 29 | 12.5 ±2.3 | 54.0 |
+| Castile | 1 to 15 | 12.5 ±2.3 | 34.5 | France | 10 to 15 | 17.0 ±2.7 | 84.5 |
+| Sicily | 39 to 26 | 16.0 ±2.6 | 48.5 | England | 31 to 28 | 15.0 ±2.5 | 81.5 |
+| Rum | -4 to 0 | 14.0 ±2.5 | 36.5 | Aragon | -9 to 3 | 16.5 ±2.6 | 43.5 |
+| Jerusalem | 0 to 18 | 15.0 ±2.5 | 45.0 | Lithuania | -22 kept | 13.5 ±2.4 | 24.5 |
+| Hungary | -5 to 9 | 11.5 ±2.3 | 48.5 | **The Mamluks** | -16 to -60 | **5.0 ±1.5** | 96.0 |
+| England | 17 to 37 | 15.5 ±2.6 | 52.0 | The Ottomans | 0 to 20 | 10.5 ±2.2 | 17.5 |
+| The Fatimids | 48 to 43 | 19.0 ±2.8 | 82.5 | Byzantium | 35 to 26 | 12.5 ±2.3 | 32.0 |
+
+Every house of 1100 is in band (10 to 35). **The Mamluks are under the floor**, at the fit's limit
+of -60. The Ottomans stand on it.
+
+**Why the Mamluks.** At their first succession the realm's load is 2.2 times the new ruler's
+authority (every other house of 1347 is under 1), and they lose about four provinces a game to
+risings. Legacy counts growth over the land a house starts with, and they start with 16. Before
+strongholds they won about 16% at -16 (R40); now 1.0% (200 runs). Switching off one new rule at a
+time (16 runs each) did not bring the wins back.
+
+**Tried in memory at -16, 48 runs each; nothing built:** starting authority 65 or 80, 0 wins each; a
+grown sultan, 0; the levy cap's power 0.6, 2; a bound viceroy at Aleppo, 1; **bound viceroys at
+Aleppo and at Damascus, 9 (19 ±6%)**, their rank from about 18 to 12.8. The last waits on the author.
+
+**A fault the new cuts brought out, mended** (`0c2bb71`): a restored exile kept the last ruler's sex.
+
+**Not measured:** the harder levels keep their old step from standard (`--harder` fits them).
+
 ## R40 1347's standard refitted with the Papacy in the rules (2026-12-23)
 
 The author, asked whether to start the standard refit on the combined code: "Go ahead". R39's
