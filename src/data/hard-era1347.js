@@ -4,16 +4,16 @@
 // that lasted the era, %, measured at the cut tried nearest it. newGame reads the cut; the aims
 // page shows the win; the picker's lozenges read the survival.
 // Re-run after any change to the rules or their numbers.
-// The harder levels are not fitted to this round: each keeps its step from standard as fitted on
-// 2026-12-22 (old harder cut minus old standard cut), added to the new standard cut; no win measured.
+// The harder levels are not fitted to this round: each keeps its step from standard as fitted before
+// it (old harder cut minus old standard cut), added to the new standard cut; no win measured.
 export const HARD_N = 200;
 export const HARD = {
-  hungary: {"cut":[0.23,0.26,0.26],"win":[15,null,null],"survive":[52,null,null]},
-  france: {"cut":[0.1,0.12,0.11],"win":[16.5,null,null],"survive":[79,null,null]},
-  england: {"cut":[0.31,0.36,0.31],"win":[12,null,null],"survive":[70,null,null]},
-  aragon: {"cut":[-0.09,-0.14,-0.12],"win":[13.5,null,null],"survive":[34,null,null]},
-  lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[12.5,null,null],"survive":[30,null,null]},
-  mamluk: {"cut":[-0.16,-0.14,-0.19],"win":[20,null,null],"survive":[96.5,null,null]},
-  ottoman: {"cut":[0,0.07,0.14],"win":[15.5,null,null],"survive":[26.5,null,null]},
-  byz: {"cut":[0.35,0.36,0.32],"win":[15,null,null],"survive":[37,null,null]},
+  hungary: {"cut":[0.29,0.32,0.32],"win":[11.5,null,null],"survive":[51,null,null]},
+  france: {"cut":[0.15,0.17,0.16],"win":[16,null,null],"survive":[87.5,null,null]},
+  england: {"cut":[0.28,0.33,0.28],"win":[16,null,null],"survive":[78.5,null,null]},
+  aragon: {"cut":[0.03,-0.02,0],"win":[15.5,null,null],"survive":[40.5,null,null]},
+  lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[15,null,null],"survive":[26,null,null]},
+  mamluk: {"cut":[-0.6,-0.58,-0.63],"win":[6,null,null],"survive":[96.5,null,null]},
+  ottoman: {"cut":[0.2,0.27,0.34],"win":[18.5,null,null],"survive":[24,null,null]},
+  byz: {"cut":[0.26,0.27,0.23],"win":[14,null,null],"survive":[31,null,null]},
 };
