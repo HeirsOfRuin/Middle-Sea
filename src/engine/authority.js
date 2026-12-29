@@ -194,7 +194,7 @@ export function lives(s, policies) {
     }
     if (isWinter(s) && !r.pope && !ru.spouse && adult(ru.age) && ru.age < 55 && !ru.held && rng.chance(0.5)) {   // a match at home
       ru.spouse = clamp(ru.age - rng.range(0, 10), 16, 45);
-      if (r.id === s.player) { ru.spouseName = christen(s, r, 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
+      if (r.id === s.player) { ru.spouseName = christen(s, r, ru.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseFrom = null; ru.spouseGenes = newGenes(s, 'wed'); }
     }
     ru.age += 0.5;
     lawTurn(s, r);
@@ -315,7 +315,7 @@ export function succeed(s, r, rng, policies, usurp = false) {
     if (heir.trained) { ru.mar = clamp(Math.round(ru.mar + (heir.trained.marshal || 0)), 1, 10); ru.stw = clamp(Math.round(ru.stw + (heir.trained.steward || 0)), 1, 10); ru.dip = clamp(Math.round(ru.dip + (heir.trained.chancellor || 0)), 1, 10); } ru.kids = []; ru.spouse = adult(heir.age) && rng.chance(0.6) ? clamp(heir.age - rng.range(-3, 5), 14, 45) : null;
     r.ruler = ru;
     if (r.id !== s.player) nameRival(s, r, heir.sex, 'heir');
-    if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); ru.spouseGenes = newGenes(s, 'wed'); } }
+    if (r.id === s.player) { ru.name = heir.name; ru.sex = heir.sex; ru.from = s.t; ru.genes = heir.genes || newGenes(s, 'heir'); if (ru.spouse) { ru.spouseName = heir.spouseName || christen(s, r, heir.sex === 'f' ? 'm' : 'f', r.culture, r.faith, 'wed'); if (heir.spouseName) ru.spouseFrom = heir.wed; ru.spouseGenes = newGenes(s, 'wed'); } }
     // A married grown heir comes to the throne with the children of their age, as the rulers of
     // 1100 do (turn.js newGame); before the laws every reign began childless, and a younger son
     // was grown at only 8% of partition's successions (FRAME-envoys, 574 successions, 6 runs).

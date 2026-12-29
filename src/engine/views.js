@@ -574,7 +574,7 @@ export function chronicle(s) {
     const record = { years: Math.floor((end - start) / 2), landFrom: i === 0 ? first : reigns[i - 1].held?.length ?? 0, land: r.held ? r.held.length : 0,
       won: mine.filter((e) => e.kind === 'peace' && e.outcome === 'won').length, lost: mine.filter((e) => e.kind === 'peace' && e.outcome === 'lost').length,
       built: mine.filter((e) => e.kind === 'built' || e.kind === 'grew').length };
-    return { name: r.name, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, setAside: !!r.setAside, captive: !!r.captive, now: !!r.now, held: r.held, bound: r.bound,
+    return { name: r.name, start: r.from, from: year(r.from), to: r.to === null ? null : year(r.to), age: r.age, fell: r.fell, setAside: !!r.setAside, captive: !!r.captive, now: !!r.now, held: r.held, bound: r.bound,
       land: r.held ? r.held.length : null, record, epithet: epithetOf({ ...r, ...record }), events: events.filter((e) => e.t >= start && e.t < end).map((e) => ({ ...e, year: year(e.t) })) };
   }).reverse();
 }

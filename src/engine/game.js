@@ -34,6 +34,7 @@ import { dealView } from './views.js';
 import { attention, notices, summary, chronicle, diplomacy, ledger, aimView, armiesView, army, research, cards, council, dynasty, grip, matters, objectivesView, plan, placeName, province, realmName, trade, wars } from './views.js';
 import { objectiveList } from './objectives.js';
 import { pactWith } from './pacts.js';
+import { familyTree, recordTree } from './tree.js';
 import { plagueOn, waveNow } from './plague.js';
 
 export const SAVE_KEY = 'middlesea.save'; // never rename
@@ -54,6 +55,7 @@ export function newGame({ seed = 1, start = 'sicily', standing = {}, founder = n
   s.v = SAVE_VERSION;
   s.standing = standingOf(standing);
   if (tutorial) s.tutorial = true;   // the guided first winters (src/ui/guide.js)
+  recordTree(s);
   return s;
 }
 
@@ -90,6 +92,7 @@ export function advance(prev, input = {}) {
   const from = s.log.length;
   step(s, policies);
   delete s.termsOf; delete s.fightOnOf; delete s.yieldOf; delete s.counterOf;
+  recordTree(s);   // the family tree, written once the turn is over; no rule reads it
   return { state: s, record: { t: prev.t, events: s.log.slice(from) } };
 }
 
@@ -116,6 +119,7 @@ export function view(s) {
   };
   // The end screen's numbers, and the chronicle and ledger, are read after a fall too.
   if (s.ended) { out.summary = summary(s); out.chronicle = chronicle(s); out.ledger = ledger(s); }
+  out.tree = familyTree(s, realmName, Object.fromEntries(chronicle(s).map((r) => [r.start, r.epithet])));
   if (!me.alive) return out;
   const provs = provsOf(s, me.id);
   out.realm = {

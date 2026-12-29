@@ -12,7 +12,7 @@ import { newGame, advance, view, eraNow, chooseEra, houseRisk } from '../src/eng
 import { PROVINCES, REALMS, PLAYABLE, ERA } from '../src/data/era.js';
 
 const hash = (s) => createHash('sha256').update(JSON.stringify(s)).digest('hex').slice(0, 16);
-const strip = (s) => { const o = { ...s }; delete o.v; delete o.standing; return JSON.stringify(o); };
+const strip = (s) => { const o = { ...s }; delete o.v; delete o.standing; delete o.tree; return JSON.stringify(o); };
 const bot = () => policy(TEMPERS.strategic);
 
 test('1100, then 1347, then 1100 again: the second 1100 is the first', () => {

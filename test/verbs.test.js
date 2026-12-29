@@ -8,7 +8,7 @@ import { play } from '../src/engine/turn.js';
 import { policy, policyFor, TEMPERS } from '../src/engine/policy.js';
 import { newGame, advance } from '../src/engine/game.js';
 
-const strip = (s) => { const o = { ...s }; delete o.v; delete o.standing; return JSON.stringify(o); };
+const strip = (s) => { const o = { ...s }; delete o.v; delete o.standing; delete o.tree;   /* the family tree is a record, not a rule */ return JSON.stringify(o); };
 
 for (const pol of Object.keys(TEMPERS)) {
   test(`${pol}: a policy through the verbs plays exactly as through the rules`, () => {

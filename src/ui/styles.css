@@ -315,7 +315,7 @@ h4 { font-size: 1rem; margin: .8em 0 .3em; color: var(--ink-2); }
 .lenses button.on { border-color: var(--accent); background: linear-gradient(var(--on-hi), var(--on-lo)); font-weight: 600; }
 .acts.plans button { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .acts.plans button span { white-space: nowrap; }
-.acts.plans button small { text-align: right; }
+.acts.plans button small { text-align: right; font-weight: normal; }
 .zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-direction: column; gap: 4px; }
 .zoom .chip { width: 40px; font-size: 1.15rem; background: var(--float); box-shadow: 0 1px 3px rgba(var(--umbra), .18); }
 .legend { position: absolute; bottom: 8px; left: 8px; display: flex; gap: 8px; flex-wrap: wrap; font-size: .84rem; background: var(--float); padding: 3px 9px; border-radius: 4px; border: 1px solid var(--rule); box-shadow: 0 1px 3px rgba(var(--umbra), .12); }
@@ -398,6 +398,39 @@ li.heir { font-weight: bold; }
 .people { list-style: none; padding: 0; margin: 0; }
 .tag { display: inline-block; margin-top: 2px; padding: 0 7px; border-radius: 3px; background: var(--tag-bg); border: 1px solid rgba(184, 144, 47, .45); font-size: .82rem; font-family: var(--font-caps); letter-spacing: .03em; }
 .portrait { flex: none; }
+/* The family tree (lineage.js). --rail is where the line down from a couple runs. */
+.lineage { --line-ink: var(--gold); --rail: 9px; margin: 10px 0; }
+.branch { position: relative; }
+.kin { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; padding: 4px 2px; background: var(--card); text-align: center; line-height: 1.15; }
+.kin b { font-size: .88rem; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
+.kin small { font-size: .78rem; white-space: nowrap; }
+.kin.past .portrait { opacity: .62; filter: saturate(.55); }
+.kin.crowned { border: 2px solid var(--gold); }
+.kin.crowned .portrait { opacity: 1; filter: none; }
+.kin.heir { border: 2px solid var(--accent); }
+.couple { position: relative; display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; padding-left: 22px; }
+.couple .kin { width: 88px; }
+.couple .match { display: flex; align-items: center; }
+.couple .wed { flex: none; width: 12px; height: 5px; border: solid var(--line-ink); border-width: 2px 0; }
+/* The rail: out from the ruler's side, down past each row, and a branch into every child. */
+.branch:has(.brood) .couple::before { content: ''; position: absolute; left: var(--rail); width: 13px; top: 50px; bottom: -8px; border: solid var(--line-ink); border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.brood { padding-top: 8px; }
+.brood .row { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 16px 0 6px 22px; }
+.brood .row::before { content: ''; position: absolute; left: var(--rail); top: 0; bottom: 0; border-left: 2px solid var(--line-ink); }
+.branch:not(.on) .brood .row.last::before { bottom: auto; height: 8px; }
+.brood .row .kin { position: relative; }
+.brood .row .kin::before { content: ''; position: absolute; top: -10px; height: 9px; left: calc(-50% - 6px); right: 50%; border: solid var(--line-ink); border-width: 2px 2px 0 0; }
+.brood .row .kin:first-child::before { left: -13px; }
+.branch.on:not(:has(.brood)) .couple::before { content: ''; position: absolute; left: var(--rail); width: 13px; top: 50px; bottom: 0; border: solid var(--line-ink); border-width: 2px 0 0 2px; border-top-left-radius: 6px; }
+.branch.child { padding-top: 18px; }
+.branch.child::before { content: ''; position: absolute; left: var(--rail); top: 0; width: 57px; height: 18px; }
+.branch.child::before { background: linear-gradient(var(--line-ink), var(--line-ink)) 0 0 / 2px 10px no-repeat, linear-gradient(var(--line-ink), var(--line-ink)) 0 8px / 100% 2px no-repeat, linear-gradient(var(--line-ink), var(--line-ink)) 100% 8px / 2px 10px no-repeat; }
+.brood .row .kin { padding-inline: 0; }
+.brood .kin b { font-size: .8rem; }
+.branch .none { margin: 4px 0 0 22px; }
+.broken { margin: 12px 0; padding: 4px 0 4px 22px; border-left: 2px dashed var(--line-ink); margin-left: var(--rail); color: var(--ink-2); font-style: italic; }
+.treeman { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 12px; }
+.treeman p { margin: 0 0 .35em; }
 .founder { display: flex; gap: 12px; align-items: flex-start; }
 .founder > div:first-child { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .founder .form { flex: 1; margin: 0; }

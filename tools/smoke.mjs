@@ -80,6 +80,20 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   flush('tabs');
 
+  // The family tree (2026-12-29): the ruler heads it, and a face opens that person's sheet.
+  if (await page.locator('[data-tab="family"]').count()) {
+    await page.click('[data-tab="family"]');
+    await page.click('[data-act="fpage"][data-id="tree"]');
+    check('the tree draws', (await page.locator('.lineage .kin').count()) > 0);
+    check('the tree: no horizontal scroll', (await overflow(page)) <= 1);
+    await page.screenshot({ path: `${SHOTS}/tree.png` });
+    await page.locator('.lineage .kin').first().click();
+    check('a face opens its sheet', (await page.locator('.sheet .treeman').count()) === 1);
+    await page.click('.sheet [data-act="close"]');
+    if (await page.locator('[data-act="fpage"][data-id="family"]').count()) await page.click('[data-act="fpage"][data-id="family"]');
+    flush('tree');
+  }
+
   if (TABS[0]) await page.click(TABS[0]);
   const clock = (await page.locator(CLOCK).textContent().catch(() => ''))?.trim();
   await page.reload({ waitUntil: 'networkidle' });

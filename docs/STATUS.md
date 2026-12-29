@@ -15,6 +15,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   (2026-12-15, this branch). Measured alone on the round 21 engine (`KILLGATE.md` R22c, 70,400
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
   parts live, the three rare rising answers flagged.
+- **Next to build: `FRAME-strongholds.md`** (approved 2026-12-29): garrisons, keeps that shield
+  their neighbours, the war clock that waits for the march, armies split and joined by hand, late
+  armies kept to size; then both eras refitted and gate:best.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -60,9 +63,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
-- `FRAME-strongholds.md` (draft, 2026-12-29): garrisons, keeps that shield their neighbours, and
-  late armies kept to a believable size; three questions with defaults.
-- A family tree on the Family page (asked for 2026-12-29): his go.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -92,6 +92,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Recently done
 
 - 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).
+- 2026-12-29: the family tree, a page of the Family tab (display and record only).
 - 2026-12-23: 1347 standard refitted with the Papacy in the rules (R40).
 - 2026-12-23: a polish pass on every page, display only (SPEC).
 - 2026-12-23: the council at Pisa sits a year before it may end the Schism (R39).

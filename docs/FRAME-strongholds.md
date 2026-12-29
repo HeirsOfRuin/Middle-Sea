@@ -1,4 +1,4 @@
-# Frame: strongholds, garrisons and the size of armies (draft, not approved)
+# Frame: strongholds, garrisons and the size of armies (approved 2026-12-29)
 
 The author, 2026-12-29: "how likely is it to... make army sizes more realistic", then: "garrisons
 in keeps should be a thing, so opponents have to besiege it and take it before it takes surrounding
@@ -61,6 +61,29 @@ fight as 2,750. Caen next to it can be burned but not held. Storming Rouen is ne
 cost England about a tenth of its men. Starving it takes a year and France's 12,000 can reach it by
 then; if they come, they fight the camp with the garrison at its back.
 
+## Added with the approval
+
+The author, 2026-12-29: "Make sure your armies can join the garrison in a keep, and make sure wars
+can't end before they begin due to the 2 turn time limit if it takes 2 turns to get there. Also make
+it easier to create and split your armies".
+
+- **An army joins the garrison.** Ordered into a stronghold of its own side, it can *go inside*: its
+  men fight behind the walls with the garrison. More men inside eat the stores faster, so a great
+  army inside falls sooner to hunger than a small one.
+- **The clock waits for the march.** Today a war ends after `whiteIdle` 3 half-years with no battle
+  and no siege, and the count starts as the armies gather: 1 to gather, then 2 to arrive (4 provinces
+  on foot). Of 6,314 wars in 32 games (2 seeds a house, both eras, 60 years) about 22% (1,402) ended
+  with no battle and no siege. New rule: the count starts when an army first reaches the enemy's
+  land, and does not run while an army of either side is marching to the war. A war nobody marches to
+  still ends after 3 years, so the board does not fill with wars in name only. The 5-year limit is
+  counted from the same moment.
+- **Raise, split and join by hand.** Today the realm gets one army for every 10 provinces, 3 at most,
+  each an equal share; a small realm cannot split at all, and no one can choose. New: tap an army for
+  *Split* (halves, or a slider for the men and which carries the men-at-arms), *Join* when two stand
+  in one province, and *Leave men here* to add to a garrison. Any realm may field up to 4. The ruler
+  leads one, a grown son another; the rest have a captain, who leads less well, so splitting has a
+  price. The bots split by the same rule.
+
 ## What will be measured
 
 | Claim | Instrument | Pass |
@@ -68,6 +91,7 @@ then; if they come, they fight the camp with the garrison at its back.
 | A stronghold holds | Half-years to fall, 9 runs an era | Under 15% fall in the first half-year |
 | The map still moves | Provinces changing hands a century, 200 seeds | At least 60% of today's |
 | Storm and starve are both right sometimes | Each forced in turn (gate:check) | Neither best on more than 70% of seeds |
+| Wars begin before they end | Wars with no battle and no siege | Under 5% (22% now) |
 | Armies stay believable | A side in a battle, last third | One in ten above 40 thousand at most, none above 100 |
 | Every house stays in band | A refit of each era's standard, then gate:best | 10 to 35, pooled near 15 |
 
@@ -78,12 +102,12 @@ then; if they come, they fight the camp with the garrison at its back.
 - **The bots must learn it**, or they will sit under walls and the numbers will blame the rule.
 - **Saves.** A game in progress gains garrisons at load; no old save is lost.
 
-## Questions for the author (the default if unanswered)
+## The author's answers (2026-12-29: "Yes to all, start with the family tree")
 
-1. Do capitals and keeps shield their neighbours, and plain walls not? (Default: yes.)
-2. Are garrisons free with the walls, or paid each half-year? (Default: free; a keep already costs.)
-3. Is the late-century cap on armies taken with it? (Default: yes, one refit for both.)
+1. Only capitals and keeps shield their neighbours; plain walls do not.
+2. Garrisons are free with the walls.
+3. The late-century limit on armies is taken with it, one refit for both.
 
 ## Status
 
-Draft, 2026-12-29. Nothing is built.
+Approved 2026-12-29. Nothing is built yet: the family tree came first, at the author's word.

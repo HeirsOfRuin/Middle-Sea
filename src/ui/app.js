@@ -12,6 +12,7 @@
 import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, houseRisk, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { MapView, drawThumb, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
+import { treePage, personSheet } from './lineage.js';
 import { genesFrom, lookCounts } from './pixel.js';
 import { GUIDE } from './guide.js';
 import { MAP } from '../data/map.js';
@@ -314,7 +315,7 @@ function paint() {
       ${!v.ended ? `<button class="chip menu${tab === 'menu' ? ' on' : ''}" data-tab="menu" aria-label="Menu">☰</button>` : ''}
     </header>
     ${banner ? `<p class="banner">${esc(banner)} <button data-act="dismiss">OK</button></p>` : ''}
-    <main class="panel ${tab === 'map' && !v.ended ? `mapmode${guideCard(v) ? ' guided' : ''}` : ''}">${v.ended ? (tab === 'family' ? `<h2>The chronicle</h2>${chronicleTab(v)}` : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) :  tab === 'diplo' ? housesTab(v) : menuTab()}</main>
+    <main class="panel ${tab === 'map' && !v.ended ? `mapmode${guideCard(v) ? ' guided' : ''}` : ''}">${v.ended ? (tab === 'family' ? familyTab(v) : tab === 'diplo' ? housesTab(v) : tab === 'menu' ? menuTab() : endTab(v)) : tab === 'map' ? mapTab(v, n) : tab === 'court' ? courtTab(v, p) : tab === 'war' ? warTab(v) : tab === 'family' ? familyTab(v) :  tab === 'diplo' ? housesTab(v) : menuTab()}</main>
     <nav class="tabs${v.ended ? ' four' : ''}">${tabs.map(([id, label]) => `<button data-tab="${id}" class="${tab === id ? 'on' : ''}"${id === 'menu' ? ' aria-label="Menu"' : ''}>${tabMark(v.ended && id === 'map' ? 'end' : v.ended && id === 'family' ? 'chronicle' : id)}${id === 'menu' ? '' : `<span>${label}</span>`}</button>`).join('')}</nav>
     ${modal ? `<div class="scrim" data-act="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
   if (tab === 'map' && !v.ended) paintMap(v);
@@ -1157,10 +1158,20 @@ function chronicleTab(v) {
   </article>`).join('')}</section>`;
 }
 function familyTab(v) {
-  const pages = `<div class="seg ledger-pages"><button data-act="fpage" data-id="family" class="${familyPage === 'family' ? 'on' : ''}">The family</button><button data-act="fpage" data-id="chronicle" class="${familyPage === 'chronicle' ? 'on' : ''}">The chronicle</button></div>`;
-  if (familyPage === 'chronicle') return `<h2>The chronicle</h2>${pages}${chronicleTab(v)}`;
+  // After the century only the record is left to read: the chronicle and the tree.
+  const page = v.ended && familyPage === 'family' ? 'chronicle' : familyPage;
+  const pages = `<div class="seg ledger-pages">${[['family', 'The family'], ['tree', 'The tree'], ['chronicle', 'The chronicle']].filter(([id]) => !(v.ended && id === 'family'))
+    .map(([id, label]) => `<button data-act="fpage" data-id="${id}" class="${page === id ? 'on' : ''}">${label}</button>`).join('')}</div>`;
+  if (page === 'chronicle') return `<h2>The chronicle</h2>${pages}${chronicleTab(v)}`;
+  if (page === 'tree') return `<h2>The house of ${esc(houseOf(v))}</h2>${pages}${treePage(v.tree, { face: treeFace(v), esc })}`;
   return familyPage1(v).replace('</h2>', `</h2>${pages}`);
 }
+const houseOf = (v) => v.dynasty?.house || state.founder?.house || name(state.player);
+/** A face from the tree, at the age they were last heard of. The seeds are the family page's own,
+ *  so a person wears the same face on both. */
+const treeFace = (v) => (p, ruler, scale = 0.6) => { const first = v.tree[0].ruler.id === p.id;
+  return pixelFace({ name: p.name, sex: p.sex, age: p.seen, culture: p.culture, faith: p.faith, colour: colourOf(state.player), rank: ruler ? 'ruler' : 'noble', genes: p.genes,
+    seed: first && state.founder?.portrait != null ? `founder|${state.founder.portrait}|${p.sex}` : `${houseOf(v)}|${p.name}|${p.sex}` }, scale); };
 function familyPage1(v) {
   const d = v.dynasty;
   if (!d) return '<h2>Your house is gone.</h2>';
@@ -1687,6 +1698,8 @@ app.addEventListener('click', (e) => {
       }
       else if (act === 'lpage') { ledgerPage = ds.id; }
       else if (act === 'fpage') { familyPage = ds.id; }
+      else if (act === 'treeman') { modal = personSheet(V.tree, Number(ds.id), { face: treeFace(V), esc }); }
+      else if (act === 'treenow') { app.querySelector('#tree-now, .branch:last-of-type')?.scrollIntoView({ block: 'start' }); return; }
       else if (act === 'sub') { sub[ds.tabId] = ds.id; }
       else if (act === 'lfilter') { ledgerFilter = ds.id; }
       else if (act === 'lsort') { const P = LEDGER[ledgerPage]; const cur = ledgerSort?.page === ledgerPage ? ledgerSort : { key: P.sort, asc: !!P.cols.find((c) => c[0] === P.sort)?.[4] }; ledgerSort = { page: ledgerPage, key: ds.id, asc: cur.key === ds.id ? !cur.asc : !!P.cols.find((c) => c[0] === ds.id)?.[4] }; }
