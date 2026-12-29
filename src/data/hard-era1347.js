@@ -10,10 +10,10 @@ export const HARD_N = 200;
 export const HARD = {
   hungary: {"cut":[0.29,0.32,0.32],"win":[11.5,null,null],"survive":[51,null,null]},
   france: {"cut":[0.15,0.17,0.16],"win":[16,null,null],"survive":[87.5,null,null]},
-  england: {"cut":[0.28,0.33,0.28],"win":[16,null,null],"survive":[78.5,null,null]},
+  england: {"cut":[0.24,0.29,0.24],"win":[15,null,null],"survive":[89.5,null,null]},   // refitted alone (600 runs), the others as fitted
   aragon: {"cut":[0.03,-0.02,0],"win":[15.5,null,null],"survive":[40.5,null,null]},
   lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[15,null,null],"survive":[26,null,null]},
-  mamluk: {"cut":[0.1,0.12,0.07],"win":[16.5,null,null],"survive":[95.5,null,null]},   // refitted alone (800 runs), the others as fitted
-  ottoman: {"cut":[0.2,0.27,0.34],"win":[18.5,null,null],"survive":[24,null,null]},
-  byz: {"cut":[0.26,0.27,0.23],"win":[14,null,null],"survive":[31,null,null]},
+  mamluk: {"cut":[0.24,0.26,0.21],"win":[13,null,null],"survive":[96.5,null,null]},   // refitted alone (800 runs), the others as fitted
+  ottoman: {"cut":[0.13,0.2,0.27],"win":[18,null,null],"survive":[28.5,null,null]},   // refitted alone (800 runs), the others as fitted
+  byz: {"cut":[0.24,0.25,0.21],"win":[16,null,null],"survive":[36,null,null]},   // refitted alone (600 runs), the others as fitted
 };

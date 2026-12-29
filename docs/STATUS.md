@@ -17,10 +17,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   parts live, the three rare rising answers flagged.
 - **Strongholds are built** (`FRAME-strongholds.md`, 2026-12-29): garrisons, keeps that shield their
   neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
-  **Both eras' standard is refitted on them** (KILLGATE R41; gate:best 1,600 runs an era): 1100
-  pooled **14.6 ±0.9%**, every house 11.5 (Hungary) to 19.0 (the Fatimids); 1347 **12.8 ±0.8%**,
-  seven houses 10.5 (the Ottomans) to 17.0 (France), **the Mamluks 5.0, under the floor**. The
-  harder levels keep their old step, not measured. Every other win rate below is from before this.
+  **Both eras' standard is fitted on them** and read again after two war fixes (KILLGATE R41, R42;
+  gate:best 1,600 runs an era): 1100 pooled **14.2 ±0.9%**, every house 11.5 (Byzantium) to 16.5
+  (England); 1347 **15.3 ±0.9%**, every house 11.0 (Byzantium) to 21.0 (the Ottomans). The harder
+  levels keep their old step, not measured. Every other win rate below is from before this.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -76,9 +76,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
-- **Both eras' win rates above are from before two war fixes** (2026-12-29, SPEC): a holy war's
-  defender marched on the crusade leader's far homeland, and a peace could take land by an ally's
-  border. gate:best is running on both eras (R42).
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
   no one pays (R39). The timing fault behind R37's three is mended.
@@ -97,8 +94,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
-- 2026-12-29: the Mamluks start with Syria under two viceroys (SPEC). Refitted alone, 800 runs: cut
-  −60 → 10, 16.5 ±2.6% at 4; no longer under the floor on the fit's seeds.
+- 2026-12-29: the Mamluks start with Syria under two viceroys; two war faults mended; the Mamluks,
+  England, the Ottomans and Byzantium of 1347 refitted (R42).
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).
 - 2026-12-29: strongholds, garrisons and armies by hand (its frame has the numbers).
 - 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).

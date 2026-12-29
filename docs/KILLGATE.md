@@ -16,6 +16,42 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R42 The Mamluks' viceroys, and two war faults (2026-12-29)
+
+The author: "Yes, start the Mamluks with the two viceroys." Damascus and Aleppo start bound to the
+sultan (`34825c4`). Checking it on the phone brought out two war faults, mended in the same commit
+(SPEC): a holy war's defender marched on the crusade leader's far homeland, and a peace could take
+untouched land by an ally's border. Both change every game, so both eras were read again.
+
+**After the fixes, cuts as R41** (the Mamluks' refitted alone before the fixes, -60 to 10; code
+`323f284d7a61`, 1,600 runs an era, paired against R41): 1100 pooled **14.2 ±0.9** (-0.4 ±1.1 ~),
+every house in band: Byzantium 11.5, Castile 13.0, Sicily 12.0, Rum 16.0, Jerusalem 15.5, Hungary
+14.5, England 16.5, the Fatimids 14.5. 1347 pooled 14.0 ±0.9 (+1.2 ±1.2 ~), three houses under the
+floor.
+
+**Four houses of 1347 refitted**, each alone (`sim/hard.js 200 --era=era1347 --standard --only=`,
+2,800 runs), then all eight read again (code `fdfa5efe04f6`, 1,600 runs): pooled **15.3 ±0.9**,
+every house in band.
+
+| 1347 | Cut % | Win %, R41 | After the fixes | Refitted | Lasts % |
+|---|---|---|---|---|---|
+| Hungary | 29 | 12.5 | 15.5 | 15.5 ±2.6 | 58.5 |
+| France | 15 | 17.0 | 13.5 | 13.5 ±2.4 | 83.5 |
+| England | 28 to 24 | 15.0 | 9.0 | 12.5 ±2.3 | 86.5 |
+| Aragon | 3 | 16.5 | 15.5 | 15.5 ±2.6 | 41.5 |
+| Lithuania | -22 | 13.5 | 14.5 | 14.5 ±2.5 | 32.5 |
+| The Mamluks | 10 to 24 | 5.0 | 27.0 | 18.5 ±2.7 | 93.0 |
+| The Ottomans | 20 to 13 | 10.5 | 8.0 | 21.0 ±2.9 | 28.5 |
+| Byzantium | 26 to 24 | 12.5 | 9.0 | 11.0 ±2.2 | 33.5 |
+
+The two readings share their seeds, so a house left alone reads the same twice. England's and
+Byzantium's gains are inside two standard errors. The Ottomans swing most: 20% cut to 13% took them
+from 8.0 to 21.0, and 10.5% of their runs reach the top three rungs, every other house 2% or less.
+
+**A fault in the refit tool, mended:** a standard refit set a house's harder levels to its standard
+cut, against its own note that they keep their step. The steps are back; the harder levels are still
+not measured.
+
 ## R41 Both eras' standard refitted on strongholds (2026-12-29)
 
 The author: "Go ahead, with captains leading the extra armies" (`FRAME-strongholds.md`): garrisons,

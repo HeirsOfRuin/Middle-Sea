@@ -70,10 +70,11 @@ console.log(`  aims: ${aims().map((a, lv) => `L${lv} ${a === null ? 'not fitted'
 const out = {};
 for (const st of PLAYABLE.filter((s) => !only || s === only)) {
   const f = fit[nameOf(st)];
-  // An unfitted harder level (--standard) keeps the level below's cut, and its rivals' dials make
-  // it harder. D.hard's flat cut would take a boosted house (Serbia, -21%) to +25% in one step;
-  // 1100's fitted levels cut a median 5 points more than standard (src/data/hard.js, 8 houses).
-  for (let lv = 1; lv < f.cuts.length; lv++) if (!f.tried[lv].length) f.cuts[lv] = f.cuts[lv - 1];
+  // An unfitted harder level (--standard) keeps its step from standard as the file has it, added to
+  // the new standard cut; a house new to the file takes the level below's. Until 2026-12-29 every
+  // house took the level below's, and the steps were put back by hand after each refit.
+  const was = HARD[st]?.cut;
+  for (let lv = 1; lv < f.cuts.length; lv++) if (!f.tried[lv].length) f.cuts[lv] = was?.[lv] === undefined ? f.cuts[lv - 1] : Math.round(100 * (f.cuts[0] + was[lv] - was[0])) / 100;
   // The win recorded is the one measured at the cut tried nearest the chosen cut.
   const wins = f.cuts.map((c, lv) => (f.tried[lv].length ? nearest(f.tried[lv], c)[1] : null));
   // So is the share that lasted the era (the picker's lozenges; the author, 2026-12-17: "base the
@@ -86,7 +87,7 @@ for (const st of PLAYABLE.filter((s) => !only || s === only)) {
   console.log(`  ${st.padEnd(10)} uncut at standard ${f.w0.toFixed(1)}±${se(f.w0).toFixed(1)}`);
   for (let lv = 0; lv < f.cuts.length; lv++) {
     if (harder && !lv) { console.log(`  ${''.padEnd(10)} L0 cut ${Math.round(f.cuts[0] * 100)}% (as it stands, not fitted)`); continue; }
-    if (!f.tried[lv].length) { console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}% (the level below's, not fitted)`); continue; }
+    if (!f.tried[lv].length) { console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}% (its step from standard kept, not fitted)`); continue; }
     const n = nearest(f.tried[lv], f.cuts[lv]);
     console.log(`  ${''.padEnd(10)} L${lv} cut ${Math.round(f.cuts[lv] * 100)}%  win ${n[1].toFixed(1)}±${se(n[1]).toFixed(1)} at cut ${Math.round(n[0] * 100)}% (aim ${f.aims[lv].toFixed(1)})  tried ${f.tried[lv].map(([c, w]) => `${Math.round(c * 100)}%:${w.toFixed(1)}`).join(' ')}`);
   }
