@@ -39,8 +39,9 @@ const HELD = {
   thabit: ['tripolitania'],
   fezzan: ['fezzan'],
   barqa: ['barqa'],
-  mamluk: ['alexandria', 'cairo', 'qus', 'ascalon', 'jerusalem', 'jaffa', 'acre', 'tyre', 'tripoli', 'damascus', 'homs',
-    'shaizar', 'aleppo', 'antioch', 'malatya', 'edessa'],
+  mamluk: ['alexandria', 'cairo', 'qus', 'ascalon', 'jerusalem', 'jaffa', 'acre', 'tyre'],
+  damascus: ['damascus', 'homs', 'shaizar', 'tripoli'],
+  aleppo: ['aleppo', 'antioch', 'malatya', 'edessa'],
   hejaz: ['medina'],
   cilicia: ['cilicia'],
   cyprus: ['cyprus'],
@@ -245,6 +246,12 @@ const REALMS = {
   // Muhammad, are the kin the emirs raise next.
   mamluk: { faith: 'sunni', culture: 'turkic', capital: 'cairo', auth: 45,
     ruler: [12, 4, 6, 5], kids: [], kin: 3, regent: true },
+  // Syria under the sultan's viceroys (the author, 2026-12-29: "Yes, start the Mamluks with the two
+  // viceroys"). Governors sent from Cairo, who did rebel (Aleppo's in 1352, Damascus's in 1361:
+  // HISTORY §9c); the model has only houses, so each is a house bound to the sultan. With all 16
+  // provinces in his own hand the realm broke at its first succession (KILLGATE R41).
+  damascus: { faith: 'sunni', culture: 'turkic', capital: 'damascus', over: 'mamluk' },
+  aleppo: { faith: 'sunni', culture: 'turkic', capital: 'aleppo', over: 'mamluk' },
   // The hardest house. John VI, in Constantinople from Feb 1347 (b. c. 1292, from memory); Irene
   // Asanina (age JUDGEMENT); Matthew (c. 1325), Manuel (c. 1326), Helena (who marries John V).
   byz: { faith: 'orthodox', culture: 'greek', capital: 'constantinople', auth: 35,
@@ -343,13 +350,13 @@ const REALMS = {
 
 // The eight houses (the author, 2026-12-16: "focusing on the best houses for that era. Best
 // meaning a good variety in width, breadth, depth, and play styles"): four faiths, every part of
-// the map, 1 province to 16, and eight ways to play. Castile and Serbia were the first draft's.
+// the map, 1 province to 9, and eight ways to play. Castile and Serbia were the first draft's.
 const PLAYABLE = ['hungary', 'france', 'england', 'aragon', 'lithuania', 'mamluk', 'ottoman', 'byz'];
 
 /** The custom of succession in 1347. JUDGEMENT, from memory: the western crowns go to the eldest
  *  son by now; the Ottomans and Byzantium name an heir; the rest by faith and culture as in 1100. */
 const CUSTOMS = { castile: 'eld', hungary: 'eld', france: 'eld', england: 'eld', serbia: 'eld', aragon: 'eld', byz: 'des', ottoman: 'des',
-  mamluk: 'des', poland: 'eld', bohemia: 'eld', horde: 'part', lithuania: 'part', moscow: 'part' };
+  mamluk: 'des', damascus: 'des', aleppo: 'des', poland: 'eld', bohemia: 'eld', horde: 'part', lithuania: 'part', moscow: 'part' };
 const customOf = (id, faith, culture) => CUSTOMS[id]
   || (faith === 'pagan' || culture === 'turkic' || culture === 'rus' || culture === 'cuman' ? 'part'
     : faith === 'sunni' || faith === 'shia' ? 'des' : 'eld');
@@ -492,7 +499,7 @@ const HISTORIC = {
     { id: 'lit-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by marriage', why: 'Jogaila married Jadwiga in 1386.' },
   ],
   mamluk: [
-    { id: 'mam-keep', kind: 'keep', pids: ['cairo', 'damascus'], text: 'Hold Cairo and Damascus all century', why: 'Timur sacked Damascus in 1401.' },
+    { id: 'mam-syria', kind: 'bind', realms: ['damascus', 'aleppo'], n: 2, text: 'Damascus and Aleppo sworn to Cairo, or yours', why: 'Aleppo\'s governor raised Syria against the sultan in 1352.' },
     { id: 'mam-alex', kind: 'keep', pids: ['alexandria'], text: 'Hold Alexandria', why: 'Peter I of Cyprus sacked it in 1365.' },
     { id: 'mam-jerusalem', kind: 'keep', pids: ['jerusalem'], text: 'Keep Jerusalem', why: 'Held by the sultans from 1260 to 1517.' },
     { id: 'mam-cilicia', kind: 'take', pids: ['cilicia'], n: 1, text: 'Take Armenian Cilicia', why: 'Sis fell to the Mamluks in 1375.' },

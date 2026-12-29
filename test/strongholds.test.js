@@ -5,7 +5,8 @@ import { newGame, advance, view, provinceView, splitArmy, joinArmies, raiseArmy 
 import { decide } from '../sim/bot.js';
 import { D } from '../src/data/tuning.js';
 import { behind, garrison, garrisonMax, hasKeep, isCapital, shields, stands, stores } from '../src/engine/strongholds.js';
-import { peaceCheck, warAge } from '../src/engine/war.js';
+import { peaceCheck, peaceOffer, targets, warAge } from '../src/engine/war.js';
+import { ADJ } from '../src/engine/geo.js';
 
 const START = { seed: 3, start: 'castile' };
 /** A game played on until the player has an army in the field. */
@@ -101,9 +102,10 @@ test('an army ordered inside is besieged with the garrison, and no battle is fou
 test('a stronghold never falls in the half-year its siege begins', () => {
   let s = newGame({ seed: 5, start: 'france', era: 'era1347' }), fell = 0;
   while (!s.ended && s.t < 120) {
-    const was = Object.fromEntries(s.order.map((q) => [q, [stands(s, q), s.prov[q].siege]]));
+    const was = Object.fromEntries(s.order.map((q) => [q, [stands(s, q), s.prov[q].siege, s.prov[q].owner]]));
     s = advance(s, decide(s, 'blob')).state;
-    for (const q of s.order) if (was[q][0] && s.prov[q].occ) { fell++; assert.ok(was[q][1] > 0, `${q} fell at once, turn ${s.t}`); }
+    for (const q of s.order) if (was[q][0] && s.prov[q].occ && s.prov[q].owner === was[q][2]) {   // one that changed hands first is a capital no more
+      fell++; assert.ok(was[q][1] > 0, `${q} fell at once, turn ${s.t}`); }
   }
   assert.ok(fell > 0, 'no stronghold fell to test');
 });
@@ -125,4 +127,25 @@ test('the levy grows slower than the land past its mark', async () => {
   for (const q of s.order) s.prov[q].owner = 'byz';
   const all = manpower(s, 'byz'); s.opts.noLevyCap = false;
   assert.ok(manpower(s, 'byz') < all);
+});
+
+// Both found on the phone, 2026-12-29: a sultan in Cairo with unrest in Gwynedd.
+test('a defender in a holy war never marches on a crusader whose land is far off', () => {
+  const s = newGame({ seed: 3, start: 'mamluk', era: 'era1347' });
+  const w = { a: ['denmark'], d: ['mamluk'], t0: 0, score: { a: 0, d: 0 }, holy: 'latin', target: 'jerusalem' };
+  assert.deepEqual(targets(s, w, 'd'), []);
+  assert.ok(targets(s, w, 'a').length, 'the crusade still has its goal');
+  assert.ok(targets(s, { ...w, holy: undefined }, 'd').length, 'a plain war across a gap is still fought');
+});
+
+test('untouched land is asked for on the winner\'s own border, or a sworn house\'s, not an ally\'s', () => {
+  const s = newGame({ seed: 3, start: 'mamluk', era: 'era1347' }), R = s.realms;
+  const ask = (w, L) => peaceOffer(s, w, R.mamluk, R[L], 1).land.map((l) => l.id);
+  assert.deepEqual(ask({ a: ['england'], d: ['mamluk', 'flanders'] }, 'england'), [], 'Calais lies by Flanders, not Egypt');
+  // Cilicia lies by Aleppo, whose viceroy is sworn to the sultan; a small realm's capital needs a siege.
+  s.prov.konya.owner = 'cilicia'; s.prov.larende.owner = 'cilicia';
+  const by = ADJ.cilicia.filter((p) => s.prov[p].owner === 'aleppo');
+  assert.ok(by.length, 'Aleppo borders Cilicia');
+  R.cilicia.capital = 'konya';
+  assert.ok(ask({ a: ['mamluk'], d: ['cilicia'] }, 'cilicia').includes('cilicia'));
 });

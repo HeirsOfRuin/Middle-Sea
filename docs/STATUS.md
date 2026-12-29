@@ -66,9 +66,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
-- **The Mamluks' start:** Syria under two viceroys, at Aleppo and Damascus, bound to the sultan as
-  France's dukes are to the king? In memory 9 wins of 48 at −16% against 1% now (R41).
-  Recommended; asked 2026-12-29.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -79,8 +76,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
-- **The Mamluks (1347) cannot be fitted by income** (5.0% at −60%, the fit's limit). Waits on the
-  author's answer above; what was tried is in R41.
+- **Both eras' win rates above are from before two war fixes** (2026-12-29, SPEC): a holy war's
+  defender marched on the crusade leader's far homeland, and a peace could take land by an ally's
+  border. gate:best is running on both eras (R42).
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
   no one pays (R39). The timing fault behind R37's three is mended.
@@ -99,6 +97,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-29: the Mamluks start with Syria under two viceroys (SPEC). Refitted alone, 800 runs: cut
+  −60 → 10, 16.5 ±2.6% at 4; no longer under the floor on the fit's seeds.
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).
 - 2026-12-29: strongholds, garrisons and armies by hand (its frame has the numbers).
 - 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).

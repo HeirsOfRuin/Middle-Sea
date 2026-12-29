@@ -202,8 +202,9 @@ export function targets(s, w, side) {
   const goal = w.holy && side === 'a' && s.prov[w.target]?.owner === foe.id && s.prov[w.target].occ !== me.id ? [w.target] : [];
   let cands = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id && (ADJ[pid].some(mine) || (w.holy && side === 'a' && (pid === w.target || ADJ[pid].includes(w.target)))));
   // War reaches further than the border (world.js reachOf): with no land touching, the nearest is struck.
-  // Until 2026-12-29 such a war had no target, and ended as it began.
-  if (!cands.length) {
+  // Until 2026-12-29 such a war had no target, and ended as it began. Never in a holy war, whose
+  // foe may live anywhere: the first version sent Cairo's army after the crusade's leader to Bohemia.
+  if (!cands.length && !w.holy) {
     const own = provsOf(s, me.id), far = (pid) => Math.min(...own.map((q) => hops(q, pid)));
     const left = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id).map((pid) => [pid, far(pid)]), near = Math.min(...left.map((x) => x[1]));
     cands = left.filter((x) => x[1] === near).map((x) => x[0]);
@@ -372,14 +373,16 @@ function freeHeld(s, W, L, taken) {
 /** What a winner can ask at a peace, priced in the war's score (the author, 2026-12-02: "Score
  *  buys terms"). A province is priced by its share of the loser's wealth: held, at D.peace.held of
  *  it; under siege, between that and D.peace.open by how much of the siege is left; untouched, at
- *  D.peace.open. Only land held, besieged or on the winner's border can be asked for, and the
+ *  D.peace.open. Only land held, besieged or on the border of the winner or of a house bound to it
+ *  can be asked for (until 2026-12-29 on any ally's: the sultan took Calais by Flanders), and the
  *  capital only when it is held and little else is left. Binding costs D.peace.bind; tribute is
  *  always given. `best` is the richest land the score buys, at most D.takeMax provinces. */
 export function peaceOffer(s, w, W, L, lead) {
   const theirs = provsOf(s, L.id);
   const tot = theirs.reduce((a, p) => a + s.prov[p].dev, 0) || 1;
   const side = w.a.includes(W.id) ? w.a : w.d;
-  const ours = (pid) => side.includes(s.prov[pid].owner) && !s.prov[pid].occ || side.includes(s.prov[pid].occ);
+  const own = (id) => id === W.id || s.realms[id]?.over === W.id;
+  const ours = (pid) => own(s.prov[pid].owner) && !s.prov[pid].occ || own(s.prov[pid].occ);
   const land = [];
   for (const pid of L.pope ? [] : theirs) {   // the pope's land is never asked for (papacy.js)
     const p = s.prov[pid];

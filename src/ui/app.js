@@ -175,7 +175,7 @@ const HOUSES_1347 = {
   france: 'A crown weaker than its princes: hold the vassals, win the war',
   england: 'A small kingdom with a war across the sea',
   aragon: 'A merchant crown at sea, its barons in arms',
-  mamluk: 'The giant: the richest realm, a boy sultan, his emirs',
+  mamluk: 'Egypt and its riches, a boy sultan, and Syria under two viceroys',
   lithuania: 'Pagan, wide and poor, with crusaders and Rus on every side',
   ottoman: 'The underdog: one province, and a holy war to grow by',
   byz: 'A great name and three provinces',

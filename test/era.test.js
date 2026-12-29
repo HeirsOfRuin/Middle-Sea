@@ -40,6 +40,21 @@ test('1347 opens in 1347 with its own houses, and its tables are refilled in pla
   assert.equal(ERA.id, 'era1100');
 });
 
+// The author, 2026-12-29: "Yes, start the Mamluks with the two viceroys" (KILLGATE R41, R42).
+test('1347: Syria starts under two viceroys bound to the sultan', () => {
+  const s = newGame({ seed: 3, start: 'mamluk', era: 'era1347' });
+  const held = (id) => Object.values(s.prov).filter((p) => p.owner === id).map((p) => p.id).sort();
+  assert.equal(held('mamluk').length, 8);
+  assert.deepEqual(held('damascus'), ['damascus', 'homs', 'shaizar', 'tripoli']);
+  assert.deepEqual(held('aleppo'), ['aleppo', 'antioch', 'edessa', 'malatya']);
+  for (const id of ['damascus', 'aleppo']) assert.equal(s.realms[id].over, 'mamluk');
+  // No aim is lost before the first turn.
+  const v = view(s);
+  for (const o of s.objectives.mamluk) if (o.kind === 'keep') for (const p of o.pids) assert.equal(s.prov[p].owner, 'mamluk', `${o.id} asks for ${p}`);
+  assert.ok(v.realm);
+  chooseEra('era1100');
+});
+
 test('1347: a policy through the verbs plays exactly as through the rules', () => {
   for (const [i, start] of ['hungary', 'byz'].entries()) {
     const seed = 23 + i * 7919;

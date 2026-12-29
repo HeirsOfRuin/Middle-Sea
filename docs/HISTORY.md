@@ -359,6 +359,22 @@ ruler who starts the era a child rules as an heir crowned a child does, until gr
 starts with authority 45, the Union in arms. The aims of the three houses (`src/data/era1347.js`
 HISTORIC) are from memory, like the first seven's: to be checked.
 
+## 9c. Syria's governors under the Mamluks, 2026-12-29
+
+For the two viceroys (SPEC 2026-12-29). Checked from web search summaries of tertiary sources.
+
+| Claim | Status | Source |
+|---|---|---|
+| Cairo sent senior officers to govern the Syrian provincial capitals; Damascus, Hama, Tripoli, Safad and Karak were provinces of their own, and Aleppo another | checked in outline | [Wikipedia, Damascus Eyalet](https://en.wikipedia.org/wiki/Damascus_Eyalet), [Mamluk Sultanate](https://en.wikipedia.org/wiki/Mamluk_Sultanate) |
+| Baybugha, governor of Aleppo from 1351, raised the emirs of Syria against the sultan in 1352; the governors of Safad, Hama and Tripoli were seized with him, and he was put to death in 1353 | checked; one article, which names an-Nasir Hasan as the sultan, though §9b has him out of power from Aug 1351 to Oct 1354: **the sultan's name not to be used** | [Wikipedia, Baybugha](https://en.wikipedia.org/wiki/Baybugha) |
+| Damascus's governor Baydamur al-Khwarizmi revolted in 1361 | checked | [Wikipedia, Yalbugha al-Umari](https://en.wikipedia.org/wiki/Yalbugha_al-Umari) |
+| Who governed Damascus and Aleppo in winter 1347 | not searched: the two rulers are left unnamed | |
+
+**Where the model departs from it:** these were appointed men, moved and recalled by Cairo, not
+hereditary lords. The game has only houses, so Damascus and Aleppo are houses bound to the sultan,
+each passing to an heir it names. Drawing them as two, and which provinces go with each (Tripoli
+under Damascus; Malatya and Edessa under Aleppo), is **judgement**.
+
 ## 10b. The families of the three houses, 2026-12-16
 
 Same depth as §9b. Ages at the start of 1347.

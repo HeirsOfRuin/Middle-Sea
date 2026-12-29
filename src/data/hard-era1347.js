@@ -13,7 +13,7 @@ export const HARD = {
   england: {"cut":[0.28,0.33,0.28],"win":[16,null,null],"survive":[78.5,null,null]},
   aragon: {"cut":[0.03,-0.02,0],"win":[15.5,null,null],"survive":[40.5,null,null]},
   lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[15,null,null],"survive":[26,null,null]},
-  mamluk: {"cut":[-0.6,-0.58,-0.63],"win":[6,null,null],"survive":[96.5,null,null]},
+  mamluk: {"cut":[0.1,0.12,0.07],"win":[16.5,null,null],"survive":[95.5,null,null]},   // refitted alone (800 runs), the others as fitted
   ottoman: {"cut":[0.2,0.27,0.34],"win":[18.5,null,null],"survive":[24,null,null]},
   byz: {"cut":[0.26,0.27,0.23],"win":[14,null,null],"survive":[31,null,null]},
 };
