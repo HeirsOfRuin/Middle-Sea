@@ -1,0 +1,89 @@
+# Frame: strongholds, garrisons and the size of armies (draft, not approved)
+
+The author, 2026-12-29: "how likely is it to... make army sizes more realistic", then: "garrisons
+in keeps should be a thing, so opponents have to besiege it and take it before it takes surrounding
+territories, also ensure the besieged army is treated as stronger due to the wall size and keep".
+
+## The problem with what exists
+
+Measured 2026-12-29 on `ee10a6c`, good play (strategic), the player's own wars only.
+
+| What | 1100 | 1347 | Runs |
+|---|---|---|---|
+| Towns that fell in their first half-year of siege | 130 of 174 (75%) | 272 of 318 (86%) | 9 an era |
+| Largest levies at the start, thousands | 24.8, 24.5, 19.4 | 31.2, 18.0, 15.2 | the tables |
+| A side in a battle, first third: median, one in ten above | 7.6, 21.7 | 9.4, 23.8 | 20 an era |
+| A side in a battle, last third: median, one in ten above, largest | 13.7, 68.5, 386.5 | 22.2, 66.5, 271.4 | 20 an era |
+
+- **No one is inside the walls.** A siege is the besieger's men divided by walls and wealth
+  (`armies.js siege`). There is no garrison and a siege costs the besieger no men of its own.
+- **Walls do nothing in a battle.** `armies.js odds` gives an army on its own land 1.15, a capital
+  1.5 and a small realm 1.3. Four walls and none are the same.
+- **Any town can be taken in any order.** A keep (a building, 45 gold) slows only its own siege.
+- **Armies start at a believable size and then run away.** The levy grows in a straight line with
+  land and wealth, so an empire late in the century fields several times what any did (from memory,
+  unchecked: field armies of 5 to 15 thousand were usual, and 20 to 40 thousand the largest).
+
+## The design rule
+
+**Taking land means taking its castle, and a castle multiplies the men inside it.** One rule for
+the player and every rival, and the screen shows the working.
+
+## Options
+
+| Option | What it does | Cost | Recommendation |
+|---|---|---|---|
+| A. Garrisons only | Every walled town has men in it; walls multiply them | Small | Not enough: the author asked for the keep to shield the land round it |
+| **B. Strongholds shield their neighbours** | A, and a capital or a built keep must fall before the realm's provinces next to it can be held | Siege and battle rules, the bots' choice of target, the war page and the map; both eras refitted | **Recommended** |
+| C. Every walled province shields its neighbours | B for all walls | As B | No: walls rise all century (by the end most provinces stand at 2 or 3), so the map would lock |
+| **D. Levies grow slower than land** | Up to 20 thousand as now; past it, 20 x (levy / 20)^0.6. So 40 becomes 30, 100 becomes 53, 239 becomes 88 | One line in `realm.js`, both eras refitted | **Recommended with B**, so the refit is paid for once |
+| E. Cut every army by one share | All numbers smaller | One line | No: the start is already right and only the end is wrong |
+
+## How B and D work (numbers tuned, not sourced)
+
+- **Garrison.** 200 men for each level of walls, 500 more in a keep, 500 more in a capital. They
+  come with the walls, not out of the levy, and refill over two years when not besieged.
+- **Behind the walls** the garrison and any army that stays in fight at 1 + 0.25 a level of walls,
+  + 0.75 with a keep. Walls 3 and a keep: 2.5 times. This takes the place of the capital's 1.5.
+- **The besieger chooses.** *Starve it*: it falls when its stores run out, one half-year for an open
+  town, two to four for a stronghold; the camp loses men each half-year, more in winter. *Storm it*:
+  a battle now, against the multiplied garrison.
+- **The besieged chooses.** Stay inside, or come out and fight in the open without the walls.
+- **Relief.** A friendly army that arrives fights the camp, and the garrison sallies with it.
+- **The shield.** While a stronghold stands, its realm's provinces next to it can be raided, not held.
+- **What a tap shows:** "1,600 inside, fight as 4,000: walls 3, keep. Stores to summer 1352."
+- **Men are shown in full** ("7,600 men"), not in thousands.
+
+## Worked example
+
+England lands 8,000 men in Normandy. Rouen has walls 3 and a keep: 600 + 500 = 1,100 inside, who
+fight as 2,750. Caen next to it can be burned but not held. Storming Rouen is near 3 to 1 and would
+cost England about a tenth of its men. Starving it takes a year and France's 12,000 can reach it by
+then; if they come, they fight the camp with the garrison at its back.
+
+## What will be measured
+
+| Claim | Instrument | Pass |
+|---|---|---|
+| A stronghold holds | Half-years to fall, 9 runs an era | Under 15% fall in the first half-year |
+| The map still moves | Provinces changing hands a century, 200 seeds | At least 60% of today's |
+| Storm and starve are both right sometimes | Each forced in turn (gate:check) | Neither best on more than 70% of seeds |
+| Armies stay believable | A side in a battle, last third | One in ten above 40 thousand at most, none above 100 |
+| Every house stays in band | A refit of each era's standard, then gate:best | 10 to 35, pooled near 15 |
+
+## Risks
+
+- **Conquest gets slower.** Good play may win less by war, and small houses will live longer. That
+  is why the refit is part of the work, not an afterthought.
+- **The bots must learn it**, or they will sit under walls and the numbers will blame the rule.
+- **Saves.** A game in progress gains garrisons at load; no old save is lost.
+
+## Questions for the author (the default if unanswered)
+
+1. Do capitals and keeps shield their neighbours, and plain walls not? (Default: yes.)
+2. Are garrisons free with the walls, or paid each half-year? (Default: free; a keep already costs.)
+3. Is the late-century cap on armies taken with it? (Default: yes, one refit for both.)
+
+## Status
+
+Draft, 2026-12-29. Nothing is built.

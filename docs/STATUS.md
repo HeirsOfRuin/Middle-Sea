@@ -1,4 +1,4 @@
-# Status (2026-12-23)
+# Status (2026-12-29)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -60,6 +60,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
+- `FRAME-strongholds.md` (draft, 2026-12-29): garrisons, keeps that shield their neighbours, and
+  late armies kept to a believable size; three questions with defaults.
+- A family tree on the Family page (asked for 2026-12-29): his go.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
