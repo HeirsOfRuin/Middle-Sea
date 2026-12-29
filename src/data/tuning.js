@@ -212,7 +212,7 @@ export const D = {
   // Reach (world.js reachOf; the author, 2026-12-07, "4 hops" and "2 hops"): hops, by land or
   // sea lane, from a realm's land (and its vassals' land and, for envoys, its trading posts).
   reach: { envoy: 4, war: 2, bind: 4 },
-  mercCost: 2, mercMax: 0.5, mercKeep: 10,   // gold per thousand; up to half the levy again; gold kept back
+  mercCost: 2, mercMax: 0.35, mercKeep: 10,   // gold per thousand; up to a third of the levy again (half until 2026-12-29, FRAME-strongholds D); gold kept back
   // ...or this share of the treasury, whichever is more (the author, 2026-12-07, agreeing: hiring
   // with all but 10 gold emptied his treasury every half-year at war).
   mercKeepShare: 1 / 3,
@@ -226,7 +226,20 @@ export const D = {
   commitBy: { light: 0.5, normal: 1, full: 1.25 }, commitMax: 1,
   crushing: 0.8, homeBonus: 1.15, generalBonus: 0.06, luck: 0.6,
   lossLoser: 0.35, lossWinner: 0.12,
-  siegeWalls: 4, siegeRate: 1, capitalWalls: 2, lastStand: 1.5,
+  // Strongholds (FRAME-strongholds; strongholds.js), men in thousands. Garrison: `wall` for each
+  // level of walls, `keep` and `capital` more; it refills `refill` of its strength a half-year. A man
+  // inside fights as 1 + perWall a level + perKeep. Stores last 1 + perStore a level of walls (with
+  // advances; a capital's count capitalWalls more; x `small` for a house of one or two provinces)
+  // half-years of summer, winterSiege as fast in winter; `fed`: an army inside this large doubles the
+  // hunger. A camp closes a town with campPer times the men inside (campMin at least) and
+  // loses camp of its men a half-year, campWinter in winter. A storm (armies.js canStorm): a stronghold's
+  // stores must first be `stormFrom` gone,
+  // and no camp empties more than `most` of them in a half-year; the loser's share `storm` of
+  // its men, the winner's `storm` x how near the other came; a general storms at `nerve` to one.
+  hold: { wall: 0.2, keep: 0.5, capital: 0.5, refill: 0.25, perWall: 0.25, perKeep: 0.75, perStore: 0.4, capitalWalls: 2, small: 1.2, fed: 2,
+    campMin: 0.5, campPer: 2, campFull: 1.25, camp: 0.03, campWinter: 0.06, storm: 0.3, stormFrom: 0.34, most: 0.5, nerve: 1.5, hunger: 0.5 },
+  // A realm's levy past `at` thousand grows as its power `pow` (FRAME-strongholds D): 40 raises 26, 100 raises 38.
+  levyCap: { at: 20, pow: 0.4 },
   // Small realms hold harder (SPEC 2026-12-05; the author: "by 1150, I am surrounded by giants").
   // A realm of at most `provs` provinces fights at `home` times its strength on its own land, and
   // a siege of its towns goes at 1/`hold` of the pace. When a realm at least `ratio` times as
@@ -278,7 +291,7 @@ export const D = {
   //   churchAuth the authority a child given to the church brings; mend: a placed son's
   //              contentment a year
   family: { betroth: 6, tutorGold: 4, tutorGrow: 0.3, landLoy: 10, landCost: 0.5, churchAuth: 4, mend: 6, placedFret: 0.5 },
-  small: { provs: 2, home: 1.3, hold: 1.5, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
+  small: { provs: 2, home: 1.3, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times
   // the other side's strength.
@@ -287,7 +300,7 @@ export const D = {
   // an army moves `move` provinces a turn, `moveHorse` if it is horse alone (the author's
   // numbers); a general meets an invader at `meet` times its strength or better; an army more
   // than supplyHops from friendly land loses supplyLoss of its men a turn.
-  armies: { per: 10, max: 3, move: 2, moveHorse: 3, meet: 1, supplyHops: 2 }, supplyLoss: 0.03,
+  armies: { per: 10, max: 3, byHand: 4, least: 0.3, move: 2, moveHorse: 3, meet: 1, supplyHops: 2 }, supplyLoss: 0.03,
   // Battle plans (FRAME-battle; war.js BEATS): in a battle, the plan that beats the other's
   // fights at planEdge. A siege digs in (siegeDig x
   // the progress, and no battle unless the defender comes out); a raid plunders raidLoot gold a
@@ -307,7 +320,7 @@ export const D = {
   // 2026-12-02; the author: "waiting years between wars is unrealistic and boring. 1 or 2 turns
   // max". truce: turns of truce with the realm just fought; 20 (ten years) until 2026-12-02,
   // then 10 at the author's word, to match the shorter rest.
-  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, truce: 10, takeMax: 2, rest: 2,
+  warMax: 10, warScore: 0.4, battleScore: 0.25, whiteIdle: 3, neverMet: 6, truce: 10, takeMax: 2, rest: 2,
   // The player's cards (cards.js; no bot chooses these): gold a beaten realm pays as tribute
   // for each province it would have lost, and the authority lost by refusing a friend's call.
   // A peace's terms priced in the war's score (war.js peaceOffer; the author, 2026-12-02: "Score

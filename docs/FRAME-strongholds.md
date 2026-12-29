@@ -1,4 +1,4 @@
-# Frame: strongholds, garrisons and the size of armies (approved 2026-12-29)
+# Frame: strongholds, garrisons and the size of armies (approved and built 2026-12-29)
 
 The author, 2026-12-29: "how likely is it to... make army sizes more realistic", then: "garrisons
 in keeps should be a thing, so opponents have to besiege it and take it before it takes surrounding
@@ -110,4 +110,34 @@ it easier to create and split your armies".
 
 ## Status
 
-Approved 2026-12-29. Nothing is built yet: the family tree came first, at the author's word.
+Built 2026-12-29 ("Go ahead, with captains leading the extra armies"). The rules are
+`src/engine/strongholds.js` (garrisons, stores, the shield) and `src/engine/armies.js` (going inside,
+storm and starve, armies by hand); the war clock is `war.js metAt`. The refit of both eras follows.
+
+Where the build differs from the frame, and why:
+
+- **Levies past 20 thousand grow as the power 0.4, not 0.6, and mercenaries add up to 35% of the
+  levy, not 50%.** At 0.6 one late battle side in ten was above 77 thousand (16 games), against the
+  mark of 40. So 40 thousand raises 26, and 100 raises 38.
+- **A stronghold can be stormed only once a third of its stores are gone**, and no camp empties more
+  than half of them in a half-year. Without both, a third of strongholds still fell at once.
+- **A war with no land touching strikes the nearest province.** Such a war had no target at all and
+  ended as it began. A general also passes over a target held against him for the next one, and a
+  rival does not declare on a house it could not beat at home.
+- A shield is any one stronghold next door; two of them must both fall.
+
+Measured with one instrument on the old rules and the new, 8 games of a century an era (the storm
+rows: 32 paired seeds an era, Legacy at the end, only the player's side forced):
+
+| Claim | Pass | 1100 before | 1100 now | 1347 before | 1347 now |
+|---|---|---|---|---|---|
+| Strongholds that fall in the first half-year | under 15% | 61% of 33 | 0% of 41 | 38% of 21 | 0% of 52 |
+| Provinces changing hands a game | 60% of before | 307 | 287 (93%) | 247 | 239 (97%) |
+| Wars with no battle or siege | under 5% | 19.7% | **5.4%** | 17.3% | 3.8% |
+| Late battle side, one in ten above | 40 thousand | 75.6 | **41.7** | 140.2 | 36.7 |
+| Late battle side, the largest | 100 thousand | 129 | 54 | 179 | 59 |
+| Storm better than starve | 30 to 70% | - | 63% (20 of 32) | - | 53% (17 of 32) |
+
+Two marks are missed by a little in 1100 (5.4% against 5, 41.7 against 40), within what 8 games
+can resolve. Of all towns, 68% and 66% still fall in their first half-year (79% and 85% before):
+open towns with walls of 0 or 1 are meant to.

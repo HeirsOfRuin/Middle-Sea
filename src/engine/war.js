@@ -7,10 +7,12 @@ import { FAMILY } from '../data/faiths.js';
 import { D } from '../data/tuning.js';
 import { canBind } from './diplomacy.js';
 import { ADJ, hops } from './geo.js';
+import { garrison, toil, wayTo } from './strongholds.js';
 import { holySpoils } from './holywar.js';
 import { power, transfer } from './realm.js';
 import { latin, prizeShare, sacrilege } from './papacy.js';
 import { marshalMar } from './council.js';
+import { maaMen } from './army.js';
 import { streamFor } from './rng.js';
 import { alliesOf, endPact, pactsOf, pactWith } from './pacts.js';
 import { addAuth, addCard, adult, alive, bindTo, boundTo, crisis, inReach, neighbours, news, note, provsOf, small, tied } from './world.js';
@@ -37,6 +39,10 @@ export function prize(s, r, x, aim) {
   if (aim?.realms.has(x.id)) v += D.objAim;
   return v * (Math.min(ratio, 3) * (FAMILY[x.faith] !== FAMILY[r.faith] ? 1.2 : 1)) * prizeShare(r, x);
 }
+/** Whether r could press a war on x: what it would send against x's men at home with a garrison at
+ *  their back. A rival with less declared all the same, and stood at its border till the war lapsed
+ *  (about one war in ten; 16 games, 2026-12-29). */
+export const canPress = (s, r, x) => D.commit * (r.men + D.army.maaPower * maaMen(r)) >= D.armies.meet * D.homeBonus * (small(s, x.id) ? D.small.home : 1) * (x.men + garrison(s, s.prov[x.capital]));
 export function declare(s, r, x, holy = false) {
   if (!canAttack(s, r, x)) return null;
   if (s.wars.some((w) => w.a[0] === r.id)) return null;            // one offensive war at a time
@@ -194,9 +200,18 @@ export function targets(s, w, side) {
   const mine = (pid) => s.prov[pid].owner === me.id || s.prov[pid].occ === me.id;
   const back = provsOf(s, me.id).filter((pid) => s.prov[pid].occ === foe.id);
   const goal = w.holy && side === 'a' && s.prov[w.target]?.owner === foe.id && s.prov[w.target].occ !== me.id ? [w.target] : [];
-  const cands = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id && (ADJ[pid].some(mine) || (w.holy && side === 'a' && (pid === w.target || ADJ[pid].includes(w.target)))));
-  cands.sort((x, y) => (s.prov[x].walls * D.siegeWalls + s.prov[x].dev) - (s.prov[y].walls * D.siegeWalls + s.prov[y].dev) || (x < y ? -1 : 1));
-  return [...new Set([...back, ...goal, ...cands])];
+  let cands = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id && (ADJ[pid].some(mine) || (w.holy && side === 'a' && (pid === w.target || ADJ[pid].includes(w.target)))));
+  // War reaches further than the border (world.js reachOf): with no land touching, the nearest is struck.
+  // Until 2026-12-29 such a war had no target, and ended as it began.
+  if (!cands.length) {
+    const own = provsOf(s, me.id), far = (pid) => Math.min(...own.map((q) => hops(q, pid)));
+    const left = provsOf(s, foe.id).filter((pid) => s.prov[pid].occ !== me.id).map((pid) => [pid, far(pid)]), near = Math.min(...left.map((x) => x[1]));
+    cands = left.filter((x) => x[1] === near).map((x) => x[0]);
+  }
+  // A province a stronghold shields cannot be held: the stronghold is struck instead (strongholds.js).
+  const open = [...new Set(cands.map((pid) => wayTo(s, pid)))].filter((pid) => s.prov[pid].occ !== me.id);
+  open.sort((x, y) => toil(s, x) - toil(s, y) || (x < y ? -1 : 1));
+  return [...new Set([...back, ...goal.map((pid) => wayTo(s, pid)), ...open])];
 }
 /** The side's target: its leader's order if it can still be struck, else the general's choice. */
 export function pickTarget(s, w, side) {
@@ -226,9 +241,14 @@ export function aheadIn(s, w) {
   const oa = occupiedValue(s, w, 'a'), od = occupiedValue(s, w, 'd');
   return ahead(oa, od, oa + w.score.a, od + w.score.d);
 }
+/** The half-years a war has been fought: from the day an army first stood on the enemy's land or met
+ *  him (w.met), not from the declaration. The author, 2026-12-29: "make sure wars can't end before
+ *  they begin". A war from before the rule that has a score is counted as met. */
+export const metAt = (w) => w.met ?? (w.score.a || w.score.d ? w.t0 : null);
+export const warAge = (s, w) => (metAt(w) === null ? 0 : s.t - metAt(w));
 export function peaceCheck(s, w, sue = false) {
   if (w.talks) return;   // the player is naming terms (cards.js); the war waits on them
-  const len = s.t - w.t0;
+  const len = warAge(s, w);
   const live = w.a.length && w.d.length && s.realms[w.a[0]]?.alive && s.realms[w.d[0]]?.alive;
   const oa = live ? occupiedValue(s, w, 'a') : 0, od = live ? occupiedValue(s, w, 'd') : 0;
   const sa = oa + w.score.a, sd = od + w.score.d;
@@ -236,7 +256,8 @@ export function peaceCheck(s, w, sue = false) {
   // A winner that chose to fight on is offered peace again only when it leads by more.
   const bar = Math.max(D.warScore, (w.fightOn ?? 0) + D.peace.again);
   const byScore = Math.max(sa, sd) - Math.min(sa, sd) >= bar;
-  const forced = sue || !live || len >= D.warMax || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0);
+  const forced = sue || !live || len >= D.warMax || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0)
+    || (metAt(w) === null && s.t - w.t0 >= D.neverMet);   // declared, and never fought
   if (!forced && !byScore) return;
   const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
@@ -469,7 +490,7 @@ export function resolveTerms(s, W, c, ans) {
     if (asked.length && price > c.lead + 1e-9 && c.haggle !== false) {
       if (w) {
         addCard(s, { kind: 'haggle', foe: L.id, war: c.war, side: c.side, lead: c.lead, price: Math.round(1000 * price) / 1000, asked: taken,
-          given: within(s, asked, c.lead), tribute: c.tribute, fight: s.t - w.t0 < D.warMax - 1 });
+          given: within(s, asked, c.lead), tribute: c.tribute, fight: warAge(s, w) < D.warMax - 1 });
         return;
       }
       taken = within(s, asked, c.lead);

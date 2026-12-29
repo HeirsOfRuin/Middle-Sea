@@ -5,6 +5,8 @@ import { placeName } from '../engine/game.js';
 import { LINES } from '../data/matters.text.js';
 
 /** Each matter's title and the words for its answers. {name} is the province, realm or order. */
+/** Men, counted in full (the author, 2026-12-29); the engine counts in thousands. */
+export const men = (k) => (k < 1 ? Math.round(k * 100) * 10 : Math.round(k * 10) * 100).toLocaleString('en');
 export const MATTER = {
   debt: { title: 'The treasury is empty', answers: { borrow: 'Borrow from the merchants', plate: 'Melt down the plate', disband: 'Send men home' } },
   unrest: { title: 'Unrest in {name}', answers: { garrison: 'Send a garrison', grant: 'Grant them privileges', ignore: 'Let it be' } },
@@ -161,12 +163,12 @@ export function effects(a) {
   if (a.pay) out.push(`then −${a.pay} a half-year for ${a.turns / 2} years`);
   if (a.auth) out.push(`${sign(a.auth)} authority`);
   if (a.loy) out.push(`${sign(a.loy)} loyalty`);
-  if (a.men && a.men > 0) out.push(`+${a.men} thousand men`);
+  if (a.men && a.men > 0) out.push(`+${men(a.men)} men`);
   if (a.men && a.men < 0) out.push(`−${-a.men}% of the army`);
   if (a.truce) out.push(`no war between you for ${a.truce / 2} years`);
   if (a.zeal) out.push(`${sign(a.zeal)} zeal`);
   if (a.infamy) out.push('your neighbours grow warier');
-  if (a.upkeep) out.push(`then −${a.upkeep} gold a half-year; ${a.chapter} thousand knights at home`);
+  if (a.upkeep) out.push(`then −${a.upkeep} gold a half-year; ${men(a.chapter)} knights at home`);
   if (a.note) out.push(a.note);
   return out.length ? out.join('; ') : 'nothing now';
 }
@@ -206,12 +208,17 @@ function said(e, name) {
       const P = { pitched: 'a pitched battle', hold: 'strong ground', raid: 'a raid', siege: 'a siege' };
       const plans = e.plans ? ` You chose ${P[e.plans.mine]}; they chose ${P[e.plans.theirs]}.` : '';
       const raided = e.raided ? ` ${e.by === e.foe ? 'Your' : 'Their'} raiders took ${e.raided} gold from ${e.by === e.foe ? 'their' : 'your'} land.` : '';
+      if (e.shield) return [`${at(e.at)}: ${e.by === e.foe ? 'they' : 'you'} burned the land for ${e.plunder} gold, but cannot hold it while ${at(e.shield)} stands.`, e.by === e.foe ? 'bad' : ''];
+      if (e.storm) {
+        const us = e.by !== e.foe, inside = e.town > 0 ? `, the men inside ${men(e.town)}` : '';
+        return [`${at(e.at)}: ${us ? 'your' : 'their'} army stormed the walls and ${e.won ? 'took it' : 'was thrown back'}. ${us ? 'You' : 'They'} lost ${men(e.camp)}${inside}.`, e.won === us ? 'good' : 'bad'];
+      }
       if (e.plunder !== undefined) return [`${at(e.at)}: ${e.by === e.foe ? 'they raided it' : 'your raid'}${e.battle ? (e.won ? ' and won the fight' : ', but was caught and beaten') : ''}; ${e.plunder} gold taken.${plans}${raided}`, e.won ? 'good' : 'bad'];
       const ours = e.by !== e.foe;
       const k = (x) => `${Math.round(x * 1000).toLocaleString('en')}`;
       const head = `${at(e.at)}: ${e.battle ? (e.won ? 'won' : 'lost') : ours ? 'your army met no one in the field' : 'their army met no one in the field'}`;
       // What each side brought, and (since 2026-12-15) what each lost.
-      const men = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)}${e.lost ? `; you lost ${k(e.lost.mine)}, they lost ${k(e.lost.theirs)}` : ''})` : '';
+      const brought = e.battle ? ` (${k(e.mine)} of yours against ${k(e.theirs)}${e.lost ? `; you lost ${k(e.lost.mine)}, they lost ${k(e.lost.theirs)}` : ''})` : '';
       // Each of your regiments' losses, and how it met the enemy (army.js lossOf).
       const HOW = { countered: 'met the troops that beat them', countering: 'had the better of the troops they met', both: 'met troops that beat them and troops they beat', suited: 'the plan suited them', unsuited: 'the plan did not suit them' };
       const hurt = (e.regs || []).filter((g) => g.of > 0).map((g) => `${g.name} ${Math.round((100 * g.lost) / g.of)}%${HOW[g.why] ? ` (${HOW[g.why]})` : ''}`);
@@ -225,7 +232,8 @@ function said(e, name) {
       if (m.mine) regs.push(m.mine.met ? `Your ${m.mine.name} met their ${m.mine.met}, which blunted them.` : `Your ${m.mine.name} ${e.won && e.mine >= e.theirs && e.mine - m.mine.gain < e.theirs ? 'carried the day' : 'fought in the front rank'}.`);
       if (m.theirs) regs.push(m.theirs.met ? `Their ${m.theirs.name} were blunted by your ${m.theirs.met}.` : `Their ${m.theirs.name} ${!e.won && e.theirs >= e.mine && e.theirs - m.theirs.gain < e.mine ? 'decided it' : 'fought in the front rank'}.`);
       const siege = e.freed ? ' The province is freed.' : e.fell ? ` ${at(e.at)} is taken.` : e.siege > 0 && (e.won || !e.battle) ? ` The siege is ${Math.round(e.siege * 100)}% done.` : '';
-      return [`${head}${men}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${regLoss}${siege}${plans}${raided}`, e.won ? 'good' : 'bad'];
+      const camp = e.camp >= 0.01 ? ` The camp cost ${ours ? 'you' : 'them'} ${men(e.camp)} men.` : '';
+      return [`${head}${brought}.${why.length ? ` ${why[0][0].toUpperCase() + why[0].slice(1)}.` : ''}${regs.length ? ' ' + regs.join(' ') : ''}${regLoss}${siege}${camp}${plans}${raided}`, e.won ? 'good' : 'bad'];
     }
     case 'peace': {
       if (e.outcome === 'white') return [`Peace with ${name(e.foe)}: neither side gained. A truce follows.`, ''];

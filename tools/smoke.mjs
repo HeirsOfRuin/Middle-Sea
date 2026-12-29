@@ -37,8 +37,23 @@ export async function advanceOnce(page) {
 }
 // -----------------------------------------------------------------------------
 
+import { newGame, advance, view, serialize } from '../src/engine/game.js';
+import { decide } from '../sim/bot.js';
 import { launch, serve, checker, overflow } from './browser.mjs';
 import { mkdir } from 'node:fs/promises';
+
+/** A save with the player at war and an army large enough to divide, played by the bot. */
+function warSave(era) {
+  for (let seed = 3; seed < 12; seed++) {
+    let s = newGame({ seed, start: era === 'era1347' ? 'france' : 'byz', era });
+    for (let i = 0; i < 60 && !s.ended; i++) {
+      s = advance(s, decide(s, 'blob')).state;
+      const v = view(s), a = v.armies.filter((x) => x.mine && !x.contingent);
+      if (a.length && a.length < 3 && !a[0].split.why && v.wars[0]?.lead && !v.cards?.length) return serialize(s);
+    }
+  }
+  return null;
+}
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const SHOTS = process.env.SHOTS || 'out/shots';
@@ -92,6 +107,33 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     await page.click('.sheet [data-act="close"]');
     if (await page.locator('[data-act="fpage"][data-id="family"]').count()) await page.click('[data-act="fpage"][data-id="family"]');
     flush('tree');
+  }
+
+  // Armies by hand (2026-12-29): a save with a war in it, one army divided, sent inside, and joined.
+  const war = warSave(process.env.ERA === '1347' ? 'era1347' : 'era1100');
+  if (war) {
+    const kept = await page.evaluate(() => localStorage.getItem('middlesea.save'));
+    const open = async (text) => { await page.evaluate((x) => localStorage.setItem('middlesea.save', x), text); await page.reload({ waitUntil: 'networkidle' }); if (await page.locator('[data-act="continue"]').count()) await page.click('[data-act="continue"]'); };
+    await open(war);
+    for (let i = 0; i < 6 && await page.locator('.scrim .sheet [data-act="close"]').count(); i++) await page.locator('.scrim .sheet [data-act="close"]').first().click();
+    await page.click('[data-tab="war"]');
+    check('the war page: no horizontal scroll', (await overflow(page)) <= 1);
+    check('starve or storm can be chosen', (await page.locator('[data-take]').count()) === 3 || (await page.locator('[data-act="aim"]').count()) === 0);
+    await page.screenshot({ path: `${SHOTS}/war.png`, fullPage: true });
+    const count = () => page.locator('[data-tab="war"]').first().click().then(() => page.locator('.regs [data-act="army"]').count());
+    const before = await count();
+    await page.locator('.regs [data-act="army"]').first().click();
+    await page.click('details.split summary');
+    await page.screenshot({ path: `${SHOTS}/army.png`, fullPage: true });
+    check('the army card: no horizontal scroll', (await overflow(page)) <= 1);
+    await page.click('[data-act="army-split"]');
+    check('a split makes an army', (await count()) === before + 1);
+    await page.locator('.regs [data-act="army"]').first().click();
+    await page.locator('[data-act="army-join"]').first().click();
+    await page.waitForTimeout(200); await page.screenshot({ path: `${SHOTS}/joined.png` });
+    check('joined, they are one again', (await count()) === before);
+    await open(kept);
+    flush('armies');
   }
 
   if (TABS[0]) await page.click(TABS[0]);

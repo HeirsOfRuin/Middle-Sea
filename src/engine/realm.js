@@ -22,7 +22,10 @@ const kept = (s, id) => (id === s.player ? 1 - (s.opts.cut ?? (s.opts.hard ? D.h
 export function manpower(s, id) {
   const r = s.realms[id];
   // Advances and buildings (tech.js): the three fields, clearing, a muster field, a pronoia grant.
-  return provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')), 0) * D.menPerDev * kept(s, id) * (1 + realmFx(s, r, 'levy'));
+  const raw = provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')), 0) * D.menPerDev * (1 + realmFx(s, r, 'levy'));
+  // A great realm cannot feed and march its men in step with its land (FRAME-strongholds D).
+  const L = D.levyCap;
+  return (raw > L.at && !s.opts.noLevyCap ? L.at * (raw / L.at) ** L.pow : raw) * kept(s, id);
 }
 /** The land's dues a half-year, before trade, the council and the save's cut. */
 export function landIncome(s, r) {

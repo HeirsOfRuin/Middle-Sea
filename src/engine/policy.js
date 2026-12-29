@@ -10,7 +10,7 @@ import { authOf, cost, crownNow, handOf, margin, riseChance, riskWith } from './
 import { ADJ, hops } from './geo.js';
 import { buildPrice, income, landIncome, manpower, power, byPower } from './realm.js';
 import { canPost, cannotGrowPost, maxPosts, postLevel } from './trade.js';
-import { canAttack, excuse, joinExcused, PLANS, prize, warKey, willProtect } from './war.js';
+import { canAttack, canPress, excuse, joinExcused, PLANS, prize, warAge, warKey, willProtect } from './war.js';
 import { attitude, cannotPact, chanceOf, pactable, pactTaken, pactWith } from './pacts.js';
 import { appraise, dealBar } from './deals.js';
 import { canCharter, cannotLane, laneOf, ROUTES, routeCut, routeValue, tradeIncome } from './routes.js';
@@ -339,6 +339,7 @@ export function policy(parts = {}) {
           // A house keeps its pacts, unless it is a blob (pacts.js).
           if (!canAttack(s, r, x) || (o.respectTies && tied(r, x)) || (o.war !== 'always' && pactWith(s, r.id, x.id))) continue;
           if (power(s, r) / Math.max(1, power(s, x)) < RATIO[o.war]) continue;
+          if (o.war !== 'always' && !canPress(s, r, x)) continue;
           const v = prize(s, r, x, aim);
           if (v > bestV || (v === bestV && best && x.id < best.id)) { best = x; bestV = v; }
         }
@@ -419,7 +420,7 @@ export function policy(parts = {}) {
   // richer than anything the score buys now, and the war has time left to finish it.
   decide.fightOn = (s, W, L, offer, w) => {
     if (o.fightOn === 'never') return false;
-    if (s.t - w.t0 > D.warMax - 3) return false;
+    if (warAge(s, w) > D.warMax - 3) return false;
     const got = Math.max(0, ...offer.best.map((p) => s.prov[p].dev));
     return offer.land.some((l) => l.state === 'besieged' && l.siege >= 100 * D.peace.fightSiege && !offer.best.includes(l.id) && s.prov[l.id].dev > got);
   };
@@ -429,7 +430,7 @@ export function policy(parts = {}) {
   // else it buys back the richest land asked for that its treasury covers above a reserve
   // (D.peace.reserve); else it gives what is asked.
   decide.yield = (s, L, W, c, w) => {
-    if (c.fight && o.fightOn !== 'never' && s.t - w.t0 <= D.warMax - 3 && power(s, L) >= D.peace.refuse * power(s, W)) return 'fight';
+    if (c.fight && o.fightOn !== 'never' && warAge(s, w) <= D.warMax - 3 && power(s, L) >= D.peace.refuse * power(s, W)) return 'fight';
     const buy = [...(c.ransom || [])].sort((x, y) => s.prov[y.id].dev - s.prov[x.id].dev || (x.id < y.id ? -1 : 1));
     const kept = []; let paid = 0;
     for (const x of buy) if (L.gold - paid - x.gold >= D.peace.reserve) { paid += x.gold; kept.push(x.id); }

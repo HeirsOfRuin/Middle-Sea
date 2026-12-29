@@ -15,9 +15,10 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   (2026-12-15, this branch). Measured alone on the round 21 engine (`KILLGATE.md` R22c, 70,400
   runs): good play −0.9 ±1.3 ~ pooled. gate:check on the merge before levels (R23c): 90 of 93
   parts live, the three rare rising answers flagged.
-- **Next to build: `FRAME-strongholds.md`** (approved 2026-12-29): garrisons, keeps that shield
-  their neighbours, the war clock that waits for the march, armies split and joined by hand, late
-  armies kept to size; then both eras refitted and gate:best.
+- **Strongholds are built** (`FRAME-strongholds.md`, 2026-12-29): garrisons, keeps that shield their
+  neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
+  **Not yet refitted**: every house's win rate below is from before it. Next: both eras' standard
+  refitted, then gate:best (R41).
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -91,6 +92,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-29: strongholds, garrisons and armies by hand (its frame has the numbers).
 - 2026-12-24: five screens made shorter: map lens, succession, banners, Learning, battle plans (SPEC).
 - 2026-12-29: the family tree, a page of the Family tab (display and record only).
 - 2026-12-23: 1347 standard refitted with the Papacy in the rules (R40).

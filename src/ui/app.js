@@ -9,7 +9,8 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
-import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, houseRisk, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
+import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, houseRisk, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, splitArmy, joinArmies, raiseArmy, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
+import { men } from './text.js';
 import { MapView, drawThumb, middleOf } from './map.js';
 import { face as pixelFace } from './portrait.js';
 import { treePage, personSheet } from './lineage.js';
@@ -310,7 +311,7 @@ function paint() {
     <header class="hud">
       <span class="turn">${v.year} <i>${v.season}</i></span>
       ${r && live ? `<button class="chip" data-act="gold" aria-label="gold">${icon('gold')}${p ? p.gold : r.gold}${p && p.left !== p.gold ? ` <small>→ ${p.left}</small>` : ''} ${(() => { const net = r.purse.net - (p?.mercs?.gold || 0); return `<small class="${net < 0 ? 'neg' : ''}">${net >= 0 ? '+' : '−'}${Math.abs(net)}</small>`; })()}</button>
-      <button class="chip" data-tab="war" aria-label="army">${icon('men')}${r.men}</button>
+      <button class="chip" data-tab="war" aria-label="army">${icon('men')}${men(r.men)}</button>
       <button class="chip grip ${r.margin < 0 || v.dynasty?.succession.mark ? 'bad' : r.margin < 10 ? 'warn' : ''}${v.dynasty?.succession.mark ? ' risk' : ''}" data-act="grip" aria-label="authority against load${v.dynasty?.succession.mark ? '; a succession now would break provinces away' : ''}">${icon('crown')}${r0(r.authority)}<small>/${r0(r.load)}</small></button>` : ''}
       ${!v.ended ? `<button class="chip menu${tab === 'menu' ? ' on' : ''}" data-tab="menu" aria-label="Menu">☰</button>` : ''}
     </header>
@@ -408,7 +409,7 @@ const CARD = {
     lede: (c) => `${splitWords(c.split)}${c.name || 'The heir'}${c.age !== undefined ? `, aged ${c.age},` : ''} ${c.regent ? 'rules with a regent' : 'rules now'}, with authority ${c.auth} against a load of ${c.load}. No province is near rising, and the realm passes quietly. A new reign opens with one gift. Your treasury holds ${c.gold}.`,
     answers: { feast: 'A crowning feast', charters: 'Charters for the lords', hoard: "Open the old ruler's hoard" } },
   revolt: { ask: (c) => `Do you fight the rising, bargain, or let it go?`, title: (c) => (c.rising.length === 1 ? `${c.rising[0].name} rises` : `${c.rising.length} provinces rise`),
-    lede: (c) => `${c.rising.map((x) => `${x.name}: ${x.rebels} thousand rebels`).join('; ')}. Your army can spare ${c.army} thousand to meet them. Your treasury holds ${c.gold}.`,
+    lede: (c) => `${c.rising.map((x) => `${x.name}: ${men(x.rebels)} rebels`).join('; ')}. Your army can spare ${men(c.army)} men to meet them. Your treasury holds ${c.gold}.`,
     answers: (a, c) => ({ down: c.rising.length === 1 ? 'Put it down' : 'Put them down', treat: 'Treat with them', release: c.rising.length === 1 ? 'Release it' : 'Release them' })[a.id] },
   ally: { ask: (c) => `Do you go to war for them?`, title: (c) => c.protector ? `A plea for protection from ${c.asks}` : `A call for help from ${c.asks}`, lede: (c) => c.protector ? `${capFirst(c.foe)}, far stronger than they are, attacked them. You are the strongest house near them. Nothing binds you to answer.` : `${capFirst(c.foe)} attacked them.${c.alliance ? ' They are your ally.' : c.liege ? ' They are your vassal.' : ' Your houses are tied by marriage.'}`,
     answers: { join: 'Join the war', refuse: 'Stand aside' } },
@@ -649,8 +650,8 @@ function mattersBox(v) {
   const why = gross ? `<details class="why"><summary class="hint">How gold is asked</summary><p class="hint">A gold price is sized by your land and trade, ${Math.round(gross)} a half-year before any upkeep, not by the ${v.realm.purse.net >= 0 ? '+' : '−'}${Math.abs(v.realm.purse.net)} left after it that the top bar shows. A realm paying for a large army finds the same answer dearer than its net suggests.</p></details>` : '';
   return `<section class="box matters"><h3>Matters at court</h3>${why}${v.matters.map((m) => {
     const chosen = plan.answers?.[m.key];
-    const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${m.facts.theirs} thousand; yours ${m.facts.ours}.`
-      : m.kind === 'offer' ? `Their strength ${m.facts.theirs}; yours ${m.facts.ours}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}${m.facts.rest ? `, and not before ${m.facts.rest}: the faith rests twenty years between its holy wars` : ''}.`
+    const facts = m.kind === 'unrest' || m.kind === 'vassal' ? `Loyalty ${m.facts.loy}.` : m.kind === 'threat' ? `Their strength ${men(m.facts.theirs)} men; yours ${men(m.facts.ours)}.`
+      : m.kind === 'offer' ? `Their strength ${men(m.facts.theirs)} men; yours ${men(m.facts.ours)}.` : m.kind === 'call' ? `Zeal ${m.facts.zeal}; a holy war is called at ${m.facts.needs}${m.facts.rest ? `, and not before ${m.facts.rest}: the faith rests twenty years between its holy wars` : ''}.`
       : m.kind === 'rumours' ? `${m.facts.name || 'They'}: loyalty ${m.facts.loy}. Trusted now, they may betray you.`
       : m.kind === 'captive' ? `${m.facts.who === 'ruler' ? `Their ruler${m.facts.name ? `, ${m.facts.name},` : ''}` : 'A son of their ruler'} is in your hands. A ransom would be ${m.facts.price} gold${m.landName ? `, or you may ask ${m.landName}` : ''}.`
       : m.kind === 'ransom' ? `${m.facts.name || (m.facts.who === 'ruler' ? 'Your ruler' : 'Your son')}: ${m.facts.years ? `held ${m.facts.years} ${m.facts.years === 1 ? 'year' : 'years'}` : 'taken this year'}. ${m.facts.price ? `They ask ${m.facts.price} gold.` : m.landName ? `They ask for ${m.landName}.` : 'They have named no price.'}`
@@ -660,7 +661,7 @@ function mattersBox(v) {
       : m.kind === 'company' ? `${Math.round(m.facts.men * 1000).toLocaleString('en')} men living off the land, and moving on to the richest land next to it. Your men at hand: ${Math.round(m.facts.mine * 1000).toLocaleString('en')}; the odds of beating them ${m.facts.odds}%.${m.facts.to ? ` Paid, they march on into ${placeName(m.facts.to)}.` : ''}`
       : m.kind === 'obey' ? `Each Latin court chooses its pope. Those who choose alike draw closer, the others apart, and a crusade is called only among those of one obedience.`
       : m.kind === 'council' ? `You have sent ${m.facts.sent} gold of envoys; the most any court has sent is ${m.facts.most}.`
-      : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${m.facts.men} thousand knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
+      : m.kind === 'debt' ? `Gold ${m.facts.gold}; the year runs ${m.facts.net} a half-year.` : m.kind === 'raid' ? `The plunder: about ${m.facts.loot} gold.` : m.kind === 'order' ? (m.facts.men > 0 ? `${men(m.facts.men)} knights in the order.` : 'The order has yet to raise its knights; patrons now are its founders.') : '';
     const when = m.dueNow ? '<p class="hint due">Due this turn: unanswered, the marked answer is taken.</p>' : `<p class="hint">It can wait until ${m.dueWhen.season} ${m.dueWhen.year}.</p>`;
     return `<div class="matter">${sitterOf(m)}<h4>${esc(titleOf(m))}</h4>${lineOf(m) ? `<p class="line">${esc(lineOf(m))}</p>` : ''}${facts ? `<p class="hint">${esc(facts)}</p>` : ''}${m.moment && PAST[m.kind] ? `<details class="why"><summary class="hint">In history</summary><p class="hint">${esc(PAST[m.kind])}</p></details>` : ''}${when}
       <div class="acts">${m.answers.map((a) => {
@@ -852,26 +853,62 @@ const LEAN = { mine: (b) => `you are favoured, about ${b} to 1`, even: () => 'an
 function armyCard(v, id) {
   const a = v.armies.find((x) => x.id === id);
   if (a.contingent) return `<div class="card"><div class="cardhead"><h2>Your men with the ${esc(a.contingent.host)} host</h2><button class="chip" data-act="army-done" aria-label="close">✕</button></div>
-    <p class="facts">${a.men} thousand at ${esc(a.atName)}. They left your levy for the holy war${a.contingent.on ? ` on ${esc(a.contingent.on)}` : ''} and come home when it ends.</p>
+    <p class="facts">${men(a.men)} men at ${esc(a.atName)}. They left your levy for the holy war${a.contingent.on ? ` on ${esc(a.contingent.on)}` : ''} and come home when it ends.</p>
     <p class="hint">${a.contingent.joined ? 'They march with the host, under its leader.' : a.contingent.hostAt ? `They march to join the host at ${esc(a.contingent.hostAt)}.` : 'The host has no army in the field: they march on the goal.'} They take no orders from you.</p>
     ${endButton(v)}</div>`;
   const o = plan.armies?.[id];
   const to = o === undefined ? (a.order === 'march' ? a.dest : null) : o?.to || null;
-  const pv = to ? march(state, id, to) : null;
-  const now = o === 'hold' || (o === undefined && a.order === 'hold') ? `Holding at ${esc(a.atName)}.` : o === null || (o === undefined && a.order === 'judgement') ? `On its general's judgement: ${a.dest === a.at ? `staying at ${esc(a.atName)}` : `marching on ${esc(a.destName)}`}.` : `Marching on ${esc(placeName(to))}.`;
+  const pv = to ? march(state, id, to) : null, sg = pv?.siege;
+  const holds = o === 'hold' || (o === undefined && a.order === 'hold' && !a.walls?.ordered), goesIn = o === 'inside' || (o === undefined && !!a.walls?.ordered && !to);
+  const now = goesIn ? (a.inside ? `Inside the walls of ${esc(a.atName)}.` : `Going inside the walls of ${esc(a.atName)}.`) : holds ? `${a.inside ? 'Coming out to fight before' : 'Holding at'} ${esc(a.atName)}.` : o === null || (o === undefined && a.order === 'judgement') ? `On its general's judgement: ${a.inside ? `inside the walls of ${esc(a.atName)}` : a.dest === a.at ? `staying at ${esc(a.atName)}` : `marching on ${esc(a.destName)}`}.` : `Marching on ${esc(placeName(to))}${o?.inside ? ', to go inside the walls' : ''}.`;
   const what = pv ? [
     `${pv.turns} ${pv.turns === 1 ? 'turn' : 'turns'} away (${pv.path.length} ${pv.path.length === 1 ? 'province' : 'provinces'}, ${pv.reach} a turn)`,
-    pv.enemy ? `${pv.enemy.men} thousand of the enemy stand there: ${LEAN[pv.odds.lean](pv.odds.by)}` : pv.hostileLand ? `no army there: your men would besiege it (walls ${pv.walls}${pv.siege ? `, ${pv.siege}% done` : ''})` : '',
+    pv.enemy ? `${men(pv.enemy.men)} of the enemy stand there: ${LEAN[pv.odds.lean](pv.odds.by)}` : '',
+    sg && sg.shieldedBy.length ? `it can be raided but not held while ${sg.shieldedBy.map(placeName).join(' and ')} ${sg.shieldedBy.length === 1 ? 'stands' : 'stand'}` : sg ? `${men(sg.men)} men inside${sg.men > 0 ? `, who fight as ${men(sg.as)} behind the walls` : ''}; ${siegeWords(sg)}${pv.done ? `; ${pv.done}% done` : ''}` : '',
     v.season === 'winter' && pv.path.length ? 'a winter march costs men' : '',
   ].filter(Boolean).join('; ') : '';
+  const camp = !to && a.camp ? `<p class="hint">The siege of ${esc(a.atName)} is ${a.camp.done}% done: ${men(a.camp.men)} men inside fight as ${men(a.camp.as)}. ${capFirst(siegeWords(a.camp))}. Choose to starve or storm on the War page.</p>` : '';
+  const w = a.walls, rest = a.joins.length ? a.joins.map((j) => `<button data-act="army-join" data-id="${esc(j.id)}">Join your ${j.rank} army<small>it stands here too</small></button>`).join('') : '';
+  const L = a.leader, led = { ruler: 'the ruler', marshal: 'your marshal', son: L.name ? `your son ${esc(L.name)}` : 'your son', captain: 'a captain' }[L.who];
   return `<div class="card"><div class="cardhead"><h2>Your ${a.rank} army</h2><button class="chip" data-act="army-done" aria-label="close">✕</button></div>
-    <p class="facts">${a.men} thousand at ${esc(a.atName)}, led by ${esc(a.leader)}. ${now}</p>
-    ${what ? `<p class="hint">${esc(what)}.</p>` : ''}
-    <p class="hint">Tap any province to march there; tap where it stands to hold.</p>
-    <div class="acts"><button data-act="army-hold" class="${o === 'hold' ? 'on' : ''}">Hold here</button><button data-act="army-judge" class="${o === null ? 'on' : ''}">Leave it to the general<small>it moves by the rule every general follows</small></button></div>
-    ${endButton(v)}</div>`;
+    <p class="facts">${men(a.men)} men at ${esc(a.atName)}, led by ${led} (martial ${Math.round(L.mar)}). ${now}</p>
+    ${what ? `<p class="hint">${esc(what)}.</p>` : ''}${camp}
+    <p class="hint">Tap any province to march there.</p>
+    <div class="acts"><button data-act="army-hold" class="${holds ? 'on' : ''}">${a.inside ? 'Come out and fight' : 'Hold here'}</button>
+      ${w ? `<button data-act="army-inside" class="${goesIn ? 'on' : ''}">Go inside the walls<small>beside ${men(w.garrison)} of the garrison; each man fights as ${Math.round(w.behind * 100) / 100}</small></button>` : ''}
+      <button data-act="army-judge" class="${o === null || (o === undefined && a.order === 'judgement') ? 'on' : ''}">Leave it to the general<small>it moves by the rule every general follows</small></button>${rest}</div>
+    ${splitBox(a)}${endButton(v)}</div>`;
 }
-
+/** How long a siege takes, and the storm's odds, in words. */
+const siegeWords = (g) => `starved out in ${g.turns} ${g.turns === 1 ? 'half-year' : 'half-years'}${g.men > 0 ? `; ${g.storm.now ? 'stormed now' : 'stormed once its stores run low'}: ${LEAN[g.storm.lean](g.storm.by)}` : ''}`;
+/** Splitting an army (FRAME-strongholds): how many go, whether the men-at-arms go with them, and
+ *  whether they stay behind to join a garrison. Done at once; it costs no turn. */
+let splitPart = 50, splitGuard = false;
+function splitBox(a) {
+  if (a.split.why) return `<p class="hint">It cannot be split: ${esc(a.split.why)}.</p>`;
+  const low = Math.min(50, Math.ceil((100 * a.split.least) / a.split.men)), part = Math.max(low, Math.min(100 - low, splitPart));
+  const mine = `${men((a.split.men * part) / 100)}`;
+  return `<details class="split"><summary>Split this army</summary>
+    <div class="slide"><label><span>Men who leave it</span><b data-show="split">${mine}</b></label><input type="range" min="${low}" max="${100 - low}" step="1" value="${part}" data-split="${a.split.men}" aria-label="men who leave it"></div>
+    <div class="acts">${a.split.guard ? `<button data-act="army-guard" class="${splitGuard ? 'on' : ''}">${splitGuard ? '✓ ' : ''}The men-at-arms go with them</button>` : ''}
+      <button data-act="army-split" data-part="${part}">Make a new army<small>a captain leads it unless a son or the marshal is free</small></button>
+      ${a.walls ? `<button data-act="army-leave" data-part="${part}">Leave them in the garrison<small>they go inside the walls and stay</small></button>` : ''}</div></details>`;
+}
+/** A town's walls and the men behind them (armies.js siegeView): how they fight, how long they hold. */
+function holdBox(pv) {
+  const h = pv.hold;
+  if (!h || pv.occupied || !(h.full > 0)) return '';
+  const as = h.as ?? h.men * h.behind, half = Math.ceil(h.lasts);
+  const lines = [`${men(h.men)} men inside, who fight as ${men(as)} behind ${h.walls ? `walls of ${h.walls}` : 'no walls'}${h.keep ? ' and a keep' : ''}`,
+    h.turns ? `stores for ${h.turns} more ${h.turns === 1 ? 'half-year' : 'half-years'}` : `stores for about ${half} ${half === 1 ? 'summer' : 'summers'} of siege`,
+    h.guards.length ? `while it stands, nobody can hold ${h.guards.map((x) => esc(placeName(x))).join(', ')}` : '',
+    h.shieldedBy.length ? `shielded: it can be raided, not held, until ${h.shieldedBy.map((x) => esc(placeName(x))).join(' and ')} ${h.shieldedBy.length === 1 ? 'falls' : 'fall'}` : ''].filter(Boolean);
+  return `<p class="facts">${lines.map(capFirst).join('. ')}.</p>`;
+}
+function raiseBox(pv) {
+  const r = pv.raise;
+  return !r || (r.why && !/field/.test(r.why)) ? '' : `<div class="acts"><button data-act="army-raise" data-pid="${pv.id}" ${r.why ? 'disabled' : ''}>Raise an army here<small>${r.why ? esc(r.why) : `${men(r.men)} men still at home, under a captain`}</small></button></div>`;
+}
 const ACTION_FIELD = { build: 'build', walls: 'walls', post: 'post', war: 'war', marry: 'marry', vassalize: 'vassalize', integrate: 'integrate' };
 function provinceCard(v, pid) {
   const pv = provinceView(state, pid);
@@ -884,7 +921,7 @@ function provinceCard(v, pid) {
     pv.occupied ? `<span class="bad">occupied by ${esc(pv.occupied)}</span>` : '',
     pv.plague ? (pv.plague.now ? `<span class="bad">the plague is here until ${pv.plague.until}; scarred until ${pv.plague.scar} (dues −${pv.plague.tax}%, levy −${pv.plague.levy}%)</span>` : `scarred by the plague until ${pv.plague.scar} (dues −${pv.plague.tax}%, levy −${pv.plague.levy}%)`) : '',
     pv.siege > 0 ? `<span class="bad">besieged, ${r0(pv.siege * 100)}% of the way</span>` : '',
-    o?.mine ? `loyalty ${pv.loyalty}; it weighs ${pv.cost} on your authority` : o ? `strength ${o.power}; ${pv.distance} ${pv.distance === 1 ? 'step' : 'steps'} from your capital` : '',
+    o?.mine ? `loyalty ${pv.loyalty}; it weighs ${pv.cost} on your authority` : o ? `strength ${men(o.power)} men; ${pv.distance} ${pv.distance === 1 ? 'step' : 'steps'} from your capital` : '',
     pv.sway.length ? `trade influence: ${pv.sway.map((x) => `${esc(x.name)} ${x.share}%`).join(', ')}` : '',
   ].filter(Boolean);
   let acts = '';
@@ -896,10 +933,10 @@ function provinceCard(v, pid) {
     acts = `<div class="acts">${strike}${pv.actions.map((a) => actionButton(a)).join('')}</div><p class="hint">Gold ${p.gold}; after this turn's plan, ${p.left}.</p>`;
   }
   const here = (v.armies || []).filter((a) => a.at === pid);
-  const armiesHere = here.length ? `<p class="facts">${here.map((a) => `${a.mine ? 'Your' : `${esc(a.name)}'s`} ${a.rank} army, ${a.men} thousand${a.foe ? ' (the enemy)' : ''}`).join('. ')}.</p>
+  const armiesHere = here.length ? `<p class="facts">${here.map((a) => `${a.mine ? 'Your' : `${esc(a.name)}'s`} ${a.rank} army, ${men(a.men)} men${a.inside ? ' inside the walls' : ''}${a.foe ? ' (the enemy)' : ''}`).join('. ')}.</p>
     ${here.filter((a) => a.mine).map((a) => `<button class="primary" data-act="army" data-id="${esc(a.id)}">Command your ${a.rank} army</button>`).join(' ')}` : '';
   return `<div class="card"><div class="cardhead"><h2>${esc(pv.name)}</h2><button class="chip" data-act="unsel" aria-label="close">✕</button></div>
-    <p class="facts">${facts.join('. ')}.</p>${armiesHere}${acts}${slotsBox(pv)}${endButton(v)}</div>`;
+    <p class="facts">${facts.join('. ')}.</p>${holdBox(pv)}${armiesHere}${raiseBox(pv)}${acts}${slotsBox(pv)}${endButton(v)}</div>`;
 }
 /** A province's building slots: what stands, what is rising, and (in your own) what could be
  *  raised, each with its price, its time and what it does. One building a turn, realm-wide. */
@@ -994,7 +1031,7 @@ function courtTab(v, p) {
   const page = sub.court;
   return `<h2>The court, ${v.season} ${v.year}</h2>${nav}${guideCard(v)}
     ${page === 'matters' ? `${houseNotices(v)}${v.liege ? `<section class="box"><h3>Your liege: ${esc(v.liege.name)}</h3>
-      <p>Favour ${v.liege.favour}. A fifth of your income goes to him as tribute. His strength ${v.liege.power} thousand, yours ${v.liege.mine}; ${v.liege.grip >= 0 ? 'his grip on his realm holds' : '<b>his grip on his realm is failing</b>'}.</p>
+      <p>Favour ${v.liege.favour}. A fifth of your income goes to him as tribute. His strength ${men(v.liege.power)} men, yours ${men(v.liege.mine)}; ${v.liege.grip >= 0 ? 'his grip on his realm holds' : '<b>his grip on his realm is failing</b>'}.</p>
       <button data-act="rebel" class="${plan.rebel ? 'on' : ''}" ${v.liege.rise ? 'disabled' : ''}>${plan.rebel ? '✓ ' : ''}Rise against him<small>${v.liege.rise ? esc(v.liege.rise) : 'the bond is broken and war declared; his friends may stand with him'}</small></button></section>` : ''}
     ${mattersBox(v)}` : ''}
     ${page === 'council' ? councilBox(v) : ''}
@@ -1006,7 +1043,7 @@ function courtTab(v, p) {
     </section>
     ${(() => { const mg = p.mercs?.gold || 0, net = r.purse.net - mg; return `<section class="box"><h3>This half-year: ${net >= 0 ? '+' : '−'}${Math.abs(net)} gold</h3>
       <ul class="kv">${r.purse.lines.map((l) => `<li><span>${esc(l.what[0].toUpperCase() + l.what.slice(1))}</span><b>${l.gold > 0 ? '+' : l.gold < 0 ? '−' : ''}${Math.abs(l.gold)}</b></li>`).join('')}
-        ${p.mercs?.war ? `<li class="${mg ? 'bad' : ''}"><span>Mercenaries while at war: ${mg ? `${p.mercs.men} thousand men` : 'none this half-year'} <small>your standing order keeps ${p.mercs.keep} gold back, a third of what the plan leaves or at least its reserve <button class="chip small" data-tab="war">Change</button></small></span><b>${mg ? `−${mg}` : '0'}</b></li>` : ''}</ul>`; })()}
+        ${p.mercs?.war ? `<li class="${mg ? 'bad' : ''}"><span>Mercenaries while at war: ${mg ? `${men(p.mercs.men)} men` : 'none this half-year'} <small>your standing order keeps ${p.mercs.keep} gold back, a third of what the plan leaves or at least its reserve <button class="chip small" data-tab="war">Change</button></small></span><b>${mg ? `−${mg}` : '0'}</b></li>` : ''}</ul>`; })()}
       <p class="hint">What comes in and goes out besides the plan, as the realm stands now. It changes as the army fills, land changes hands, routes are cut and matters are answered.${p.mercs && !p.mercs.war ? ` If war comes, your standing order hires mercenaries with all but a third of the treasury, at once and every half-year it lasts (War tab).` : ''}</p>
       <p class="hint">Gold is paid in this order: piety, building, walls, then the trading post and patronage. What cannot be paid is not done, and the report says so.</p>
     </section>
@@ -1041,11 +1078,11 @@ function learningBox(v) {
 }
 function patronCard(v, o) {
   const mine = v.orders.find((x) => x.mine);
-  const about = (x) => `${x.men} thousand knights; patrons: ${x.patrons.length ? x.patrons.map(esc).join(', ') : 'none'}`;
+  const about = (x) => `${men(x.men)} knights; patrons: ${x.patrons.length ? x.patrons.map(esc).join(', ') : 'none'}`;
   if (mine) return `<p>Your house is a patron of ${ORDERS[mine.id]}: a chapter of its knights is stationed in your realm and fights for you against another faith. ${about(mine)}.</p>`;
   if (!Array.isArray(o.patron)) return `<p class="empty">${esc(o.patron.why)}.</p>${v.orders.map((x) => `<p class="hint">${ORDERS[x.id]}: ${about(x)}.</p>`).join('')}`;
   return `<p class="hint">A patron pays once and a little each half-year; a chapter of the order's knights is stationed in its realm and fights for it against another faith.</p>
-    <div class="acts">${o.patron.map((x) => `<button data-act="plan" data-kind="patron" data-id="${x.id}" class="${plan.patron === x.id ? 'on' : ''}">${plan.patron === x.id ? '✓ ' : ''}Patron of ${ORDERS[x.id]} <b>${x.cost} gold</b><small>then ${x.upkeep} gold a half-year; a chapter of ${x.chapter} thousand at home. ${x.men} thousand in the order; ${x.patrons} ${x.patrons === 1 ? 'patron' : 'patrons'}.</small></button>`).join('')}</div>`;
+    <div class="acts">${o.patron.map((x) => `<button data-act="plan" data-kind="patron" data-id="${x.id}" class="${plan.patron === x.id ? 'on' : ''}">${plan.patron === x.id ? '✓ ' : ''}Patron of ${ORDERS[x.id]} <b>${x.cost} gold</b><small>then ${x.upkeep} gold a half-year; a chapter of ${men(x.chapter)} at home. ${men(x.men)} in the order; ${x.patrons} ${x.patrons === 1 ? 'patron' : 'patrons'}.</small></button>`).join('')}</div>`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -1062,9 +1099,9 @@ function armyBox(v, folded = false) {
   // whole box folds below the war (in 1150 at war it pushed the war two screens down).
   const regBtn = (t) => `<button data-act="recruit" data-id="${t.id}" class="${plan.recruit === t.id ? 'on' : ''}" ${t.cost > spare && plan.recruit !== t.id ? 'disabled' : ''}>${plan.recruit === t.id ? '✓ ' : ''}${esc(t.name)}${t.own ? ' <span class="tag">your own</span>' : ''} <b>${icon('gold')}${t.cost}</b><small>best in ${t.best.map((k) => PLAN_WORD[k]).join(' and ')}${t.beatenBy ? `; beaten by ${esc(t.beatenBy)}` : ''}${t.siege ? `; each speeds a siege by ${t.siege}%` : ''}${t.plunder ? `; each raises a raid's plunder by ${t.plunder}%` : ''} · upkeep ${t.upkeep}</small></button>`;
   const can = a.types.filter((t) => t.cost <= spare || plan.recruit === t.id), cannot = a.types.filter((t) => !can.includes(t));
-  const head = `${icon('men')} Levy ${a.levy.men} thousand · men-at-arms ${a.regiments.length} of ${a.slots}`;
+  const head = `${icon('men')} Levy ${men(a.levy.men)} · men-at-arms ${a.regiments.length} of ${a.slots}`;
   const body = `
-    <p>${icon('men')} Levy ${a.levy.men} thousand${a.levy.men < a.levy.full ? ` of ${a.levy.full} (refilling)` : a.levy.men > a.levy.full ? ` (your land raises ${a.levy.full}; the rest drift home)` : ''}. Men-at-arms ${a.regiments.length} of ${a.slots} regiments; upkeep ${icon('gold')} ${a.upkeep} a half-year${a.levy.atWar ? ` (×${a.warUpkeep} at war)` : ''}.</p>
+    <p>${icon('men')} Levy ${men(a.levy.men)} men${a.levy.men < a.levy.full ? ` of ${men(a.levy.full)} (refilling)` : a.levy.men > a.levy.full ? ` (your land raises ${men(a.levy.full)}; the rest drift home)` : ''}. Men-at-arms ${a.regiments.length} of ${a.slots} regiments; upkeep ${icon('gold')} ${a.upkeep} a half-year${a.levy.atWar ? ` (×${a.warUpkeep} at war)` : ''}.</p>
     ${a.levy.weary ? `<p class="hint">The realm is ${a.levy.weary}% weary of war: the levy refills that much slower and every province's loyalty aims ${a.levy.wearyLoy} lower. Peace rests it; a realm past ${a.levy.wearyMax}% is slow to start a war.</p>` : ''}
     ${a.regiments.length ? `${refillAll(a, ref, dis)}<ul class="regs">${a.regiments.map((m) => `<li><span><b>${esc(m.name)}</b>${m.own ? ' <span class="tag">your own</span>' : ''}<small>${m.men} of ${m.full} men · upkeep ${m.upkeep}</small></span>
       ${`<span class="regacts">${m.refill ? `<button class="chip small ${ref.includes(m.id) ? 'on' : ''}" data-act="refill" data-id="${m.id}">${ref.includes(m.id) ? '✓ ' : ''}Refill ${m.refill}</button>` : ''}<button class="chip small ${dis.includes(m.id) ? 'on' : ''}" data-act="disband" data-id="${m.id}">${dis.includes(m.id) ? '✓ ' : ''}Disband</button></span>`}</li>`).join('')}</ul>` : '<p class="empty">No men-at-arms: your levy fights alone.</p>'}
@@ -1075,17 +1112,17 @@ function armyBox(v, folded = false) {
 function warTab(v) {
   const o = v.options;
   const declare = Array.isArray(o?.war) && o.war.length ? `<section class="box declare"><h3>Declare war</h3><p class="hint">Authority falls by ${o.war[0].cost} on declaring. War reaches any house with land within ${o.warReach} days' road of yours or your vassals', by land or sea. Or tap the realm on the map.</p>
-    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${x.power}${x.neighbour ? '' : '; beyond your border'}${x.tied ? '; married into your house' : ''}${x.pact ? `; <span class="bad">breaks your ${x.pact === 'alliance' ? 'alliance' : 'pact of peace'}</span>` : ''}</small></button>`).join('')}</div></section>`
+    <div class="acts">${o.war.map((x) => `<button data-act="plan" data-kind="war" data-id="${x.id}" class="${plan.war === x.id ? 'on' : ''}">${plan.war === x.id ? '✓ ' : ''}${esc(name(x.id))} <small>strength ${men(x.power)} men${x.neighbour ? '' : '; beyond your border'}${x.tied ? '; married into your house' : ''}${x.pact ? `; <span class="bad">breaks your ${x.pact === 'alliance' ? 'alliance' : 'pact of peace'}</span>` : ''}</small></button>`).join('')}</div></section>`
     : o?.war?.why ? `<p class="hint">No new war now: ${esc(o.war.why)}.</p>` : '';
   const st = { ...v.standing, ...standing };
   const mercs = `<section class="box"><h3>Mercenaries</h3><p class="hint">While you are at war, gold can buy men each turn.</p>${seg('hire', ['true', 'false'], String(st.hire), (x) => (x === 'true' ? `Hire them <small>${icon('gold')} keep a third back, at least ${st.hireKeep}</small>` : 'Hire none'), 'data-stand')}</section>`;
   const mine = (v.armies || []).filter((a) => a.mine);
-  const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => a.contingent ? `<li><span><b>With the ${esc(a.contingent.host)} host</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.contingent.joined ? 'marching with the host' : 'marching to join it'}; it takes no orders from you</small></span></li>` : `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${a.men} thousand at ${esc(a.atName)} · ${a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
+  const field = mine.length ? `<section class="box"><h3>Your armies in the field</h3><ul class="regs">${mine.map((a) => a.contingent ? `<li><span><b>With the ${esc(a.contingent.host)} host</b><small>${men(a.men)} men at ${esc(a.atName)} · ${a.contingent.joined ? 'marching with the host' : 'marching to join it'}; it takes no orders from you</small></span></li>` : `<li><span><b>${a.rank[0].toUpperCase() + a.rank.slice(1)} army</b><small>${men(a.men)} men at ${esc(a.atName)} · ${a.inside ? 'inside the walls' : a.order === 'hold' ? 'holding' : a.order === 'march' ? `marching on ${esc(a.destName)}` : `general's judgement: ${a.dest === a.at ? 'staying' : `to ${esc(a.destName)}`}`}</small></span><button class="chip small" data-act="army" data-id="${esc(a.id)}">Command</button></li>`).join('')}</ul>
     <details class="why"><summary class="hint">How armies move</summary><p class="hint">Armies are raised when war comes and go home with peace. Each moves up to ${mine.find((a) => a.reach)?.reach ?? 2} provinces a turn; hostile armies in one province fight.</p></details></section>` : '';
   // At peace the list of houses within war's reach can run long (Byzantium's, in 1105): past six
   // it folds behind its count.
   const declarePeace = declare && declare.startsWith('<section') && o.war.length > 6 ? declare.replace('<section class="box declare"><h3>Declare war</h3>', `<details class="box declare fold"><summary><h3>Declare war</h3> <small>${o.war.length} houses within reach</small></summary>`).replace(/<\/section>$/, '</details>') : declare;
-  if (!v.wars?.length) return `<h2>War</h2><p class="empty">You are at peace. Your strength: ${v.realm?.power ?? 0} thousand, with a levy of ${v.realm?.levy ?? 0}.</p>${declarePeace}${armyBox(v)}${endButton(v)}`;
+  if (!v.wars?.length) return `<h2>War</h2><p class="empty">You are at peace. Your strength: ${men(v.realm?.power ?? 0)} men, with a levy of ${men(v.realm?.levy ?? 0)}.</p>${declarePeace}${armyBox(v)}${endButton(v)}`;
   // FRAME-phase3 C (approved 2026-12-08): a war being fought opens the page; the army, the
   // mercenaries and another declaration follow, folded.
   const declareFold = declare && declare.startsWith('<section') ? declare.replace('<section class="box declare"><h3>Declare war</h3>', `<details class="box declare fold"><summary><h3>Declare another war</h3> <small>${o.war.length} within reach</small></summary>`).replace(/<\/section>$/, '</details>') : declare;
@@ -1102,17 +1139,16 @@ function warCard(v, w) {
   const ord = { ...w.orders, ...(plan.campaign?.[w.key] || {}) };
   const sent = (list) => r0(list.reduce((a, x) => a + x.sends + x.knights, 0) * 10) / 10;
   const toward = (f) => (f >= 0.75 ? 'nearly all the way' : f >= 0.5 ? 'more than halfway' : f >= 0.25 ? 'a quarter of the way or more' : 'a little way');
-  const side = (list) => list.map((x) => `${esc(x.name)} ${x.sends}${x.sends !== x.men ? ` <small>of ${x.men}</small>` : ''}${x.knights ? ` <small>+${x.knights} knights</small>` : ''}`).join(', ');
   const lead = w.score.ours - w.score.theirs, need = w.score.decisive;
   const bar = Math.max(-1, Math.min(1, lead / need));
   const aim = ord.target || w.targets.find((t) => t.general)?.id;
   return `<section class="box war"><h3>${w.holy ? `Holy war on ${esc(w.goal)}: ` : ''}${w.attacker ? 'Your war on' : 'Defending against'} ${esc(w.foe.name)}</h3>
-    <p class="hint">Since ${w.since}. It ends by ${w.since + w.max / 2} at the latest.</p>
-    <p>${icon('men')} You send ${sent(w.ours)} thousand; they send ${sent(w.theirs)}.</p>
+    <p class="hint">${w.met ? `Since ${w.since}. It ends by ${w.by} at the latest.` : `Declared in ${w.since}. No army has reached the enemy yet: the war's ${w.max / 2} years are counted from that day.`}</p>
+    <p>${icon('men')} You send ${men(sent(w.ours))} men; they send ${men(sent(w.theirs))}.</p>
     <div class="score"><span style="--l:${50 + Math.min(0, bar) * 50}%;--r:${50 - Math.max(0, bar) * 50}%"></span></div>
     <p><b>${bar >= 1 ? 'You have won it' : bar <= -1 ? 'They have won it' : Math.abs(bar) < 0.1 ? 'Neither side is ahead' : bar > 0 ? `You are ${toward(bar)} to victory` : `They are ${toward(-bar)} to victory`}.</b> <small>Holding their land and winning battles moves it.</small></p>
     ${w.threatened.length ? `<p class="bad">Your land under attack: ${w.threatened.map((t) => `${esc(t.name)}${t.held ? ` (held by ${esc(t.held)})` : ` (siege ${r0(t.siege * 100)}%)`}`).join(', ')}.</p>` : ''}
-    ${w.lead ? `<h4>Where to strike</h4>${w.targets.length ? foldTail([...w.targets].sort((a, b) => (b.id === aim) - (a.id === aim)), STRIKE_SHOWN, () => false, 'More within reach', (t) => `<button data-act="aim" data-war="${esc(w.key)}" data-pid="${t.id}" class="${aim === t.id ? 'on' : ''}">${aim === t.id ? '✓ ' : ''}${esc(t.name)}${t.ours ? ' (yours, to retake)' : ''} <small>${t.ours ? '' : `${esc(t.owner)}${t.capital ? "'s capital" : ''}; `}walls ${t.walls}, wealth ${t.dev}${t.siege > 0 ? `; siege ${r0(t.siege * 100)}%` : ''}${t.general ? "; your general's choice" : ''}</small></button>`) : '<p class="empty">Nothing within reach to strike.</p>'}`
+    ${w.lead ? `<h4>Where to strike</h4>${w.targets.length ? foldTail([...w.targets].sort((a, b) => (b.id === aim) - (a.id === aim)), STRIKE_SHOWN, () => false, 'More within reach', (t) => `<button data-act="aim" data-war="${esc(w.key)}" data-pid="${t.id}" class="${aim === t.id ? 'on' : ''}">${aim === t.id ? '✓ ' : ''}${esc(t.name)}${t.ours ? ' (yours, to retake)' : ''} <small>${t.ours ? '' : `${esc(t.owner)}${t.capital ? "'s capital" : ''}; `}walls ${t.walls}${t.hold.keep ? ', a keep' : ''}, ${men(t.hold.garrison)} inside, wealth ${t.dev}${t.guards.length ? `; it shields ${esc(t.guards.slice(0, 2).join(', '))}${t.guards.length > 2 ? ` and ${t.guards.length - 2} more` : ''}` : ''}${t.siege > 0 ? `; siege ${r0(t.siege * 100)}%` : ''}${t.general ? "; your general's choice" : ''}</small></button>`) : '<p class="empty">Nothing within reach to strike.</p>'}`
       : `<p class="hint">${esc(w.ours[0].name)} leads your side and chooses where to strike.</p>`}
     <h4>How much of your army to send</h4>
     ${seg(w.key, w.commits, ord.commit || 'normal', (x) => ({ light: 'Light<small>half the usual; fewer losses</small>', normal: 'Usual', full: 'Everything<small>all of it; heavier losses</small>' })[x], 'data-commit')}
@@ -1120,6 +1156,7 @@ function warCard(v, w) {
       <div class="acts plans">${w.plans.map((p) => { const on = (ord.plan || 'pitched') === p.id; return `<button data-act="plan-war" data-war="${esc(w.key)}" data-id="${p.id}" class="${on ? 'on' : ''}"><span>${on ? '✓ ' : ''}${PLAN[p.id].name}</span>${p.beats.length ? `<small>beats ${p.beats.map((x) => PLAN[x].short).join(', ')}</small>` : p.beatenBy.length ? `<small>loses to ${p.beatenBy.map((x) => PLAN[x].short).join(', ')}</small>` : ''}</button>`; }).join('')}</div>
       ${(() => { const p = w.plans.find((x) => x.id === (ord.plan || 'pitched')); return p ? `<p class="hint">${capFirst(PLAN[p.id].what)}.${p.beatenBy.length ? ` Loses to ${p.beatenBy.map((x) => PLAN[x].short).join(' and ')}.` : ''}</p>` : ''; })()}
       ${w.theirPlan ? `<p><b>Your scouts report they favour ${esc(PLAN[w.theirPlan].name.toLowerCase())}.</b></p>` : ''}<details class="why"><summary class="hint">How the plans meet</summary><ul class="hint">${w.plans.map((p) => `<li><b>${PLAN[p.id].name}:</b> ${PLAN[p.id].what}.</li>`).join('')}</ul><p class="hint">They choose their plan at the same moment; neither side sees the other's${w.theirPlan ? '' : ' (a marshal sent to scout them would tell you)'}. The plan that beats the other's fights a third harder.</p></details>
+      <h4>How to take a town</h4>${seg(w.key, ['judge', 'starve', 'storm'], ord.take || 'judge', (x) => ({ judge: "General's judgement<small>storms when the odds are good</small>", starve: 'Starve it out<small>slow; a camp loses a few men</small>', storm: 'Storm it<small>quick; costs up to a third</small>' })[x], 'data-take')}
       <h4>Who leads</h4>${seg(w.key, ['ruler', 'captain'], ord.lead || 'ruler', (x) => (x === 'ruler' ? `${esc(w.ruler.name || 'The ruler')} in person<small>martial ${w.ruler.martial}; may fall in battle</small>` : `A captain<small>martial ${w.captain}; the ruler stays safe</small>`), 'data-lead')}` : ''}
     ${w.battles.length ? (() => { const li = (e) => { const [t, tone] = say(e, name); return `<li class="${tone}">${e.year}: ${esc(t)}</li>`; };
       return `<h4>The last battle</h4><ul class="report">${li(w.battles[0])}</ul>${w.battles.length > 1 ? `<details class="fold"><summary class="hint">${w.battles.length - 1} earlier ${w.battles.length === 2 ? 'battle' : 'battles'}</summary><ul class="report">${w.battles.slice(1).map(li).join('')}</ul></details>` : ''}`; })() : ''}
@@ -1280,7 +1317,7 @@ const LEDGER = {
     ['sway', 'Sway', (r) => r.standing.sway, (r) => r.standing.sway]] },
   strength: { name: 'Strength', sort: 'power', cols: [
     ['power', 'Strength', (r) => r.strength.power, (r) => r.strength.power],
-    ['men', 'Levy', (r) => r.strength.men, (r) => r.strength.men],
+    ['men', 'Levy', (r) => men(r.strength.men), (r) => r.strength.men],
     ['maa', 'Men-at-arms', (r) => r.strength.maa, (r) => r.strength.maa],
     ['armies', 'Armies out', (r) => r.strength.armies || '', (r) => r.strength.armies],
     ['wars', 'At war with', (r) => esc(r.strength.wars.join(', ')), (r) => r.strength.wars.length]] },
@@ -1356,7 +1393,7 @@ function diploTab(v) {
   const on = (id) => plan.deal?.with === id;
   const status = (x) => [x.war && '<span class="bad">at war</span>', x.vassal && 'your vassal', x.tied && 'married into your house', x.truce && `truce until ${x.truce}`,
     ...x.pacts.map((p) => `${p.kind === 'alliance' ? 'your ally' : 'a pact of peace'} until ${p.until}`)].filter(Boolean).join(' · ');
-  const row = (x) => `<button data-act="lhouse" data-id="${x.id}" class="${on(x.id) ? 'on' : ''}">${on(x.id) ? '✓ ' : ''}${esc(x.name)} <b class="mood">${MOOD(x.attitude)} ${x.attitude > 0 ? '+' : ''}${x.attitude}</b><small>strength ${x.power}${x.neighbour ? ' · your neighbour' : ''}${status(x) ? ` · ${status(x)}` : ''}</small></button>`;
+  const row = (x) => `<button data-act="lhouse" data-id="${x.id}" class="${on(x.id) ? 'on' : ''}">${on(x.id) ? '✓ ' : ''}${esc(x.name)} <b class="mood">${MOOD(x.attitude)} ${x.attitude > 0 ? '+' : ''}${x.attitude}</b><small>strength ${men(x.power)} men${x.neighbour ? ' · your neighbour' : ''}${status(x) ? ` · ${status(x)}` : ''}</small></button>`;
   // At most ten near houses in view, those you deal with first (the engine's order); the rest of
   // the near and every further house fold below (Byzantium's list ran to 4.9 screens, FRAME-phase3).
   const nearAll = d.list.filter((x) => x.near), shown = nearAll.slice(0, 10);
@@ -1606,6 +1643,7 @@ function campaignOf(key) { plan.campaign ||= {}; return (plan.campaign[key] ||= 
 app.addEventListener('input', (e) => { const f = e.target.dataset?.cfield; if (f && f !== 'start' && creator) creator[f] = e.target.value; });
 // A deal's gold and tribute sliders: the figure moves as the bar does, the reckoning when it is let go.
 app.addEventListener('input', (e) => { const d = e.target.dataset; if (d?.deal) { const b = app.querySelector(`[data-show="${d.deal}-${d.from}"]`); if (b) b.textContent = e.target.value; } });
+app.addEventListener('input', (e) => { const d = e.target.dataset; if (d?.split) { splitPart = +e.target.value; const b = app.querySelector('[data-show="split"]'); if (b) b.textContent = men((d.split * splitPart) / 100); for (const x of app.querySelectorAll('[data-part]')) x.dataset.part = splitPart; } });
 app.addEventListener('change', (e) => { const d = e.target.dataset; if (d?.deal && ledgerOpen) { setMoney(d.deal, d.from, +e.target.value); modal = houseSheet(view(state), ledgerOpen); render(); } });
 app.addEventListener('change', (e) => {
   const seat = e.target.dataset?.ctarget;
@@ -1613,7 +1651,7 @@ app.addEventListener('change', (e) => {
 });
 app.addEventListener('change', (e) => { const f = e.target.dataset?.cfield; if (['start', 'kingdom', 'pid'].includes(f) && creator) { creator[f] = e.target.value; if (f === 'kingdom') creator.pid = null; modal = creatorSheet(); title(); } });
 app.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-mode],[data-zoom],[data-cset],[data-cstep],[data-look],[data-hard]');
+  const t = e.target.closest('[data-act],[data-tab],[data-action],[data-set],[data-stand],[data-commit],[data-stance],[data-lead],[data-take],[data-mode],[data-zoom],[data-cset],[data-cstep],[data-look],[data-hard]');
   if (!t || busy) return;
   if (t.dataset.act === 'scrim' && (e.target !== t || openCards(V || {}).length && modal && modal.includes('data-act="card"'))) return;   // a tap inside the sheet, or past a card that must be answered
   busy = true;
@@ -1636,6 +1674,7 @@ app.addEventListener('click', (e) => {
     else if (ds.commit) { campaignOf(ds.commit).commit = ds.val; }
     else if (ds.stance) { campaignOf(ds.stance).stance = ds.val; }
     else if (ds.lead) { campaignOf(ds.lead).lead = ds.val; }
+    else if (ds.take) { campaignOf(ds.take).take = ds.val; }
     else if (ds.action && openCards(V).length) { modal = cardSheet(V); }
     else if (ds.action) {
       const d = decisions(), gold0 = V.realm?.gold;
@@ -1742,9 +1781,28 @@ app.addEventListener('click', (e) => {
         plan.family = was && was.act === a && was.to === to ? list : [...list, { i, act: a, ...(to ? { to } : {}) }];
       }
       else if (act === 'unplan') { if (ds.kind === 'family') plan.family = (plan.family || []).filter((x) => x.i !== +ds.id); else if (ds.kind === 'release') plan.release = (plan.release || []).filter((x) => x !== ds.id); else if (ds.kind === 'piety') plan.piety = false; else plan[ds.kind] = undefined; }
-      else if (act === 'army') { armySel = ds.id; sel = null; tab = 'map'; }
+      else if (act === 'army') { splitPart = 50; splitGuard = false; armySel = ds.id; sel = null; tab = 'map'; }
       else if (act === 'army-done') { armySel = null; }
       else if (act === 'army-hold') { (plan.armies ||= {})[armySel] = 'hold'; }
+      else if (act === 'army-inside') { (plan.armies ||= {})[armySel] = 'inside'; }
+      else if (act === 'army-guard') { splitGuard = !splitGuard; }
+      else if (act === 'army-split' || act === 'army-leave') {
+        const from = armySel, before = new Set(state.armies.map((x) => x.id)), res = splitArmy(state, from, Number(ds.part) / 100, splitGuard);
+        if (!res.why) {
+          state = res.state; splitPart = 50; splitGuard = false;
+          const made = state.armies.find((x) => !before.has(x.id));
+          if (act === 'army-leave') (plan.armies ||= {})[made.id] = 'inside'; else armySel = made.id;
+          save();
+        }
+      }
+      else if (act === 'army-join') {
+        const res = joinArmies(state, armySel, ds.id);
+        if (!res.why) { state = res.state; const left = new Set(state.armies.map((x) => x.id)); for (const k in plan.armies || {}) if (!left.has(k)) delete plan.armies[k]; if (!left.has(armySel)) armySel = ds.id; save(); }
+      }
+      else if (act === 'army-raise') {
+        const before = new Set(state.armies.map((x) => x.id)), res = raiseArmy(state, ds.pid);
+        if (!res.why) { state = res.state; armySel = state.armies.find((x) => !before.has(x.id)).id; sel = null; save(); }
+      }
       else if (act === 'army-judge') { (plan.armies ||= {})[armySel] = null; }
       else if (act === 'cjudge') { plan.council ||= {}; plan.council.tasks ||= {}; plan.council.tasks[ds.seat] = null; }
       else if (act === 'ctask') { plan.council ||= {}; plan.council.tasks ||= {}; const cur = plan.council.tasks[ds.seat] ?? V.council.seats.find((x) => x.seat === ds.seat).task; plan.council.tasks[ds.seat] = { id: ds.id, at: cur?.id === ds.id ? cur.at : null }; }

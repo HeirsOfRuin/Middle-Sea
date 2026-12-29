@@ -16,7 +16,7 @@ import { ROUTES as ROUTE_DATA } from '../data/trade.js';
 const ROUTE_NAMES = new Proxy({}, { get: (_, id) => ROUTE_DATA.find((r) => r.id === id)?.name });
 import { budget, warBar } from './turn.js';
 import { answersGold } from './matters.js';
-import { aheadIn, BEATS, canAttack, commitOf, excuse, occupiedValue, PLANS, sidesWith, targets, warKey } from './war.js';
+import { aheadIn, BEATS, canAttack, commitOf, excuse, metAt, occupiedValue, PLANS, sidesWith, targets, warAge, warKey } from './war.js';
 import { adult, alive, annual, boundTo, inReach, neighbours, provsOf, tied } from './world.js';
 import { attitude, cannotPact, chanceOf, pactable, pactsOf } from './pacts.js';
 import { AIM, SEATS, TASKS, seatTask } from './council.js';
@@ -30,13 +30,15 @@ import { actBar, gone, matchChance, STATS } from './family.js';
 import { nTies } from './diplomacy.js';
 import { appraise, dealBar, itemBar, tributesOf } from './deals.js';
 import { ADJ } from './geo.js';
-import { armyMen, hostOf, judge, mercKeepOf, mercsFor, reachOf, road } from './armies.js';
+import { armyMen, holdView, hostOf, judge, leaderOf, levyOf, mercKeepOf, mercsFor, raiseBar, reachOf, reserve, road, siegeView, splitBar } from './armies.js';
+import { garrisonMax } from './strongholds.js';
 import { cannotRaise, cannotStudy, has, provFx, realmFx, researchPoints, slotsOf, techCost } from './tech.js';
 import { ADVANCES, ADVANCE_IDS, BRANCHES } from '../data/advances.js';
 import { BUILDINGS, BUILDING_IDS } from '../data/buildings.js';
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const year = (t) => yearOf(t);
+const full = (k) => (Math.round(k * 10) * 100).toLocaleString('en');   // men, counted in full
 const when = (t) => ({ year: year(t), season: t % 2 === 0 ? 'winter' : 'summer' });
 /** A province's name on the screen, from its id. */
 export const placeName = (pid) => pid.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
@@ -77,7 +79,7 @@ export function wars(s) {
   return s.wars.filter((w) => w.a.includes(me.id) || w.d.includes(me.id)).map((w) => {
     const side = w.a.includes(me.id) ? 'a' : 'd', foe = side === 'a' ? 'd' : 'a';
     const lead = w[side][0] === me.id;
-    const len = s.t - w.t0;
+    const len = warAge(s, w), met = metAt(w);
     const oMine = occupiedValue(s, w, side), oFoe = occupiedValue(s, w, foe);
     const sMine = oMine + w.score[side], sFoe = oFoe + w.score[foe];
     // What each realm sends: its army times its share (the rule in war.js summer), before the
@@ -87,19 +89,19 @@ export function wars(s) {
       sends: r1((s.armies || []).find((x) => x.owner === id && x.holy === warKey(w))?.own ?? (s.realms[id]?.men || 0) * commitOf(w, id, w.shares?.[id] ?? (i > 0 ? D.allyCommit : k === 'a' ? D.commit : D.defCommit))),
       knights: r1(FAMILY[s.realms[w[k === 'a' ? 'd' : 'a'][0]]?.faith] !== 'christian' ? orderMen(s, s.realms[id]) : 0) }));
     const tgt = lead ? targets(s, w, side) : [];
-    const myOrders = { target: null, commit: 'normal', stance: 'press', plan: null, lead: 'ruler', ...(w.orders?.[me.id] || {}) };
+    const myOrders = { target: null, commit: 'normal', stance: 'press', plan: null, take: null, lead: 'ruler', ...(w.orders?.[me.id] || {}) };
     const general = tgt[0] || null;
     const threatened = provsOf(s, me.id).filter((pid) => s.prov[pid].siege > 0 || s.prov[pid].occ).map((pid) => ({ id: pid, name: placeName(pid), siege: r1(s.prov[pid].siege), held: s.prov[pid].occ ? realmName(s, s.prov[pid].occ) : null }));
     return {
       key: warKey(w), side, lead, attacker: side === 'a',
       foe: { id: w[foe][0], name: realmName(s, w[foe][0]) },
       holy: w.holy || null, goal: w.target ? placeName(w.target) : null,
-      since: year(w.t0), length: len, max: D.warMax,
+      since: year(w.t0), length: len, max: D.warMax, met: met !== null, by: year(met === null ? w.t0 + D.neverMet : met + D.warMax),
       ours: strength(side), theirs: strength(foe),
       score: { ours: r1(sMine), theirs: r1(sFoe), held: { ours: r1(oMine), theirs: r1(oFoe) }, decisive: D.warScore },
-      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won ${D.battleScore}), a capital falls, ${D.warMax / 2} years pass, or ${D.whiteIdle / 2} years pass with no battle, no siege pressed and no land held.`,
+      ends: `It ends when one side leads by ${D.warScore} (land held counts by its wealth, each battle won ${D.battleScore}), a capital falls, ${D.warMax / 2} years pass from the first meeting, or ${D.whiteIdle / 2} years pass with no march on the enemy, no battle, no siege pressed and no land held.`,
       targets: tgt.map((pid) => ({ id: pid, name: placeName(pid), owner: realmName(s, s.prov[pid].owner), walls: s.prov[pid].walls, dev: s.prov[pid].dev,
-        siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general })),
+        siege: r1(s.prov[pid].siege), ours: s.prov[pid].owner === me.id, capital: s.realms[s.prov[pid].owner]?.capital === pid, general: pid === general, hold: holdView(s, pid), guards: holdView(s, pid).guards.map(placeName) })),
       threatened,
       orders: myOrders,
       battles: s.log.filter((e) => e.kind === 'battle' && e.foe === w[foe][0] && e.t >= w.t0).slice(-4).reverse().map((e) => ({ ...e, year: year(e.t), place: e.at ? placeName(e.at) : null, byName: e.by ? realmName(s, e.by) : null })),
@@ -306,6 +308,8 @@ export function province(s, pid, options = null) {
     // The plague here (1347): stricken now, or scarred (dues and levy cut) until a year.
     plague: p.sick && (p.sick.until > s.t || p.sick.scar > s.t) ? { now: p.sick.until > s.t, until: year(p.sick.until), scar: year(p.sick.scar), tax: Math.round(100 * D.plague.tax), levy: Math.round(100 * D.plague.levy) } : null,
     atWar: s.wars.some((w) => (w.a.includes(me.id) && w.d.includes(p.owner)) || (w.d.includes(me.id) && w.a.includes(p.owner))),
+    hold: owner ? siegeView(s, (s.armies || []).filter((a) => a.at === pid && s.wars.some((w) => (w.a.includes(a.owner) && w.d.includes(p.owner)) || (w.d.includes(a.owner) && w.a.includes(p.owner)))), pid) : null,
+    raise: mine && s.wars.some((w) => w.a.includes(me.id) || w.d.includes(me.id)) ? { men: reserve(s, me), why: raiseBar(s, me, pid) } : null,
     actions: [],
     slots: owner ? slotsView(s, pid) : null,
   };
@@ -672,7 +676,7 @@ export function cards(s) {
             note: `${D.crown.oath} gold a level of wealth: the shock is halved in ${n} of the ${at.length} ${at.length === 1 ? 'province' : 'provinces'} near rising` },
           { id: 'kin', ok: me.kin > 0 && go.length > 0, why: !(me.kin > 0) ? 'no kinsman lives to take them' : 'no province is more likely than not to rise',
             note: `${go.map(placeName).join(', ')} ${go.length === 1 ? 'goes' : 'go'} to a kinsman, bound to you at loyalty ${D.crown.kinLoy}` },
-          { id: 'ride', ok: true, note: `${r1(handOf(s, me, true))} thousand of your army, all of it, meet any rising (${r1(handOf(s, me))} otherwise); each put down gives ${D.crown.rideAuth} authority${war ? '; if any rise, your armies stand still this half-year' : ''}` },
+          { id: 'ride', ok: true, note: `${full(handOf(s, me, true))} men of your army, all of it, meet any rising (${full(handOf(s, me))} otherwise); each put down gives ${D.crown.rideAuth} authority${war ? '; if any rise, your armies stand still this half-year' : ''}` },
         ] };
     }
     if (c.kind === 'reign') {
@@ -822,7 +826,7 @@ export function armiesView(s) {
   const me = s.player;
   const side = (id) => s.wars.some((w) => (w.a.includes(me) && w.a.includes(id)) || (w.d.includes(me) && w.d.includes(id)));
   const foe = (id) => s.wars.some((w) => (w.a.includes(me) && w.d.includes(id)) || (w.d.includes(me) && w.a.includes(id)));
-  const LEAD = ['first', 'second', 'third'];
+  const LEAD = ['first', 'second', 'third', 'fourth'];
   return (s.armies || []).map((a) => {
     const r = s.realms[a.owner], mine = a.owner === me;
     const out = { id: a.id, owner: a.owner, name: realmName(s, a.owner), at: a.at, atName: placeName(a.at), men: r1(armyMen(s, a)), mine, ally: !mine && side(a.owner), foe: foe(a.owner), n: a.n ?? 0, rank: a.own !== undefined ? 'contingent' : LEAD[a.n ?? 0] };
@@ -835,7 +839,14 @@ export function armiesView(s) {
       const dest = a.order?.to || (a.order?.hold ? a.at : judge(s, a));
       out.order = a.order?.to ? 'march' : a.order?.hold ? 'hold' : 'judgement';
       out.dest = dest; out.destName = placeName(dest); out.road = road(a.at, dest); out.reach = reachOf(s, a);
-      out.leader = (a.n ?? 0) === 0 ? 'the ruler, or a captain by your war orders' : a.n === 1 ? 'the marshal' : 'a captain';
+      out.leader = leaderOf(s, a);
+      const here = s.prov[a.at], ours = here.owner === me || side(here.owner);
+      // What can be done with it by hand (armies.js): go inside, split, join another that stands with it.
+      out.inside = !!a.inside; out.walls = ours && !here.occ && garrisonMax(s, here) > 0 ? { ordered: !!a.order?.inside, ...holdView(s, a.at) } : null;
+      out.split = { why: splitBar(s, s.realms[me], a.id), men: levyOf(s, a), least: D.armies.least, guard: a.maa > 0 };
+      out.joins = s.armies.filter((b) => b !== a && b.owner === me && b.own === undefined && b.at === a.at).map((b) => ({ id: b.id, rank: LEAD[b.n ?? 0] }));
+      const p = here, camp = !ours && !p.occ ? s.armies.filter((b) => b.at === a.at && (b.owner === me || side(b.owner))) : [];
+      if (camp.length && p.siege > 0) out.camp = { ...siegeView(s, camp, a.at), done: Math.round(100 * p.siege) };
     }
     return out;
   });

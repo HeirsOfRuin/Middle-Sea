@@ -112,6 +112,6 @@ test("an order to march is the engine's: the army goes where it is sent and then
   const b = (s.armies || []).find((x) => x.id === a.id);
   // Arrived, it holds; beaten there, it falls back and still holds; on the way, it keeps the order.
   const beatenThere = s.log.some((e) => e.kind === 'battle' && e.at === to && e.won === false && e.t >= s.t - 1);
-  if (b && (b.at === to || beatenThere)) assert.deepEqual(b.order, { hold: true });
+  if (b && (b.at === to || beatenThere)) assert.equal(b.order.hold, true);
   else if (b) assert.deepEqual(b.order, { to });
 });

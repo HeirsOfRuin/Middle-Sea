@@ -23,7 +23,7 @@ import { tributesOf } from './deals.js';
 import { canAttack, within } from './war.js';
 import { seedTech } from './tech.js';
 import { giftKid, startLaw } from './laws.js';
-import { marchPreview } from './armies.js';
+import { join, marchPreview, raiseArmy as callUp, split } from './armies.js';
 import { canPost, influence } from './trade.js';
 import { FAMILY } from '../data/faiths.js';
 import { load, authOf, margin } from './authority.js';
@@ -446,6 +446,13 @@ export async function readCode(code) {
 }
 
 export { legacy, alive, plan, province, placeName, realmName, grip };
+/** Armies made by hand, at once: split one, join two in the same province, or call up the men still at
+ *  home (armies.js). Each gives { state, why }: the state untouched and the reason if it cannot be
+ *  done. Nothing marches or fights until the turn ends, so a split costs no half-year. */
+const byHand = (f) => (prev, ...args) => { enterEra(prev); const s = structuredClone(prev), why = f(s, s.realms[s.player], ...args); return why ? { state: prev, why } : { state: s, why: null }; };
+export const splitArmy = byHand(split);
+export const joinArmies = byHand(join);
+export const raiseArmy = byHand(callUp);
 /** What a march would be (armies.js marchPreview): the road, the turns, and the odds. */
 export const march = (s, id, to) => marchPreview(s, id, to);
 /** What the loser of a war would give for a demand on a terms card: the provinces asked for, if

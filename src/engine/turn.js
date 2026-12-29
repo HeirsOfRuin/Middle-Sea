@@ -219,7 +219,7 @@ export function giveOrders(s, r, campaign) {
   for (const [key, o] of Object.entries(campaign || {})) {
     const w = s.wars.find((v) => warKey(v) === key && (v.a.includes(r.id) || v.d.includes(r.id)));
     if (w) (w.orders ||= {})[r.id] = { target: o.target || null, commit: D.commitBy[o.commit] ? o.commit : 'normal', stance: o.stance === 'hold' ? 'hold' : 'press',
-      plan: BEATS[o.plan] ? o.plan : null, lead: o.lead === 'captain' ? 'captain' : 'ruler' };
+      plan: BEATS[o.plan] ? o.plan : null, lead: o.lead === 'captain' ? 'captain' : 'ruler', ...(o.take === 'storm' || o.take === 'starve' ? { take: o.take } : {}) };
   }
 }
 
