@@ -14,7 +14,6 @@ import { ERA, useEra, yearOf } from '../src/data/era.js';
 import { LINES } from '../src/data/matters.text.js';
 import { MATTER, PAST, effects } from '../src/ui/text.js';
 
-D.moments.stories = true;   // tested here before they are turned on in play (tuning.js)
 const at = (year) => (year - 1100) * 2;
 /** A game of 1100 as Sicily, moved to a year: nothing else changed. */
 const sicilyIn = (year) => { const s = newGame({ seed: 7, start: 'sicily' }); s.t = at(year); return s; };

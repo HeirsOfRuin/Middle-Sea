@@ -465,7 +465,6 @@ export const D = {
     puppetTurns: 40, puppetRegard: 25, infamy: 3, termsGold: 60, blessAuth: 6, tieTurns: 30, favour: 20,
     excomAuth: 4, askEvery: 8, returnAuth: 4, giveBelow: 30 },
   moments: {
-    stories: false,   // three more houses' moments (stories.js): off until they are measured (KILLGATE R43); turn on to measure
     claimTurns: 20,                                          // a claim from a moment: ten years
     heirless: { from: 1115, to: 1140, buyGold: 120, buyBind: 0.55, bindLoy: 60, papalWrong: 15, truce: 20, favour: 20 },
     antipope: { from: 1125, to: 1145, land: 3, auth: 10, wrong: 25, favour: 15, waitLoy: 5, buyGold: 100, buyAuth: 5 },

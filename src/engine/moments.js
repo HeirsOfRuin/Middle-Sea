@@ -56,7 +56,7 @@ export function momentsOf(s, r, pay) {
   const open = (kind) => !(r.moments?.[kind] >= 0) && y >= t[kind].from && y <= t[kind].to;
   const put = (kind, at, answers, facts = {}) => out.push({ kind, at, facts, answers: answers.map((a, i) => ({ id: MOMENT_ANSWERS[kind][i], ...a })) });
   const claimNote = (x) => `war on ${x} costs no authority for ${t.claimTurns / 2} years`;
-  if (r.house !== 'sicily') { if (t.stories) storiesOf(s, r, era, { open, put, pay }); return out; }
+  if (r.house !== 'sicily') { storiesOf(s, r, era, { open, put, pay }); return out; }
 
   // 1. Apulia without an heir (1127): its duke dead, the heir a child or none.
   if (open('heirless') && alive(s, 'apulia') && s.realms.apulia.over !== r.id && s.realms.apulia.ruler.from >= s.t - 1 && s.realms.apulia.ruler.from > 0

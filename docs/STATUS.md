@@ -18,8 +18,8 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
 - **Strongholds are built** (`FRAME-strongholds.md`, 2026-12-29): garrisons, keeps that shield their
   neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
   **Both eras' standard is fitted on them** and read again after two war fixes (KILLGATE R41, R42;
-  gate:best 1,600 runs an era): 1100 pooled **14.2 ±0.9%**, every house 11.5 (Byzantium) to 16.5
-  (England); 1347 **15.3 ±0.9%**, every house 11.0 (Byzantium) to 21.0 (the Ottomans). The harder
+  gate:best 1,600 runs an era). With the three houses' moments in (R43): 1100 pooled **15.4 ±0.9%**,
+  every house 11.5 (Sicily) to 22.5 (Jerusalem); 1347 **16.6 ±0.9%**, 11.5 (Byzantium) to 19.0. The harder
   levels keep their old step, not measured. Every other win rate below is from before this.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
@@ -75,6 +75,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - `FRAME-threat.md` (draft): a quiet two years for every house; a league against the great;
   three questions at its end.
 - `FRAME-works.md` (draft): late gold buys designs and great works that count in Legacy.
+- Jerusalem of 1100, meant to be the hardest house, now wins most often there (22.5 ±3.0, R43): cut it
+  to about 15 again, or leave it.
 - Fourteen founded thrones never win in round 21: keep the spread or refit them.
 
 ## Open faults
@@ -99,8 +101,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
   release kit; the frameworks of 323 BCE and 527 CE. Play in 1100 and 1347 does not move.
-- **Under way:** six moments each for Byzantium, Jerusalem (1100) and France (1347), built,
-  switched off in play (`tuning.js`, `moments.stories`) until measured (R43); then the harder levels' fit.
+- 2026-12-31: six moments each for Byzantium, Jerusalem (1100) and France (1347), all passing (R43).
+- **Under way:** the harder levels' fit in both eras (`sim/hard.js --harder`).
 - 2026-12-29: the Mamluks start with Syria under two viceroys; two war faults mended; the Mamluks,
   England, the Ottomans and Byzantium of 1347 refitted (R42).
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).

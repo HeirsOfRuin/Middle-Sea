@@ -16,6 +16,82 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R43 Eighteen moments for three more houses (2026-12-31)
+
+The author: "pick 3 more houses to add sorry to" (read as "story"). Byzantium and Jerusalem of 1100
+and France of 1347 have six moments each (`FRAME-story.md` section 11, `src/engine/stories.js`).
+
+**The bar for a moment:** it comes up in a quarter or more of its house's strategic runs; each of its
+three roads is the best on 15 to 70% of seeds; a road that costs gold can be paid at least half the
+time it is chosen; the house still wins 10 to 35%.
+
+**A fault the averages hid.** At the first prices seven of the eight roads priced in gold could seldom
+or never be paid, and the answer fell back in silence to the last road, while every average still
+passed. They were priced again at about two thirds of the gold the house has in hand, and
+`sim/matters.js` now prints how often each priced road was given when chosen.
+
+**At the new prices** (`node sim/matters.js 40 --moments=byz|jerusalem|france`, 760 runs a house,
+code `64e32b0` with the moments on): all eighteen pass. The priced roads that could ever be out of
+reach were given 71 to 95% of the time chosen (the doge's fleet 94, the springs' truce 71, the
+physicians 95, the hush money 86, the standing army 83, the ferry 83, the forts 73).
+
+**Byzantium, 1100** (judged win 22.5%):
+
+| Moment | Comes up | Its three roads: best on, % of seeds |
+|---|---|---|
+| devol | 53% | oath 43, march 33, leave 24 |
+| privilege | 68% | refuse 37, rivals 26, renew 37 |
+| hosts | 100% | ferry 47, oaths 33, shut 20 |
+| arrest | 100% | seize 32, fine 28, guard 40 |
+| frontier | 100% | march 47, forts 30, terms 23 |
+| asen | 78% | refuse 41, march 23, grant 36 |
+
+**Jerusalem, 1100** (judged win 20.0%):
+
+| Moment | Comes up | Its three roads: best on, % of seeds |
+|---|---|---|
+| adelaide | 95% | back 37, keep 38, decline 25 |
+| templars | 100% | house 39, roads 30, refuse 30 |
+| fleet | 80% | pact 38, hire 33, alone 29 |
+| unur | 53% | march 25, subsidy 55, ally 20 |
+| egypt | 68% | march 24, tribute 41, leave 35 |
+| springs | 60% | march 48, truce 37, wells 15 |
+
+**France, 1347** (judged win 27.5%):
+
+| Moment | Comes up | Its three roads: best on, % of seeds |
+|---|---|---|
+| estates | 98% | grant 54, coin 23, crush 23 |
+| apanage | 95% | son 32, crown 53, leave 16 |
+| madness | 93% | uncles 24, physicians 50, brother 26 |
+| murder | 93% | pardon 29, hush 49, justice 22 |
+| maid | 90% | trust 36, test 21, send 43 |
+| ordinance | 90% | raise 33, princes 26, disband 41 |
+
+The thinnest roads are staying by the wells (15%, at the bar) and selling the duchy (16%). Forty seeds
+is a coarse read: the judged wins above carry about ±7. In Byzantium most roads move Legacy by less
+than the noise; its bot ends with thousands of gold, so a gold cost late in its century is light.
+
+**gate:best** (code `3e6d53444cd7`, 1,600 runs an era, paired against R42; no cut changed):
+
+| 1100 | Win % | Change | | 1347 | Win % | Change |
+|---|---|---|---|---|---|---|
+| **Byzantium** | 13.0 ±2.4 | +1.5 ±3.0 ~ | | Hungary | 19.0 ±2.8 | +3.5 ±3.0 ~ |
+| Castile | 16.0 ±2.6 | +3.0 ±2.4 ~ | | **France** | 19.0 ±2.8 | +5.5 ±3.4 ~ |
+| Sicily | 11.5 ±2.3 | -0.5 ±2.5 ~ | | England | 14.5 ±2.5 | +2.0 ±3.3 ~ |
+| Rum | 15.5 ±2.6 | -0.5 ±2.8 ~ | | Aragon | 15.0 ±2.5 | -0.5 ±3.0 ~ |
+| **Jerusalem** | 22.5 ±3.0 | +7.0 ±3.6 ~ | | Lithuania | 19.0 ±2.8 | +4.5 ±2.9 ~ |
+| Hungary | 13.0 ±2.4 | -1.5 ±2.8 ~ | | The Mamluks | 19.0 ±2.8 | +0.5 ±3.4 ~ |
+| England | 17.5 ±2.7 | +1.0 ±3.1 ~ | | The Ottomans | 16.0 ±2.6 | -5.0 ±3.0 ~ |
+| The Fatimids | 14.5 ±2.5 | +0.0 ±3.0 ~ | | Byzantium | 11.5 ±2.3 | +0.5 ±3.0 ~ |
+| pooled | **15.4 ±0.9** | +1.3 ±1.0 ~ | | pooled | **16.6 ±0.9** | +1.4 ±1.1 ~ |
+
+Every house is in band, so nothing was refitted, and no win rate moved past two standard errors.
+Legacy moved past two standard errors in four houses: Jerusalem +0.22 ±0.08, France
++0.13 ±0.04, Byzantium of 1100 -0.07 ±0.02, the Ottomans -0.20 ±0.07. Jerusalem is meant to be 1100's
+hardest house and now wins the most often there (22.5, from 15.5): inside the noise as a win change,
+its Legacy gain is not. Left for the author.
+
 ## R42 The Mamluks' viceroys, and two war faults (2026-12-29)
 
 The author: "Yes, start the Mamluks with the two viceroys." Damascus and Aleppo start bound to the

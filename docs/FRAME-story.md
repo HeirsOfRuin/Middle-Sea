@@ -250,5 +250,5 @@ open. History: `HISTORY.md`, "Three more houses' moments".
 
 One change from Sicily's: the answer itself carries everything it does, and the engine carries out
 that same object (`src/engine/stories.js`), so a card cannot promise what the rules do not do. A
-test plays all 54 answers against their cards. **Built but switched off in play**
-(`tuning.js`, `moments.stories`) until measured; the numbers will be KILLGATE R43.
+test plays all 54 answers against their cards. **Built, measured
+and in play** (2026-12-31): all eighteen pass, 760 runs a house (KILLGATE R43).
