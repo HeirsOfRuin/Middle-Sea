@@ -65,7 +65,7 @@ Graphics, Code, Sound). Suggested wording, to adjust to your own:
   open the game fullscreen or use the save code (Menu).
 - Saves on itch and in the installed copy are separate; the save code moves a game.
 - It is meant to be hard: the game's own test player, playing sensibly at standard difficulty,
-  wins about one century in six (KILLGATE R43: 15.4 ±0.9% in 1100, 16.6 ±0.9% in 1347; 1,600
+  wins about one century in six (KILLGATE R43: 14.9 ±0.9% in 1100, 16.6 ±0.9% in 1347; 1,600
   runs an era). Start with the tutorial, Sicily in 1100.
 - It fetches nothing from the network; the fonts are in the build.
 - The installed copy's address needs GitHub Pages turned on by the author; until then leave the link out.

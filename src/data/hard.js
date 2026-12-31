@@ -12,7 +12,7 @@ export const HARD = {
   castile: {"cut":[0.15,0.2,0.13],"win":[15,null,null],"survive":[39.5,null,null]},
   sicily: {"cut":[0.26,0.23,0.24],"win":[12,null,null],"survive":[42,null,null]},
   rum: {"cut":[0,0.03,0.14],"win":[14.5,null,null],"survive":[34.5,null,null]},
-  jerusalem: {"cut":[0.18,0.23,0.54],"win":[15,null,null],"survive":[40,null,null]},
+  jerusalem: {"cut":[0.26,0.31,0.62],"win":[13,null,null],"survive":[43,null,null]},   // refitted alone (800 runs), the others as fitted
   hungary: {"cut":[0.09,0.23,0.23],"win":[14.5,null,null],"survive":[49.5,null,null]},
   england: {"cut":[0.37,0.42,0.42],"win":[15,null,null],"survive":[45,null,null]},
   fatimid: {"cut":[0.43,0.43,0.47],"win":[15.5,null,null],"survive":[87,null,null]},

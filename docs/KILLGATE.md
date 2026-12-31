@@ -90,7 +90,16 @@ Every house is in band, so nothing was refitted, and no win rate moved past two 
 Legacy moved past two standard errors in four houses: Jerusalem +0.22 ±0.08, France
 +0.13 ±0.04, Byzantium of 1100 -0.07 ±0.02, the Ottomans -0.20 ±0.07. Jerusalem is meant to be 1100's
 hardest house and now wins the most often there (22.5, from 15.5): inside the noise as a win change,
-its Legacy gain is not. Left for the author.
+its Legacy gain is not.
+
+**Jerusalem refitted alone** (the author, asked whether to bring it back to about 15%: "Yes";
+`sim/hard.js 200 --standard --only=jerusalem`, 800 runs): its cut goes from 18 to 26%. Tried: no cut
+26.0, 18% 22.0, 28% 13.0, 38% 7.5. On gate:best's seeds, which the fit never saw (200 runs, code
+`6d28d36b4378`; the other seven houses' 1,400 runs do not depend on its cut and are kept): **18.5
+±2.7**, -4.0 ±3.7 ~ from 22.5. 1100 pooled **14.9 ±0.9**. The two readings sit either side of the
+aim. It is no longer clearly above the rest, but the figures do not make it the hardest: Sicily
+(11.5), Byzantium and Hungary (13.0) read lower. The fit aims every house at the same 15%, so no
+house can be the hardest at standard by design. The harder levels moved by the same step, not measured.
 
 ## R42 The Mamluks' viceroys, and two war faults (2026-12-29)
 
