@@ -79,6 +79,9 @@ for (const [k, as] of Object.entries(ANSWERS)) {
 if (KINDS.includes('inheritance')) { const n = base.reduce((a, r) => a + r.succ.length, 0), had = base.reduce((a, r) => a + (r.met?.inheritance || 0), 0); console.log(`\nsuccessions with something to hand on (judged arm): ${had} of ${n}, ${(100 * had / Math.max(1, n)).toFixed(0)}%`); }
 if (KINDS.length) console.log(`\ncame (judged arm, share of runs): ${KINDS.map((k) => `${k} ${(100 * base.filter((r) => r.met?.[k]).length / base.length).toFixed(0)}%`).join(', ')}`);
 if (MOMENTS === 'sicily') { const took = pool('antipope:antipope'); console.log(`\nthe pope in your hands, in runs forced to take the other pope's crown: ${(100 * took.filter((r) => r.moments?.includes('popetaken')).length / took.length).toFixed(0)}%`); }
+// A forced answer the treasury cannot meet falls back to the last, and the averages do not show it
+// (R43: seven answers that could seldom or never be given passed every other bar).
+if (MOMENTS) for (const [k, as] of Object.entries(ANSWERS)) { const poor = as.map((a) => { const m = pool(`${k}:${a}`).filter((r) => r.took?.[k]); return [a, m.filter((r) => r.took[k] === a).length / Math.max(1, m.length)]; }).filter(([, v]) => v < 0.995); if (poor.length) console.log(`\n${k}: given when chosen ${poor.map(([a, v]) => `${a} ${(100 * v).toFixed(0)}%${v < 0.5 ? ' (TOO DEAR)' : ''}`).join(', ')}`); }
 if (MOMENTS) console.log(`\nfired (judged arm): ${Object.keys(ANSWERS).map((k) => `${k} ${(100 * base.filter((r) => r.moments?.includes(k)).length / base.length).toFixed(0)}%`).join(', ')}`);
 console.log(`\njudged: win ${(100 * base.filter((r) => r.won).length / base.length).toFixed(1)}%`);
 if (flat) console.log(`${flat} kind(s) where no answer changes the century`);
