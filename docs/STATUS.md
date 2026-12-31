@@ -1,4 +1,4 @@
-# Status (2026-12-29)
+# Status (2026-12-31)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -66,6 +66,9 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Waiting on the author
 
+- **No launch yet** (2026-12-31, SPEC). The store page is prepared in `docs/itch/`, not uploaded.
+- `FRAME-era323.md`, `FRAME-era527.md` (drafts): each era's own mechanic, and questions with defaults.
+  Both eras load and play in tests only; the title keeps them "In development".
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -94,6 +97,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
+  release kit; the frameworks of 323 BCE and 527 CE. Play in 1100 and 1347 does not move.
+- **Under way:** six moments each for Byzantium, Jerusalem (1100) and France (1347), being measured,
+  not committed; then the harder levels' fit.
 - 2026-12-29: the Mamluks start with Syria under two viceroys; two war faults mended; the Mamluks,
   England, the Ottomans and Byzantium of 1347 refitted (R42).
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).
@@ -106,10 +113,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - 2026-12-23: the Papacy (FRAME-papacy, approved): an elected pope, never annexed or bound,
   exile without land, war on Rome as sacrilege, "Rome in your hands" (R38). The pope drawn as a pope.
 - 2026-12-23: 1347 standard refitted on its systems, companies and Schism (R37).
-- 2026-12-22: 1347's research, buildings, routes, troops (R33); the free companies and the Schism.
-- 2026-12-22: the inheritance card; the exile's twenty years (R36).
-- 2026-12-22: a thread's third beat; two moments widened (R35).
-- Earlier: see the KILLGATE rounds (R29 to R32) and the SPEC's table.
+- Earlier: see the KILLGATE rounds (R29 to R36) and the SPEC's table.
 
 ## Branches
 

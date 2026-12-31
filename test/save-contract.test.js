@@ -10,10 +10,13 @@ import { SAVE_VERSION, MIGRATIONS, deserialize, serialize, toCode, fromCode, toC
 import { decide } from '../sim/bot.js';
 
 const dir = new URL('./fixtures/', import.meta.url);
-const fixtures = readdirSync(dir).filter((f) => /^v\d+-save\.json$/.test(f)).sort();
+const fixtures = readdirSync(dir).filter((f) => /^v\d+(-1347)?-save\.json$/.test(f)).sort();
 
 test('there is a fixture for every save version up to the current one', () => {
   for (let v = 1; v <= SAVE_VERSION; v++) assert.ok(fixtures.includes(`v${v}-save.json`), `missing test/fixtures/v${v}-save.json`);
+});
+test('from version 9 each has one of 1347 too', () => {
+  for (let v = 9; v <= SAVE_VERSION; v++) assert.ok(fixtures.includes(`v${v}-1347-save.json`), `missing test/fixtures/v${v}-1347-save.json`);
 });
 test('there is a migration from every older version', () => {
   for (let v = 1; v < SAVE_VERSION; v++) assert.equal(typeof MIGRATIONS[v], 'function', `no MIGRATIONS[${v}]`);

@@ -9,6 +9,7 @@
 //  - A throw never leaves a dead button: busy is released in finally, and the error screen
 //    offers the save.
 
+import { NOTES } from '../data/notes.text.js';
 import { chooseEra, eraNow, aimsFor, appraiseDeal, counterOffer, hardLevels, houseRisk, foundable, FOUNDER, kingdoms, newGame, advance, view, starts, march, splitArmy, joinArmies, raiseArmy, plan as planOf, provinceView, placeName, realmName, grip, SAVE_KEY, serialize, deserialize, toCode, toCodeZ, readCode } from '../engine/game.js';
 import { men } from './text.js';
 import { MapView, drawThumb, middleOf } from './map.js';
@@ -38,7 +39,8 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 let V = null;   // the view of the current state, rebuilt on every render
 const name = (id) => V?.names?.[id] || (id ? placeName(String(id)) : '');
 const ORDERS = { temple: 'the Temple', hospital: 'the Hospital' };
-const FAITHS = { latin: 'Latin', orthodox: 'Orthodox', sunni: 'Sunni', shia: 'Shia', pagan: 'Pagan' };
+const FAITHS = { latin: 'Latin', orthodox: 'Orthodox', sunni: 'Sunni', shia: 'Shia', pagan: 'Pagan',
+  old_gods: 'Old gods', judean: 'Judean', chalcedonian: 'Chalcedonian', miaphysite: 'Miaphysite', arian: 'Arian', zoroastrian: 'Zoroastrian' };
 const r0 = (x) => Math.round(x);
 // Icons: one shape each, always the same meaning, always beside a number or a word.
 const ICONS = {
@@ -137,6 +139,7 @@ function title() {
         ${cloudSaves.length ? '<button data-act="saves">Saved games <small>in your account</small></button>' : ''}
         <div class="pair"><button data-act="load-file">Load a save file</button><button data-act="load-code">Paste a save code</button></div>
         ${install ? '<button data-act="install">Install on this device</button>' : ''}
+        <button data-act="notes">Notes and credits</button>
       </div>
     </main>
     ${modal ? `<div class="scrim"><div class="sheet">${modal}</div></div>` : ''}`;
@@ -1548,6 +1551,11 @@ function tallyBox() {
   return `<section class="box"><h3>This game so far</h3><p>${x.hand} ${x.hand === 1 ? 'season' : 'seasons'} ended by hand and ${x.waited} passed waiting, over ${x.sittings} ${x.sittings === 1 ? 'sitting' : 'sittings'}.${x.waits ? ` ${x.waits} ${x.waits === 1 ? 'wait' : 'waits'}${stops ? `, stopped early ${stops}` : ', none stopped early'}.` : ''}</p>
     <p class="hint">For your report on the century. A sitting begins when you come back after an hour away. Kept on this device only.</p></section>`;
 }
+/** What the game changes and who made what is in it (src/data/notes.text.js). */
+function notesSheet() {
+  return `<h2>Notes and credits</h2>${NOTES.map(([h, ps]) => `<h3>${esc(h)}</h3>${ps.map((p) => `<p>${esc(p)}</p>`).join('')}`).join('')}
+    <button class="primary" data-act="close">Close</button>`;
+}
 function menuTab() {
   const v = V;
   return `<h2>Menu</h2>${aimsBox(v)}${tallyBox()}
@@ -1559,6 +1567,7 @@ function menuTab() {
     <button data-act="export">Copy a save code</button>
     <button data-act="load-file">Load a save file</button>
     <button data-act="load-code">Paste a save code</button>
+    <button data-act="notes">Notes and credits</button>
     <button data-act="quit">Back to the title</button>
   </div>
   <p class="hint">Saves live in this browser on this device. A save file moves a game anywhere and cannot be cut short; a save code is the same text, for pasting.</p>
@@ -1721,6 +1730,7 @@ app.addEventListener('click', (e) => {
         pending = null; tab = 'map'; modal = null; plan = {}; standing = {}; sel = null; mapView = null; save();
       }
       else if (act === 'continue') { const n = newest(); if (n?.cloud) later(() => loadSave(n.cloud.code)); else { state = load(); tab = 'map'; mapView = null; } }
+      else if (act === 'notes') { modal = notesSheet(); }
       else if (act === 'saves') { modal = savesSheet(); }
       else if (act === 'slot-save') { const s = state, name = ds.slot; later(async () => { const ok = await cloudPut(name, entryOf(s, await toCodeZ(s))); cloudSaves = await cloudList(); banner = ok ? 'Saved to your account.' : `Not saved to your account (${cloudError()}).`; modal = savesSheet(); }); }
       else if (act === 'slot-load') { const c = cloudSaves.find((x) => x.name === ds.slot); if (c) later(() => loadSave(c.code)); }

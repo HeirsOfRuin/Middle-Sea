@@ -1,8 +1,9 @@
 // Objectives for the playable houses of 1100 (docs/FRAME-objectives.md, approved 2026-11-29). The
 // author: "they should be presented with a list of historically plausible objectives for their
 // realm." Each house chooses three. JUDGEMENT: these are aims a ruler of 1100 plausibly held,
-// written from memory of what each house went on to attempt (the year in a comment); they are
-// checked in docs/HISTORY.md §4 before they are called history.
+// written from memory of what each house went on to attempt. The `why` lines are shown to the
+// player as "In history": every line with a
+// date was checked on 2026-12-31 (docs/HISTORY.md §4); the few without one are judgement.
 //
 // Kinds (src/engine/objectives.js):
 //   take   {pids, n}       hold at least n of these provinces at the end
@@ -34,12 +35,12 @@ export const HISTORIC = {
     { id: 'sic-trade', kind: 'posts', n: 2, text: 'Two trading posts across the sea', why: 'Palermo lived on the Mediterranean trade.' },
   ],
   castile: [
-    { id: 'cas-toledo', kind: 'keep', pids: ['toledo'], text: 'Hold Toledo all century', why: 'Taken in 1085, and besieged again after Uclés, 1108.' },
+    { id: 'cas-toledo', kind: 'keep', pids: ['toledo'], text: 'Hold Toledo all century', why: 'Taken in 1085; the Almoravids besieged it in 1109, the year after Uclés.' },
     { id: 'cas-ebro', kind: 'take', pids: ['zaragoza', 'valencia'], n: 1, text: 'Take Zaragoza or Valencia', why: 'Valencia was lost to the Almoravids in 1102; Zaragoza fell to Aragon in 1118.' },
     { id: 'cas-aragon', kind: 'bind', realms: ['aragon'], n: 1, text: 'Bring Aragon under León', why: 'Alfonso VII was hailed emperor of Spain in 1135.' },
     { id: 'cas-south', kind: 'take', pids: ['cordoba', 'seville', 'granada'], n: 1, text: 'Carry the frontier to the Guadalquivir', why: 'Córdoba fell in 1236 and Seville in 1248.' },
     { id: 'cas-coimbra', kind: 'keep', pids: ['coimbra'], text: 'Keep Coimbra from breaking away', why: 'Portugal went its own way from 1139.' },
-    { id: 'cas-holy', kind: 'holy', text: 'Win a holy war', why: 'The Reconquista took crusade bulls from 1123.' },
+    { id: 'cas-holy', kind: 'holy', text: 'Win a holy war', why: 'The Lateran council of 1123 set the wars in Spain beside the crusade to the Holy Land.' },
   ],
   rum: [
     { id: 'rum-nicaea', kind: 'take', pids: ['nicaea'], n: 1, text: 'Retake Nicaea', why: 'The first Seljuk capital, lost in 1097.' },
@@ -47,7 +48,7 @@ export const HISTORIC = {
     { id: 'rum-konya', kind: 'keep', pids: ['konya'], text: 'Hold Konya all century', why: 'The new capital after 1097.' },
     { id: 'rum-malatya', kind: 'take', pids: ['malatya'], n: 1, text: 'Take Malatya', why: 'Taken in 1178.' },
     { id: 'rum-sea', kind: 'take', pids: ['attaleia', 'smyrna'], n: 1, text: 'Reach the sea', why: 'Antalya was taken in 1207.' },
-    { id: 'rum-grow', kind: 'grow', factor: 2, text: 'Double the sultanate', why: 'Rum was the greatest power in Anatolia by 1200.' },
+    { id: 'rum-grow', kind: 'grow', factor: 2, text: 'Double the sultanate', why: 'Kilij Arslan II took in the Danishmend lands and beat the emperor at Myriokephalon in 1176.' },
   ],
   jerusalem: [
     { id: 'jer-port', kind: 'take', pids: ['acre', 'tyre'], n: 1, text: 'Take a port: Acre or Tyre', why: 'Acre fell in 1104, Tyre in 1124.' },
@@ -58,16 +59,16 @@ export const HISTORIC = {
     { id: 'jer-patron', kind: 'patron', text: 'Patron of a military order', why: 'The Templars were founded in Jerusalem, c. 1119.' },
   ],
   hungary: [
-    { id: 'hun-dalmatia', kind: 'take', pids: ['dalmatia'], n: 1, text: 'Take Dalmatia', why: 'Coloman took the coastal towns in 1105.' },
+    { id: 'hun-dalmatia', kind: 'take', pids: ['dalmatia'], n: 1, text: 'Take Dalmatia', why: 'Coloman took Zadar, Split and Trogir in 1105.' },
     { id: 'hun-croatia', kind: 'bind', realms: ['croatia'], n: 1, text: 'The crown of Croatia', why: 'Coloman was crowned King of Croatia in 1102.' },
     { id: 'hun-transy', kind: 'keep', pids: ['transylvania'], text: 'Hold Transylvania all century', why: 'The eastern march against the steppe.' },
     { id: 'hun-serbia', kind: 'bind', realms: ['serbia'], n: 1, text: 'Bring Serbia into the Hungarian orbit', why: 'Contested with Byzantium through the century.' },
-    { id: 'hun-galicia', kind: 'take', pids: ['galicia'], n: 1, text: 'Take Galicia', why: 'Hungarian kings fought for Halych from 1188.' },
+    { id: 'hun-galicia', kind: 'take', pids: ['galicia'], n: 1, text: 'Take Galicia', why: 'Béla III took Halych in 1188 and set his son Andrew over it.' },
     { id: 'hun-byz', kind: 'tie', realms: ['byz'], text: 'A marriage with the Komnenoi', why: 'Piroska married John II, c. 1105.' },
   ],
   england: [
     { id: 'eng-normandy', kind: 'take', pids: ['normandy'], n: 1, text: 'Take Normandy from your brother', why: 'Henry I beat Robert at Tinchebray in 1106 and held the duchy.' },
-    { id: 'eng-keep', kind: 'keep', pids: ['london', 'york'], text: 'Hold London and York all century', why: 'Both were fought over in the Anarchy, 1135 to 1153.' },
+    { id: 'eng-keep', kind: 'keep', pids: ['london', 'york'], text: 'Hold London and York all century', why: 'The Scots marched on Yorkshire in 1138; London drove out Matilda in 1141.' },
     { id: 'eng-wales', kind: 'bind', realms: ['wales', 'gwynedd'], n: 1, text: 'Bring the Welsh princes to heel', why: 'Henry I led armies into Wales in 1114 and 1121.' },
     { id: 'eng-scots', kind: 'tie', realms: ['scotland'], text: 'A marriage with the Scottish kings', why: 'Henry I married Matilda, daughter of Malcolm III, in 1100.' },
     { id: 'eng-aquitaine', kind: 'bind', realms: ['aquitaine'], n: 1, text: 'The lands of Aquitaine', why: 'Henry II won them by marrying Eleanor in 1152.' },

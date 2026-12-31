@@ -119,51 +119,52 @@ either.
 ## 4. The objectives of the six houses (`src/data/objectives.js`)
 
 Each objective is an aim a ruler of 1100 plausibly held, with the event it points to.
-**All from memory, not yet checked**; each date is to be checked against a source before
-the line is called history. The aims themselves are judgement (`FRAME-objectives.md`).
+The lines are shown to the player as "In history". Checked on 2026-12-31 against tertiary
+sources, read as search summaries because the pages themselves cannot be opened from the build
+machine; the rows that say so are still from memory. The aims themselves are judgement (`FRAME-objectives.md`).
 
 | House | Aim | Points to | Status |
 |---|---|---|---|
-| Byzantium | Retake Antioch | Bohemond kept Antioch, sworn to Alexios in 1097 | unchecked |
-| Byzantium | Hold Nicaea and the coast | Nicaea won back in 1097 | unchecked |
-| Byzantium | Recover the plateau | lost after Manzikert, 1071 | unchecked |
-| Byzantium | Hold Dyrrachium | Bohemond's siege, 1107 | unchecked |
-| Byzantium | Cilicia | John II's campaign, 1137 | unchecked |
-| Byzantium, Hungary | The Árpád marriage | John II and Piroska, c. 1105 | unchecked |
+| Byzantium | Retake Antioch | Bohemond kept Antioch, sworn to Alexios in 1097 | checked, 2026-12-31 ([Wikipedia, Treaty of Devol](https://en.wikipedia.org/wiki/Treaty_of_Devol)) |
+| Byzantium | Hold Nicaea and the coast | Nicaea surrendered 19 June 1097; Smyrna and the coast recovered 1097 to 1099 | checked, 2026-12-31 ([Wikipedia, Siege of Nicaea](https://en.wikipedia.org/wiki/Siege_of_Nicaea); [Wikipedia, John Doukas](https://en.wikipedia.org/wiki/John_Doukas_(megas_doux))) |
+| Byzantium | Recover the plateau | lost after Manzikert, 1071 | from memory (three searches did not return it) |
+| Byzantium | Hold Dyrrachium | Bohemond's siege, Nov 1107 to Sept 1108 | checked, 2026-12-31 ([Wikipedia, Siege of Dyrrhachium](https://en.wikipedia.org/wiki/Siege_of_Dyrrhachium_(1107%E2%80%931108))) |
+| Byzantium | Cilicia | John II's campaign, 1137 | checked, 2026-12-31 ([Wikipedia, John II Komnenos](https://en.wikipedia.org/wiki/John_II_Komnenos)) |
+| Byzantium, Hungary | The Árpád marriage | John II and Piroska, 1104 or 1105 | checked, 2026-12-31 ([Wikipedia, Irene of Hungary](https://en.wikipedia.org/wiki/Irene_of_Hungary)) |
 | Sicily | Apulia; a crown | Duke William of Apulia died childless in 1127; Honorius II invested Roger II duke at Benevento, Aug 1128; crowned king at Palermo, Christmas 1130, by a bull of the antipope Anacletus II | checked, 2026-12-18 ([Wikipedia, Roger II](https://en.wikipedia.org/wiki/Roger_II_of_Sicily)) |
 | Sicily | Mahdia; Tripoli | Tripoli taken 1146 (a first attack failed in 1142/3), Mahdia 1148; Mahdia lost to the Almohads in 1160, the last of the African towns | checked, 2026-12-18 ([Wikipedia, Kingdom of Africa](https://en.wikipedia.org/wiki/Kingdom_of_Africa)) |
-| Castile | Toledo | taken 1085; Uclés 1108 | unchecked |
-| Castile | Zaragoza or Valencia | Valencia lost 1102; Zaragoza to Aragon 1118 | unchecked |
-| Castile | Aragon | Alfonso VII hailed emperor, 1135 | unchecked |
-| Castile | The Guadalquivir | Córdoba 1236, Seville 1248 | unchecked |
-| Castile | Coimbra | Portugal from 1139 | unchecked |
-| Rum | Nicaea; Konya | Nicaea lost 1097 | unchecked |
-| Rum | The Danishmends; Malatya | absorbed by 1178 | unchecked |
-| Rum | The sea | Antalya 1207 | unchecked |
-| Jerusalem | Acre or Tyre | 1104, 1124 | unchecked |
-| Jerusalem | Ascalon | 1153 | unchecked |
-| Jerusalem | Jerusalem all century | lost 1187 | unchecked |
-| Jerusalem | Tripoli | the County founded 1109 | unchecked |
-| Jerusalem | Damascus | the Second Crusade's siege, 1148 | unchecked |
-| Jerusalem | An order | the Templars, c. 1119 | unchecked |
-| Hungary | Dalmatia; Croatia | Coloman crowned King of Croatia 1102; the towns 1105 | unchecked |
-| Hungary | Galicia | campaigns for Halych from 1188 | unchecked |
+| Castile | Toledo | taken 1085; Uclés 1108; besieged by the Almoravids 1109 | checked, 2026-12-31 ([Wikipedia, Almoravid campaign in central Iberia](https://en.wikipedia.org/wiki/Almoravid_campaign_in_central_Iberia_(1109%E2%80%931110))) |
+| Castile | Zaragoza or Valencia | Valencia lost 1102; Zaragoza to Aragon 1118 | checked, 2026-12-31 ([World History Encyclopedia, Reconquista](https://www.worldhistory.org/Reconquista/); Valencia's year from one timeline only) |
+| Castile | Aragon | Alfonso VII crowned emperor, 26 May 1135 | checked, 2026-12-31 ([Wikipedia, Alfonso VII](https://en.wikipedia.org/wiki/Alfonso_VII_of_Le%C3%B3n_and_Castile)) |
+| Castile | The Guadalquivir | Córdoba 1236, Seville 1248 | checked, 2026-12-31 ([World History Encyclopedia, Reconquista](https://www.worldhistory.org/Reconquista/)) |
+| Castile | Coimbra | Portugal from 1139 | from memory (not returned by the searches) |
+| Rum | Nicaea; Konya | Nicaea lost 1097 | checked, 2026-12-31 ([Wikipedia, Siege of Nicaea](https://en.wikipedia.org/wiki/Siege_of_Nicaea)) |
+| Rum | The Danishmends; Malatya | absorbed by 1178 | checked, 2026-12-31 ([Wikipedia, Sultanate of Rum](https://www.wikipedia.org/wiki/Seljuk_Rums)) |
+| Rum | The sea | Antalya 1207 | checked, 2026-12-31 ([Wikipedia, Sultanate of Rum](https://www.wikipedia.org/wiki/Seljuk_Rums)) |
+| Jerusalem | Acre or Tyre | 1104, 1124 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem); Tyre 7 July 1124, 29 June in some) |
+| Jerusalem | Ascalon | 1153 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| Jerusalem | Jerusalem all century | lost 2 Oct 1187 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| Jerusalem | Tripoli | the County founded 1109 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| Jerusalem | Damascus | the Second Crusade's siege, 24 to 28 July 1148 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| Jerusalem | An order | the Templars, c. 1119 to 1120 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| Hungary | Dalmatia; Croatia | Coloman crowned at Biograd 1102 (some historians dispute it); the towns 1105 | checked, 2026-12-31 (tertiary, by search summary) |
+| Hungary | Galicia | Béla III took Halych 1188 and set his son Andrew over it | checked, 2026-12-31 ([Wikipedia, Andrew II](https://en.wikipedia.org/wiki/Andrew_II_of_Hungary)) |
 
 ### The objectives of England and the Fatimids (added 2026-12-08)
 
 | House | Aim | Points to | Status |
 |---|---|---|---|
 | England | Take Normandy | Tinchebray, 28 Sept 1106 | checked ([Wikipedia, Battle of Tinchebray](https://en.wikipedia.org/wiki/Battle_of_Tinchebray)) |
-| England | Hold London and York | the Anarchy, 1135 to 1153 | unchecked |
-| England | The Welsh princes | Henry I's campaigns, 1114 and 1121 | unchecked |
+| England | Hold London and York | the Standard, 22 Aug 1138; London drove Matilda out, 24 June 1141 | checked, 2026-12-31 (tertiary, by search summary) |
+| England | The Welsh princes | Henry I's campaigns, 1114 and 1121 | checked, 2026-12-31 ([Wikipedia, Maredudd ap Bleddyn](https://en.wikipedia.org/wiki/Maredudd_ap_Bleddyn)) |
 | England | A Scottish marriage | Henry I and Matilda, 1100 | checked (above) |
-| England | Aquitaine | Henry II married Eleanor, 1152 | unchecked |
-| England | Ireland | Strongbow in Leinster 1170; Henry II 1171 | unchecked |
-| The Fatimids | Retake Jerusalem | lost 1099; Ramla 1101, 1102, 1105 | unchecked |
-| The Fatimids | Hold Ascalon | fell 1153 | unchecked |
-| The Fatimids | Keep Tyre and Acre | Acre fell 1104, Tyre 1124 | Tyre checked ([Wikipedia, Venetian Crusade](https://wikipedia.com/wiki/Venetian_Crusade)); Acre unchecked |
-| The Fatimids | Hold Cairo and Alexandria | Saladin ended the caliphate, 1171 | unchecked |
-| The Fatimids | The Zirids | renounced the Fatimids c. 1048 | unchecked |
+| England | Aquitaine | Henry II married Eleanor, 18 May 1152 | checked, 2026-12-31 (tertiary, by search summary) |
+| England | Ireland | Strongbow in Leinster 1170; Henry II 1171 | checked, 2026-12-31 (tertiary, by search summary) |
+| The Fatimids | Retake Jerusalem | lost 1099; Ramla 1101, 1102, 1105 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| The Fatimids | Hold Ascalon | fell 1153 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| The Fatimids | Keep Tyre and Acre | Acre fell 1104, Tyre 1124 | checked, 2026-12-31 ([Timeline of the Kingdom of Jerusalem](https://en.wikipedia.com/wiki/Timeline_of_the_Kingdom_of_Jerusalem)) |
+| The Fatimids | Hold Cairo and Alexandria | Saladin ended the caliphate, 1171 | from memory (not returned by the searches) |
+| The Fatimids | The Zirids | renounced the Fatimids 1048 or 1049 | checked, 2026-12-31 ([Wikipedia, Zirid dynasty](https://en.wikipedia.org/wiki/Zirid_dynasty)) |
 | The Fatimids | Three posts | the Red Sea and Indian trade | judgement |
 
 ## 5. Dress in the portraits (`src/ui/pixel.js`), unchecked
@@ -375,6 +376,27 @@ hereditary lords. The game has only houses, so Damascus and Aleppo are houses bo
 each passing to an heir it names. Drawing them as two, and which provinces go with each (Tripoli
 under Damascus; Malatya and Edessa under Aleppo), is **judgement**.
 
+## 9d. The aims of 1347 (`src/data/era1347.js` HISTORIC), 2026-12-31
+
+What each "In history" line rests on. Tertiary sources, read as search summaries. A year the
+sources dispute is written on the card as a span or left out.
+
+| House | What the sources say | Status |
+|---|---|---|
+| Hungary | Louis on Naples, Nov 1347; Zadar, 18 Feb 1358; Wallachia's oath, 1344; king of Poland, 1370; Vidin, 1365 ([Wikipedia, Hungarian occupation of Vidin](https://en.wikipedia.org/wiki/Hungarian_occupation_of_Vidin)) | checked |
+| France | the Breton war, 1341 to 1364; Charles V's reconquest, 1369 to 1375; Rouen, Jan 1419, Paris, 1420; Flanders married 19 June 1369, inherited 1384 | checked |
+| England | Neville's Cross, 17 Oct 1346; Joan died on the way to Castile, 1348 ([Wikipedia, Joan of England](https://en.wikipedia.org/wiki/Joan_of_England_(died_1348))); Brétigny, 1360, with Poitou; Gaunt and Constance, 21 Sept 1371; Castillon, 17 July 1453 | checked |
+| Castile | the two Peters, 1356 to 1375 (some end it 1366 or 1369); Beatrice, 17 May 1383; Granada, 2 Jan 1492; Navarre and Briones, 1378 | checked |
+| Castile | Gibraltar and the Strait, 1340 to 1350 | from memory |
+| Serbia | Dušan crowned 16 Apr 1346; tried for Thessalonica, 1334; his wife was the Bulgarian tsar's sister | checked |
+| The Ottomans | Gallipoli, Mar 1354; Adrianople, 1361 to 1369 (disputed); Ankara, 1354 or 1356; Sofia, 1382, 1383 or 1385 (disputed); John V a tributary, 1371 to 1373 | checked |
+| The Ottomans, Byzantium | Constantinople, 29 May 1453 | from memory (not in dispute) |
+| Aragon | Corsica and Sardinia granted 1297; war with Arborea and Genoa from 1353; Constance married 11 Apr 1361; Sicily joined 1409; Naples 1442 | checked |
+| Lithuania | Blue Waters, 1362 (1363 in some); Moscow, 1368 and 1370; Smolensk a vassal, 1386; Jogaila and Jadwiga, Feb 1386 | checked |
+| The Mamluks | Baybugha's rising, 1352; Alexandria, 9 to 12 Oct 1365; Cilicia, 1375; Cyprus, 1426 | checked |
+| The Mamluks | Jerusalem held 1260 to 1517; Baghdad, 1258, and the caliph in Cairo | from memory |
+| Byzantium | Nicaea lost, 2 Mar 1331; Manuel despot of the Morea, 1349; Thessalonica entered, 1350 | checked |
+
 ## 10b. The families of the three houses, 2026-12-16
 
 Same depth as §9b. Ages at the start of 1347.
@@ -584,6 +606,33 @@ state only what this table marks checked.
 | William II and Joan of England, 1177; the sack of Thessalonica, 1185 | not found in two searches | from memory | |
 
 
+## Three more houses' moments (`src/engine/stories.js`; FRAME-story §11), 2026-12-31
+
+Tertiary sources, read as search summaries (the pages cannot be opened from the build machine).
+A card's "In history" says only what is here. Where the sources differ, the card leaves the
+point out.
+
+| House | Moment | What the sources say | Status |
+|---|---|---|---|
+| Byzantium | The oath | Bohemond beaten at Dyrrachium; Devol, Sept 1108, Antioch held as the emperor's man; Tancred refused ([Wikipedia, Treaty of Devol](https://en.wikipedia.org/wiki/Treaty_of_Devol)) | checked |
+| Byzantium | Venice's charter | the grant of 1082 (1092 also proposed); John II refused to renew it, 1118 or 1119; raids 1122 to 1126; restored Aug 1126 | checked |
+| Byzantium | The crusaders | a clash outside the City, Sept 1147; Conrad's army ferried over | checked |
+| Byzantium | The arrest | 12 Mar 1171; the doge's fleet failed | checked |
+| Byzantium | The frontier | Myriokephalon, 17 Sept 1176; the sultan asked that Dorylaion and Soublaion be dismantled. What was done about it: the sources conflict, so the card stops there | checked |
+| Byzantium | The brothers | the wedding tax and the petition refused at Kypsela, 1185; the Second Bulgarian Empire | checked |
+| Jerusalem | Adelaide | married 1112 or 1113, annulled 1117; Roger II never forgave it | checked |
+| Jerusalem | The Templars | a wing of the palace on the Temple Mount, c. 1120 | checked |
+| Jerusalem | The fleet | the pact of 1123, a third of Tyre and Ascalon; Tyre, July 1124 | checked |
+| Jerusalem | Damascus | allied with Unur, 1140; the siege of July 1148 | checked |
+| Jerusalem | Egypt | Amalric's campaigns, 1163 to 1169; Shirkuh, Jan 1169 | checked |
+| Jerusalem | The springs | Hattin, 4 July 1187, against Raymond's advice; the city, 2 Oct | checked |
+| France | The Estates | Poitiers 1356; the Great Ordinance, 3 Mar 1357; Marcel killed 31 July 1358 | checked |
+| France | Burgundy | to Philip the Bold, 1363 (formally 1364) | checked |
+| France | The illness | near Le Mans, Aug 1392 | checked |
+| France | The murder | 23 Nov 1407; civil war to 1435 | checked |
+| France | Joan of Arc | Chinon, Feb or Mar 1429; Orléans, 8 May; Reims, 17 July | checked |
+| France | The companies | the ordinance of 2 Nov 1439; the Praguerie, 1440; the companies, 26 May 1445 | checked |
+
 ## 14. The Pestilence's advances, routes and armies (2026-12-22), all from memory, NOT CHECKED
 
 Written for `src/data/advances.js` (1347's tree), `src/data/trade.js` (its routes) and
@@ -620,3 +669,42 @@ for the era". Each year below opens an advance in play (`from`) or gives who hol
 | The Treaty of Brétigny, 1360, and the companies that lived off France and Italy after it (the Great Company, Hawkwood's White Company) | free companies from 1360 (`ERA.late`) | from memory |
 | The double election of 1378 (Urban VI in Rome, Clement VII at Avignon) | the Schism from 1378 | from memory, sure |
 | The Council of Pisa, 1409; the Council of Constance ends the Schism, 1417 | the council from 1409; the end in 1417 | from memory, sure |
+
+## 15. 323 BCE: what the framework rests on (`src/data/era323.js`), 2026-12-31
+
+Tertiary, read as search summaries. A full list of the satraps could not be opened from the build
+machine, so the settlement is mostly from memory. Nothing here is shown to a player as history yet.
+
+| Point | What the sources say | Status |
+|---|---|---|
+| The settlement | A council at Babylon, June 323; Perdiccas regent for Philip Arrhidaeus and the infant Alexander; the ancient lists differ | checked ([Wikipedia, Partition of Babylon](https://en.wikipedia.com/wiki/Partition_of_Babylon)) |
+| Antipater, Ptolemy | Macedon and Greece; Egypt | checked (same) |
+| Laomedon, Philotas | Syria; Cilicia | checked (same) |
+| Lysimachus, Antigonus, Menander, Peucestas, Peithon, Arcesilaus, Atropates, Phrataphernes | Thrace; Phrygia; Lydia; Persis; Media; Mesopotamia; Atropatene; Parthia | from memory (a search for the list returned none) |
+| Seleucus | commander of the Companions; Babylon only from Triparadisus, 321 | checked |
+| Birth years | Antipater c. 400 (d. 319), Antigonus 382, Ptolemy 367 or 366, Cassander c. 358, Seleucus 358 | checked |
+| Birth years | Perdiccas c. 355, Lysimachus c. 360, Demetrius c. 336 | from memory |
+| Athens | the Lamian War, 323 to 322, lost at Crannon | checked ([Wikipedia, Lamian War](https://en.wikipedia.org/wiki/Lamian_War)); the framework starts Athens bound to Macedon, not yet in arms |
+| Cyrene | taken for Ptolemy by Ophellas, 322; so free at the start | checked ([Wikipedia, Ophellas](https://en.wikipedia.org/wiki/Ophellas)) |
+| Cappadocia | King Ariarathes, beaten and taken by Perdiccas (Diodorus 18), 322; so free at the start | checked, the year less surely |
+| Bithynia free under Bas; the Bosporan kingdom; Armenia under its own satrap | | from memory (Bas: searched, not found) |
+| The west: Carthage, Syracuse, Rome and the Samnites at war 326 to 304 | | the war checked; who held which province from memory |
+| The peoples of the north and the steppe | | JUDGEMENT |
+
+## 16. 527: what the framework rests on (`src/data/era527.js`), 2026-12-31
+
+As §15: tertiary, by search summary, and not shown to a player as history yet.
+
+| Point | What the sources say | Status |
+|---|---|---|
+| Justinian | b. 482, sole emperor 1 Aug 527, married Theodora c. 525 | checked |
+| Kavad I | b. 473 (Malalas would give 449); second reign to 13 Sept 531; sons Kawus, Jamasp and Khosrow (b. 512 to 514), who succeeded over his brothers | checked ([Wikipedia, Kavad I](https://en.wikipedia.org/wiki/Kavad_I)) |
+| Athalaric | b. 516, king 526, Amalasuntha regent | checked |
+| Hilderic | king 523, deposed by Gelimer 530 | checked; his age from memory |
+| The Franks | 511: Theuderic at Reims (Metz in one article), Chlodomer at Orléans, Childebert at Paris, Chlothar at Soissons; Chlodomer killed 524 | checked ([Wikipedia, Chlothar I](https://en.wikipedia.org/wiki/Chlothar_I)); how Orléans was shared after 524 not found: JUDGEMENT |
+| Burgundy | Godomar's kingdom, to 534 | checked |
+| The Arab kings | al-Harith the Ghassanid raised by Justinian against al-Mundhir the Lakhmid | checked |
+| The plague | Pelusium 541, Constantinople 542 | checked |
+| Dara 530; the Eternal Peace 532 | | checked |
+| Iberia under Persia, Lazica free and Christian; the Suebi, the Moorish kingdoms, the Lombards and Gepids on the Danube | | from memory |
+| The peoples of the north and the steppe; which church each province kept | | JUDGEMENT |

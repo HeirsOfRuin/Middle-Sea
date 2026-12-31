@@ -412,6 +412,7 @@ function forgetOtherEra(s) {
 /** The new-game screens list the houses of the era chosen on the title; choose it first. */
 export const chooseEra = (id) => useEra(id);
 export const eraNow = () => ({ id: ERA.id, name: ERA.name, start: ERA.start, end: endYear() });
+export { yearName } from '../data/era.js';
 export const serialize = (state) => JSON.stringify(state);
 export const deserialize = (text) => migrate(JSON.parse(text));
 /** A save as text, to move between devices. */

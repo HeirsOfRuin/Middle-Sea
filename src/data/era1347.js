@@ -432,15 +432,16 @@ const HOUSE_COLOURS = {
 };
 
 /** Aims for the houses (FRAME-objectives kinds). JUDGEMENT: what each house went on to
- *  attempt, from memory, with the year; to be checked into docs/HISTORY.md. */
+ *  attempt. The `why` lines are shown to the player as "In history": every line with a
+ *  date was checked on 2026-12-31 (docs/HISTORY.md §9d); the few without one are judgement. */
 const HISTORIC = {
   hungary: [
     { id: 'hun-naples', kind: 'take', pids: ['naples', 'apulia'], n: 1, text: 'Avenge Andrew: take Naples', why: 'Louis marched on Naples in November 1347.' },
     { id: 'hun-dalmatia', kind: 'take', pids: ['dalmatia'], n: 1, text: 'Win Dalmatia from Venice', why: 'Venice gave it up at Zadar in 1358.' },
-    { id: 'hun-wallachia', kind: 'bind', realms: ['wallachia'], n: 1, text: 'Hold Wallachia as a vassal', why: 'The voivodes swore to the Hungarian crown.' },
+    { id: 'hun-wallachia', kind: 'bind', realms: ['wallachia'], n: 1, text: 'Hold Wallachia as a vassal', why: 'Nicholas Alexander swore loyalty to Louis in 1344.' },
     { id: 'hun-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by kinship', why: 'Louis became king of Poland in 1370.' },
     { id: 'hun-serbia', kind: 'bind', realms: ['serbia', 'bulgaria'], n: 1, text: 'Bring a Balkan crown under Hungary', why: 'Louis took Vidin in 1365.' },
-    { id: 'hun-keep', kind: 'keep', pids: ['esztergom', 'transylvania'], text: 'Lose nothing of the kingdom', why: 'The Angevin peace at home.' },
+    { id: 'hun-keep', kind: 'keep', pids: ['esztergom', 'transylvania'], text: 'Lose nothing of the kingdom', why: 'The heart of the kingdom, and its shield to the east.' },
   ],
   france: [
     { id: 'fra-aquitaine', kind: 'take', pids: ['aquitaine'], n: 1, text: 'Drive the English from Guyenne', why: 'Charles V won most of it back in the 1370s.' },
@@ -448,7 +449,7 @@ const HISTORIC = {
     { id: 'fra-brittany', kind: 'bind', realms: ['brittany'], n: 1, text: 'Keep Brittany sworn to France', why: 'Its war of succession ran 1341-1364.' },
     { id: 'fra-flanders', kind: 'tie', realms: ['flanders'], text: 'A marriage with Flanders', why: 'Philip the Bold married its heiress in 1369.' },
     { id: 'fra-burgundy', kind: 'bind', realms: ['burgundy', 'flanders'], n: 2, text: 'Burgundy and Flanders bound to the crown', why: 'Both went to a son of France by 1384.' },
-    { id: 'fra-grow', kind: 'grow', factor: 1.5, text: 'A crown half again as great', why: 'France came out of the war larger than it went in.' },
+    { id: 'fra-grow', kind: 'grow', factor: 1.5, text: 'A crown half again as great', why: 'By 1453 the English held only Calais.' },
   ],
   england: [
     { id: 'eng-france', kind: 'take', pids: ['paris', 'normandy', 'orleans', 'champagne'], n: 1, text: 'Make good the claim to France', why: 'Henry V held Paris in 1420.' },
@@ -461,13 +462,13 @@ const HISTORIC = {
   castile: [
     { id: 'cas-granada', kind: 'take', pids: ['granada'], n: 1, text: 'Finish the Reconquista: take Granada', why: 'It fell only in 1492.' },
     { id: 'cas-south', kind: 'keep', pids: ['seville', 'cordoba'], text: 'Hold Andalusia all century', why: 'Won in 1236-48 and kept.' },
-    { id: 'cas-navarre', kind: 'bind', realms: ['navarre'], n: 1, text: 'Bring Navarre under Castile', why: 'Peter and Henry fought over it.' },
-    { id: 'cas-aragon', kind: 'take', pids: ['valencia', 'zaragoza'], n: 1, text: 'Win the war of the two Peters', why: 'Castile and Aragon fought 1356-1369.' },
+    { id: 'cas-navarre', kind: 'bind', realms: ['navarre'], n: 1, text: 'Bring Navarre under Castile', why: 'Henry II made war on Navarre in 1378 and dictated the peace at Briones.' },
+    { id: 'cas-aragon', kind: 'take', pids: ['valencia', 'zaragoza'], n: 1, text: 'Win the war of the two Peters', why: 'Castile and Aragon went to war in 1356; the last peace came in 1375.' },
     { id: 'cas-portugal', kind: 'tie', realms: ['portugal'], text: 'A marriage with Portugal', why: 'John I of Castile married Beatrice of Portugal in 1383.' },
     { id: 'cas-africa', kind: 'take', pids: ['fez', 'tlemcen', 'sus'], n: 1, text: 'Carry the war into Africa', why: 'Gibraltar and the Strait were the prize of 1340-50.' },
   ],
   serbia: [
-    { id: 'srb-thessalonica', kind: 'take', pids: ['thessalonica'], n: 1, text: 'Take Thessalonica', why: 'Dušan besieged it and never took it.' },
+    { id: 'srb-thessalonica', kind: 'take', pids: ['thessalonica'], n: 1, text: 'Take Thessalonica', why: 'Dušan tried for it in 1334 and never took it.' },
     { id: 'srb-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'The emperor of the Serbs and Greeks in Constantinople', why: 'Dušan\'s aim from his crowning in 1346.' },
     { id: 'srb-keep', kind: 'keep', pids: ['raska', 'duklja'], text: 'Hold the empire together', why: 'It broke apart after 1355.' },
     { id: 'srb-bulgaria', kind: 'bind', realms: ['bulgaria'], n: 1, text: 'Bulgaria under the Serbian crown', why: 'Dušan was the Bulgarian tsar\'s brother-in-law.' },
@@ -475,27 +476,27 @@ const HISTORIC = {
   ],
   ottoman: [
     { id: 'ott-gallipoli', kind: 'take', pids: ['gallipoli'], n: 1, text: 'Cross into Europe: take Gallipoli', why: 'Süleyman took it after the earthquake of 1354.' },
-    { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Take Adrianople', why: 'Taken by Murad I about 1369.' },
-    { id: 'ott-ankara', kind: 'take', pids: ['ancyra'], n: 1, text: 'Take Ankara from the Ahis', why: 'Taken in 1354, and for good in 1362.' },
-    { id: 'ott-grow', kind: 'grow', factor: 4, text: 'From a beylik to an empire', why: 'One province in 1347; an empire by 1453.' },
-    { id: 'ott-sofia', kind: 'take', pids: ['sofia'], n: 1, text: 'Take Sofia', why: 'Taken in 1382.' },
-    { id: 'ott-byz', kind: 'bind', realms: ['byz'], n: 1, text: 'The emperors as vassals', why: 'John V paid tribute from the 1370s.' },
+    { id: 'ott-thrace', kind: 'take', pids: ['adrianople'], n: 1, text: 'Take Adrianople', why: 'Taken in the 1360s; the sources give years from 1361 to 1369.' },
+    { id: 'ott-ankara', kind: 'take', pids: ['ancyra'], n: 1, text: 'Take Ankara from the Ahis', why: 'Taken in Orhan\'s last years, by most accounts in 1354.' },
+    { id: 'ott-grow', kind: 'grow', factor: 4, text: 'From a beylik to an empire', why: 'A small beylik in 1347; an empire by 1453.' },
+    { id: 'ott-sofia', kind: 'take', pids: ['sofia'], n: 1, text: 'Take Sofia', why: 'Taken in the 1380s; the sources differ on the year.' },
+    { id: 'ott-byz', kind: 'bind', realms: ['byz'], n: 1, text: 'The emperors as vassals', why: 'John V became the sultan\'s tributary in the early 1370s.' },
     { id: 'ott-city', kind: 'take', pids: ['constantinople'], n: 1, text: 'Constantinople', why: 'Taken by Mehmed II, 29 May 1453.' },
   ],
   aragon: [
     { id: 'arg-sardinia', kind: 'keep', pids: ['sardinia'], text: 'Hold Sardinia all century', why: 'Arborea and Genoa fought Aragon for it from 1353.' },
     { id: 'arg-corsica', kind: 'take', pids: ['corsica'], n: 1, text: 'Take Corsica from Genoa', why: 'Granted to Aragon by the pope in 1297 and never held.' },
-    { id: 'arg-sicily', kind: 'tie', realms: ['sicily'], text: 'A marriage with Sicily', why: 'Constance married Frederick III of Sicily.' },
+    { id: 'arg-sicily', kind: 'tie', realms: ['sicily'], text: 'A marriage with Sicily', why: 'Peter IV\'s daughter Constance married Frederick III of Sicily in 1361.' },
     { id: 'arg-sicily-bind', kind: 'bind', realms: ['sicily'], n: 1, text: 'Sicily back under Aragon', why: 'Joined to the crown of Aragon in 1409.' },
     { id: 'arg-naples', kind: 'take', pids: ['naples', 'apulia'], n: 1, text: 'The crown of Naples', why: 'Alfonso V took Naples in 1442.' },
-    { id: 'arg-castile', kind: 'keep', pids: ['valencia', 'zaragoza'], text: 'Hold Valencia and the Ebro against Castile', why: 'The war of the two Peters, 1356-1369.' },
+    { id: 'arg-castile', kind: 'keep', pids: ['valencia', 'zaragoza'], text: 'Hold Valencia and the Ebro against Castile', why: 'Castile invaded in the war of the two Peters, from 1356; Aragon kept Valencia.' },
   ],
   lithuania: [
     { id: 'lit-kiev', kind: 'take', pids: ['kiev'], n: 1, text: 'Take Kiev', why: 'Algirdas took it after the Blue Waters, 1362.' },
-    { id: 'lit-rus', kind: 'grow', factor: 2, text: 'Gather the lands of Rus', why: 'Lithuania about doubled under Algirdas.' },
-    { id: 'lit-smolensk', kind: 'bind', realms: ['smolensk'], n: 1, text: 'Bring Smolensk under Lithuania', why: 'Its princes swung between Lithuania and Moscow.' },
+    { id: 'lit-rus', kind: 'grow', factor: 2, text: 'Gather the lands of Rus', why: 'Algirdas took Bryansk and Kiev, and made Lithuania Moscow\'s rival.' },
+    { id: 'lit-smolensk', kind: 'bind', realms: ['smolensk'], n: 1, text: 'Bring Smolensk under Lithuania', why: 'Smolensk\'s prince became Lithuania\'s vassal in 1386.' },
     { id: 'lit-moscow', kind: 'take', pids: ['moscow'], n: 1, text: 'Take Moscow', why: 'Algirdas besieged it in 1368 and 1370 and failed.' },
-    { id: 'lit-keep', kind: 'keep', pids: ['lithuania'], text: 'Hold Lithuania against the Order', why: 'The Teutonic Order raided it almost every year.' },
+    { id: 'lit-keep', kind: 'keep', pids: ['lithuania'], text: 'Hold Lithuania against the Order', why: 'Algirdas fought the Teutonic Order all his reign.' },
     { id: 'lit-poland', kind: 'tie', realms: ['poland'], text: 'A Polish crown by marriage', why: 'Jogaila married Jadwiga in 1386.' },
   ],
   mamluk: [
@@ -511,8 +512,8 @@ const HISTORIC = {
     { id: 'byz-morea', kind: 'keep', pids: ['peloponnese'], text: 'Hold the Morea', why: 'Manuel ruled it as despot from 1349.' },
     { id: 'byz-thess', kind: 'take', pids: ['thessalonica'], n: 1, text: 'Bring Thessalonica back from the Zealots', why: 'John VI entered it in 1350.' },
     { id: 'byz-bithynia', kind: 'take', pids: ['nicaea'], n: 1, text: 'Win back Bithynia', why: 'Lost to Orhan in 1331.' },
-    { id: 'byz-serbia', kind: 'tie', realms: ['serbia'], text: 'A marriage with the Serbian emperor', why: 'Peace with Dušan was the empire\'s want.' },
-    { id: 'byz-grow', kind: 'grow', factor: 2, text: 'A greater empire than John VI found', why: 'Three provinces and a great name in 1347.' },
+    { id: 'byz-serbia', kind: 'tie', realms: ['serbia'], text: 'A marriage with the Serbian emperor', why: 'Dušan had taken Macedonia from the empire, and Thessaly and Epirus were next.' },
+    { id: 'byz-grow', kind: 'grow', factor: 2, text: 'A greater empire than John VI found', why: 'John VI won the throne in 1347 after six years of civil war.' },
   ],
 };
 

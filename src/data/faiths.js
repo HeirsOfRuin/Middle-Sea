@@ -1,3 +1,4 @@
-// Faiths that marry each other's houses. The same in every era (docs/FRAME-seam.md, step 1):
-// the faiths of 1347 are the faiths of 1100, so this is not era data.
-export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'muslim', shia: 'muslim', pagan: 'pagan' };
+// Faiths that marry each other's houses. One table for every era: 1347's faiths are 1100's, and
+// the early eras' (era323.js, era527.js; 2026-12-31) have ids of their own, so none can clash.
+export const FAMILY = { latin: 'christian', orthodox: 'christian', sunni: 'muslim', shia: 'muslim', pagan: 'pagan',
+  old_gods: 'pagan', judean: 'judean', chalcedonian: 'christian', miaphysite: 'christian', arian: 'christian', zoroastrian: 'zoroastrian' };

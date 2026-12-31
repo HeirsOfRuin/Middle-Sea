@@ -23,11 +23,13 @@ export const FAMILIES = {
   fatimid: { ruler: 'al-Musta‘li', spouse: null, kids: ['al-Amir'] },
 };
 
+import { EARLY_NAMES } from './names-early.js';
 const LATIN = {
   m: ['Robert', 'William', 'Hugh', 'Baldwin', 'Raymond', 'Tancred', 'Bohemond', 'Geoffrey', 'Richard', 'Simon', 'Walter', 'Godfrey', 'Henry', 'Stephen', 'Drogo', 'Humphrey'],
   f: ['Adelaide', 'Matilda', 'Constance', 'Emma', 'Sibylla', 'Agnes', 'Cecilia', 'Ida', 'Alice', 'Mabel', 'Judith', 'Bertha', 'Ermengarde', 'Melisende'],
 };
 export const NAMES = {
+  ...EARLY_NAMES,
   frankish: LATIN,
   occitan: LATIN,
   italian: LATIN,

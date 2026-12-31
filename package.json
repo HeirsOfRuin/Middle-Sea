@@ -2,7 +2,7 @@
   "name": "middle-sea",
   "private": true,
   "type": "module",
-  "description": "A dynasty on the map of Europe and the Middle East, 1100 to 1200.",
+  "description": "A dynasty on the map of Europe and the Middle East, a century at a time: from 1100, or from 1347.",
   "scripts": {
     "test": "node --test \"test/*.test.js\"",
     "sim": "node sim/run.js",

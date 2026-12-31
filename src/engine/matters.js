@@ -12,7 +12,7 @@
 
 import { answerCompany, companyIn, councilSits, lateOn, seatOf, sendTo, split } from './late.js';
 import { FAMILY } from '../data/faiths.js';
-import { yearOf } from '../data/era.js';
+import { ERA, yearOf } from '../data/era.js';
 import { LINES } from '../data/matters.text.js';
 import { D } from '../data/tuning.js';
 import { margin } from './authority.js';
@@ -99,7 +99,7 @@ export function mattersOf(s, r, skip = new Set()) {
   // (the author, 2026-12-02: the court "was just a co start repeat of the same ones").
   const pressing = (kind) => m.pressing.includes(kind) || CHAINED.includes(kind);
   const capNow = (kind) => { const c = m.cap[kind] ?? m.capAll; return pressing(kind) ? c : Math.ceil(c * Math.min(1, (s.t + 1) / D.turns)); };
-  const may = (kind) => !skip.has(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - (pressing(kind) ? m.every : m.gap)) && (r.mattersN?.[kind] || 0) < capNow(kind);
+  const may = (kind) => !skip.has(kind) && !ERA.skip?.includes(kind) && !((r.mattersAt?.[kind] ?? -99) > s.t - (pressing(kind) ? m.every : m.gap)) && (r.mattersN?.[kind] || 0) < capNow(kind);
   const out = [];
   // An answer's gold cost by the realm's means (priceIncome); a cost it cannot meet is refused.
   // A sum already named (a ransom, sized by captive.js to the captive realm's income, and what is

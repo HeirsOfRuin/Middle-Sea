@@ -12,6 +12,8 @@
 
 import * as E1100 from './era1100.js';
 import { E1347 } from './era1347.js';
+import { E323 } from './era323.js';
+import { E527 } from './era527.js';
 import { D } from './tuning.js';
 import { FAMILIES, HOUSES, REALM_NAMES } from './names.js';
 import { HISTORIC } from './objectives.js';
@@ -33,6 +35,8 @@ export const stylesOf = (...a) => RULES.stylesOf(...a);
 /** The calendar, from the era (FRAME-seam step 4): the year of half-year t, and the last year. */
 export const yearOf = (t) => ERA.start + Math.floor(t / 2);
 export const endYear = () => ERA.start + D.turns / 2;
+/** A year as it is written: 323 BCE is -323 in the engine. */
+export const yearName = (y) => (y < 0 ? `${-y} BCE` : String(y));
 
 // The first era's tables as they stand when the code loads: the base a later era starts from.
 const copy = (o) => (Array.isArray(o) ? [...o] : o instanceof Set ? new Set(o) : { ...o });
@@ -45,6 +49,9 @@ const ERAS = {
   // eras keeps its colour); the families, aims and cuts are its own or none.
   era1347: { ...E1347, REALM_NAMES: { ...BASE.REALM_NAMES, ...E1347.REALM_NAMES },
     HOUSE_COLOURS: { ...BASE.HOUSE_COLOURS, ...E1347.HOUSE_COLOURS } },
+  // Frameworks, not on the title (docs/FRAME-era323.md, FRAME-era527.md).
+  era323: E323,
+  era527: { ...E527, REALM_NAMES: { ...BASE.REALM_NAMES, ...E527.REALM_NAMES } },
 };
 export const ERA_IDS = Object.keys(ERAS);
 /** For a test: an era made up on the spot (FRAME-seam step 7). */

@@ -4,7 +4,7 @@
 
 import { companies, schism } from './late.js';
 import { papacy } from './papacy.js';
-import { PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
+import { ERA, PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
 import { pestilence } from './plague.js';
 import { D } from '../data/tuning.js';
 import { FAMILIES } from '../data/names.js';
@@ -54,6 +54,7 @@ const dialsOf = (o) => {
 
 export function newGame(seed, opts = {}) {
   useEra(opts.era || 'era1100');   // the era's world (src/data/era.js); 1100 unless named
+  if (ERA.off) opts = { ...ERA.off, ...opts };   // rules with no place in this era (era323.js, era527.js)
   if (standardCut(opts)) opts = { ...opts, cut: standardCut(opts) };
   if (dialsOf(opts)) opts = { ...opts, dials: dialsOf(opts) };
   const rng = streamFor(seed, 0, 'start');
