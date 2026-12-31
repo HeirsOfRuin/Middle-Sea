@@ -465,6 +465,7 @@ export const D = {
     puppetTurns: 40, puppetRegard: 25, infamy: 3, termsGold: 60, blessAuth: 6, tieTurns: 30, favour: 20,
     excomAuth: 4, askEvery: 8, returnAuth: 4, giveBelow: 30 },
   moments: {
+    stories: false,   // three more houses' moments (stories.js): off until they are measured (KILLGATE R43); turn on to measure
     claimTurns: 20,                                          // a claim from a moment: ten years
     heirless: { from: 1115, to: 1140, buyGold: 120, buyBind: 0.55, bindLoy: 60, papalWrong: 15, truce: 20, favour: 20 },
     antipope: { from: 1125, to: 1145, land: 3, auth: 10, wrong: 25, favour: 15, waitLoy: 5, buyGold: 100, buyAuth: 5 },
@@ -475,6 +476,26 @@ export const D = {
     admiral: { from: 1150, to: 1175, skill: 6, loy: 50, baronsAuth: 8, baronsLoy: 12, keepLoy: 5, dismissLoy: 5 },
     africarise: { from: 1150, to: 1175, stronger: 0.6, truce: 30, holdGold: 60, holdLoy: 20, fortifyLoy: 8, wallsMax: 5 },
     lastheir: { from: 1170, to: 1200, homeAuth: 6, claim: 40 },
+    // Byzantium, Jerusalem and France of 1347 (stories.js). A cost is priced by the realm's income
+    // like any matter's; a gain is not, so it is written at the size of that house's purse.
+    devol: { from: 1104, to: 1125, oathGold: 45, oathBind: 0.6, oathLoy: 55, leaveLoy: 5, truce: 20, favour: 25 },
+    privilege: { from: 1118, to: 1135, duties: 220, raidLoy: 10, wrong: 30, rivalGold: 110, rivalWrong: 15, favour: 25, renewAuth: 3, truce: 30, coast: ['crete', 'cyprus', 'thebes', 'peloponnese', 'dyrrachium', 'smyrna'] },
+    hosts: { from: 1140, to: 1200, ferryGold: 25, ferryLoy: 8, favour: 25, oathAuth: 5, oathWrong: 15, shutMen: 0.15, shutWrong: 25 },
+    arrest: { from: 1165, to: 1182, seizeGold: 320, seizeAuth: 5, infamy: 0.5, wrong: 40, fineGold: 140, fineWrong: 15, guardAuth: 2, guardLoy: 7, truce: 20, favour: 25, coast: ['crete', 'cyprus', 'thebes', 'peloponnese', 'dyrrachium', 'smyrna', 'attaleia', 'trebizond'] },
+    frontier: { from: 1160, to: 1182, marchMen: 0.2, fortGold: 45, wallsMax: 5, termsAuth: 4, truce: 30, favour: 20 },
+    asen: { from: 1180, to: 1197, taxGold: 180, refuseAuth: 5, refuseLoy: 30, marchMen: 10, marchLoy: 10, grantAuth: 4, grantLoy: 25 },
+    adelaide: { from: 1108, to: 1122, dowry: 110, wrong: 40, keepGold: 60, keepAuth: 5, declineAuth: 5 },
+    templars: { from: 1118, to: 1135, houseMen: 0.35, houseLoy: 5, roadLoy: 10, refuseAuth: 6 },
+    fleet: { from: 1120, to: 1155, pactMen: 0.35, pactAuth: 4, favour: 25, hireGold: 50, hireMen: 0.35, aloneGold: 35 },
+    unur: { from: 1138, to: 1155, marchMen: 0.25, wrong: 30, subsidy: 60, truce: 20, favour: 25 },
+    egypt: { from: 1160, to: 1175, marchMen: 0.3, marchLoy: 6, tribute: 90, wrong: 20, truce: 20, leaveLoy: 6 },
+    springs: { from: 1175, to: 1195, stronger: 1.1, win: 0.3, winAuth: 15, loseMen: 35, loseAuth: 5, truceGold: 50, truce: 12, wellsLoy: 6, wellsMen: 0.2 },
+    estates: { from: 1355, to: 1368, grantGold: 150, grantAuth: 7, grantLoy: 4, coinGold: 110, coinLoy: 7, crushAuth: 6, crushLoy: 20 },
+    apanage: { from: 1361, to: 1385, sonLoy: 30, crownAuth: 6, crownLoy: 12, leaveGold: 90 },
+    madness: { from: 1388, to: 1402, dull: 2, unclesAuth: 5, unclesLoy: 15, cureGold: 50, cure: 0.35, brotherAuth: 5, brotherLoy: 12 },
+    murder: { from: 1404, to: 1420, pardonAuth: 5, pardonLoy: 25, hushGold: 50, hushLoy: 8, justiceAuth: 7, justiceLoy: 30 },
+    maid: { from: 1425, to: 1440, trustMen: 0.25, trustAuth: 3, testLoy: 7, sendAuth: 4 },
+    ordinance: { from: 1436, to: 1450, raiseGold: 60, raiseMen: 0.3, raiseAuth: 6, raiseLoy: 12, princesAuth: 4, princesLoy: 15, disbandGold: 90, disbandMen: 15, disbandLoy: 6 },
   },
 
   // The winter's matters (src/engine/matters.js; DESIGN §4). Every realm draws them, the player's

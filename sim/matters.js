@@ -3,18 +3,22 @@
 // other kinds are answered as the temperament judges. A paired comparison by seed: for each
 // answer, its mean Legacy against the judged baseline (±1 SE, ~ inside 2 SE) and the share of
 // seeds on which it ends with the highest Legacy of the kind's answers (ties shared).
-//   node sim/matters.js [seeds per house = 40] [--moments] [--kinds=a,b]
+//   node sim/matters.js [seeds per house = 40] [--moments[=house] [--era=era1347]] [--kinds=a,b]
 // --kinds: only those kinds, with the share of runs in which each came.
-// --moments: Sicily's moments (moments.js) instead, on Sicily alone. A moment that did not come
+// --moments: one house's moments (moments.js, stories.js) instead, on that house alone (Sicily's
+// unless it is named). A moment that did not come
 // ends every answer the same; the share of seeds where an answer is best is then counted over
 // the seeds where the answers differ, and that share of seeds is printed.
 import { Worker } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
-import { PLAYABLE } from '../src/data/era.js';
+import { PLAYABLE, useEra } from '../src/data/era.js';
 import { paired } from './stats.js';
-import { MOMENT_ANSWERS } from '../src/engine/moments.js';
+import { MOMENT_ANSWERS, MOMENT_HOUSES } from '../src/engine/moments.js';
 
-const per = Number(process.argv.slice(2).find((a) => !a.startsWith('--')) || 40), MOMENTS = process.argv.includes('--moments');
+const per = Number(process.argv.slice(2).find((a) => !a.startsWith('--')) || 40), MARG = process.argv.find((a) => a.startsWith('--moments')), MOMENTS = MARG && (MARG.split('=')[1] || 'sicily');
+const ERA_ID = (process.argv.find((a) => a.startsWith('--era=')) || '').slice(6) || 'era1100';
+useEra(ERA_ID);
+if (MOMENTS && !MOMENT_HOUSES[`${ERA_ID}:${MOMENTS}`]) throw new Error(`${MOMENTS} has no moments in ${ERA_ID}: ${Object.keys(MOMENT_HOUSES).join(', ')}`);
 const seeds = Array.from({ length: per }, (_, i) => 11 + i * 7907);
 const MATTERS = {
   debt: ['borrow', 'plate', 'disband'], unrest: ['garrison', 'grant', 'ignore'], threat: ['levy', 'bribe', 'ignore'],
@@ -33,11 +37,11 @@ const MATTERS = {
   captive: ['ransom', 'terms', 'keep'], ransom: ['pay', 'instal', 'cede', 'crown', 'leave'], owed: ['pay', 'default'],
 };
 const KINDS = (process.argv.find((a) => a.startsWith('--kinds=')) || '').slice(8).split(',').filter(Boolean);
-const ANSWERS = MOMENTS ? MOMENT_ANSWERS : KINDS.length ? Object.fromEntries(KINDS.map((k) => [k, MATTERS[k]])) : MATTERS, HOUSES = MOMENTS ? ['sicily'] : PLAYABLE;
-const arms = [];
+const ANSWERS = MOMENTS ? Object.fromEntries(MOMENT_HOUSES[`${ERA_ID}:${MOMENTS}`].map((k) => [k, MOMENT_ANSWERS[k]])) : KINDS.length ? Object.fromEntries(KINDS.map((k) => [k, MATTERS[k]])) : MATTERS, HOUSES = MOMENTS ? [MOMENTS] : [...PLAYABLE];
+const arms = [], world = ERA_ID === 'era1100' ? {} : { world: { era: ERA_ID } };
 for (const start of HOUSES) {
-  arms.push({ name: `${start}/judged`, start, pol: 'strategic' });
-  for (const [k, as] of Object.entries(ANSWERS)) for (const a of as) arms.push({ name: `${start}/${k}:${a}`, start, pol: 'strategic', parts: { force: { [k]: a } } });
+  arms.push({ name: `${start}/judged`, start, pol: 'strategic', ...world });
+  for (const [k, as] of Object.entries(ANSWERS)) for (const a of as) arms.push({ name: `${start}/${k}:${a}`, start, pol: 'strategic', parts: { force: { [k]: a } }, ...world });
 }
 const tasks = arms.flatMap((arm) => seeds.map((seed) => ({ arm, seed })));
 const n = Math.min(availableParallelism(), 8), t0 = Date.now();
@@ -74,7 +78,7 @@ for (const [k, as] of Object.entries(ANSWERS)) {
 }
 if (KINDS.includes('inheritance')) { const n = base.reduce((a, r) => a + r.succ.length, 0), had = base.reduce((a, r) => a + (r.met?.inheritance || 0), 0); console.log(`\nsuccessions with something to hand on (judged arm): ${had} of ${n}, ${(100 * had / Math.max(1, n)).toFixed(0)}%`); }
 if (KINDS.length) console.log(`\ncame (judged arm, share of runs): ${KINDS.map((k) => `${k} ${(100 * base.filter((r) => r.met?.[k]).length / base.length).toFixed(0)}%`).join(', ')}`);
-if (MOMENTS) { const took = pool('antipope:antipope'); console.log(`\nthe pope in your hands, in runs forced to take the other pope's crown: ${(100 * took.filter((r) => r.moments?.includes('popetaken')).length / took.length).toFixed(0)}%`); }
+if (MOMENTS === 'sicily') { const took = pool('antipope:antipope'); console.log(`\nthe pope in your hands, in runs forced to take the other pope's crown: ${(100 * took.filter((r) => r.moments?.includes('popetaken')).length / took.length).toFixed(0)}%`); }
 if (MOMENTS) console.log(`\nfired (judged arm): ${Object.keys(ANSWERS).map((k) => `${k} ${(100 * base.filter((r) => r.moments?.includes(k)).length / base.length).toFixed(0)}%`).join(', ')}`);
 console.log(`\njudged: win ${(100 * base.filter((r) => r.won).length / base.length).toFixed(1)}%`);
 if (flat) console.log(`${flat} kind(s) where no answer changes the century`);

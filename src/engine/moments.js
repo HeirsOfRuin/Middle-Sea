@@ -17,6 +17,7 @@ import { dismiss, SEATS } from './council.js';
 import { heirOf } from './laws.js';
 import { addAuth, bindTo, clamp, neighbours, note, provsOf, tied } from './world.js';
 import { canBind } from './diplomacy.js';
+import { STORY_ANSWERS, STORY_KINDS, carryOut, storiesOf } from './stories.js';
 
 const T = () => D.moments;
 const atWar = (s, a, b) => s.wars.some((w) => (w.a.includes(a) && w.d.includes(b)) || (w.d.includes(a) && w.a.includes(b)));
@@ -27,7 +28,10 @@ const bindsOrHolds = (s, r, pid) => { const o = s.realms[s.prov[pid]?.owner]; re
 const AFRICA = ['mahdia', 'tripolitania', 'tunis'];
 
 /** The kinds, in the order their windows open; sim/matters.js and the screens read them. */
-export const MOMENT_KINDS = ['heirless', 'antipope', 'popetaken', 'africa', 'greece', 'benevento', 'admiral', 'africarise', 'lastheir'];
+const SICILY = ['heirless', 'antipope', 'popetaken', 'africa', 'greece', 'benevento', 'admiral', 'africarise', 'lastheir'];
+/** Who meets which, by era and house: Sicily's here, three more houses' in stories.js. */
+export const MOMENT_HOUSES = { 'era1100:sicily': SICILY, ...STORY_KINDS };
+export const MOMENT_KINDS = Object.values(MOMENT_HOUSES).flat();
 /** Every moment's answers, the history's road first; the last, taken when it is ignored, can
  *  always be given. */
 export const MOMENT_ANSWERS = {
@@ -40,16 +44,19 @@ export const MOMENT_ANSWERS = {
   admiral: ['barons', 'keep', 'dismiss'],
   africarise: ['letgo', 'hold', 'fortify'],
   lastheir: ['kinsman', 'emperor', 'home'],
+  ...STORY_ANSWERS,
 };
 
 /** The moments a realm meets this half-year: [{ kind, at, facts, answers }]. `pay` marks a gold
  *  answer the treasury cannot meet (matters.js). Only the houses with moments meet any. */
 export function momentsOf(s, r, pay) {
-  if (r.house !== 'sicily' || s.era) return [];
+  const era = s.era || 'era1100';
+  if (!MOMENT_HOUSES[`${era}:${r.house}`]) return [];
   const t = T(), y = yearOf(s.t), out = [];
   const open = (kind) => !(r.moments?.[kind] >= 0) && y >= t[kind].from && y <= t[kind].to;
   const put = (kind, at, answers, facts = {}) => out.push({ kind, at, facts, answers: answers.map((a, i) => ({ id: MOMENT_ANSWERS[kind][i], ...a })) });
   const claimNote = (x) => `war on ${x} costs no authority for ${t.claimTurns / 2} years`;
+  if (r.house !== 'sicily') { if (t.stories) storiesOf(s, r, era, { open, put, pay }); return out; }
 
   // 1. Apulia without an heir (1127): its duke dead, the heir a child or none.
   if (open('heirless') && alive(s, 'apulia') && s.realms.apulia.over !== r.id && s.realms.apulia.ruler.from >= s.t - 1 && s.realms.apulia.ruler.from > 0
@@ -145,6 +152,7 @@ export function applyMoment(s, r, mt, a, rng, remember) {
   const t = T(), x = s.realms[mt.at];
   (r.moments ||= {})[mt.kind] = s.t;
   (r.momentsTaken ||= {})[mt.kind] = a.id;
+  if (STORY_ANSWERS[mt.kind]) return carryOut(s, r, mt, a, rng, remember);
   const claim = (id) => { if (alive(s, id)) (r.claims ||= {})[id] = Math.max(r.claims?.[id] ?? 0, s.t + t.claimTurns); };
   const truce = (id, turns) => { const k = [r.id, id].sort().join('|'); s.truce[k] = Math.max(s.truce[k] ?? -1, s.t + turns); };
   const loyAll = (v) => { if (v) for (const p of provsOf(s, r.id)) s.prov[p].loy = clamp(s.prov[p].loy + v, 0, 100); };

@@ -217,3 +217,38 @@ offers one road for each of up to three of them ("pay the bankers first", "make 
 Aragon", "send for Tancred"), each a small, certain effect now (gold, a truce offered, the
 thread's next beat brought forward). Default: built after A and B, measured on the share of
 successions with something to hand on (60% or more, section 7).
+
+## 11. Three more houses (2026-12-31)
+
+The author: "pick 3 more houses to add sorry to" (read as "add story to"). Picked: **Byzantium and
+Jerusalem of 1100, and France of 1347**. Why these: each has six hinge points that are choices and
+not only events; they stand at three different sizes (15 provinces, 2 and 7 with great vassals);
+and Byzantium and Jerusalem meet each other's and Sicily's story. The rules are §10 A's: once a
+run, inside a window, when the state allows it, three roads, the history's first, the last always
+open. History: `HISTORY.md`, "Three more houses' moments".
+
+| House | Moment | Window | The three roads (the history's first) |
+|---|---|---|---|
+| Byzantium | The lord of Antioch and his oath | 1104-1125 | have him swear; claim the city; leave it to him |
+| Byzantium | Venice asks for its charter | 1118-1135 | refuse; open the ports to its rivals; renew it |
+| Byzantium | The crusaders at the walls | 1140-1200, a crusade marching | ferry them over; bread for oaths; shut the gates |
+| Byzantium | The Venetians in the City | 1165-1182 | arrest them; fine them; keep their quarter safe |
+| Byzantium | The road across the plateau | 1160-1182 | march; build up the forts; keep the peace |
+| Byzantium | Two brothers from the Haemus | 1180-1197 | refuse them and take the tax; send troops; grant it |
+| Jerusalem | A rich widow from Sicily | 1108-1122 | marry for the dowry; marry and keep her; decline |
+| Jerusalem | Nine knights and a vow | 1118-1135 | a wing of the palace; the roads; refuse them |
+| Jerusalem | The doge's fleet | 1120-1155 | promise a third of the city; hire it; sell it a harbour |
+| Jerusalem | Ally or prize (Damascus) | 1138-1155 | march; sell them your knights; keep the alliance |
+| Jerusalem | The road to Cairo | 1160-1175 | march; take tribute; stay at home |
+| Jerusalem | An army at the springs | 1175-1195 | march to meet them; buy a truce; stay by your wells |
+| France | The Estates and the tax | 1355-1368 | their grant and their terms; a poorer coin; send them home |
+| France | A duchy without a duke | 1361-1385 | to a son of the crown; to the crown; sell it |
+| France | A sickness of the mind | 1388-1402 | the princes govern; physicians; one hand on the seal |
+| France | Murder in the street | 1404-1420 | pardon; pay for quiet; justice |
+| France | A girl from Lorraine | 1425-1440 | an army; the doctors; send her home |
+| France | The king's own companies | 1436-1450 | a standing army; leave it to the princes; disband |
+
+One change from Sicily's: the answer itself carries everything it does, and the engine carries out
+that same object (`src/engine/stories.js`), so a card cannot promise what the rules do not do. A
+test plays all 54 answers against their cards. **Built but switched off in play**
+(`tuning.js`, `moments.stories`) until measured; the numbers will be KILLGATE R43.

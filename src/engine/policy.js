@@ -683,6 +683,25 @@ export function matterAnswer(o, s, r, mt) {
     case 'admiral': return m > 10 ? 'keep' : m < 0 ? 'barons' : 'dismiss';
     case 'africarise': return ok('hold') && r.gold >= 90 * k && m > 0 ? 'hold' : o.war === 'careful' || o.war === 'never' ? 'letgo' : 'fortify';
     case 'lastheir': return ok('emperor') && o.marry !== 'none' && m < 10 ? 'emperor' : m < 0 ? 'kinsman' : 'home';
+    // Three more houses' moments (stories.js), judged the same way.
+    case 'devol': return ok('oath') && r.gold >= 70 * k ? 'oath' : warlike(o) ? 'march' : 'leave';
+    case 'privilege': return m < 5 ? 'renew' : ok('rivals') && r.gold > 60 * k ? 'rivals' : m > 12 ? 'refuse' : 'renew';
+    case 'hosts': return m < 3 ? 'oaths' : ok('ferry') && r.gold >= 45 * k ? 'ferry' : 'oaths';
+    case 'arrest': return r.gold < 30 * k ? 'seize' : m > 10 ? 'guard' : 'fine';
+    case 'frontier': return warlike(o) && power(s, r) > 1.2 * power(s, s.realms[mt.at] || r) ? 'march' : ok('forts') && r.gold >= 70 * k ? 'forts' : 'terms';
+    case 'asen': return m > 5 ? 'grant' : 'march';
+    case 'adelaide': return m < 5 ? 'decline' : r.gold < 40 ? 'back' : 'keep';
+    case 'templars': return m < 0 ? 'refuse' : warlike(o) ? 'house' : 'roads';
+    case 'fleet': return ok('hire') && r.gold >= 70 * k ? 'hire' : warlike(o) && m > 5 ? 'pact' : 'alone';
+    case 'unur': return o.war === 'always' ? 'march' : r.gold < 40 ? 'subsidy' : 'ally';
+    case 'egypt': return o.war === 'always' ? 'march' : r.gold < 60 ? 'tribute' : 'leave';
+    case 'springs': return ok('truce') ? 'truce' : o.war === 'always' ? 'march' : 'wells';
+    case 'estates': return m > 8 ? 'grant' : m < 0 ? 'crush' : 'coin';
+    case 'apanage': return m > 10 ? 'crown' : 'son';
+    case 'madness': return ok('physicians') && r.gold >= 75 * k ? 'physicians' : m > 5 ? 'uncles' : 'brother';
+    case 'murder': return ok('hush') && r.gold >= 75 * k ? 'hush' : m > 5 ? 'pardon' : 'justice';
+    case 'maid': return warlike(o) && m > 3 ? 'trust' : m < 3 ? 'send' : 'test';
+    case 'ordinance': return ok('raise') && r.gold >= 90 * k ? 'raise' : m > 5 ? 'princes' : 'disband';
     default: return last;
   }
 }

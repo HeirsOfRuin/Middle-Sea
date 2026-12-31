@@ -71,6 +71,79 @@ export const LINES = {
     ['lastheir1', 'Your daughter is your heir, and the barons are counting their swords.'],
     ['lastheir2', 'The barons ask whom they will kneel to after you; your kinsman does not answer for them.'],
   ],
+  // Byzantium, Jerusalem, and France of 1347 (stories.js).
+  devol: [
+    ['devol1', 'The lord of Antioch signs himself prince, and leaves out by whose leave.'],
+    ['devol2', 'Your envoy to Antioch was given a good dinner and no answer.'],
+  ],
+  privilege: [
+    ['privilege1', 'The Venetian envoy has brought the old charter, and a new copy with room for your name.'],
+    ['privilege2', 'Your customs men have reckoned what the Venetians do not pay. It took them three days.'],
+  ],
+  hosts: [
+    ['hosts1', 'An army is camped along the land walls, and it has eaten the suburbs.'],
+    ['hosts2', 'The crusaders ask for a market, a guide and boats, and for the gates to be opened while they wait.'],
+  ],
+  arrest: [
+    ['arrest1', 'The Venetian quarter has burned down the Genoese one, and declines to discuss it.'],
+    ['arrest2', 'There are more Venetians in the City than soldiers, and they have the better houses.'],
+  ],
+  frontier: [
+    ['frontier1', 'The shepherds of {realm} winter a little further west each year.'],
+    ['frontier2', 'Smoke again from the valleys on the frontier with {realm}; the farmers have come in with what they could carry.'],
+  ],
+  asen: [
+    ['asen1', 'Two brothers have ridden down from the mountains to ask for an estate, and to complain of the tax on their herds.'],
+    ['asen2', 'The tax collectors came back from the Haemus without the sheep, and on foot.'],
+  ],
+  adelaide: [
+    ['adelaide1', 'The widow of Sicily has sent word that she would come with ships, grain and coin.'],
+    ['adelaide2', 'The patriarch asks after your marriage. The treasurer asks after hers.'],
+  ],
+  templars: [
+    ['templars1', 'Nine knights have sworn to live like monks and guard the pilgrim roads. They ask for somewhere to sleep.'],
+    ['templars2', 'Pilgrims were found dead on the Jaffa road again; a knight from Champagne says he can stop it.'],
+  ],
+  fleet: [
+    ['fleet1', 'The doge himself is in harbour with his fleet, and would like to know what {place} is worth to you.'],
+    ['fleet2', 'From the hills you can see {place}. From the hills is as close as you come without ships.'],
+  ],
+  unur: [
+    ['unur1', 'The lord of {realm} writes that you have a common enemy, and encloses a list of his orchards.'],
+    ['unur2', 'New knights from the west cannot see why {realm} should be spared. The old ones can.'],
+  ],
+  egypt: [
+    ['egypt1', 'Two viziers of {realm} have written to you this month, each about the other.'],
+    ['egypt2', 'The army of {realm} is watching its own palace, and the road along the coast is open.'],
+  ],
+  springs: [
+    ['springs1', 'An army of {realm} has crossed the Jordan. It has water, and between you and it there is none.'],
+    ['springs2', 'The council sat past midnight. Half would march at dawn, and half have seen that road in July.'],
+  ],
+  estates: [
+    ['estates1', 'The Estates will vote the money. They have also written down who may touch it.'],
+    ['estates2', 'The merchants of Paris have come to court in hoods of one colour.'],
+  ],
+  apanage: [
+    ['apanage1', 'The young duke of Burgundy is dead without a child, and three cousins have already ordered new seals.'],
+    ['apanage2', 'The keys of Dijon are on your table, and every prince at court has found a reason to walk past it.'],
+  ],
+  madness: [
+    ['madness1', 'Out riding in the heat, you drew your sword on your own pages. You do not remember it.'],
+    ['madness2', 'They tell you that yesterday you did not know your own name, and were very sure of it.'],
+  ],
+  murder: [
+    ['murder1', 'Your kinsman was cut down in the street after supper. His torchbearers saw the livery.'],
+    ['murder2', 'At the funeral {realm} held a corner of the pall. By the week\'s end they had left the city, riding hard.'],
+  ],
+  maid: [
+    ['maid1', 'A farmer\'s daughter from Lorraine is at the gate in a man\'s clothes. She says she has been sent, and not by whom you would think.'],
+    ['maid2', 'She picked you out of a crowded hall in borrowed clothes. The captains are not amused; the men at the gate are cheering.'],
+  ],
+  ordinance: [
+    ['ordinance1', 'The soldiers nobody pays are living on the country. The country has written to say so.'],
+    ['ordinance2', 'Your clerks have worked out what it would cost to pay an army all year, and have gone to lie down.'],
+  ],
   // The Pestilence (1347). The ports, the court, the labourers, the penitents.
   ports: [
     ['ports1', 'A galley from the east lies off {place} with half its oars shipped and no one on deck.'],

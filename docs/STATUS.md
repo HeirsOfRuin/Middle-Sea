@@ -99,8 +99,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 - 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
   release kit; the frameworks of 323 BCE and 527 CE. Play in 1100 and 1347 does not move.
-- **Under way:** six moments each for Byzantium, Jerusalem (1100) and France (1347), being measured,
-  not committed; then the harder levels' fit.
+- **Under way:** six moments each for Byzantium, Jerusalem (1100) and France (1347), built,
+  switched off in play (`tuning.js`, `moments.stories`) until measured (R43); then the harder levels' fit.
 - 2026-12-29: the Mamluks start with Syria under two viceroys; two war faults mended; the Mamluks,
   England, the Ottomans and Byzantium of 1347 refitted (R42).
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).
