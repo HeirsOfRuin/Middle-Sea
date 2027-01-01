@@ -20,7 +20,10 @@ const ERA = { id: 'era323', start: -323, turns: 200, name: 'Successors of Alexan
 
 const HELD = {
   // The regent Perdiccas, with the kings and the royal army at Babylon; the satraps bound to him.
-  perdiccas: ['baghdad', 'basra', 'khuzestan'],
+  perdiccas: ['baghdad', 'khuzestan'],
+  // Seleucus had a command and no land until 321; the author gives him a little to start (SPEC
+  // 2027-01-01): southern Babylonia, held of the regent.
+  seleucid: ['basra'],
   persis: ['fars'], media: ['hamadan', 'rayy', 'isfahan'], atropatene: ['tabriz'], parthia: ['tabaristan'],
   mesopotamia: ['mosul', 'edessa'], syria: ['damascus', 'homs', 'aleppo', 'antioch', 'shaizar', 'tripoli', 'tyre', 'acre', 'jaffa', 'jerusalem', 'ascalon'],
   cilicia: ['cilicia'], lydia: ['smyrna'],
@@ -53,7 +56,7 @@ const HELD = {
 // faith is not what loosens his grip; his people's tongue is. Judea keeps its own.
 const G = 'old_gods', M = [G, 'macedonian'], H = [G, 'hellenic'], I = [G, 'iranian'], P = [G, 'punic'], B = [G, 'berber'], C = [G, 'gallic'], S = [G, 'scythian'], IT = [G, 'italic'], N = [G, 'finnic'];
 const PEOPLE = {
-  perdiccas: M, persis: M, media: M, atropatene: I, parthia: I, mesopotamia: M, syria: M, cilicia: M, lydia: M, antigonid: M, antipatrid: M, lysimachid: M, ptolemy: M,
+  perdiccas: M, seleucid: M, persis: M, media: M, atropatene: I, parthia: I, mesopotamia: M, syria: M, cilicia: M, lydia: M, antigonid: M, antipatrid: M, lysimachid: M, ptolemy: M,
   athens: H, sparta: H, cyrene: H, cyprus: H, crete: H, syracuse: H, taras: H, massalia: H, bosporus: H, odrysians: C, bithynia: C, paphlagonia: I, cappadocia: I,
   armenia: [G, 'armenian'], colchis: [G, 'georgian'], albania: I, carthage: P, rome: IT, samnites: IT, etruscans: IT, picentes: IT, veneti: IT, ligures: C, cisalpine: C,
   numidians: B, mauri: B, garamantes: B, turdetani: C, iberians: C, lusitani: C, celtiberians: C, cantabri: C,
@@ -84,24 +87,26 @@ const RULED = {
   antigonid: { auth: 60, ruler: [59, 8, 7, 5], spouse: 45, kids: [[13, 'm']], kin: 1 },   // Stratonice; Demetrius
   ptolemy: { auth: 60, ruler: [43, 7, 9, 8], spouse: null, kids: [], kin: 1 },            // brother Menelaus
   lysimachid: { auth: 50, ruler: [37, 8, 7, 4], spouse: null, kids: [], kin: 1 },
+  seleucid: { auth: 50, ruler: [35, 8, 7, 6], spouse: 20, kids: [], kin: 1 },             // Apama, married at Susa in 324 (her age JUDGEMENT); Antiochus not yet born or an infant
 };
 const REALMS = Object.fromEntries(Object.keys(HELD).map((id) => [id, { faith: PEOPLE[id][0], culture: PEOPLE[id][1], capital: CAPITAL[id] || HELD[id][0],
-  ...(SATRAPS.includes(id) ? { over: 'perdiccas' } : {}), ...(id === 'athens' || id === 'sparta' ? { over: 'antipatrid' } : {}), ...(WILD.includes(id) ? { auth: 35 } : {}), ...(RULED[id] || {}) }]));
+  ...(SATRAPS.includes(id) || id === 'seleucid' ? { over: 'perdiccas' } : {}), ...(id === 'athens' || id === 'sparta' ? { over: 'antipatrid' } : {}), ...(WILD.includes(id) ? { auth: 35 } : {}), ...(RULED[id] || {}) }]));
 
-const PLAYABLE = ['perdiccas', 'antipatrid', 'antigonid', 'ptolemy', 'lysimachid'];
+const PLAYABLE = ['perdiccas', 'antipatrid', 'antigonid', 'ptolemy', 'lysimachid', 'seleucid'];
 /** Succession, JUDGEMENT: the Successors named their heirs; peoples without kings of a line part. */
 const customOf = (id, faith, culture) => (culture === 'macedonian' || culture === 'iranian' ? 'des' : WILD.includes(id) ? 'part' : 'eld');
 const STYLES = { perdiccas: [['wide', 2], ['blob', 1]], antigonid: [['wide', 3], ['strategic', 2]], antipatrid: [['careful', 2], ['strategic', 1]], ptolemy: [['tall', 2], ['careful', 2], ['strategic', 1]],
-  lysimachid: [['strategic', 2], ['tall', 1]], carthage: [['merchant', 3], ['wide', 1]], rome: [['wide', 3], ['strategic', 1]], syracuse: [['merchant', 1], ['wide', 1]] };
+  lysimachid: [['strategic', 2], ['tall', 1]], seleucid: [['strategic', 2], ['wide', 2]], carthage: [['merchant', 3], ['wide', 1]], rome: [['wide', 3], ['strategic', 1]], syracuse: [['merchant', 1], ['wide', 1]] };
 const stylesOf = (id) => STYLES[id] || (WILD.includes(id) ? [['careful', 3], ['tall', 1]] : [['careful', 2], ['strategic', 1], ['wide', 1]]);
 
 const FAMILIES = {
   perdiccas: { ruler: 'Perdiccas', spouse: null, kids: [] }, antipatrid: { ruler: 'Antipater', spouse: null, kids: ['Cassander', 'Phila', 'Nicaea'] },
   antigonid: { ruler: 'Antigonus', spouse: 'Stratonice', kids: ['Demetrius'] }, ptolemy: { ruler: 'Ptolemy', spouse: null, kids: [] }, lysimachid: { ruler: 'Lysimachus', spouse: null, kids: [] },
+  seleucid: { ruler: 'Seleucus', spouse: 'Apama', kids: [] },
 };
-const HOUSES = { perdiccas: 'Orestis', antipatrid: 'Antipatrid', antigonid: 'Antigonid', ptolemy: 'Lagid', lysimachid: 'Agathoclid' };
+const HOUSES = { perdiccas: 'Orestis', antipatrid: 'Antipatrid', antigonid: 'Antigonid', ptolemy: 'Lagid', lysimachid: 'Agathoclid', seleucid: 'Seleucid' };
 const REALM_NAMES = {
-  perdiccas: 'the Regency', persis: 'Persis', media: 'Media', atropatene: 'Atropatene', parthia: 'Parthia', mesopotamia: 'Mesopotamia', syria: 'Syria', cilicia: 'Cilicia', lydia: 'Lydia',
+  perdiccas: 'the Regency', seleucid: 'Southern Babylonia', persis: 'Persis', media: 'Media', atropatene: 'Atropatene', parthia: 'Parthia', mesopotamia: 'Mesopotamia', syria: 'Syria', cilicia: 'Cilicia', lydia: 'Lydia',
   antigonid: 'Phrygia', antipatrid: 'Macedon', athens: 'Athens', sparta: 'Sparta', lysimachid: 'Thrace', odrysians: 'the Odrysians', ptolemy: 'Egypt', cyrene: 'Cyrene', cyprus: 'Cyprus', crete: 'Crete',
   bithynia: 'Bithynia', paphlagonia: 'Paphlagonia', cappadocia: 'Cappadocia', armenia: 'Armenia', colchis: 'Colchis', albania: 'Albania', carthage: 'Carthage', syracuse: 'Syracuse', taras: 'Taras',
   rome: 'Rome', samnites: 'the Samnites', etruscans: 'the Etruscans', picentes: 'the Picentes', cisalpine: 'the Cisalpine Gauls', veneti: 'the Veneti', ligures: 'the Ligures', massalia: 'Massalia',
@@ -111,7 +116,7 @@ const REALM_NAMES = {
   pannonians: 'the Pannonians', getae: 'the Getae', vistula: 'the Vistula peoples', aestii: 'the Aestii', neuri: 'the Neuri', bosporus: 'the Bosporan kingdom', scythians: 'the Scythians', sarmatians: 'the Sarmatians',
   forest: 'the Forest peoples', fenni: 'the Fenni', gerrha: 'Gerrha', lihyan: 'Lihyan',
 };
-const HOUSE_COLOURS = { perdiccas: '#7a2f6a', antipatrid: '#2f5f9b', antigonid: '#b0552c', ptolemy: '#c9a02f', lysimachid: '#3d7a5a', carthage: '#8a2f3a', rome: '#a8322e', syracuse: '#4f86a5', athens: '#5a7fb0', sparta: '#8c3b2e' };
+const HOUSE_COLOURS = { perdiccas: '#7a2f6a', antipatrid: '#2f5f9b', antigonid: '#b0552c', ptolemy: '#c9a02f', lysimachid: '#3d7a5a', seleucid: '#a8863a', carthage: '#8a2f3a', rome: '#a8322e', syracuse: '#4f86a5', athens: '#5a7fb0', sparta: '#8c3b2e' };
 /** Aims, by what each man went on to try. HISTORY §15 says which are checked; "why" is left out
  *  until a line is, and no screen shows them yet. */
 const HISTORIC = {
@@ -120,6 +125,7 @@ const HISTORIC = {
   antigonid: [{ id: 'atg-syria', kind: 'take', pids: ['damascus', 'tyre'], n: 1, text: 'Take Syria' }, { id: 'atg-east', kind: 'take', pids: ['baghdad'], n: 1, text: 'Take Babylon' }, { id: 'atg-grow', kind: 'grow', factor: 2, text: 'Alexander\'s empire again' }],
   ptolemy: [{ id: 'pto-egypt', kind: 'keep', pids: ['cairo', 'alexandria'], text: 'Hold Egypt' }, { id: 'pto-cyrene', kind: 'take', pids: ['barqa'], n: 1, text: 'Take Cyrene' }, { id: 'pto-cyprus', kind: 'take', pids: ['cyprus'], n: 1, text: 'Take Cyprus' }],
   lysimachid: [{ id: 'lys-thrace', kind: 'keep', pids: ['adrianople'], text: 'Hold Thrace' }, { id: 'lys-asia', kind: 'take', pids: ['smyrna', 'amorium'], n: 1, text: 'Cross into Asia' }, { id: 'lys-macedon', kind: 'take', pids: ['thessalonica'], n: 1, text: 'The crown of Macedon' }],
+  seleucid: [{ id: 'sel-babylon', kind: 'take', pids: ['baghdad'], n: 1, text: 'Take Babylon' }, { id: 'sel-east', kind: 'take', pids: ['hamadan', 'fars'], n: 1, text: 'Take Media or Persis' }, { id: 'sel-syria', kind: 'take', pids: ['antioch', 'damascus'], n: 1, text: 'Reach the Syrian sea' }],
 };
 /** What the armies are called, from memory: names only. */
 const PHALANX = { names: { heavy: 'Companion cavalry', spear: 'Phalangites', archer: 'Cretan archers', light: 'Light horse', engineers: 'Siege engineers' }, own: 'spear' };

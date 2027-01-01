@@ -67,8 +67,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Waiting on the author
 
 - **No launch yet** (2026-12-31, SPEC). The store page is prepared in `docs/itch/`, not uploaded.
-- `FRAME-era323.md`, `FRAME-era527.md` (drafts): each era's own mechanic, and questions with defaults.
-  Both eras load and play in tests only; the title keeps them "In development".
+- **`FRAME-era527.md`: the full design, for approval** (527 is built before 323 BCE). Governors hold
+  the empire, which today's rules let fall from 43 provinces to 8; three questions with defaults.
+  `FRAME-era323.md` is decided in outline; its mechanic still needs a second half. Both load in
+  tests only.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -96,6 +98,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2027-01-01: Seleucus playable in 323 BCE, the Visigoths and Lombards in 527 (tests only).
 - 2027-01-01: both harder levels fitted in both eras (R44).
 - 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
   release kit; the frameworks of 323 BCE and 527 CE. Play in 1100 and 1347 does not move.

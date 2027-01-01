@@ -76,23 +76,28 @@ const RULED = {
   vandal: { auth: 40, ruler: [62, 3, 5, 6], spouse: null, kids: [], kin: 2 },
   // Theuderic, the eldest of Clovis's sons; Theudebert. Ages JUDGEMENT.
   reims: { auth: 60, ruler: [42, 8, 6, 5], spouse: 25, kids: [[25, 'm']], kin: 1 },
+  // Amalaric, b. 502 (from memory), ruling for himself since 526; his Frankish queen Chlotilde.
+  visigoth: { auth: 45, ruler: [25, 5, 5, 4], spouse: 25, kids: [], kin: 1 },
+  // Wacho, king since about 510 (from memory); ages and abilities JUDGEMENT.
+  lombards: { auth: 50, ruler: [40, 7, 5, 7], spouse: 28, kids: [[6, 'f']], kin: 1 },
 };
 const REALMS = Object.fromEntries(Object.keys(HELD).map((id) => [id, { faith: PEOPLE[id][0], culture: PEOPLE[id][1], capital: CAPITAL[id] || HELD[id][0],
   ...(id === 'ghassanid' ? { over: 'byz' } : {}), ...(id === 'lakhmid' ? { over: 'sasanian' } : {}), ...(WILD.includes(id) ? { auth: 35 } : {}), ...(RULED[id] || {}) }]));
 
-const PLAYABLE = ['byz', 'sasanian', 'ostrogoth', 'vandal', 'reims'];
+const PLAYABLE = ['byz', 'sasanian', 'ostrogoth', 'vandal', 'reims', 'visigoth', 'lombards'];
 /** Succession, JUDGEMENT: emperor and king of kings name an heir; the Franks divide (checked:
  *  Clovis's sons did); the Vandals' law gave the throne to the eldest of the house. */
 const customOf = (id, faith, culture) => (id === 'byz' || id === 'sasanian' ? 'des' : id === 'vandal' ? 'sen' : ['reims', 'paris', 'soissons'].includes(id) || WILD.includes(id) ? 'part' : 'eld');
 const STYLES = { byz: [['strategic', 3], ['wide', 1]], sasanian: [['strategic', 2], ['wide', 2]], ostrogoth: [['careful', 2], ['dynastic', 1]], vandal: [['careful', 2], ['merchant', 1]],
-  reims: [['wide', 3], ['strategic', 1]], paris: [['wide', 2], ['dynastic', 1]], soissons: [['wide', 3]], visigoth: [['careful', 2], ['wide', 1]] };
+  reims: [['wide', 3], ['strategic', 1]], paris: [['wide', 2], ['dynastic', 1]], soissons: [['wide', 3]], visigoth: [['careful', 2], ['wide', 1]], lombards: [['wide', 2], ['dynastic', 1]] };
 const stylesOf = (id) => STYLES[id] || (WILD.includes(id) ? [['careful', 2], ['wide', 1]] : [['careful', 2], ['strategic', 1]]);
 
 const FAMILIES = {
   byz: { ruler: 'Justinian', spouse: 'Theodora', kids: [] }, sasanian: { ruler: 'Kavad', spouse: null, kids: ['Kawus', 'Jamasp', 'Khosrow'] }, ostrogoth: { ruler: 'Athalaric', spouse: null, kids: [] },
   vandal: { ruler: 'Hilderic', spouse: null, kids: [] }, reims: { ruler: 'Theuderic', spouse: null, kids: ['Theudebert'] },
+  visigoth: { ruler: 'Amalaric', spouse: 'Chlotilde', kids: [] }, lombards: { ruler: 'Wacho', spouse: 'Austrigusa', kids: ['Wisigarda'] },
 };
-const HOUSES = { byz: 'Justin', sasanian: 'Sasan', ostrogoth: 'Amal', vandal: 'Hasding', reims: 'Merovech' };
+const HOUSES = { byz: 'Justin', sasanian: 'Sasan', ostrogoth: 'Amal', vandal: 'Hasding', reims: 'Merovech', visigoth: 'Balti', lombards: 'Lething' };
 const REALM_NAMES = {
   byz: 'the Roman Empire', sasanian: 'Persia', ghassanid: 'the Ghassanids', lakhmid: 'the Lakhmids', lazica: 'Lazica', hejaz: 'the Hejaz', ostrogoth: 'Ostrogothic Italy', vandal: 'Vandal Africa', visigoth: 'Visigothic Spain',
   suebi: 'the Suebi', aures: 'the Aures', altava: 'Altava', mauri: 'the western Moors', garamantes: 'the Garamantes', vascones: 'the Vascones', reims: 'Reims', paris: 'Paris', soissons: 'Soissons', burgundians: 'Burgundy',
@@ -100,7 +105,7 @@ const REALM_NAMES = {
   britons: 'the Britons', picts: 'the Picts', danes: 'the Danes', geats: 'the Geats', svear: 'the Svear', northmen: 'the Northmen', sclaveni: 'the Sclaveni', antes: 'the Antes', aestii: 'the Aestii', kutrigurs: 'the Kutrigurs',
   utigurs: 'the Utigurs', sabirs: 'the Sabirs', alans: 'the Alans', forest: 'the Forest peoples', fenni: 'the Fenni',
 };
-const HOUSE_COLOURS = { byz: '#6a2c70', sasanian: '#2f6f8c', ostrogoth: '#b07a2c', vandal: '#8a2f3a', visigoth: '#5c7a2e', reims: '#2b4c9b', paris: '#4a7fc0', soissons: '#6f5aa8', burgundians: '#a8475a', ghassanid: '#c99a5a', lakhmid: '#7c8f4f' };
+const HOUSE_COLOURS = { byz: '#6a2c70', sasanian: '#2f6f8c', ostrogoth: '#b07a2c', vandal: '#8a2f3a', lombards: '#7a5a3a', visigoth: '#5c7a2e', reims: '#2b4c9b', paris: '#4a7fc0', soissons: '#6f5aa8', burgundians: '#a8475a', ghassanid: '#c99a5a', lakhmid: '#7c8f4f' };
 /** Aims, by what each went on to try. HISTORY §16 says which are checked; "why" is left out until
  *  a line is, and no screen shows them yet. */
 const HISTORIC = {
@@ -109,6 +114,8 @@ const HISTORIC = {
   ostrogoth: [{ id: 'ost-italy', kind: 'keep', pids: ['venice', 'rome'], text: 'Hold Ravenna and Rome' }, { id: 'ost-tie', kind: 'tie', realms: ['byz'], text: 'A marriage with the emperor\'s house' }, { id: 'ost-provence', kind: 'keep', pids: ['provence'], text: 'Hold Provence against the Franks' }],
   vandal: [{ id: 'van-africa', kind: 'keep', pids: ['tunis'], text: 'Hold Carthage' }, { id: 'van-sicily', kind: 'take', pids: ['palermo', 'syracuse'], n: 1, text: 'Take Sicily' }, { id: 'van-moors', kind: 'take', pids: ['constantine'], n: 1, text: 'Beat the Moors of the Aures' }],
   reims: [{ id: 'rei-thur', kind: 'take', pids: ['thuringia'], n: 1, text: 'Take Thuringia' }, { id: 'rei-burg', kind: 'take', pids: ['burgundy', 'savoy'], n: 1, text: 'Take Burgundy' }, { id: 'rei-one', kind: 'grow', factor: 2, text: 'The kingdom of Clovis again' }],
+  visigoth: [{ id: 'vis-suebi', kind: 'take', pids: ['compostela', 'coimbra', 'leon'], n: 1, text: 'Take the land of the Suebi' }, { id: 'vis-spain', kind: 'keep', pids: ['toledo', 'seville', 'barcelona'], text: 'Hold Spain' }, { id: 'vis-franks', kind: 'take', pids: ['toulouse'], n: 1, text: 'Toulouse back from the Franks' }],
+  lombards: [{ id: 'lom-gepids', kind: 'take', pids: ['alfold', 'transylvania'], n: 1, text: 'Beat the Gepids' }, { id: 'lom-italy', kind: 'take', pids: ['lombardy', 'venice'], n: 1, text: 'Cross into Italy' }, { id: 'lom-grow', kind: 'grow', factor: 2, text: 'A kingdom south of the Alps' }],
 };
 /** What the armies are called, from memory: names only. */
 const ARMY = { roman: { names: { heavy: 'Bucellarii', spear: 'Comitatenses', archer: 'Foot archers', light: 'Hunnic horse archers', engineers: 'Engineers' }, own: 'heavy' },

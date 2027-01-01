@@ -52,20 +52,30 @@ the other satraps think is in the right.
 4. The history checked (HISTORY §15: most of it is from memory).
 5. Balance: nothing is fitted.
 
-## Questions, each with a default
+## Decided (the author, 2027-01-01)
 
-1. **Where it ends.** Default: 223 BCE, a hundred years, as the other eras. The other choice is
-   281 BCE, when the last of Alexander's generals died: a tighter story in 84 turns.
-2. **Seleucus.** He holds no land in 323 and gets Babylon two years on. Default: he arrives as a
-   founder's start ("a lord inside a kingdom", under the regent). Without him, the era
-   lacks the man who won most of it.
-3. **Rome and Carthage** as playable houses. Neither was a dynasty. Default: rivals only.
+1. **It ends in 223 BCE**: "223 is fine".
+2. **Seleucus starts with a little land, as a vassal**: "Give him some small land to start, as a
+   vassal." Built: southern Babylonia (`basra`), held of the regent.
+3. **Five to eight houses on the list**, and any other realm through "Found your own house", as in
+   1100. Six now. Rome and Carthage are off the list and can be taken that way.
+4. **It is built after 527.**
+
+## Open fault of this design
+
+**Legitimacy is front-loaded.** In the history the kings were dead and the royal name claimed
+within about twenty years, which leaves some eighty with little to fight over. The mechanic needs a
+second half (a royal name that must be kept, by victories and heirs) before it is built.
+
+A first read by the bot (12 seeds a house, 72 runs, nothing fitted; coarse): Antigonus won 8 and
+Antipater 6, Lysimachus 1, Perdiccas, Ptolemy and Seleucus none. Seleucus lasted the era in 8 of
+12 and ended with one province: he survives, and does not yet rise.
 
 ## Status
 
 Built 2026-12-31, the framework only: `src/data/era323.js` lays the world on 1100's 199 provinces
-(as 1347's first pass was): 73 realms, five houses with their rulers (the regent Perdiccas,
-Antipater, Antigonus, Ptolemy, Lysimachus), the satraps bound to the regent, one shared faith
+(as 1347's first pass was): 74 realms, six houses with their rulers (the regent Perdiccas,
+Antipater, Antigonus, Ptolemy, Lysimachus, and from 2027-01-01 Seleucus), the satraps bound to the regent, one shared faith
 ("old gods") with Judea's its own, new peoples' names and troop names, aims. Holy war, the
 military orders, 1100's research and buildings, and the court matters that speak of bishops and
 relics are off. `test/era-early.test.js`: every house opens, plays, saves and loads; a century

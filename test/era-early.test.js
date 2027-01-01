@@ -30,7 +30,8 @@ for (const era of EARLY) {
         if (d.over) assert.ok(REALMS[d.over], `${id} is bound to ${d.over}`);
       }
       for (const p of PROVINCES) { assert.ok(FAMILY[p[4]], `${p[0]}: ${p[4]}`); assert.ok(NAMES[p[5]], `${p[0]}: ${p[5]}`); }
-      for (const id of PLAYABLE) { assert.ok(!REALMS[id].over && REALMS[id].ruler, id); assert.ok(FAMILIES[id] && HOUSES[id], id); assert.equal(FAMILIES[id].kids.length, REALMS[id].kids.length, id); }
+      // Seleucus starts bound to the regent (the author, 2027-01-01: "small land to start, as a vassal").
+      for (const id of PLAYABLE) { assert.ok(REALMS[id].ruler && (!REALMS[id].over || id === 'seleucid'), id); assert.ok(FAMILIES[id] && HOUSES[id], id); assert.equal(FAMILIES[id].kids.length, REALMS[id].kids.length, id); }
     } finally { chooseEra('era1100'); }
   });
   test(`${era}: every house opens on a screen, takes its turns, and saves and loads`, () => {

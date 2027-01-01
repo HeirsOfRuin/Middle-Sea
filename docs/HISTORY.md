@@ -683,6 +683,7 @@ machine, so the settlement is mostly from memory. Nothing here is shown to a pla
 | Lysimachus, Antigonus, Menander, Peucestas, Peithon, Arcesilaus, Atropates, Phrataphernes | Thrace; Phrygia; Lydia; Persis; Media; Mesopotamia; Atropatene; Parthia | from memory (a search for the list returned none) |
 | Seleucus | commander of the Companions; Babylon only from Triparadisus, 321 | checked |
 | Birth years | Antipater c. 400 (d. 319), Antigonus 382, Ptolemy 367 or 366, Cassander c. 358, Seleucus 358 | checked |
+| Seleucus in the framework | given southern Babylonia at the start, held of the regent, by the author's word (2027-01-01); in the history he had no land until 321. Apama, married at Susa in 324 | the grant is the GAME'S; the marriage from memory |
 | Birth years | Perdiccas c. 355, Lysimachus c. 360, Demetrius c. 336 | from memory |
 | Athens | the Lamian War, 323 to 322, lost at Crannon | checked ([Wikipedia, Lamian War](https://en.wikipedia.org/wiki/Lamian_War)); the framework starts Athens bound to Macedon, not yet in arms |
 | Cyrene | taken for Ptolemy by Ophellas, 322; so free at the start | checked ([Wikipedia, Ophellas](https://en.wikipedia.org/wiki/Ophellas)) |
@@ -708,3 +709,5 @@ As §15: tertiary, by search summary, and not shown to a player as history yet.
 | Dara 530; the Eternal Peace 532 | | checked |
 | Iberia under Persia, Lazica free and Christian; the Suebi, the Moorish kingdoms, the Lombards and Gepids on the Danube | | from memory |
 | The peoples of the north and the steppe; which church each province kept | | JUDGEMENT |
+| Amalaric b. 502, ruling for himself from 526, his Frankish queen Chlotilde; Wacho king of the Lombards from about 510, his wife Austrigusa and daughter Wisigarda | | from memory; ages and abilities JUDGEMENT |
+| For the 527 design: Belisarius sent to Africa 533; a formula between the churches tried; a governor's son taking the throne (Heraclius, 610); the Lombards into Italy 568; the war of 602 to 628 | | from memory, to be checked before it shapes a number |
