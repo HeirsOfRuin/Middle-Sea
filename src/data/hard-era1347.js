@@ -4,16 +4,15 @@
 // that lasted the era, %, measured at the cut tried nearest it. newGame reads the cut; the aims
 // page shows the win; the picker's lozenges read the survival.
 // Re-run after any change to the rules or their numbers.
-// The harder levels are not fitted to this round: each keeps its step from standard as fitted before
-// it (old harder cut minus old standard cut), added to the new standard cut; no win measured.
+// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 13800 runs); each harder win and survival is measured at the cut chosen (KILLGATE R44).
 export const HARD_N = 200;
 export const HARD = {
-  hungary: {"cut":[0.29,0.32,0.32],"win":[11.5,null,null],"survive":[51,null,null]},
-  france: {"cut":[0.15,0.17,0.16],"win":[16,null,null],"survive":[87.5,null,null]},
-  england: {"cut":[0.24,0.29,0.24],"win":[15,null,null],"survive":[89.5,null,null]},   // refitted alone (600 runs), the others as fitted
-  aragon: {"cut":[0.03,-0.02,0],"win":[15.5,null,null],"survive":[40.5,null,null]},
-  lithuania: {"cut":[-0.22,-0.2,-0.25],"win":[15,null,null],"survive":[26,null,null]},
-  mamluk: {"cut":[0.24,0.26,0.21],"win":[13,null,null],"survive":[96.5,null,null]},   // refitted alone (800 runs), the others as fitted
-  ottoman: {"cut":[0.13,0.2,0.27],"win":[18,null,null],"survive":[28.5,null,null]},   // refitted alone (800 runs), the others as fitted
-  byz: {"cut":[0.24,0.25,0.21],"win":[16,null,null],"survive":[36,null,null]},   // refitted alone (600 runs), the others as fitted
+  hungary: {"cut":[0.29,0.28,0.28],"win":[11.5,7.5,3],"survive":[51,42.5,37.5]},
+  france: {"cut":[0.15,0.14,0.25],"win":[16,7.5,4],"survive":[87.5,91.5,83]},
+  england: {"cut":[0.24,0.23,0.21],"win":[15,6.5,4.5],"survive":[89.5,84.5,81.5]},   // standard refitted alone (600 runs), the others as fitted
+  aragon: {"cut":[0.03,0.06,0.06],"win":[15.5,9.5,4],"survive":[40.5,39,32.5]},
+  lithuania: {"cut":[-0.22,-0.24,-0.24],"win":[15,9,2.5],"survive":[26,20,12.5]},
+  mamluk: {"cut":[0.24,0.19,0.18],"win":[13,7.5,3.5],"survive":[96.5,94.8,96.5]},   // standard refitted alone (800 runs), the others as fitted; hard set by 400 runs (R44)
+  ottoman: {"cut":[0.13,0.19,0.13],"win":[18,7.5,3.5],"survive":[28.5,14.5,8.8]},   // standard refitted alone (800 runs), the others as fitted; very hard set by 400 runs (R44)
+  byz: {"cut":[0.24,0.25,0.25],"win":[16,6,3.5],"survive":[36,20,15]},   // standard refitted alone (600 runs), the others as fitted
 };

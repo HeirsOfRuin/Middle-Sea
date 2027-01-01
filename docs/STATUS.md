@@ -1,4 +1,4 @@
-# Status (2026-12-31)
+# Status (2027-01-01)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -19,8 +19,9 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   neighbours, starve or storm, armies split and joined by hand, the war clock, smaller late armies.
   **Both eras' standard is fitted on them** and read again after two war fixes (KILLGATE R41, R42;
   gate:best 1,600 runs an era). With the three houses' moments in (R43): 1100 pooled **14.9 ±0.9%**,
-  every house 11.5 (Sicily) to 18.5 (Jerusalem, refitted alone); 1347 **16.6 ±0.9%**, 11.5 (Byzantium) to 19.0. The harder
-  levels keep their old step, not measured. Every other win rate below is from before this.
+  every house 11.5 (Sicily) to 18.5 (Jerusalem, refitted alone); 1347 **16.6 ±0.9%**, 11.5 (Byzantium) to 19.0. **The harder
+  levels are fitted on the same code** (R44): hard and very hard within two standard errors of 7.5 and
+  3.8% for every house of both eras. Every other win rate below is from before this.
 - **Phase 4** (the vertical slice) has begun. The portrait set is approved and drawn for every
   sitter (2026-12-15). **FRAME-story is followed with its defaults** (the author, 2026-12-18:
   "keep going! Follow the phase plans"; SPEC): Sicily is the slice. Built: rivals' rulers by
@@ -48,8 +49,7 @@ what is done goes into the frame or the KILLGATE round that did it, not here.
   (`FRAME-late1347.md`, approved and built). All of it from 2026-12-22 (SPEC).
   **Standard refitted with the Papacy in** (the author: "Go ahead"; KILLGATE R40, 6,000 runs):
   gate:best **14.0 ±0.9%** pooled, 1,600 runs, every house from 11.0 (the Ottomans, Byzantium) to
-  19.5 (Hungary), none set by hand. The harder levels keep their old step from standard and are not
-  measured on it. Lithuania still needs a fifth more income than its land (kept, the author,
+  19.5 (Hungary), none set by hand. Lithuania still needs a fifth more income than its land (kept, the author,
   2026-12-17). The picker's lozenges are the fit's survival (the author: "base the pips on
   survival"); 1100's picker keeps judgement lozenges (2026-12-19).
 
@@ -82,7 +82,6 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
   no one pays (R39). The timing fault behind R37's three is mended.
-- 1347's harder levels are not measured since R32 (R37 kept their steps). `--harder` fits them.
 
 - The ransom is almost never paid whole (0.55 a run, R29). Kept at 10 half-years by the author;
   it does not stall the bot's games (R29); flag it again if it stalls a playtest.
@@ -97,10 +96,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2027-01-01: both harder levels fitted in both eras (R44).
 - 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
   release kit; the frameworks of 323 BCE and 527 CE. Play in 1100 and 1347 does not move.
 - 2026-12-31: six moments each for Byzantium, Jerusalem (1100) and France (1347), all passing (R43).
-- **Under way:** the harder levels' fit in both eras (`sim/hard.js --harder`).
 - 2026-12-29: the Mamluks start with Syria under two viceroys; two war faults mended; the Mamluks,
   England, the Ottomans and Byzantium of 1347 refitted (R42).
 - 2026-12-29: an exile put on his throne follows a queen as a king (he kept her sex; display only).

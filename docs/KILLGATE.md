@@ -16,6 +16,43 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R44 The two harder levels, fitted in both eras (2027-01-01)
+
+The author: "Go ahead with the harder levels, then update the page". The harder levels had kept an old
+step from standard since R37 and R41 and were not measured. `node sim/hard.js 200 --harder` fits them
+with every standard cut kept: **13,600 runs for 1100, 13,800 for 1347**. Aims: hard 7.5%, very hard
+3.8% (half and a quarter of standard's 15%). Each figure is strategic play's win % at the cut the game
+now uses, 200 runs unless marked * (400 runs); the cut is the share taken from income and levy.
+
+| 1100 | Hard: cut, win | Very hard: cut, win | | 1347 | Hard: cut, win | Very hard: cut, win |
+|---|---|---|---|---|---|---|
+| Byzantium | -9%, 6.5 ±1.7 | -8%, 2.0 ±1.0 | | Hungary | 28%, 7.5 ±1.9 | 28%, 3.0 ±1.2 |
+| Castile | 17%, 6.8 ±1.3* | 14%, 4.5 ±1.5 | | France | 14%, 7.5 ±1.9 | 25%, 4.0 ±1.4 |
+| Sicily | 24%, 9.0 ±2.0 | 25%, 3.5 ±1.3 | | England | 23%, 6.5 ±1.7 | 21%, 4.5 ±1.5 |
+| Rum | 5%, 8.0 ±1.9 | 10%, 3.0 ±1.2 | | Aragon | 6%, 9.5 ±2.1 | 6%, 4.0 ±1.4 |
+| Jerusalem | 35%, 7.5 ±1.9 | 38%, 3.0 ±1.2 | | Lithuania | -24%, 9.0 ±2.0 | -24%, 2.5 ±1.1 |
+| Hungary | 16%, 7.0 ±1.8 | 11%, 3.0 ±1.2 | | The Mamluks | 19%, 7.5 ±1.3* | 18%, 3.5 ±1.3 |
+| England | 41%, 7.0 ±1.8 | 41%, 5.5 ±1.6 | | The Ottomans | 19%, 7.5 ±1.9 | 13%, 3.5 ±0.9* |
+| The Fatimids | 43%, 7.5 ±1.9 | 38%, 2.8 ±0.8* | | Byzantium | 25%, 6.0 ±1.7 | 25%, 3.5 ±1.3 |
+| mean | 7.4 | 3.4 | | mean | 7.6 | 3.6 |
+
+Every house is within two standard errors of both aims, and every house wins less at each level up.
+The worst of the old steps: Jerusalem very hard was cut 62% (now 38%) and the Ottomans 27% (now 13%).
+
+**Four settings the fit got wrong.** It picks a cut from 200 runs a point, and the same seeds both
+choose the cut and measure it. Four chosen cuts read off their aim or out of order, so they were
+played again with 200 seeds the fit never saw (**3,000 more runs**: 2,200 in 1100, 800 in 1347):
+- Ottomans, very hard: 8% won 10.5, more than hard's 7.5. Fresh seeds gave 4.5, so most of it was
+  luck. 13% is used: 3.5 over 400 runs, against 7.5 at 8%.
+- Mamluks, hard: 16% won 12.5, and 13.5 on fresh seeds. 19% is used: 7.5 over 400.
+- Castile, hard: 16% won 11.5, and 9.0 on fresh seeds. 17% is used: 6.8 over 400.
+- Fatimids, very hard: 39% won 0.5, and 3.0 on fresh seeds. Over 400 runs a cut: 29% 7.0, 33% 7.8,
+  36% 7.8, 38% 2.8, 39% 1.8. 38% is used. The drop from 36 to 38% is steep and not explained.
+
+The other 28 settings are still read on the fit's own seeds, so a few may sit a little off their aims.
+**gate:best was not run again:** it plays the standard level, whose cuts did not change, so R43's
+figures stand.
+
 ## R43 Eighteen moments for three more houses (2026-12-31)
 
 The author: "pick 3 more houses to add sorry to" (read as "story"). Byzantium and Jerusalem of 1100

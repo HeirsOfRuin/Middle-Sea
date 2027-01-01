@@ -4,16 +4,15 @@
 // that lasted the era, %, measured at the cut tried nearest it. newGame reads the cut; the aims
 // page shows the win; the picker's lozenges read the survival.
 // Re-run after any change to the rules or their numbers.
-// The harder levels are not fitted to this round: each keeps its step from standard as fitted before
-// it (old harder cut minus old standard cut), added to the new standard cut; no win measured.
+// The harder levels fitted with the standard cuts kept (sim/hard.js --harder, 13600 runs); each harder win and survival is measured at the cut chosen (KILLGATE R44).
 export const HARD_N = 200;
 export const HARD = {
-  byz: {"cut":[-0.02,-0.02,-0.13],"win":[15.5,null,null],"survive":[98,null,null]},
-  castile: {"cut":[0.15,0.2,0.13],"win":[15,null,null],"survive":[39.5,null,null]},
-  sicily: {"cut":[0.26,0.23,0.24],"win":[12,null,null],"survive":[42,null,null]},
-  rum: {"cut":[0,0.03,0.14],"win":[14.5,null,null],"survive":[34.5,null,null]},
-  jerusalem: {"cut":[0.26,0.31,0.62],"win":[13,null,null],"survive":[43,null,null]},   // refitted alone (800 runs), the others as fitted
-  hungary: {"cut":[0.09,0.23,0.23],"win":[14.5,null,null],"survive":[49.5,null,null]},
-  england: {"cut":[0.37,0.42,0.42],"win":[15,null,null],"survive":[45,null,null]},
-  fatimid: {"cut":[0.43,0.43,0.47],"win":[15.5,null,null],"survive":[87,null,null]},
+  byz: {"cut":[-0.02,-0.09,-0.08],"win":[15.5,6.5,2],"survive":[98,99,98.5]},
+  castile: {"cut":[0.15,0.17,0.14],"win":[15,6.8,4.5],"survive":[39.5,30,27]},   // hard set by 400 runs (R44)
+  sicily: {"cut":[0.26,0.24,0.25],"win":[12,9,3.5],"survive":[42,47.5,26.5]},
+  rum: {"cut":[0,0.05,0.1],"win":[14.5,8,3],"survive":[34.5,18.5,12.5]},
+  jerusalem: {"cut":[0.26,0.35,0.38],"win":[13,7.5,3],"survive":[43,33,27.5]},   // standard refitted alone (800 runs), the others as fitted
+  hungary: {"cut":[0.09,0.16,0.11],"win":[14.5,7,3],"survive":[49.5,42.5,39]},
+  england: {"cut":[0.37,0.41,0.41],"win":[15,7,5.5],"survive":[45,39,38]},
+  fatimid: {"cut":[0.43,0.43,0.38],"win":[15.5,7.5,2.8],"survive":[87,76.5,82.3]},   // very hard set by 400 runs (R44)
 };
