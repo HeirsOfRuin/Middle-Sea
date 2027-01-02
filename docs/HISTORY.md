@@ -710,4 +710,5 @@ As §15: tertiary, by search summary, and not shown to a player as history yet.
 | Iberia under Persia, Lazica free and Christian; the Suebi, the Moorish kingdoms, the Lombards and Gepids on the Danube | | from memory |
 | The peoples of the north and the steppe; which church each province kept | | JUDGEMENT |
 | Amalaric b. 502, ruling for himself from 526, his Frankish queen Chlotilde; Wacho king of the Lombards from about 510, his wife Austrigusa and daughter Wisigarda | | from memory; ages and abilities JUDGEMENT |
+| The governors of 527: Belisarius in the East (at Dara in 527, commander in the East from 529), Sittas in Armenia and Asia, Germanus in Illyricum, Timothy (the patriarch, standing for Egypt), Narses, Mundus; Azarethes and Mihran for Persia; Liberius in Gaul, Theudis in Spain | | from memory; the other Goths, every age and every ability JUDGEMENT |
 | For the 527 design: Belisarius sent to Africa 533; a formula between the churches tried; a governor's son taking the throne (Heraclius, 610); the Lombards into Italy 568; the war of 602 to 628 | | from memory, to be checked before it shapes a number |

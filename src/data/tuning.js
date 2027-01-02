@@ -291,6 +291,19 @@ export const D = {
   //   churchAuth the authority a child given to the church brings; mend: a placed son's
   //              contentment a year
   family: { betroth: 6, tutorGold: 4, tutorGrow: 0.3, landLoy: 10, landCost: 0.5, churchAuth: 4, mend: 6, placedFret: 0.5 },
+  // Governors (docs/FRAME-era527.md; governors.js), only in an era that names them. Starting values.
+  //   from, least, most  provinces a realm needs to name one, and the fewest and most he holds
+  //   share      his land's weight on the ruler's authority; keep, keepStw: the dues he keeps, less
+  //              for each point of stewardship over 5; keepLevy: the levy he keeps
+  //   guard      how much fuller his walls are manned at 10 in war
+  //   men        the three on offer each year: war from, to, and standing at the start
+  //   honour     gold for each level of his land's wealth; honourUp the standing it buys, honourLess
+  //              of that for each honour the man has had before
+  //   claimMax   the half-years a war for the throne may run before he keeps what he holds
+  //   base, drift, noise and the parts of his standing (standParts); restless, riseBelow, riseScale
+  gov: { from: 8, least: 2, most: 12, share: 0.18, keep: 0.33, keepStw: 0.02, keepLevy: 0.33, guard: 1, deputy: 3,
+    men: [[7, 9, 55], [4, 6, 65], [2, 4, 75]], honour: 3, honourUp: 15, honourLess: 0.7, base: 60, drift: 0.2, noise: 4, margin: 0.3, able: 4, yearsMax: 15, fame: 4, fameFade: 0.85,
+    wealth: 60, wealthFrom: 0.15, tax: 8, child: 15, newReign: 8, restless: 40, riseBelow: 25, riseScale: 50, riseAuth: 8, riseWith: 55, crushAuth: 6, newThrone: 50, claimMax: 24 },
   small: { provs: 2, home: 1.3, ratio: 2, reach: 3, match: 0.75, protect: 0.6 },
   // War in winter (FRAME-turn, 2026-12-01): a siege goes at winterSiege of its pace, a marching
   // army loses winterLoss of the men it sends, and a rival advances only at winterNerve times

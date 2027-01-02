@@ -16,6 +16,53 @@ Rounds 1 to 16 are in `docs/archive/KILLGATE-rounds-1-16.md`.
 `npm run gate` on f342cca with the round 17 cuts reproduces round 17: 46,800 runs, about 6.5 h
 on four cores. The gate has since grown to 344 arms, 68,800 runs, about 24 hours.
 
+## R45 Governors hold Rome of 527 together (2027-01-02)
+
+The author approved `FRAME-era527.md` ("1. recommendation / 2. Yes for both / 3. Recommendation").
+Its first step: governors in the engine with the bots using them, and **stop if Rome does not hold**.
+Strategic play of Rome, 200 seeds an arm, the same seeds in each; 60 without governors, and 60 each
+for the other six houses: **1,220 runs**. Nothing is fitted; 1100 and 1347 do not move (the golden set).
+
+| Rome, 43 provinces at the start | Keeps 30 or more | Provinces at the end (median) | Wins | Runs with a rising |
+|---|---|---|---|---|
+| No governors (60 runs) | 0% | 8 | 0% | |
+| **Governors, chosen by judgement** | **83.5 ±2.6%** | **42** | 27.5 ±3.2% | 47% |
+| always the ablest man | 78.0 ±2.9% | 42 | 27.0 ±3.1% | 56% |
+| always the safest man | 87.0 ±2.4% | 43 | 35.0 ±3.4% | 17% |
+| governors who never rise | 87.0 ±2.4% | 43 | 18.0 ±2.7% | none |
+
+| The frame's claim | Pass mark | Read | |
+|---|---|---|---|
+| Rome holds when governed well | 30 provinces in half the runs | 83.5% | **pass** |
+| Governors are a real cost | risings in 25 to 75% of runs, and the end state moves | 47%; all 200 end differently | **pass** |
+| Naming able men is a choice | neither best on more than 70% of seeds | the safest is, on 139 of 200 (69.5 ±3.3%) | **at the limit: not claimed** |
+| 1100 and 1347 do not move | the golden set | unchanged | **pass** |
+
+**The able man does not pay yet.** Against the safest he costs 8.0 ±3.9 points of wins and 3.2 ±0.7
+provinces. He mans his walls better, but almost nobody attacks Rome's: the frontier war with Persia
+is step 2. Read this claim again there; if the safe man is still best, his skill must do more.
+
+**Rome may now be too steady.** A quarter of the runs end with 34 provinces or fewer, and the throne is
+taken in 2 of 200. Risings cost Rome 2.0 ±0.6 provinces but *raise* its wins by 9.5 ±3.6 points,
+because they hurt its rivals more: Persia ends with 11 provinces against 18 when no one rises.
+
+**A fault found on the way.** At first a claimant's war ended in an ordinary peace: of 16 traced, 15 left
+him standing free with the land, so both kinds of rising were the same one. Now a war for the throne
+has no peace for twelve years, and both sides march on the other's seat: 14 of 14 traced ended with
+a seat falling, 1 to 6 years in.
+
+| The other houses (60 runs each) | Won | Lasted | Provinces at the end | Risings of its own, a run |
+|---|---|---|---|---|
+| Persia | 25% | 57 | 14, from 15 | 0.7 |
+| Ostrogoths | 17% | 54 | 11, from 16 | 0.7 |
+| Vandals | 25% | 35 | 5, from 7 | 0 |
+| Franks of Reims | 50% | 36 | 6, from 4 | 0 |
+| Visigoths | 3% | 31 | 2, from 12 | 1.5 |
+| Lombards | 0% | 4 | none | 0 |
+
+The Visigoths still fall apart: their governors rule Romans, so nearly all their risings (84 of 91)
+break away with the land. The Lombards still need their own start.
+
 ## R44 The two harder levels, fitted in both eras (2027-01-01)
 
 The author: "Go ahead with the harder levels, then update the page". The harder levels had kept an old

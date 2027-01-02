@@ -1491,7 +1491,7 @@ function gripSheet() {
 }
 function endTab(v) {
   const S = v.summary;
-  const why = { era: 'Your house came through the century.', capital: 'Your capital fell.', extinct: 'Your line ended.', deposed: 'Your ruler was deposed.' }[v.ended.why];
+  const why = { era: 'Your house came through the century.', capital: 'Your capital fell.', extinct: 'Your line ended.', deposed: 'Your ruler was deposed.', usurped: 'Your governor took the capital, and the throne with it.' }[v.ended.why];
   const head = v.great ? 'A great house' : v.won ? 'A Legacy that lasts' : 'The century is done';
   const sub = v.great ? `${esc(S.house)} stands among the three first houses of the Middle Sea.` : v.won ? `${esc(S.house)} has won its place in the century.` : `${esc(why)}`;
   const tile = (big, label, small = '') => `<div class="tile"><b>${big}</b><span>${label}</span>${small ? `<small>${small}</small>` : ''}</div>`;

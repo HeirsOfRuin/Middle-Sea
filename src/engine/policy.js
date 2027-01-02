@@ -26,6 +26,7 @@ import { actBar, captainOf, gone, placed } from './family.js';
 import { marshalMar } from './council.js';
 import { cannotRaise, raisable, raiseCost, slotsLeft, studyable, techCost } from './tech.js';
 import { ADVANCES } from '../data/advances.js';
+import { governorOf, govOn, govsOf, honourPrice, landOf, loadWith, menFor } from './governors.js';
 import { BUILDINGS } from '../data/buildings.js';
 
 /** A realm id's fixed small number, to stagger what realms weigh only now and then. */
@@ -80,6 +81,7 @@ export const DEFAULT = {
   family: 'judge',       // judge | none: the family's acts (family.js); famOff lists acts never taken
   wary: false,           // true: start no war while a stronger neighbour has its eyes on this realm (matters.js eyedBy)
   posts: 'after',        // after | first: a trading realm saves for its next post before raising wealth or walls
+  governors: 'judge',    // judge | able | safe | none: whom an empire sends to govern (governors.js; 527 only)
   famOff: [],
 };
 
@@ -306,6 +308,8 @@ export function policy(parts = {}) {
       }
       if (fam.length) d.family = fam;
     }
+
+    if (govOn(s) && o.governors !== 'none') { const g = governPlan(o, s, r); if (g.length) d.gov = g; }
 
     // Binding and folding in.
     if (o.vassalize) {
@@ -534,6 +538,45 @@ export function policy(parts = {}) {
   decide.hireKeep = o.hireKeep;
   decide.parts = o;
   return decide;
+}
+
+/** An empire's governors (governors.js): land the ruler cannot carry put under one, the nearest
+ *  governor with room first, then a new man; the restless paid, and the dangerous replaced while
+ *  they may still go. `judge` sends an able man where a strong neighbour stands, a safe one elsewhere. */
+export function governPlan(o, s, r) {
+  const G = D.gov, out = [], all = govsOf(s, r), men = menFor(s, r), taken = new Set();
+  const mine = provsOf(s, r.id);
+  if ((!all.length && mine.length < G.from) || lawOf(r) === 'part') return out;
+  const pick = (land) => {
+    const hard = land.some((p) => ADJ[p].some((n) => { const x = s.realms[s.prov[n].owner]; return x.id !== r.id && power(s, x) > 0.4 * power(s, r); }));
+    const want = o.governors === 'able' || (o.governors === 'judge' && hard);
+    const i = men.map((m, k) => k).filter((k) => !taken.has(k)).sort((a, b) => (want ? men[b].mar - men[a].mar : men[b].stand - men[a].stand) || a - b)[0];
+    if (i !== undefined) taken.add(i);
+    return i;
+  };
+  let gold = r.gold;
+  for (const g of all) {
+    const price = honourPrice(s, r, g);
+    if (g.deputy || (g.stand < G.restless - 4 && g.stand > G.riseBelow - 8 && (g.honoured ?? -99) > s.t - 6)) { const who = pick(landOf(s, r, g)); if (who !== undefined) out.push({ act: 'replace', id: g.id, who }); }
+    else if (g.stand < G.restless + 5 && gold >= price + 10 && (g.honoured ?? -99) <= s.t - 2) { gold -= price; out.push({ act: 'honour', id: g.id }); }
+  }
+  // Land beyond what the ruler can carry with room to spare, the farthest first.
+  const room = authOf(s, r) - D.strategicRoom, given = [];
+  const free = () => mine.filter((p) => p !== r.capital && !governorOf(s, p) && !given.includes(p)).sort((a, b) => hops(r.capital, b) - hops(r.capital, a) || (a < b ? -1 : 1));
+  const full = Object.fromEntries(all.map((g) => [g.id, landOf(s, r, g)]));
+  for (let i = 0; i < 40 && loadWith(s, r, given) > room; i++) {
+    const list = free(); if (!list.length) break;
+    const near = list.flatMap((p) => all.filter((g) => full[g.id].length < G.most && full[g.id].some((q) => ADJ[q].includes(p))).map((g) => [p, g]))[0];
+    if (near) { const [p, g] = near; given.push(p); full[g.id].push(p); const a = out.find((x) => x.act === 'give' && x.id === g.id); if (a) a.land.push(p); else out.push({ act: 'give', id: g.id, land: [p] }); continue; }
+    const group = [list[0]];
+    for (let k = 0; k < group.length && group.length < 8; k++) for (const n of ADJ[group[k]]) if (group.length < 8 && list.includes(n) && !group.includes(n)) group.push(n);
+    if (group.length < G.least) { const second = list.find((p) => p !== group[0]); if (!second) break; group.push(second); }
+    const who = pick(group); if (who === undefined) break;
+    given.push(...group); out.push({ act: 'name', who, land: group });
+  }
+  // A replaced man's land goes with the post, so an act on him after it would be refused.
+  const swapped = new Set(out.filter((a) => a.act === 'replace').map((a) => a.id));
+  return out.filter((a) => a.act !== 'give' || !swapped.has(a.id));
 }
 
 /** The type a realm recruits next, by temperament and culture. */

@@ -14,6 +14,27 @@ const ERA = { id: 'era527', start: 527, turns: 202, name: 'Justinian and the Sas
   off: { noHolyWar: true, noOrders: true, noTech: true, noBuildings: true },
   skip: ['call', 'order', 'scholars'] };
 
+// The governors of 527 (governors.js). Who held which command that year is from memory (HISTORY
+// §16); abilities JUDGEMENT. Ages in `men` are at the start of the era; from and to, years into it.
+ERA.governors = {
+  posts: [
+    { realm: 'byz', name: 'Belisarius', age: 27, mar: 9, stw: 5, dip: 5, stand: 70, land: ['antioch', 'aleppo', 'homs', 'shaizar', 'tripoli', 'tyre', 'acre', 'jaffa', 'jerusalem', 'ascalon', 'edessa', 'cyprus'] },
+    { realm: 'byz', name: 'Timothy', age: 45, mar: 3, stw: 7, dip: 5, stand: 65, land: ['alexandria', 'cairo', 'qus', 'barqa'] },
+    { realm: 'byz', name: 'Germanus', age: 35, mar: 7, stw: 6, dip: 6, stand: 75, land: ['thessalonica', 'thebes', 'peloponnese', 'dyrrachium', 'crete', 'sofia', 'paristrion', 'raska', 'duklja'] },
+    { realm: 'byz', name: 'Sittas', age: 30, mar: 7, stw: 4, dip: 6, stand: 70, land: ['trebizond', 'cilicia', 'malatya', 'erzincan', 'erzurum', 'sivas', 'caesarea', 'konya', 'aksaray', 'attaleia', 'crimea'] },
+    { realm: 'sasanian', name: 'Azarethes', age: 45, mar: 6, stw: 5, dip: 5, stand: 65, land: ['mosul', 'ani', 'ahlat', 'ganja', 'shirvan', 'derbent', 'tbilisi', 'tabriz'] },
+    { realm: 'sasanian', name: 'Mihran', age: 45, mar: 6, stw: 6, dip: 5, stand: 65, land: ['fars', 'isfahan', 'rayy', 'tabaristan'] },
+    // The Goths: Liberius kept Gaul for Ravenna and Theudis held real power in Spain (from memory);
+    // the other two are JUDGEMENT.
+    { realm: 'ostrogoth', name: 'Liberius', age: 60, mar: 4, stw: 8, dip: 7, stand: 75, land: ['provence', 'genoa', 'lombardy'] },
+    { realm: 'ostrogoth', name: 'Tuluin', age: 45, mar: 7, stw: 4, dip: 4, stand: 65, land: ['rome', 'naples', 'apulia', 'calabria', 'palermo', 'syracuse'] },
+    { realm: 'ostrogoth', name: 'Osuin', age: 45, mar: 5, stw: 5, dip: 5, stand: 65, land: ['dalmatia', 'slavonia', 'carinthia'] },
+    { realm: 'visigoth', name: 'Theudis', age: 55, mar: 7, stw: 7, dip: 6, stand: 65, land: ['lisbon', 'badajoz', 'seville', 'cordoba', 'granada'] },
+    { realm: 'visigoth', name: 'Agila', age: 40, mar: 5, stw: 4, dip: 4, stand: 65, land: ['toledo', 'burgos', 'zaragoza', 'huesca'] },
+  ],
+  men: [{ realm: 'byz', name: 'Narses', age: 47, mar: 8, stw: 9, dip: 7, stand: 80, from: 5, to: 40 }, { realm: 'byz', name: 'Mundus', age: 40, mar: 7, stw: 4, dip: 5, stand: 65, from: 2, to: 9 }],
+};
+
 const HELD = {
   byz: ['constantinople', 'adrianople', 'thessalonica', 'thebes', 'peloponnese', 'dyrrachium', 'crete', 'cyprus', 'sofia', 'paristrion', 'raska', 'duklja',
     'nicaea', 'smyrna', 'attaleia', 'amorium', 'ancyra', 'paphlagonia', 'konya', 'aksaray', 'caesarea', 'sivas', 'trebizond', 'cilicia', 'malatya', 'erzincan', 'erzurum',

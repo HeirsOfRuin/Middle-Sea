@@ -10,6 +10,7 @@ import { drawTemper, landIncome, newRealm, power, transfer } from './realm.js';
 import { childGenes, newGenes } from './genes.js';
 import { divide, giftKid, heirOf, lawOf, lawTurn } from './laws.js';
 import { lordOf } from './family.js';
+import { governorOf } from './governors.js';
 import { provFx, realmFx } from './tech.js';
 import { addAuth, addCard, adult, alive, annual, bindTo, boundTo, bump, christen, clamp, crisis, ended, index, isWinter, nameRival, newRuler, note, provsOf, setOwner, tied } from './world.js';
 
@@ -32,7 +33,8 @@ export function load(s, r) {
   if (ix.load[key] !== undefined) return ix.load[key];
   let L = 0;
   let n = 0;
-  for (const pid of provsOf(s, r.id)) { L += cost(s, r, pid); n++; }
+  // Land under a governor weighs a share of its cost (governors.js; 527 only).
+  for (const pid of provsOf(s, r.id)) { const f = governorOf(s, pid) ? D.gov.share : 1; L += f * cost(s, r, pid); n += f; }
   for (const b of boundTo(s, r.id)) for (const pid of provsOf(s, b.id)) { L += D.boundShare * cost(s, r, pid); n += D.boundShare; }
   // The brake that grows with the realm: every province held makes every other one dearer.
   return (ix.load[key] = L * (1 + n / D.sizeScale));

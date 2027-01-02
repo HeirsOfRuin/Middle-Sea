@@ -13,6 +13,7 @@ import { awayMen } from './armies.js';
 import { provFx, realmFx, seedTech, spare } from './tech.js';
 import { alliesOf } from './pacts.js';
 import { startLaw } from './laws.js';
+import { duesOf, levyShare } from './governors.js';
 import { addAuth, alive, bindTo, boundTo, bump, ended, nameRival, newRuler, news, note, provsOf, setOwner } from './world.js';
 
 /** What the player's realm keeps of its income and levy: all of it, less the save's own cut
@@ -22,7 +23,7 @@ const kept = (s, id) => (id === s.player ? 1 - (s.opts.cut ?? (s.opts.hard ? D.h
 export function manpower(s, id) {
   const r = s.realms[id];
   // Advances and buildings (tech.js): the three fields, clearing, a muster field, a pronoia grant.
-  const raw = provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')), 0) * D.menPerDev * (1 + realmFx(s, r, 'levy'));
+  const raw = provsOf(s, id).reduce((a, p) => a + s.prov[p].dev * (D.horse[s.prov[p].culture] || 1) * (1 + provFx(s, s.prov[p], r, 'levy')) * levyShare(s, p), 0) * D.menPerDev * (1 + realmFx(s, r, 'levy'));
   // A great realm cannot feed and march its men in step with its land (FRAME-strongholds D).
   const L = D.levyCap;
   return (raw > L.at && !s.opts.noLevyCap ? L.at * (raw / L.at) ** L.pow : raw) * kept(s, id);
@@ -30,7 +31,7 @@ export function manpower(s, id) {
 /** The land's dues a half-year, before trade, the council and the save's cut. */
 export function landIncome(s, r) {
   let g = 0;
-  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] * (1 + provFx(s, p, r, 'income')); }
+  for (const pid of provsOf(s, r.id)) { const p = s.prov[pid]; if (p.occ) continue; g += p.dev * D.tax[r.tax] * (1 + provFx(s, p, r, 'income')) * duesOf(s, pid); }
   g *= 1 + realmFx(s, r, 'income');   // mills, paper, reckoning, credit (tech.js)
   return g * (1 + (D.spareIncome || 0) * spare(s, r));   // spare authority: the land's dues are gathered in full
 }

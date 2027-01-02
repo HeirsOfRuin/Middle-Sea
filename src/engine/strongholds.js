@@ -10,6 +10,7 @@ import { D } from '../data/tuning.js';
 import { ADJ } from './geo.js';
 import { provFx, realmFx } from './tech.js';
 import { small } from './world.js';
+import { guardOf } from './governors.js';
 
 const H = () => D.hold;
 export const hasKeep = (p) => (p.bld || []).includes('keep');
@@ -26,7 +27,7 @@ export function shields(s, pid) {
 /** The men a town's walls keep, in thousands, when it is at full strength. */
 export function garrisonMax(s, p) {
   if (s.opts.noGarrison) return 0;
-  return H().wall * p.walls + (hasKeep(p) ? H().keep : 0) + (isCapital(s, p) ? H().capital : 0);
+  return (H().wall * p.walls + (hasKeep(p) ? H().keep : 0) + (isCapital(s, p) ? H().capital : 0)) * guardOf(s, p.id);
 }
 /** The men inside now: `gar` is kept only while the garrison is short. An occupied town has none. */
 export const garrison = (s, p) => (p.occ ? 0 : Math.min(p.gar ?? Infinity, garrisonMax(s, p)));

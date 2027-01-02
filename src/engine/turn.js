@@ -3,6 +3,7 @@
 // change of behaviour: test/golden.test.js holds every later change to a known set of end states.
 
 import { companies, schism } from './late.js';
+import { governAct, governTurn, startGovernors } from './governors.js';
 import { papacy } from './papacy.js';
 import { ERA, PROVINCES, REALMS, HOLY, useEra, enterEra } from '../data/era.js';
 import { pestilence } from './plague.js';
@@ -107,6 +108,7 @@ export function newGame(seed, opts = {}) {
     bindTo(s, nr, kingdom, D.lordLoy);
     s.player = nr.id;
   }
+  startGovernors(s);   // the empires of 527 begin governed (governors.js)
   startTech(s);   // the advances each realm holds in 1100, and empty building slots (tech.js)
   for (const r of Object.values(s.realms)) r.men = 0.7 * manpower(s, r.id);
   for (const h of Object.values(s.houses)) h.start = value(s, h.id, false);
@@ -283,6 +285,8 @@ export function court(s, policies) {
     if (Number.isInteger(d.name)) nameHeir(s, r, d.name);
     // The family's acts (family.js): a child married abroad, tutored, given land, an army or to the church.
     for (const a of Array.isArray(d.family) ? d.family : []) familyAct(s, r, a);
+    // Governors named, given land, honoured or replaced (governors.js; 527 only).
+    for (const a of Array.isArray(d.gov) ? d.gov : []) governAct(s, r, a);
     // Marriage: the ruler's, then the heir's.
     if (d.marry) { r.wed = s.t; marry(s, r, s.realms[d.marry], rng); }
     // Releasing a province the realm cannot hold, as a bound realm.
@@ -383,6 +387,7 @@ export function step(s, policies) {
   if (isWinter(s)) loyalty(s, policies);
   else payTributes(s);   // after the summer's dues come in, so the winter is planned with it paid
   lives(s, policies);
+  governTurn(s);   // governors age, their standing moves, a claimant wins or falls
   captivity(s);
   papacy(s);       // the pope's state: his freedom, Rome taken or held (papacy.js)
   tidy(s);

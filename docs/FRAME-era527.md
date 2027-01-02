@@ -1,8 +1,9 @@
-# Frame: Justinian and the Sasanians, 527 to 628 (full design, for the author's approval)
+# Frame: Justinian and the Sasanians, 527 to 628 (approved 2027-01-02)
 
 The author, 2027-01-01: "527 first", "628 is good", and for both early eras "the top 5-8 houses
 available for play. Then we will do as we did in 1100, you can choose a different, unlisted house to
-play." **Nothing under "The design" is built.** What is built is in Status, at the end.
+play." On 2027-01-02 he approved the design and answered its three questions (end of this page).
+What is built is in Status, at the end.
 
 ## What the era is about
 
@@ -63,9 +64,11 @@ carried by giving power away, and what was given can be turned on you. One rule 
 - **His standing with you**, in words: *devoted, loyal, restless, his own man*. It falls with
   his victories, his years in the post, a heavy tax and a weak emperor; it rises with pay, honours and a
   marriage into your house.
-- **If he rises**, he takes his land and its army and claims your throne, not independence. Beat
-  him and his land is yours again. If he takes the capital the throne is his and your century is
-  over. His standing always gives a year's warning.
+- **If he rises**, he takes his land and its army. There are two kinds (the author: "Yes for both").
+  A man whose land is mostly your own people **claims your throne**: beat him and his land is yours
+  again; if he takes the capital the throne is his and your century is over. A man whose land is
+  mostly another people **breaks away** with it, as a realm of his own. His standing always gives a
+  year's warning.
 - **The choice that makes it a game.** A good general wins your wars and becomes the man to fear. A dull one
   is safe and loses Antioch.
 
@@ -154,19 +157,31 @@ The Lombards die out in every run today. They need their own start (the way into
   standing changes, and are otherwise one line each.
 - **It may make Rome too strong.** The numbers above are starting values, not measured play.
 
-## Questions, each with a default
+## Decided (the author, 2027-01-02: "1. recommendation / 2. Yes for both / 3. Recommendation")
 
-1. **Governors as the spine?** Default: yes, in this era only.
-2. **What a risen governor wants.** Default: your throne. The other choice is to break away with his
-   land, which is milder and more like the revolts we have.
-3. **Are famous men named?** Default: yes. Belisarius is there at the start, as the rulers are, and
-   those after him are generated.
+1. **Governors are the spine**, in this era only.
+2. **A risen governor wants one of two things**: your throne, or his land. Which one follows from
+   whose people he governs (above), so a player can see it before naming him.
+3. **Famous men are named**: Belisarius is there at the start; those after him are generated.
 
 Decided: it ends in 628; it is built before 323 BCE (the author, 2027-01-01).
 
 ## Status
 
-Built, the framework only: `src/data/era527.js` lays the world on 1100's 199 provinces: 48 realms,
+**Step 1 is built** (2027-01-02, KILLGATE R45): governors in the engine, the bots using them, no screen
+yet. Rome holds: 30 or more provinces kept in 83.5 ±2.6% of 200 runs. Risings come in 47% of them. Whether
+to send the able man or the safe one is not yet a fair choice: the safe one is better on 69.5% of seeds.
+How it differs from the design above:
+- His land weighs **0.18** of its cost, not 0.15, and he may hold from two provinces.
+- His better-manned walls are all he does in a war. His men do not yet march on their own frontier, and
+  calling them away is not built.
+- Marriage into the house does not yet raise his standing; pay, low taxes and a strong throne do.
+- Land given to one man need not touch (the bots keep it touching where they can): islands would be left out.
+- Each honour to the same man buys less than the last, or a rich ruler would buy safety for ever.
+- A house that divides its land among its sons names no governors.
+- A war for the throne has no peace for twelve years; then he keeps what he holds.
+
+Built before it, the framework: `src/data/era527.js` lays the world on 1100's 199 provinces: 48 realms,
 seven houses with their rulers (Justinian, Kavad, Athalaric under his mother's regency, Hilderic,
 Theuderic of Reims, and from 2027-01-01 Amalaric of the Visigoths and Wacho of the Lombards), the
 Ghassanids bound to Rome and the Lakhmids to Persia, five churches and faiths, new peoples' names

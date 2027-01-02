@@ -211,7 +211,9 @@ export function targets(s, w, side) {
   }
   // A province a stronghold shields cannot be held: the stronghold is struck instead (strongholds.js).
   const open = [...new Set(cands.map((pid) => wayTo(s, pid)))].filter((pid) => s.prov[pid].occ !== me.id);
-  open.sort((x, y) => toil(s, x) - toil(s, y) || (x < y ? -1 : 1));
+  // A war for the throne is won at the other's seat: the nearest to it first (governors.js).
+  const seat = (pid) => (w.claim ? hops(pid, foe.capital) : 0);
+  open.sort((x, y) => seat(x) - seat(y) || toil(s, x) - toil(s, y) || (x < y ? -1 : 1));
   return [...new Set([...back, ...goal.map((pid) => wayTo(s, pid)), ...open])];
 }
 /** The side's target: its leader's order if it can still be struck, else the general's choice. */
@@ -260,6 +262,9 @@ export function peaceCheck(s, w, sue = false) {
   const forced = sue || !live || len >= D.warMax || capFell || ((w.idle ?? 0) >= D.whiteIdle && oa === 0 && od === 0)
     || (metAt(w) === null && s.t - w.t0 >= D.neverMet);   // declared, and never fought
   if (!forced && !byScore) return;
+  // A war for the throne (governors.js): one seat falls, or neither can take the other's in
+  // D.gov.claimMax half-years and he keeps what he holds. Until then there is no peace to be had.
+  if (w.claim && live && s.t - w.t0 < D.gov.claimMax) return;
   const holyFailed = () => { if (w.holy && s.stats.holy[w.holyIdx]?.ok === null) { s.stats.holy[w.holyIdx].ok = false; news(s, 'holy war ended', { faith: w.holy, on: w.target, ok: false }); s.zeal[w.holy] = Math.max(0, s.zeal[w.holy] - D.zealFail); } };
   const mineIn = w.a.includes(s.player) ? 'a' : w.d.includes(s.player) ? 'd' : null;
   const told = (outcome, extra = {}) => { if (mineIn) note(s, s.realms[s.player], 'peace', { foe: w[mineIn === 'a' ? 'd' : 'a'][0] ?? null, outcome, ...extra }); };   // foe null: no one is left on that side (undefined does not survive a save)

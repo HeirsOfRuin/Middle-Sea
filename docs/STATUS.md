@@ -1,4 +1,4 @@
-# Status (2027-01-01)
+# Status (2027-01-02)
 
 Read this first in a new session, then `SPEC.md`. Every commit updates it. Keep it under a page:
 what is done goes into the frame or the KILLGATE round that did it, not here.
@@ -67,10 +67,10 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 ## Waiting on the author
 
 - **No launch yet** (2026-12-31, SPEC). The store page is prepared in `docs/itch/`, not uploaded.
-- **`FRAME-era527.md`: the full design, for approval** (527 is built before 323 BCE). Governors hold
-  the empire, which today's rules let fall from 43 provinces to 8; three questions with defaults.
-  `FRAME-era323.md` is decided in outline; its mechanic still needs a second half. Both load in
-  tests only.
+- **527, step 1 is built and passes** (`FRAME-era527.md`, KILLGATE R45): governors hold Rome, 30 or more
+  of 43 provinces kept in 83.5 ±2.6% of 200 runs. Next on his word: step 2, the two thrones and
+  reconquest. `FRAME-era323.md` is decided in outline; its mechanic still needs a second half. Both
+  load in tests only.
 - Later, by the author's word (2026-12-18): Byzantium's merchant play 10.5 ±4.0 ahead of good
   play (R29). (Castile's 1100 cut was refitted at his later word: R30.)
 - A first play of 1347 (any house; the Mamluks and France last the era most often).
@@ -81,6 +81,8 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Open faults
 
+- 527: the safest governor is better than the ablest on 69.5 ±3.3% of seeds (limit 70); read again with
+  the Persian frontier. The Visigoths (3% wins) and the Lombards (0%) do not stand up yet (R45).
 - 1347: the rivals rarely send envoys to the council (the bot pays only with three times the
   price and 20 over; the price scales with income), so a Pisa ending can still credit no one when
   no one pays (R39). The timing fault behind R37's three is mended.
@@ -98,6 +100,7 @@ c (pacing) is proposed in `FRAME-threat.md`; d's late gold waits on `FRAME-works
 
 ## Recently done
 
+- 2027-01-02: governors in the engine, for 527 only (R45). 1100 and 1347 do not move.
 - 2027-01-01: Seleucus playable in 323 BCE, the Visigoths and Lombards in 527 (tests only).
 - 2027-01-01: both harder levels fitted in both eras (R44).
 - 2026-12-31: "In history" lines checked; notes and credits page; 1347 in the save contract; the
